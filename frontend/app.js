@@ -1,6 +1,7 @@
 import * as backend from "./backend.js";
 import { createTree } from "./tree.js";
 import { createMenuBar } from "./menu.js";
+import { createTitleBar } from "./titlebar.js";
 
 const term = new Terminal({
   fontFamily: '"Cascadia Mono", Consolas, monospace',
@@ -80,6 +81,7 @@ createMenuBar($("menubar"), () => [
   ] },
 ], { isBlocked: () => $("about").open, onDone: () => term.focus() });
 $("about").addEventListener("close", () => term.focus());
+createTitleBar(backend, () => term.focus());
 
 backend.start(term.cols, term.rows)
   .catch(err => term.write("Fehler: " + (err.message || err) + "\r\n"));

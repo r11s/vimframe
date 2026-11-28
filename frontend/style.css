@@ -31,12 +31,41 @@ main { flex: 1; min-width: 0; position: relative; }
 .row:hover { background: #e4e4e4; }
 .row.active { background: #cfe3ff; }
 
-/* Menüleiste (aus dem HTML-Editor) */
-#menubar {
-  flex: none; display: flex; align-items: stretch; height: 30px; padding-left: 4px;
-  position: relative; z-index: 100; /* Listen liegen über dem Terminal */
-  background: #f3f3f3; border-bottom: 1px solid #ccc; font-size: 14px; user-select: none;
+/* Titelleiste: Menü links, Titel in der Mitte, Fensterknöpfe rechts.
+   "app-region" zieht das Fenster über WebView2, "--wails-draggable" ist
+   der Ersatz für ältere WebView2-Versionen. */
+#titlebar {
+  flex: none; display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; height: 32px;
+  position: relative; z-index: 100; /* Menülisten liegen über dem Terminal */
+  background: #f3f3f3; border-bottom: 1px solid #ccc; user-select: none; cursor: default;
+  -webkit-app-region: drag; app-region: drag; --wails-draggable: drag;
 }
+#menubar, #window-buttons, #top-edge, body.menue-offen #titlebar {
+  -webkit-app-region: no-drag; app-region: no-drag; --wails-draggable: no-drag;
+}
+#title {
+  align-self: center; min-width: 0; padding: 0 12px; color: #444;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+#window-buttons { justify-self: end; display: flex; }
+#window-buttons button {
+  width: 46px; display: flex; align-items: center; justify-content: center;
+  border: 0; padding: 0; background: none; color: #222;
+}
+#window-buttons button:hover { background: #e0e0e0; }
+#window-buttons #win-close:hover { background: #c42b1c; color: #fff; }
+#window-buttons svg { width: 10px; height: 10px; fill: none; stroke: currentColor; }
+.icon-restore, body.maximiert .icon-max { display: none; }
+body.maximiert .icon-restore { display: block; }
+body.inaktiv #title, body.inaktiv #window-buttons button:not(:hover) { color: #999; }
+/* Streifen oben, an dem sich die Fenstergrösse ändern lässt. */
+#top-edge { position: absolute; inset: 0 0 auto 0; height: 5px; pointer-events: none; }
+body.maximiert #top-edge { display: none; }
+/* Wails setzt am Fensterrand den Pfeil auf body: er soll überall gelten. */
+body[style*="resize"] * { cursor: inherit !important; }
+
+/* Menüleiste (aus dem HTML-Editor) */
+#menubar { justify-self: start; display: flex; align-items: stretch; padding-left: 4px; font-size: 14px; }
 .menue-haupt { position: relative; display: flex; }
 .menue-knopf {
   display: flex; align-items: center; margin: 3px 0; padding: 0 10px;

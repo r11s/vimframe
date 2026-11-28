@@ -7,7 +7,23 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="menubar" role="menubar" aria-label="Menü"></div>
+  <header id="titlebar">
+    <div id="menubar" role="menubar" aria-label="Menü"></div>
+    <div id="title">vimframe</div>
+    <div id="window-buttons">
+      <button id="win-min" tabindex="-1" aria-label="Minimieren" title="Minimieren">
+        <svg viewBox="0 0 10 10"><path d="M0 5.5H10"/></svg>
+      </button>
+      <button id="win-max" tabindex="-1" aria-label="Maximieren" title="Maximieren">
+        <svg class="icon-max" viewBox="0 0 10 10"><path d="M.5 .5H9.5V9.5H.5Z"/></svg>
+        <svg class="icon-restore" viewBox="0 0 10 10"><path d="M.5 2.5H7.5V9.5H.5ZM2.5 2.5V.5H9.5V7.5H7.5"/></svg>
+      </button>
+      <button id="win-close" tabindex="-1" aria-label="Schliessen" title="Schliessen">
+        <svg viewBox="0 0 10 10"><path d="M0 0L10 10M10 0L0 10"/></svg>
+      </button>
+    </div>
+    <div id="top-edge"></div>
+  </header>
   <div id="content">
     <aside id="sidebar">
       <div id="folder-name" class="empty">Datei → Ordner öffnen …</div>

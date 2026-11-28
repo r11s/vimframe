@@ -1,7 +1,8 @@
 // Menüleiste, selbst gezeichnet (wie VS Code). Übernommen aus dem
 // HTML-Editor (js/menueleiste.js) und auf vimframe angepasst.
-// Bedienung wie in Windows: Klick, Darüberfahren, Alt, Pfeiltasten, Enter,
-// Esc, Alt + Buchstabe.
+// Bedienung: Klick, Darüberfahren, Pfeiltasten, Enter, Esc. Alt allein
+// aktiviert die Leiste, danach wählt der Buchstabe ein Menü.
+// Vim hat Vorrang: Alt + Buchstabe gehört Vim.
 // Alles läuft mit "mousedown + preventDefault", damit Vim den Fokus behält.
 //
 // describe() liefert die Hauptmenüs, bei jedem Aufklappen neu:
@@ -16,6 +17,9 @@ export function createMenuBar(bar, describe, { isBlocked, onDone }) {
   let subTimer = null;      // Wartezeit, bevor ein Untermenü aufgeht
 
   const isActive = () => openIndex >= 0 || keyboardMode;
+  // Solange das Menü aktiv ist, darf die Titelleiste kein Fenster ziehen:
+  // sonst käme der Klick darauf hier nicht an und das Menü bliebe offen.
+  const showActive = () => document.body.classList.toggle("menue-offen", isActive());
   const heads = () => [...bar.querySelectorAll(":scope > .menue-haupt")];
   const listOf = head => head.querySelector(":scope > .menue-liste");
   const buttonOf = head => head.querySelector(":scope > .menue-knopf");
@@ -108,6 +112,7 @@ export function createMenuBar(bar, describe, { isBlocked, onDone }) {
     mark(null);
     closeLists();
     bar.classList.remove("mit-alt");
+    showActive();
   }
 
   function openMenu(i, markFirst) {
@@ -126,6 +131,7 @@ export function createMenuBar(bar, describe, { isBlocked, onDone }) {
     const over = list.getBoundingClientRect().right - document.documentElement.clientWidth;
     if (over > 0) list.style.left = -over - 4 + "px";
     mark((markFirst && freeItems(list)[0]) || button);
+    showActive();
   }
 
   function openSubmenu(el, markFirst) {
@@ -238,20 +244,16 @@ export function createMenuBar(bar, describe, { isBlocked, onDone }) {
       e.preventDefault();
       e.stopPropagation();
     };
-    // Alt + Buchstabe öffnet ein Hauptmenü.
-    if (e.altKey && !e.ctrlKey && !e.metaKey && e.key.length === 1) {
-      const i = menus.findIndex(m => m.mnemonic?.toLowerCase() === e.key.toLowerCase());
-      if (i >= 0) {
-        stop();
-        build();
-        keyboardMode = true;
-        bar.classList.add("mit-alt");
-        openMenu(i, true);
-      }
+    if (!isActive()) return; // Vim hat Vorrang
+    stop(); // solange das Menü aktiv ist, geht keine Taste an Vim
+    // Buchstabe wählt ein Hauptmenü.
+    const wanted = menus.findIndex(m => m.mnemonic?.toLowerCase() === e.key.toLowerCase());
+    if (wanted >= 0 && !e.ctrlKey && !e.metaKey) {
+      keyboardMode = true;
+      bar.classList.add("mit-alt");
+      openMenu(wanted, true);
       return;
     }
-    if (!isActive()) return;
-    stop(); // solange das Menü aktiv ist, geht keine Taste an Vim
     const el = marked;
     if (!el) {
       if (e.key === "Escape") close();
@@ -324,6 +326,7 @@ export function createMenuBar(bar, describe, { isBlocked, onDone }) {
     keyboardMode = true;
     bar.classList.add("mit-alt");
     mark(bar.querySelector(".menue-knopf"));
+    showActive();
   }, true);
 
   build();

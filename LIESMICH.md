@@ -46,8 +46,11 @@ die GitHub beim Release anzeigt (PowerShell):
 - Datei → Speichern speichert die aktive Datei.
 - Ansicht → Aktualisieren liest den Baum neu ein, Ansicht → Dateibaum blendet
   ihn ein und aus.
-- Das Menü lässt sich mit `Alt` bedienen. `Alt+D`, `Alt+A` und `Alt+H` gehen
-  deshalb nicht an Vim.
+- Vim hat Vorrang: `Alt` mit einem Buchstaben geht an Vim. Das Menü öffnest
+  du mit der Maus oder mit `Alt` allein (drücken, loslassen), dann `D`, `A`,
+  `H` oder die Pfeiltasten.
+- Die Titelleiste zeichnet vimframe selbst: Ziehen verschiebt das Fenster,
+  Doppelklick maximiert es.
 - Ausgeblendet sind `.git` sowie Swap-, Sicherungs- und Undo-Dateien.
 - vimframe startet Vim mit `termguicolors`. Abschalten: `set notermguicolors`
   in der vimrc.

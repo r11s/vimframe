@@ -1,5 +1,5 @@
 // Nur diese Datei kennt Wails.
-import { Call, Events } from "/wails/runtime.js";
+import { Call, Events, Window } from "/wails/runtime.js";
 
 const service = "main.TerminalService.";
 
@@ -23,3 +23,10 @@ export const listFolder = dir => Call.ByName(files + "List", dir);
 export const openFile = path => Call.ByName(files + "Open", path);
 export const save = () => Call.ByName(files + "Save");
 export const onActiveFile = fn => Events.On("vim:file", event => fn(event.data));
+
+// Fenster (für die eigene Titelleiste)
+export const minimise = () => Window.Minimise();
+export const toggleMaximise = () => Window.ToggleMaximise();
+export const isMaximised = () => Window.IsMaximised();
+export const closeWindow = () => Window.Close(); // fragt wie das X zuerst Vim
+export const onTitle = fn => Events.On("vim:title", event => fn(event.data));

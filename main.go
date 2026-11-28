@@ -33,12 +33,22 @@ func main() {
 	term.app = app
 
 	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
-		Title:  "vimframe",
-		Width:  1200,
-		Height: 650,
-		URL:    "/",
+		Title:     "vimframe",
+		Width:     1200,
+		Height:    650,
+		MinWidth:  400,
+		MinHeight: 200,
+		URL:       "/",
+		// Ohne Windows-Titelleiste: sie wird mit dem Menü selbst gezeichnet.
+		Frameless: true,
+		// Ziehen und Doppelklick auf der Leiste macht dann Windows selbst.
+		Windows: application.WindowsWindow{NonClientRegionSupport: true},
 	})
-	title := &windowTitle{show: func(text string) { win.SetTitle(text) }}
+	// Der Titel geht an Windows (Taskleiste) und an die eigene Titelleiste.
+	title := &windowTitle{show: func(text string) {
+		win.SetTitle(text)
+		app.Event.Emit("vim:title", text)
+	}}
 	term.onStarted = title.setVim
 	term.onFile = func(path string) {
 		title.setFile(path)
