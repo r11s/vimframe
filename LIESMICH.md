@@ -1,20 +1,69 @@
-# vimframe - erster Test
+# vimframe
 
-Links der Dateibaum, rechts `vim.exe`. Bauen und starten: siehe [BUILD.md](BUILD.md).
+Vim in einem eigenen Windows-Fenster, mit Dateibaum.
 
-## Prüfen
+vimframe ist eine frühe Version.
 
-- [ ] Fenstertitel zeigt das richtige vim.exe
-- [ ] Tippen, Umlaute, Esc
-- [ ] AltGr-Zeichen: `[ ] { } @ \ | ~` und die Tasten `^` und `` ` ``
-- [ ] `Ctrl+6` (Wechsel zur vorherigen Datei)
-- [ ] Ctrl+W (Fensterbefehle), Ctrl+R, Ctrl+F, Ctrl+V
-- [ ] Ctrl+Shift-Kombinationen, die du benutzt
-- [ ] Fenstergrösse ändern: Vim passt sich an
-- [ ] `:q` beendet die App
-- [ ] Fenster mit ungespeicherter Änderung schliessen: Vim fragt nach
-- [ ] Danach kein vim.exe mehr im Task-Manager
-- [ ] Grosse Datei: Scrollen flüssig?
+## Was es kann
 
-Reagiert Vim nicht mehr und das Fenster lässt sich nicht schliessen,
-beende vimframe.exe im Task-Manager.
+- Startet dein installiertes `vim.exe` (die Konsolenversion) in einem Fenster.
+  Vim wird nicht mitgeliefert.
+- Dateibaum: Ordner öffnen, Ordner auf- und zuklappen, Datei anklicken.
+- Fenstertitel und Baum zeigen die aktive Datei.
+- Deine vimrc bleibt unverändert.
+
+Die Verbindung zwischen vimframe und Vim läuft nur auf deinem Rechner
+(`127.0.0.1`, mit einmaligem Passwort).
+
+## Voraussetzungen
+
+- Windows 10 oder 11
+- [Vim für Windows](https://www.vim.org/download.php), getestet mit 9.2
+- Microsoft Edge WebView2 (bei Windows 11 schon vorhanden)
+
+## Installation
+
+Entweder selbst bauen, siehe [BUILD.md](BUILD.md), oder eine fertige
+`vimframe.exe` unter "Releases" herunterladen, sobald es dort eine gibt.
+
+### Die exe ist nicht signiert
+
+Windows (SmartScreen) kann deshalb beim ersten Start warnen, und
+Virenscanner schlagen bei solchen Programmen gelegentlich falsch an.
+Wer sichergehen will, baut selbst.
+
+Eine heruntergeladene Datei lässt sich mit der SHA-256-Prüfsumme vergleichen,
+die GitHub beim Release anzeigt (PowerShell):
+
+    Get-FileHash vimframe.exe
+
+## Bedienung
+
+    ./vimframe.exe [Dateien]
+
+- "Ordner öffnen" zeigt den Ordner im Baum und wechselt auch in Vim dorthin.
+- Der Knopf mit dem Pfeil liest den Baum neu ein.
+- Ausgeblendet sind `.git` sowie Swap-, Sicherungs- und Undo-Dateien.
+- vimframe startet Vim mit `termguicolors`. Abschalten: `set notermguicolors`
+  in der vimrc.
+- Anderes `vim.exe` verwenden: Umgebungsvariable `VIMFRAME_VIM` setzen.
+
+### Bekannte Einschränkungen
+
+- `Ctrl+Shift+6` kommt nicht an, `Ctrl+6` verwenden.
+- `Ctrl+Tab` kommt als `Tab` an.
+
+## Entstehung
+
+Code mit Hilfe von KI (Claude), Bilder und Icons mit Hilfe von KI (Copilot).
+Ideen, Entscheidungen und Tests unter Windows: Rainer Strauss.
+
+## Lizenz
+
+MIT, siehe [LICENSE](LICENSE).
+
+Verwendete Bibliotheken haben eigene Lizenzen, unter anderem
+[Wails](https://github.com/wailsapp/wails),
+[go-pty](https://github.com/aymanbagabas/go-pty) und
+[xterm.js](https://github.com/xtermjs/xterm.js)
+(siehe [frontend/vendor/LICENSE.xterm.txt](frontend/vendor/LICENSE.xterm.txt)).
