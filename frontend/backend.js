@@ -21,7 +21,12 @@ const files = "main.FileService.";
 export const chooseFolder = () => Call.ByName(files + "ChooseFolder");
 export const listFolder = dir => Call.ByName(files + "List", dir);
 export const openFile = path => Call.ByName(files + "Open", path);
+export const newFile = () => Call.ByName(files + "New");
+export const openDialog = () => Call.ByName(files + "OpenDialog");
 export const save = () => Call.ByName(files + "Save");
+export const saveAs = () => Call.ByName(files + "SaveAs");
+export const onWritten = fn => Events.On("vim:written", () => fn());
+export const onError = fn => Events.On("vim:error", event => fn(event.data));
 export const onActiveFile = fn => Events.On("vim:file", event => fn(event.data));
 
 // Fenster (für die eigene Titelleiste)

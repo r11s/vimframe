@@ -57,19 +57,40 @@ func main() {
 	term.onBuffers = func(list Buffers) { app.Event.Emit("vim:buffers", list) }
 	term.onStatus = func(status Status) { app.Event.Emit("vim:status", status) }
 
+	term.onSaveAs = files.saveAs
+	term.onWritten = func() { app.Event.Emit("vim:written") }
+
 	files.showFile = func(rel string) { app.Event.Emit("vim:file", rel) }
+	files.showError = func(err error) { app.Event.Emit("vim:error", err.Error()) }
 	files.chooseDir = func() (string, error) {
-		path, err := app.Dialog.OpenFile().
+		return chosen(app.Dialog.OpenFile().
 			CanChooseDirectories(true).
 			CanChooseFiles(false).
 			AttachToWindow(win).
 			SetTitle("Ordner öffnen").
-			PromptForSingleSelection()
-		// Wails meldet den Abbruch unter Windows als Fehler.
-		if err != nil && strings.Contains(err.Error(), "cancelled by user") {
-			return "", nil
+			PromptForSingleSelection())
+	}
+	files.chooseFile = func(dir string) (string, error) {
+		dialog := app.Dialog.OpenFile().
+			CanChooseDirectories(false).
+			CanChooseFiles(true).
+			AttachToWindow(win).
+			SetTitle("Datei öffnen")
+		if isDir(dir) {
+			dialog.SetDirectory(dir)
 		}
-		return path, err
+		return chosen(dialog.PromptForSingleSelection())
+	}
+	// Ohne eigenen Titel: Windows schreibt "Speichern unter".
+	files.chooseSave = func(dir, name string) (string, error) {
+		dialog := app.Dialog.SaveFile().AttachToWindow(win)
+		if isDir(dir) {
+			dialog.SetDirectory(dir)
+		}
+		if name != "" {
+			dialog.SetFilename(name)
+		}
+		return chosen(dialog.PromptForSingleSelection())
 	}
 
 	// Fenster schliessen: zuerst Vim fragen, damit nichts verloren geht.
@@ -82,6 +103,19 @@ func main() {
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// chosen: Wails meldet den Abbruch eines Dialogs unter Windows als Fehler.
+func chosen(path string, err error) (string, error) {
+	if err != nil && strings.Contains(err.Error(), "cancelled by user") {
+		return "", nil
+	}
+	return path, err
+}
+
+func isDir(path string) bool {
+	info, err := os.Stat(path)
+	return err == nil && info.IsDir()
 }
 
 // windowTitle setzt den Fenstertitel aus aktiver Datei und Vim-Pfad zusammen.

@@ -96,9 +96,26 @@ function! VimframeOpen(path) abort
   call s:FromNormalMode("\<Plug>(vimframe-open)")
 endfunction
 
+" Legt eine neue, leere Datei an, aufgerufen von vimframe.
+function! VimframeNew() abort
+  call s:FromNormalMode("\<Plug>(vimframe-new)")
+endfunction
+
 " Speichert die aktive Datei, aufgerufen von vimframe.
 function! VimframeSave() abort
   call s:FromNormalMode("\<Plug>(vimframe-save)")
+endfunction
+
+" Speichert unter neuem Namen: bittet vimframe um den Dialog dazu.
+function! VimframeSaveAs() abort
+  call s:FromNormalMode("\<Plug>(vimframe-save-as)")
+endfunction
+
+" Antwort aus dem Dialog: Buffer nr als path speichern.
+function! VimframeWrite(nr, path) abort
+  let s:target = a:nr
+  let s:pending = a:path
+  call s:FromNormalMode("\<Plug>(vimframe-write)")
 endfunction
 
 " Zeigt eine offene Datei, aufgerufen von vimframe (Klick auf einen Tab).
@@ -116,8 +133,10 @@ endfunction
 nnoremap <silent> <Plug>(vimframe-open) :<C-U>call <SID>Edit()<CR>
 nnoremap <silent> <Plug>(vimframe-show) :<C-U>call <SID>Show()<CR>
 nnoremap <silent> <Plug>(vimframe-close) :<C-U>call <SID>Close()<CR>
-" update schreibt nur bei Änderungen, confirm fragt z. B. bei "nur lesen".
-nnoremap <silent> <Plug>(vimframe-save) :<C-U>confirm update<CR>
+nnoremap <silent> <Plug>(vimframe-new) :<C-U>call <SID>New()<CR>
+nnoremap <silent> <Plug>(vimframe-save) :<C-U>call <SID>Save()<CR>
+nnoremap <silent> <Plug>(vimframe-save-as) :<C-U>call <SID>SaveAs()<CR>
+nnoremap <silent> <Plug>(vimframe-write) :<C-U>call <SID>Write()<CR>
 
 function! s:Edit() abort
   " Ist die Datei schon in einem Fenster sichtbar, dorthin wechseln.
@@ -133,6 +152,52 @@ function! s:Edit() abort
   call s:UseNormalWindow()
   " confirm: Vim fragt nach, statt wegen Änderungen abzubrechen.
   call s:Run('confirm edit ' . fnameescape(s:pending))
+endfunction
+
+function! s:New() abort
+  call s:UseNormalWindow()
+  " Ohne 'hidden' fragt Vim wie gewohnt wegen Änderungen.
+  call s:Run('confirm enew')
+endfunction
+
+function! s:Save() abort
+  " Ohne Namen kann Vim nicht schreiben: dann nach einem fragen.
+  if &buftype ==# '' && bufname('%') ==# ''
+    call s:SaveAs()
+  else
+    " update schreibt nur bei Änderungen, confirm fragt z. B. bei "nur lesen".
+    call s:Run('confirm update')
+  endif
+endfunction
+
+" Den Dialog zeigt vimframe, die Konsolenversion von Vim hat keinen.
+function! s:SaveAs() abort
+  call s:UseNormalWindow()
+  call ch_sendexpr(s:channel, {'event': 'saveas', 'nr': bufnr('%'),
+        \ 'dir': bufname('%') ==# '' ? getcwd() : expand('%:p:h'),
+        \ 'name': expand('%:t')})
+endfunction
+
+function! s:Write() abort
+  " Zeigt Vim inzwischen etwas anderes, nichts schreiben.
+  if bufnr('%') != s:target
+    return
+  endif
+  let unnamed = bufname('%') ==# ''
+  let last = bufnr('$')
+  " confirm: Vim fragt, bevor es eine andere Datei überschreibt.
+  call s:Run('confirm saveas ' . fnameescape(s:pending))
+  " :saveas merkt sich den alten Namen als eigenen Buffer. War keiner da,
+  " bliebe ein leerer Tab zurück.
+  if unnamed
+    for nr in range(last + 1, bufnr('$'))
+      if bufexists(nr) && bufname(nr) ==# '' && !bufloaded(nr)
+        execute 'bwipeout' nr
+      endif
+    endfor
+  endif
+  " Für den Dateibaum: vielleicht ist eine Datei dazugekommen.
+  call ch_sendexpr(s:channel, {'event': 'written'})
 endfunction
 
 " Führt einen Befehl aus, bei dem Vim nachfragen kann.

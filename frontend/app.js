@@ -39,6 +39,8 @@ const tree = createTree($("tree"), {
   onError: showError,
 });
 backend.onActiveFile(tree.setActive);
+backend.onWritten(() => { if (folderOpen) tree.refresh(); });
+backend.onError(showError);
 
 // Nach jedem Klick links soll die Tastatur wieder bei Vim sein.
 $("sidebar").addEventListener("click", () => term.focus());
@@ -73,7 +75,11 @@ const tabs = createTabs($("tabs"), {
   close: nr => { showMessage(""); backend.closeBuffer(nr).catch(showError); },
   onDone: () => term.focus(),
 });
-backend.onBuffers(tabs.update);
+let buffers = { list: [] };
+backend.onBuffers(state => {
+  buffers = state;
+  tabs.update(state);
+});
 
 const statusBar = createStatusBar($("statusbar"));
 backend.onStatus(status => {
@@ -88,8 +94,16 @@ backend.onStatus(status => {
 const call = action => () => { showMessage(""); action().catch(showError); };
 createMenuBar($("menubar"), () => [
   { text: "Datei", mnemonic: "D", items: [
+    { text: "Neue Datei", run: call(backend.newFile) },
+    { text: "Datei öffnen …", run: call(backend.openDialog) },
     { text: "Ordner öffnen …", run: chooseFolder },
+    { separator: true },
     { text: "Speichern", run: call(backend.save) },
+    { text: "Speichern unter …", run: call(backend.saveAs) },
+    { separator: true },
+    // Wie das × im aktiven Tab. Hilfe und Terminal haben keinen.
+    { text: "Datei schliessen", enabled: !!buffers.list?.some(b => b.nr === buffers.current),
+      run: call(() => backend.closeBuffer(buffers.current)) },
     { separator: true },
     { text: "Beenden", run: call(backend.quit) },
   ] },

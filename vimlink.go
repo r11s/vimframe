@@ -45,21 +45,35 @@ type Status struct {
 	Background string `json:"background"`
 }
 
+// SaveRequest: Vim bittet um den Dialog "Speichern unter".
+type SaveRequest struct {
+	Nr   int    // Buffer, der gespeichert werden soll
+	Dir  string // Vorschlag für den Ordner
+	Name string // Vorschlag für den Namen, "" ohne Namen
+}
+
+// vimHandlers nimmt die Meldungen von Vim entgegen.
+type vimHandlers struct {
+	file    func(path string) // aktive Datei hat gewechselt
+	buffers func(Buffers)     // offene Dateien haben sich geändert
+	status  func(Status)      // Cursor oder Dateiart haben sich geändert
+	saveAs  func(SaveRequest) // Vim braucht einen Dateinamen
+	written func()            // unter neuem Namen gespeichert
+}
+
 // vimLink wartet auf genau ein Vim, das sich mit dem Token ausweist.
 type vimLink struct {
-	listener  net.Listener
-	token     string
-	script    string // temporäre Datei mit dem Vim-Skript
-	onFile    func(path string)
-	onBuffers func(Buffers)
-	onStatus  func(Status)
+	listener net.Listener
+	token    string
+	script   string // temporäre Datei mit dem Vim-Skript
+	on       vimHandlers
 
 	mu     sync.Mutex
 	conn   net.Conn
 	closed bool
 }
 
-func newVimLink(onFile func(path string), onBuffers func(Buffers), onStatus func(Status)) (*vimLink, error) {
+func newVimLink(on vimHandlers) (*vimLink, error) {
 	secret := make([]byte, 32)
 	if _, err := rand.Read(secret); err != nil {
 		return nil, err
@@ -75,12 +89,10 @@ func newVimLink(onFile func(path string), onBuffers func(Buffers), onStatus func
 		return nil, err
 	}
 	l := &vimLink{
-		listener:  listener,
-		token:     hex.EncodeToString(secret),
-		script:    script,
-		onFile:    onFile,
-		onBuffers: onBuffers,
-		onStatus:  onStatus,
+		listener: listener,
+		token:    hex.EncodeToString(secret),
+		script:   script,
+		on:       on,
 	}
 	go l.accept()
 	return l, nil
@@ -154,11 +166,16 @@ func (l *vimLink) serve(conn net.Conn) {
 		}
 		switch ev.Event {
 		case "file":
-			l.onFile(ev.Name)
+			l.on.file(ev.Name)
 		case "buffers":
-			l.onBuffers(Buffers{List: ev.List, Current: ev.Current})
+			l.on.buffers(Buffers{List: ev.List, Current: ev.Current})
 		case "status":
-			l.onStatus(ev.Status)
+			l.on.status(ev.Status)
+		case "saveas":
+			// Der Dialog bleibt offen: das Lesen läuft weiter.
+			go l.on.saveAs(SaveRequest{Nr: ev.Nr, Dir: ev.Dir, Name: ev.Name})
+		case "written":
+			l.on.written()
 		}
 	}
 }
@@ -181,6 +198,8 @@ type vimEvent struct {
 	Event   string   `json:"event"`
 	Token   string   `json:"token"`
 	Name    string   `json:"name"`
+	Nr      int      `json:"nr"`  // bei "saveas"
+	Dir     string   `json:"dir"` // bei "saveas"
 	List    []Buffer `json:"list"`
 	Current int      `json:"current"`
 	Status           // bei "status"
@@ -226,6 +245,21 @@ func (l *vimLink) open(path string) error {
 // save lässt Vim die aktive Datei speichern.
 func (l *vimLink) save() error {
 	return l.send("call", "VimframeSave", []any{})
+}
+
+// newFile lässt Vim eine neue, leere Datei anlegen.
+func (l *vimLink) newFile() error {
+	return l.send("call", "VimframeNew", []any{})
+}
+
+// saveAs lässt Vim um den Dialog "Speichern unter" bitten.
+func (l *vimLink) saveAs() error {
+	return l.send("call", "VimframeSaveAs", []any{})
+}
+
+// write lässt Vim den Buffer nr unter path speichern.
+func (l *vimLink) write(nr int, path string) error {
+	return l.send("call", "VimframeWrite", []any{nr, path})
 }
 
 // show lässt Vim eine offene Datei anzeigen.

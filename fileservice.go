@@ -14,6 +14,13 @@ type FileService struct {
 	chooseDir func() (string, error) // "" bei Abbruch
 	showFile  func(rel string)       // aktive Datei im Baum markieren
 
+	// Dialoge für Dateien, "" bei Abbruch.
+	chooseFile func(dir string) (string, error)
+	chooseSave func(dir, name string) (string, error)
+	showError  func(error) // Fehler ohne wartenden Aufruf aus JavaScript
+
+	saving sync.Mutex // nur ein Dialog "Speichern unter" zugleich
+
 	mu     sync.Mutex
 	root   string // geöffneter Ordner
 	active string // voller Pfad der aktiven Datei in Vim
@@ -60,6 +67,26 @@ func (f *FileService) Open(rel string) error {
 	if err != nil {
 		return err
 	}
+	return f.openPath(path)
+}
+
+// OpenDialog lässt eine Datei wählen und öffnet sie in Vim.
+func (f *FileService) OpenDialog() error {
+	f.mu.Lock()
+	dir := f.root
+	if f.active != "" {
+		dir = filepath.Dir(f.active)
+	}
+	f.mu.Unlock()
+
+	path, err := f.chooseFile(dir)
+	if err != nil || path == "" {
+		return err
+	}
+	return f.openPath(path)
+}
+
+func (f *FileService) openPath(path string) error {
 	info, err := os.Stat(path)
 	if err != nil {
 		return err
@@ -75,6 +102,15 @@ func (f *FileService) Open(rel string) error {
 	return link.open(path)
 }
 
+// New legt in Vim eine neue, leere Datei an.
+func (f *FileService) New() error {
+	link, err := f.term.connection()
+	if err != nil {
+		return err
+	}
+	return link.newFile()
+}
+
 // Save speichert die aktive Datei in Vim.
 func (f *FileService) Save() error {
 	link, err := f.term.connection()
@@ -82,6 +118,35 @@ func (f *FileService) Save() error {
 		return err
 	}
 	return link.save()
+}
+
+// SaveAs speichert unter neuem Namen. Vim meldet sich darauf mit der Bitte
+// um den Dialog (siehe saveAs).
+func (f *FileService) SaveAs() error {
+	link, err := f.term.connection()
+	if err != nil {
+		return err
+	}
+	return link.saveAs()
+}
+
+// saveAs zeigt den Dialog und gibt Vim den gewählten Namen.
+func (f *FileService) saveAs(request SaveRequest) {
+	if !f.saving.TryLock() {
+		return
+	}
+	defer f.saving.Unlock()
+
+	path, err := f.chooseSave(request.Dir, request.Name)
+	if err == nil && path != "" {
+		var link *vimLink
+		if link, err = f.term.connection(); err == nil {
+			err = link.write(request.Nr, path)
+		}
+	}
+	if err != nil {
+		f.showError(err)
+	}
 }
 
 // ShowBuffer zeigt eine offene Datei (Klick auf einen Tab).

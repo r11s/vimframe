@@ -30,6 +30,8 @@ type TerminalService struct {
 	onFile    func(path string) // aktive Datei in Vim hat gewechselt
 	onBuffers func(Buffers)     // offene Dateien in Vim haben sich geändert
 	onStatus  func(Status)      // Cursor oder Dateiart in Vim haben sich geändert
+	onSaveAs  func(SaveRequest) // Vim braucht einen Dateinamen
+	onWritten func()            // Vim hat unter neuem Namen gespeichert
 
 	mu      sync.Mutex
 	pty     pty.Pty
@@ -73,7 +75,13 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 	}
 	args := []string{"--cmd", vimSetup}
 	// Ohne Verbindung läuft Vim trotzdem, nur ohne die Zusatzfunktionen.
-	link, linkErr := newVimLink(s.onFile, s.onBuffers, s.onStatus)
+	link, linkErr := newVimLink(vimHandlers{
+		file:    s.onFile,
+		buffers: s.onBuffers,
+		status:  s.onStatus,
+		saveAs:  s.onSaveAs,
+		written: s.onWritten,
+	})
 	if linkErr == nil {
 		args = append(args, link.args()...)
 	}

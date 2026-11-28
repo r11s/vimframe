@@ -45,7 +45,12 @@ die GitHub beim Release anzeigt (PowerShell):
 
 - Datei → Ordner öffnen zeigt den Ordner im Baum und wechselt auch in Vim
   dorthin.
-- Datei → Speichern speichert die aktive Datei.
+- Datei → Neue Datei legt eine leere Datei an, Datei → Datei öffnen wählt eine
+  vorhandene.
+- Datei → Speichern speichert die aktive Datei. Mit "Speichern unter" legst du
+  sie unter einem neuen Namen ab. Hat die Datei noch keinen Namen, fragt auch
+  Speichern danach.
+- Datei → Datei schliessen wirkt wie das `×` im Tab.
 - Ansicht → Aktualisieren liest den Baum neu ein, Ansicht → Explorer blendet
   den Explorer ein und aus.
 - Die Breite des Explorers stellst du an der Trennlinie mit der Maus ein.
