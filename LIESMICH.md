@@ -71,7 +71,7 @@ die GitHub beim Release anzeigt (PowerShell):
 
 ## Entstehung
 
-Code mit Hilfe von KI (Claude), Bilder und Icons mit Hilfe von KI (Copilot).
+Code mit Hilfe von KI (Claude), Bilder und Icons mit Hilfe von KI (OpenAI).
 Ideen, Entscheidungen und Tests unter Windows: Rainer Strauss.
 
 ## Lizenz
