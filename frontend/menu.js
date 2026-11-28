@@ -134,9 +134,27 @@ export function createMenuBar(bar, describe, { isBlocked, onDone }) {
     showActive();
   }
 
+  // Lange Untermenüs rücken nach oben und lassen sich rollen.
+  function fitHeight(list) {
+    const height = document.documentElement.clientHeight;
+    list.style.top = "";
+    list.style.maxHeight = height - 8 + "px";
+    const box = list.getBoundingClientRect();
+    const over = box.bottom - (height - 4);
+    if (over > 0) list.style.top = list.offsetTop - over + "px";
+  }
+
+  // Nach einer Taste: das markierte Element ins Bild rollen.
+  const reveal = () => marked?.scrollIntoView({ block: "nearest" });
+
   function openSubmenu(el, markFirst) {
     const list = listOf(el);
     if (!list) return;
+    // Schon offen: nicht neu aufbauen, sonst springt die Rollposition.
+    if (list.classList.contains("offen")) {
+      if (markFirst && freeItems(list)[0]) mark(freeItems(list)[0]);
+      return;
+    }
     el.parentElement.querySelectorAll(".menue-liste.offen").forEach(l => l.classList.remove("offen"));
     list.classList.add("offen");
     // Rechts kein Platz: nach links aufklappen.
@@ -146,6 +164,14 @@ export function createMenuBar(bar, describe, { isBlocked, onDone }) {
       list.style.left = "auto";
       list.style.right = "100%";
     }
+    // Auf keiner Seite Platz: über dem Menü, ganz im Fenster.
+    const box = list.getBoundingClientRect();
+    if (box.left < 4) {
+      list.style.right = "auto";
+      list.style.left = 4 - el.getBoundingClientRect().left + "px";
+    }
+    fitHeight(list);
+    list.scrollTop = 0;
     if (markFirst && freeItems(list)[0]) mark(freeItems(list)[0]);
   }
 
@@ -159,6 +185,8 @@ export function createMenuBar(bar, describe, { isBlocked, onDone }) {
 
   // --- Maus ---
   bar.addEventListener("mousedown", e => {
+    // Der Rollbalken eines Untermenüs soll sich ziehen lassen.
+    if (e.target.matches(".menue-liste .menue-liste")) return;
     const button = e.target.closest(".menue-knopf");
     if (!button && !e.target.closest(".menue-punkt")) return;
     e.preventDefault();
@@ -184,7 +212,14 @@ export function createMenuBar(bar, describe, { isBlocked, onDone }) {
     execute(el);
   });
 
+  // Rollt eine Liste unter dem ruhenden Mauszeiger, zählt das nicht als
+  // Darüberfahren: sonst spränge die Markierung der Tastatur dorthin.
+  let pointer = "";
+  const position = e => e.screenX + "," + e.screenY;
+  document.addEventListener("mousemove", e => { pointer = position(e); }, true);
+
   bar.addEventListener("mouseover", e => {
+    if (position(e) === pointer) return;
     const button = e.target.closest(".menue-knopf");
     if (button) {
       if (openIndex >= 0 && openIndex !== button.index) openMenu(button.index, false);
@@ -220,6 +255,7 @@ export function createMenuBar(bar, describe, { isBlocked, onDone }) {
     if (!items.length) return;
     const i = items.indexOf(el);
     mark(items[i < 0 ? (step > 0 ? 0 : items.length - 1) : (i + step + items.length) % items.length]);
+    reveal();
   }
 
   function moveHead(step) {
@@ -287,6 +323,7 @@ export function createMenuBar(bar, describe, { isBlocked, onDone }) {
       case "Home":
       case "End":
         if (!head) mark(freeItems(el.parentElement).at(e.key === "Home" ? 0 : -1) || el);
+        reveal();
         break;
       case "Enter":
       case " ":

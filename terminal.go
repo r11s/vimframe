@@ -32,6 +32,8 @@ type TerminalService struct {
 	onStatus  func(Status)      // Cursor oder Dateiart in Vim haben sich geändert
 	onSaveAs  func(SaveRequest) // Vim braucht einen Dateinamen
 	onWritten func()            // Vim hat unter neuem Namen gespeichert
+	onColors  func(Colors)      // Farbschemas oder die Wahl haben sich geändert
+	settings  string            // Einstellungsdatei
 
 	mu      sync.Mutex
 	pty     pty.Pty
@@ -81,6 +83,7 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 		status:  s.onStatus,
 		saveAs:  s.onSaveAs,
 		written: s.onWritten,
+		colors:  s.onColors,
 	})
 	if linkErr == nil {
 		args = append(args, link.args()...)
@@ -88,6 +91,7 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 	cmd := p.Command(path, append(args, s.args...)...)
 	if linkErr == nil {
 		cmd.Env = append(os.Environ(), link.env()...)
+		cmd.Env = append(cmd.Env, loadSettings(s.settings).env()...)
 	}
 	if err := cmd.Start(); err != nil {
 		p.Close()

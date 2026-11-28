@@ -41,5 +41,9 @@ export const onBuffers = fn => Events.On("vim:buffers", event => fn(event.data))
 export const showBuffer = nr => Call.ByName(files + "ShowBuffer", nr);
 export const closeBuffer = nr => Call.ByName(files + "CloseBuffer", nr);
 
+// Farbschema ("" heisst: wie in der vimrc)
+export const setColors = name => Call.ByName(service + "SetColors", name);
+export const onColors = fn => Events.On("vim:colors", event => fn(event.data));
+
 // Statusleiste
 export const onStatus = fn => Events.On("vim:status", event => fn(event.data));

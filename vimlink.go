@@ -43,6 +43,8 @@ type Status struct {
 	Filetype string `json:"filetype"`
 	// Hintergrund des Farbschemas als "#rrggbb", "" ohne eigene Farbe.
 	Background string `json:"background"`
+	Scheme     string `json:"scheme"` // aktives Farbschema, "" ohne
+	Theme      string `json:"theme"`  // "light" oder "dark", für den Rahmen
 }
 
 // SaveRequest: Vim bittet um den Dialog "Speichern unter".
@@ -59,6 +61,7 @@ type vimHandlers struct {
 	status  func(Status)      // Cursor oder Dateiart haben sich geändert
 	saveAs  func(SaveRequest) // Vim braucht einen Dateinamen
 	written func()            // unter neuem Namen gespeichert
+	colors  func(Colors)      // Farbschemas und Wahl aus dem Menü
 }
 
 // vimLink wartet auf genau ein Vim, das sich mit dem Token ausweist.
@@ -176,6 +179,8 @@ func (l *vimLink) serve(conn net.Conn) {
 			go l.on.saveAs(SaveRequest{Nr: ev.Nr, Dir: ev.Dir, Name: ev.Name})
 		case "written":
 			l.on.written()
+		case "colors":
+			l.on.colors(ev.Colors)
 		}
 	}
 }
@@ -203,6 +208,7 @@ type vimEvent struct {
 	List    []Buffer `json:"list"`
 	Current int      `json:"current"`
 	Status           // bei "status"
+	Colors           // bei "colors"
 }
 
 // readEvent liest eine Nachricht der Form [nummer, {...}].
@@ -260,6 +266,11 @@ func (l *vimLink) saveAs() error {
 // write lässt Vim den Buffer nr unter path speichern.
 func (l *vimLink) write(nr int, path string) error {
 	return l.send("call", "VimframeWrite", []any{nr, path})
+}
+
+// colors wählt ein Farbschema, "" heisst: wie in der vimrc.
+func (l *vimLink) colors(name string) error {
+	return l.send("call", "VimframeColors", []any{name})
 }
 
 // show lässt Vim eine offene Datei anzeigen.

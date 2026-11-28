@@ -81,9 +81,24 @@ backend.onBuffers(state => {
   tabs.update(state);
 });
 
+// Farbschema: Liste und Wahl kommen von Vim.
+let colors = { schemes: [], choice: "" };
+let scheme = "";
+backend.onColors(state => { colors = state; });
+
+// Rahmen hell oder dunkel, passend zu Vim. Der letzte Stand wird gemerkt,
+// damit beim Start nichts aufblitzt.
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem("thema", theme); } catch {}
+}
+try { setTheme(localStorage.getItem("thema") || "light"); } catch {}
+
 const statusBar = createStatusBar($("statusbar"));
 backend.onStatus(status => {
   statusBar.update(status);
+  scheme = status.scheme;
+  setTheme(status.theme);
   // Farbe für den Rest neben Vims Zeilen und Spalten (siehe style.css).
   const root = document.documentElement.style;
   if (status.background) root.setProperty("--vim-background", status.background);
@@ -115,6 +130,14 @@ createMenuBar($("menubar"), () => [
     { separator: true },
     { text: "Aktualisieren", enabled: folderOpen,
       run: () => { showMessage(""); tree.refresh(); } },
+    { separator: true },
+    { text: "Farbschema", enabled: !!colors.schemes?.length, items: [
+      { text: "Wie in der vimrc", checked: !colors.choice,
+        run: call(() => backend.setColors("")) },
+      { separator: true },
+      ...(colors.schemes || []).map(name => ({ text: name, checked: name === scheme,
+        run: call(() => backend.setColors(name)) })),
+    ] },
   ] },
   { text: "Hilfe", mnemonic: "H", items: [
     { text: "Über vimframe", run: () => $("about").showModal() },

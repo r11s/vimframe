@@ -3,6 +3,7 @@ package main
 
 import (
 	"embed"
+	"fmt"
 	"log"
 	"os"
 	"path/filepath"
@@ -31,6 +32,8 @@ func main() {
 		OnShutdown: term.shutdown,
 	})
 	term.app = app
+	// Ohne Ordner für Einstellungen läuft alles, nur wird nichts gemerkt.
+	term.settings, _ = settingsFile()
 
 	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
 		Title:     "vimframe",
@@ -57,6 +60,15 @@ func main() {
 	term.onBuffers = func(list Buffers) { app.Event.Emit("vim:buffers", list) }
 	term.onStatus = func(status Status) { app.Event.Emit("vim:status", status) }
 
+	term.onColors = func(colors Colors) {
+		if colors.Save {
+			choice := settings{ColorScheme: colors.Choice, Background: colors.ChoiceBackground}
+			if err := saveSettings(term.settings, choice); err != nil {
+				files.showError(fmt.Errorf("Farbschema nicht gemerkt: %w", err))
+			}
+		}
+		app.Event.Emit("vim:colors", colors)
+	}
 	term.onSaveAs = files.saveAs
 	term.onWritten = func() { app.Event.Emit("vim:written") }
 

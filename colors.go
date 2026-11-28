@@ -1,0 +1,73 @@
+// Farbschema: Vim wendet es an, vimframe merkt sich die Wahl aus dem Menü.
+package main
+
+import (
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+)
+
+// Colors ist, was Vim über Farbschemas meldet.
+type Colors struct {
+	Schemes          []string `json:"schemes"`          // alle, die Vim kennt
+	Choice           string   `json:"choice"`           // aus dem Menü, "": wie in der vimrc
+	ChoiceBackground string   `json:"choiceBackground"` // 'background' dazu
+	Save             bool     `json:"save"`             // neue Wahl, zu merken
+}
+
+// settings steht in der Einstellungsdatei.
+type settings struct {
+	ColorScheme string `json:"colorScheme,omitempty"`
+	Background  string `json:"background,omitempty"`
+}
+
+// settingsFile ist unter Windows %AppData%\vimframe\settings.json.
+func settingsFile() (string, error) {
+	dir, err := os.UserConfigDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "vimframe", "settings.json"), nil
+}
+
+// loadSettings: Fehlt die Datei oder ist sie unlesbar, gilt nichts als gewählt.
+func loadSettings(path string) settings {
+	var s settings
+	data, err := os.ReadFile(path)
+	if err != nil || json.Unmarshal(data, &s) != nil {
+		return settings{}
+	}
+	return s
+}
+
+func saveSettings(path string, s settings) error {
+	if path == "" {
+		return errors.New("kein Ordner für Einstellungen")
+	}
+	data, err := json.MarshalIndent(s, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	return os.WriteFile(path, append(data, '\n'), 0o600)
+}
+
+// env gibt Vim die gemerkte Wahl mit.
+func (s settings) env() []string {
+	return []string{
+		"VIMFRAME_COLORS=" + s.ColorScheme,
+		"VIMFRAME_BACKGROUND=" + s.Background,
+	}
+}
+
+// SetColors wählt in Vim ein Farbschema, "" heisst: wie in der vimrc.
+func (s *TerminalService) SetColors(name string) error {
+	link, err := s.connection()
+	if err != nil {
+		return err
+	}
+	return link.colors(name)
+}

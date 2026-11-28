@@ -9,6 +9,10 @@ let g:loaded_vimframe = 1
 let s:cpo_save = &cpo
 set cpo&vim
 
+" Im Menü gewähltes Farbschema, von vimframe gemerkt ("": keines).
+let s:choice = $VIMFRAME_COLORS
+let s:choice_background = $VIMFRAME_BACKGROUND
+
 function! s:Connect(addr, token) abort
   let s:channel = ch_open(a:addr, {'mode': 'json', 'waittime': 2000})
   if ch_status(s:channel) !=# 'open'
@@ -19,6 +23,8 @@ function! s:Connect(addr, token) abort
 
   augroup vimframe
     autocmd!
+    " Erst nach der vimrc und den Plugins; ++nested für deren ColorScheme.
+    autocmd VimEnter * ++nested call s:StartColors()
     autocmd VimEnter,BufEnter,BufFilePost,BufWritePost * call s:ReportFile()
     " Immer wenn Vim auf Eingaben wartet: so entgeht Tabs und Statusleiste
     " keine Änderung, auch nicht an 'modified' (dafür hat Vim kein Ereignis).
@@ -68,16 +74,101 @@ endfunction
 function! s:Status() abort
   " Hintergrundfarbe des Farbschemas, "" wenn es keine hat.
   let background = &termguicolors ? synIDattr(hlID('Normal'), 'bg#', 'gui') : ''
+  let status = {'event': 'status', 'line': 0, 'background': background,
+        \ 'scheme': get(g:, 'colors_name', ''), 'theme': s:Theme(background)}
   if &buftype ==# 'terminal'
-    return {'event': 'status', 'line': 0, 'background': background}
+    return status
   endif
   " Spalte wie auf dem Bildschirm, Tabulatoren zählen also ausgeschrieben.
-  return {'event': 'status', 'line': line('.'),
+  return extend(status, {'line': line('.'),
         \ 'column': strdisplaywidth(strpart(getline('.'), 0, col('.') - 1)) + 1,
         \ 'encoding': &fileencoding ==# '' ? &encoding : &fileencoding,
         \ 'bom': &bomb ? v:true : v:false,
-        \ 'format': &fileformat, 'filetype': &filetype,
-        \ 'background': background}
+        \ 'format': &fileformat, 'filetype': &filetype})
+endfunction
+
+" Soll der Rahmen um Vim hell oder dunkel sein?
+function! s:Theme(background) abort
+  if !&termguicolors
+    return &background
+  endif
+  " Ohne eigene Farbe ist das Terminal schwarz.
+  if a:background !~# '^#\x\{6}$'
+    return 'dark'
+  endif
+  let [r, g, b] = map([1, 3, 5], {_, i -> str2nr(strpart(a:background, i, 2), 16)})
+  return (299 * r + 587 * g + 114 * b) / 1000 < 128 ? 'dark' : 'light'
+endfunction
+
+function! s:StartColors() abort
+  " Merken, was die vimrc eingestellt hat, für "Wie in der vimrc".
+  let s:vimrc_colors = get(g:, 'colors_name', '')
+  let s:vimrc_background = &background
+  if s:choice !=# ''
+    call s:Apply(s:choice, s:choice_background)
+  endif
+  call s:ReportColors(v:false)
+endfunction
+
+" Für das Menü; save: die Wahl ist neu und soll gemerkt werden.
+function! s:ReportColors(save) abort
+  if ch_status(s:channel) ==# 'open'
+    call ch_sendexpr(s:channel, {'event': 'colors',
+          \ 'schemes': getcompletion('', 'color'), 'choice': s:choice,
+          \ 'choiceBackground': s:choice_background, 'save': a:save})
+  endif
+endfunction
+
+" Wendet ein Farbschema an, wenn Vim es kennt. background: "dark", "light"
+" oder "" (unverändert).
+function! s:Apply(name, background) abort
+  if index(getcompletion('', 'color'), a:name) < 0
+    return 0
+  endif
+  try
+    if a:background ==# 'dark' || a:background ==# 'light'
+      " Ohne Namen lädt Vim hier nicht zuerst das bisherige Schema neu.
+      unlet! g:colors_name
+      let &background = a:background
+    endif
+    execute 'colorscheme' a:name
+  catch
+    echohl ErrorMsg | echomsg 'vimframe: ' . v:exception | echohl None
+    return 0
+  endtry
+  return 1
+endfunction
+
+function! s:VimrcColors() abort
+  if s:vimrc_colors !=# ''
+    call s:Apply(s:vimrc_colors, s:vimrc_background)
+    return
+  endif
+  " Die vimrc wählt keines: zurück zu Vims eigenen Farben.
+  unlet! g:colors_name
+  let &background = s:vimrc_background
+  highlight clear
+  if exists('g:syntax_on')
+    syntax reset
+  endif
+endfunction
+
+" Farbschema aus dem Menü, "" heisst: wie in der vimrc. Der Modus bleibt.
+function! VimframeColors(name) abort
+  " Während einer Rückfrage nicht dazwischenreden.
+  if mode(1)[0] ==# 'r'
+    return
+  endif
+  if a:name ==# ''
+    call s:VimrcColors()
+    let [s:choice, s:choice_background] = ['', '']
+  elseif s:Apply(a:name, '')
+    let [s:choice, s:choice_background] = [a:name, &background]
+  else
+    return
+  endif
+  call s:ReportColors(v:true)
+  redraw!
 endfunction
 
 " Führt eine Zuordnung im Normalmodus aus, egal in welchem Modus Vim ist.
@@ -293,6 +384,7 @@ call s:Connect($VIMFRAME_ADDR, $VIMFRAME_TOKEN)
 
 " Programme, die aus Vim gestartet werden, sollen das Token nicht sehen.
 unlet $VIMFRAME_ADDR $VIMFRAME_TOKEN $VIMFRAME_SCRIPT
+unlet $VIMFRAME_COLORS $VIMFRAME_BACKGROUND
 
 let &cpo = s:cpo_save
 unlet s:cpo_save

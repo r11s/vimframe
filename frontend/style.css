@@ -1,7 +1,24 @@
+/* Farben des Rahmens. Hell oder dunkel richtet sich nach Vim (app.js). */
+:root {
+  color-scheme: light;
+  --fg: #222; --fg-soft: #444; --fg-dim: #666; --fg-faint: #888; --fg-off: #999;
+  --bar: #f3f3f3; --line: #ccc; --line-soft: #ddd; --active: #fff; --accent: #0067c0;
+  --hover: #e4e4e4; --selected: #cfe3ff; --press: #e0e0e0;
+  --menu: #fafafa; --menu-line: #d0d0d0; --menu-hover: #e6e6e6;
+  --error-bg: #fff4f4; --error: #a00;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fg: #ccc; --fg-soft: #bbb; --fg-dim: #999; --fg-faint: #808080; --fg-off: #666;
+  --bar: #181818; --line: #333; --line-soft: #2b2b2b; --active: #1f1f1f; --accent: #3794ff;
+  --hover: #2a2d2e; --selected: #04395e; --press: #333;
+  --menu: #252526; --menu-line: #454545; --menu-hover: #37373d;
+  --error-bg: #3a1d1d; --error: #f88;
+}
 html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
 body {
   display: flex; flex-direction: column;
-  font: 13px "Segoe UI", system-ui, sans-serif; color: #222;
+  font: 13px "Segoe UI", system-ui, sans-serif; color: var(--fg);
 }
 #content { flex: 1; min-height: 0; display: flex; }
 main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
@@ -14,26 +31,26 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   background-color: var(--vim-background, #000) !important;
 }
 #terminal .xterm-screen { background-color: #000; }
-#message { flex: none; padding: 4px 8px; background: #fff4f4; color: #a00; overflow-wrap: anywhere; }
+#message { flex: none; padding: 4px 8px; background: var(--error-bg); color: var(--error); overflow-wrap: anywhere; }
 #message:empty { display: none; }
 
 /* Explorer. Die Breite setzt sash.js. */
 #sidebar {
   flex: none; min-width: 120px; max-width: calc(100% - 200px); box-sizing: border-box;
   display: flex; flex-direction: column;
-  background: #f3f3f3; border-right: 1px solid #ccc; user-select: none;
+  background: var(--bar); border-right: 1px solid var(--line); user-select: none;
 }
 #sidebar[hidden], #sidebar[hidden] + #sash { display: none; }
 #explorer-title {
-  padding: 8px 8px 4px 20px; font-size: 11px; color: #555; text-transform: uppercase;
+  padding: 8px 8px 4px 20px; font-size: 11px; color: var(--fg-soft); text-transform: uppercase;
   overflow: hidden; white-space: nowrap;
 }
 /* Trennlinie zum Ziehen, liegt über der Grenze zwischen Explorer und Vim. */
 #sash { flex: none; width: 5px; margin: 0 -2px 0 -3px; position: relative; z-index: 20; cursor: col-resize; }
-#sash:hover, #sash.zieht { background: #0067c0; transition: background-color 0s 0.3s; }
+#sash:hover, #sash.zieht { background: var(--accent); transition: background-color 0s 0.3s; }
 #sash.zieht { transition: none; }
 #folder-name { padding: 6px 8px 4px; font-weight: 600; }
-#folder-name.empty { font-weight: normal; color: #666; white-space: normal; cursor: pointer; }
+#folder-name.empty { font-weight: normal; color: var(--fg-dim); white-space: normal; cursor: pointer; }
 #folder-name, .row { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #tree { flex: 1; overflow: auto; }
 #sidebar ul { list-style: none; margin: 0; padding: 0; }
@@ -45,27 +62,27 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .row::before { content: ""; display: inline-block; width: 14px; }
 .row.dir::before { content: "▸"; }
 .row.dir.open::before { content: "▾"; }
-.row:hover { background: #e4e4e4; }
-.row.active { background: #cfe3ff; }
+.row:hover { background: var(--hover); }
+.row.active { background: var(--selected); }
 
 /* Tabs: die in Vim offenen Dateien. Die Höhe ist fest, damit Vim beim
    ersten Tab nicht die Grösse ändert. */
 #tabs {
   flex: none; height: 35px; display: flex; overflow-x: auto; overflow-y: hidden;
-  background: #f3f3f3; user-select: none; cursor: default; scrollbar-width: none;
+  background: var(--bar); user-select: none; cursor: default; scrollbar-width: none;
 }
 .tab {
   flex: none; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 12px;
-  border-right: 1px solid #ddd; border-top: 1px solid transparent; color: #666;
+  border-right: 1px solid var(--line-soft); border-top: 1px solid transparent; color: var(--fg-dim);
 }
-.tab.active { background: #fff; border-top-color: #0067c0; color: #222; }
+.tab.active { background: var(--active); border-top-color: var(--accent); color: var(--fg); }
 .tab-name { white-space: nowrap; }
-.tab-hint { white-space: nowrap; font-size: 11px; color: #888; }
+.tab-hint { white-space: nowrap; font-size: 11px; color: var(--fg-faint); }
 .tab-close {
   width: 20px; height: 20px; border: 0; padding: 0; border-radius: 4px;
   background: none; color: inherit; font: 16px/1 "Segoe UI", system-ui, sans-serif;
 }
-.tab-close:hover { background: #ddd; }
+.tab-close:hover { background: var(--press); }
 /* × nur beim aktiven Tab und unter der Maus; ● heisst ungespeichert. */
 .tab-close::before { content: "×"; visibility: hidden; }
 .tab.active .tab-close::before, .tab:hover .tab-close::before { visibility: visible; }
@@ -75,7 +92,7 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 /* Statusleiste. Feste Höhe, damit Vim beim ersten Wert nicht die Grösse ändert. */
 #statusbar {
   flex: none; height: 22px; display: flex; justify-content: flex-end; padding-right: 8px;
-  background: #f3f3f3; border-top: 1px solid #ccc; font-size: 12px; color: #444;
+  background: var(--bar); border-top: 1px solid var(--line); font-size: 12px; color: var(--fg-soft);
   overflow: hidden; white-space: nowrap; user-select: none; cursor: default;
 }
 #statusbar[hidden] { display: none; }
@@ -88,27 +105,27 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 #titlebar {
   flex: none; display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; height: 32px;
   position: relative; z-index: 100; /* Menülisten liegen über dem Terminal */
-  background: #f3f3f3; border-bottom: 1px solid #ccc; user-select: none; cursor: default;
+  background: var(--bar); border-bottom: 1px solid var(--line); user-select: none; cursor: default;
   -webkit-app-region: drag; app-region: drag; --wails-draggable: drag;
 }
 #menubar, #window-buttons, #top-edge, body.menue-offen #titlebar {
   -webkit-app-region: no-drag; app-region: no-drag; --wails-draggable: no-drag;
 }
 #title {
-  align-self: center; min-width: 0; padding: 0 12px; color: #444;
+  align-self: center; min-width: 0; padding: 0 12px; color: var(--fg-soft);
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
 #window-buttons { justify-self: end; display: flex; }
 #window-buttons button {
   width: 46px; display: flex; align-items: center; justify-content: center;
-  border: 0; padding: 0; background: none; color: #222;
+  border: 0; padding: 0; background: none; color: var(--fg);
 }
-#window-buttons button:hover { background: #e0e0e0; }
+#window-buttons button:hover { background: var(--press); }
 #window-buttons #win-close:hover { background: #c42b1c; color: #fff; }
 #window-buttons svg { width: 10px; height: 10px; fill: none; stroke: currentColor; }
 .icon-restore, body.maximiert .icon-max { display: none; }
 body.maximiert .icon-restore { display: block; }
-body.inaktiv #title, body.inaktiv #window-buttons button:not(:hover) { color: #999; }
+body.inaktiv #title, body.inaktiv #window-buttons button:not(:hover) { color: var(--fg-off); }
 /* Streifen oben, an dem sich die Fenstergrösse ändern lässt. */
 #top-edge { position: absolute; inset: 0 0 auto 0; height: 5px; pointer-events: none; }
 body.maximiert #top-edge { display: none; }
@@ -122,29 +139,33 @@ body[style*="resize"] * { cursor: inherit !important; }
   display: flex; align-items: center; margin: 3px 0; padding: 0 10px;
   border-radius: 5px; cursor: default;
 }
-.menue-knopf.aktiv, .menue-knopf.offen { background: #e3e3e3; }
+.menue-knopf.aktiv, .menue-knopf.offen { background: var(--press); }
 #menubar u { text-decoration: none; }
 #menubar.mit-alt u { text-decoration: underline; }
 .menue-liste {
   display: none; position: absolute; top: 100%; left: 0; z-index: 200;
-  min-width: 230px; padding: 4px; box-sizing: border-box; background: #fafafa;
-  border: 1px solid #d0d0d0; border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  min-width: 230px; padding: 4px; box-sizing: border-box; background: var(--menu);
+  border: 1px solid var(--menu-line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
 }
 .menue-liste.offen { display: block; }
-.menue-liste .menue-liste { top: -5px; }
+/* Untermenüs rollen, wenn sie höher als das Fenster sind (nur eine Ebene). */
+.menue-liste .menue-liste { top: -5px; overflow-y: auto; }
 .menue-punkt {
   position: relative; display: flex; align-items: center; height: 32px;
   padding: 0 8px 0 4px; border-radius: 5px; white-space: nowrap; cursor: default;
 }
-.menue-punkt.aktiv { background: #e6e6e6; }
-.menue-punkt.gesperrt { color: #9a9a9a; }
+.menue-punkt.aktiv { background: var(--menu-hover); }
+.menue-punkt.gesperrt { color: var(--fg-off); }
 .menue-spalte { flex: none; width: 28px; display: flex; justify-content: center; }
 .menue-text { flex: 1; padding: 0 8px 0 6px; }
-.menue-pfeil { margin-left: 12px; width: 10px; text-align: center; color: #555; font-size: 16px; }
-.menue-trenner { height: 1px; margin: 4px 6px; background: #dcdcdc; }
+.menue-pfeil { margin-left: 12px; width: 10px; text-align: center; color: var(--fg-soft); font-size: 16px; }
+.menue-trenner { height: 1px; margin: 4px 6px; background: var(--menu-line); }
 
 /* Dialog "Über vimframe" */
-dialog { border: 1px solid #ccc; border-radius: 8px; padding: 16px 24px; font-size: 14px; }
+dialog {
+  border: 1px solid var(--line); border-radius: 8px; padding: 16px 24px; font-size: 14px;
+  background: var(--menu); color: var(--fg);
+}
 dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
 dialog h1 { font-size: 18px; margin: 0 0 8px; }
 dialog form { text-align: right; }
