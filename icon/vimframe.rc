@@ -1,0 +1,4 @@
+// Icon von vimframe. Wails erwartet es unter der Nummer 3.
+// Neu erzeugen (in diesem Ordner):
+//   windres -O coff -F pe-x86-64 -o ../rsrc_windows_amd64.syso vimframe.rc
+3 ICON "vimframe.ico"

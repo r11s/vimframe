@@ -27,6 +27,12 @@ Ordner.
 
 Läuft vimframe noch, kann Go die exe nicht überschreiben. Schliesse es vorher.
 
+## Icon
+
+Das Icon steckt in `rsrc_windows_amd64.syso`. `go build` nimmt die Datei
+automatisch mit. Erzeugt wurde sie aus `icon/vimframe.ico` mit `windres`
+(Befehl in `icon/vimframe.rc`).
+
 ## Starten
 
     ./vimframe.exe datei.txt
