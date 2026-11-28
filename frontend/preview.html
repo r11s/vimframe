@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <!-- Wie in index.html: nur eigene Dateien, keine Skripte im Text. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Markdown-Vorschau - vimframe</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="preview-window">
+  <section id="preview" aria-label="Markdown-Vorschau">
+    <div id="preview-body"></div>
+  </section>
+  <script src="vendor/markdown-it.min.js"></script>
+  <script type="module" src="preview-window.js"></script>
+</body>
+</html>

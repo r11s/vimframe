@@ -11,7 +11,7 @@ vimframe ist eine frühe Version.
 - Dateibaum: Ordner öffnen, Ordner auf- und zuklappen, Datei anklicken.
 - Fenstertitel und Baum zeigen die aktive Datei.
 - Tabs zeigen die offenen Dateien.
-- Markdown-Vorschau neben Vim.
+- Markdown-Vorschau neben Vim oder in einem eigenen Fenster.
 - Statusleiste mit Zeile, Spalte, Zeichencodierung, Zeilenende und Dateityp.
 - Deine vimrc bleibt unverändert.
 
@@ -63,6 +63,9 @@ die GitHub beim Release anzeigt (PowerShell):
 - Ansicht → Markdown-Vorschau zeigt die aktive Markdown-Datei rechts neben Vim.
   Sie läuft beim Tippen mit und folgt der Cursorzeile. HTML in der Datei wird
   als Text gezeigt, Links sind nicht anklickbar, Bilder erscheinen noch nicht.
+- Ansicht → Markdown-Vorschau in eigenem Fenster zeigt dasselbe in einem zweiten
+  Fenster, z. B. für einen zweiten Bildschirm. Es ist immer nur eine der beiden
+  Vorschauen offen. Grösse und Position des Fensters werden nicht gemerkt.
 - Ansicht → Aktualisieren liest den Baum neu ein, Ansicht → Explorer blendet
   den Explorer ein und aus.
 - Die Breite des Explorers stellst du an der Trennlinie mit der Maus ein.

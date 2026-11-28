@@ -84,18 +84,45 @@ backend.onBuffers(state => {
   preview.setCursor(cursorLine, state.current);
 });
 
-// Markdown-Vorschau rechts neben Vim
+// Markdown-Vorschau, rechts neben Vim oder in einem eigenen Fenster
 const preview = createPreview($("preview"), $("preview-body"), { onDone: () => term.focus() });
 createSash($("preview-sash"), $("preview"),
   { key: "vorschauBreite", standard: "50%", minimum: 150, fromRight: true });
-backend.onPreview(preview.update);
+// Die Meldungen gehen an alle Fenster, hier zählen sie nur, wenn offen.
+backend.onPreview(state => { if (!$("preview").hidden) preview.update(state); });
 
-function togglePreview() {
-  const on = $("preview").hidden;
+let previewWindow = false; // eigenes Fenster offen
+backend.onPreviewClosed(() => { previewWindow = false; });
+
+function showSidePreview(on) {
   $("preview").hidden = $("preview-sash").hidden = !on;
   if (!on) preview.clear();
-  showMessage("");
-  backend.setPreview(on).catch(showError);
+}
+
+// Immer nur eine der beiden Vorschauen. Die Aufrufe nacheinander, sonst
+// könnte das Ausschalten der alten die neue treffen.
+async function togglePreview() {
+  const on = $("preview").hidden;
+  if (on && previewWindow) {
+    previewWindow = false;
+    await backend.closePreviewWindow();
+  }
+  showSidePreview(on);
+  await backend.setPreview(on);
+}
+
+async function togglePreviewWindow() {
+  if (previewWindow) {
+    previewWindow = false;
+    await backend.closePreviewWindow();
+    return;
+  }
+  if (!$("preview").hidden) {
+    showSidePreview(false);
+    await backend.setPreview(false);
+  }
+  previewWindow = true;
+  await backend.openPreviewWindow();
 }
 
 // Farbschema: Liste und Wahl kommen von Vim.
@@ -153,7 +180,9 @@ createMenuBar($("menubar"), () => [
       run: () => { $("sidebar").hidden = !$("sidebar").hidden; } },
     { text: "Statusleiste", checked: !$("statusbar").hidden,
       run: () => { $("statusbar").hidden = !$("statusbar").hidden; } },
-    { text: "Markdown-Vorschau", checked: !$("preview").hidden, run: togglePreview },
+    { text: "Markdown-Vorschau", checked: !$("preview").hidden, run: call(togglePreview) },
+    { text: "Markdown-Vorschau in eigenem Fenster", checked: previewWindow,
+      run: call(togglePreviewWindow) },
     { separator: true },
     { text: "Aktualisieren", enabled: folderOpen,
       run: () => { showMessage(""); tree.refresh(); } },

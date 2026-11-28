@@ -21,12 +21,14 @@ func main() {
 	// Argumente (z. B. Dateinamen) gehen unverändert an Vim.
 	term := &TerminalService{args: os.Args[1:]}
 	files := &FileService{term: term}
+	preview := &PreviewService{term: term}
 
 	app := application.New(application.Options{
 		Name: "vimframe",
 		Services: []application.Service{
 			application.NewService(term),
 			application.NewService(files),
+			application.NewService(preview),
 		},
 		Assets:     application.AssetOptions{Handler: application.AssetFileServerFS(assets)},
 		OnShutdown: term.shutdown,
@@ -57,8 +59,14 @@ func main() {
 		title.setFile(path)
 		files.setActive(path)
 	}
-	term.onBuffers = func(list Buffers) { app.Event.Emit("vim:buffers", list) }
-	term.onStatus = func(status Status) { app.Event.Emit("vim:status", status) }
+	term.onBuffers = func(list Buffers) {
+		preview.setBuffers(list)
+		app.Event.Emit("vim:buffers", list)
+	}
+	term.onStatus = func(status Status) {
+		preview.setStatus(status)
+		app.Event.Emit("vim:status", status)
+	}
 
 	term.onColors = func(colors Colors) {
 		if colors.Save {
@@ -69,7 +77,22 @@ func main() {
 		}
 		app.Event.Emit("vim:colors", colors)
 	}
-	term.onPreview = func(preview Preview) { app.Event.Emit("vim:preview", preview) }
+	term.onPreview = func(text Preview) { app.Event.Emit("vim:preview", text) }
+	// Eigenes Fenster für die Vorschau, mit der Titelleiste von Windows.
+	preview.newWindow = func(closed func()) func() {
+		w := app.Window.NewWithOptions(application.WebviewWindowOptions{
+			Title:     "Markdown-Vorschau - vimframe",
+			Width:     700,
+			Height:    700,
+			MinWidth:  250,
+			MinHeight: 150,
+			URL:       "/preview.html",
+		})
+		w.RegisterHook(events.Common.WindowClosing, func(*application.WindowEvent) { closed() })
+		return w.Close
+	}
+	preview.focusEditor = func() { win.Focus() }
+	preview.onClosed = func() { app.Event.Emit("vim:previewclosed") }
 	term.onSaveAs = files.saveAs
 	term.onWritten = func() { app.Event.Emit("vim:written") }
 
@@ -110,7 +133,10 @@ func main() {
 	win.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
 		if !term.requestClose() {
 			e.Cancel()
+			return
 		}
+		// Sonst liefe vimframe mit dem Vorschaufenster allein weiter.
+		preview.CloseWindow()
 	})
 
 	if err := app.Run(); err != nil {

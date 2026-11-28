@@ -48,6 +48,12 @@ export const onColors = fn => Events.On("vim:colors", event => fn(event.data));
 // Markdown-Vorschau
 export const setPreview = on => Call.ByName(service + "SetPreview", on);
 export const onPreview = fn => Events.On("vim:preview", event => fn(event.data));
+const preview = "main.PreviewService.";
+export const openPreviewWindow = () => Call.ByName(preview + "OpenWindow");
+export const closePreviewWindow = () => Call.ByName(preview + "CloseWindow");
+export const onPreviewClosed = fn => Events.On("vim:previewclosed", () => fn());
+export const previewReady = () => Call.ByName(preview + "Ready"); // im Vorschaufenster
+export const focusEditor = () => Call.ByName(preview + "FocusEditor");
 
 // Statusleiste
 export const onStatus = fn => Events.On("vim:status", event => fn(event.data));
