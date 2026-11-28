@@ -10,6 +10,7 @@ vimframe ist eine frühe Version.
   Vim wird nicht mitgeliefert.
 - Dateibaum: Ordner öffnen, Ordner auf- und zuklappen, Datei anklicken.
 - Fenstertitel und Baum zeigen die aktive Datei.
+- Tabs zeigen die offenen Dateien.
 - Deine vimrc bleibt unverändert.
 
 Die Verbindung zwischen vimframe und Vim läuft nur auf deinem Rechner
@@ -48,6 +49,9 @@ die GitHub beim Release anzeigt (PowerShell):
   den Explorer ein und aus.
 - Die Breite des Explorers stellst du an der Trennlinie mit der Maus ein.
   Doppelklick darauf setzt sie zurück.
+- Die Tabs zeigen die in Vim offenen Dateien (Buffer, nicht Vims Tabpages).
+  Klick zeigt die Datei, `×` oder die mittlere Maustaste schliesst sie, `●`
+  heisst ungespeichert. Ohne `set hidden` fragt Vim beim Wechseln wie gewohnt.
 - Vim hat Vorrang: `Alt` mit einem Buchstaben geht an Vim. Das Menü öffnest
   du mit der Maus oder mit `Alt` allein (drücken, loslassen), dann `D`, `A`,
   `H` oder die Pfeiltasten.

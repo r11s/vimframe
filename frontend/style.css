@@ -4,7 +4,8 @@ body {
   font: 13px "Segoe UI", system-ui, sans-serif; color: #222;
 }
 #content { flex: 1; min-height: 0; display: flex; }
-main { flex: 1; min-width: 0; position: relative; }
+main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#editor { flex: 1; min-height: 0; position: relative; }
 #terminal { position: absolute; inset: 0; }
 #message { flex: none; padding: 4px 8px; background: #fff4f4; color: #a00; overflow-wrap: anywhere; }
 #message:empty { display: none; }
@@ -39,6 +40,30 @@ main { flex: 1; min-width: 0; position: relative; }
 .row.dir.open::before { content: "▾"; }
 .row:hover { background: #e4e4e4; }
 .row.active { background: #cfe3ff; }
+
+/* Tabs: die in Vim offenen Dateien. Die Höhe ist fest, damit Vim beim
+   ersten Tab nicht die Grösse ändert. */
+#tabs {
+  flex: none; height: 35px; display: flex; overflow-x: auto; overflow-y: hidden;
+  background: #f3f3f3; user-select: none; cursor: default; scrollbar-width: none;
+}
+.tab {
+  flex: none; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 12px;
+  border-right: 1px solid #ddd; border-top: 1px solid transparent; color: #666;
+}
+.tab.active { background: #fff; border-top-color: #0067c0; color: #222; }
+.tab-name { white-space: nowrap; }
+.tab-hint { white-space: nowrap; font-size: 11px; color: #888; }
+.tab-close {
+  width: 20px; height: 20px; border: 0; padding: 0; border-radius: 4px;
+  background: none; color: inherit; font: 16px/1 "Segoe UI", system-ui, sans-serif;
+}
+.tab-close:hover { background: #ddd; }
+/* × nur beim aktiven Tab und unter der Maus; ● heisst ungespeichert. */
+.tab-close::before { content: "×"; visibility: hidden; }
+.tab.active .tab-close::before, .tab:hover .tab-close::before { visibility: visible; }
+.tab.modified .tab-close::before { content: "●"; font-size: 12px; visibility: visible; }
+.tab.modified .tab-close:hover::before { content: "×"; font-size: 16px; }
 
 /* Titelleiste: Menü links, Titel in der Mitte, Fensterknöpfe rechts.
    "app-region" zieht das Fenster über WebView2, "--wails-draggable" ist

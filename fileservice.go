@@ -1,4 +1,4 @@
-// Verbindung zwischen Dateibaum, Dateisystem und Vim.
+// Verbindung zwischen Dateibaum, Tabs, Dateisystem und Vim.
 package main
 
 import (
@@ -82,6 +82,24 @@ func (f *FileService) Save() error {
 		return err
 	}
 	return link.save()
+}
+
+// ShowBuffer zeigt eine offene Datei (Klick auf einen Tab).
+func (f *FileService) ShowBuffer(nr int) error {
+	link, err := f.term.connection()
+	if err != nil {
+		return err
+	}
+	return link.show(nr)
+}
+
+// CloseBuffer schliesst eine offene Datei (x auf einem Tab).
+func (f *FileService) CloseBuffer(nr int) error {
+	link, err := f.term.connection()
+	if err != nil {
+		return err
+	}
+	return link.closeBuffer(nr)
 }
 
 func (f *FileService) folder() string {

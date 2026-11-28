@@ -28,6 +28,7 @@ type TerminalService struct {
 	args      []string
 	onStarted func(vim string)
 	onFile    func(path string) // aktive Datei in Vim hat gewechselt
+	onBuffers func(Buffers)     // offene Dateien in Vim haben sich geändert
 
 	mu      sync.Mutex
 	pty     pty.Pty
@@ -71,7 +72,7 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 	}
 	args := []string{"--cmd", vimSetup}
 	// Ohne Verbindung läuft Vim trotzdem, nur ohne die Zusatzfunktionen.
-	link, linkErr := newVimLink(s.onFile)
+	link, linkErr := newVimLink(s.onFile, s.onBuffers)
 	if linkErr == nil {
 		args = append(args, link.args()...)
 	}

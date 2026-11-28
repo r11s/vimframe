@@ -20,19 +20,33 @@ import (
 //go:embed vim/vimframe.vim
 var vimScript []byte
 
+// Buffer ist eine in Vim offene Datei.
+type Buffer struct {
+	Nr       int    `json:"nr"`
+	Name     string `json:"name"` // voller Pfad, "" ohne Namen
+	Modified bool   `json:"modified"`
+}
+
+// Buffers sind alle offenen Dateien, für die Tabs.
+type Buffers struct {
+	List    []Buffer `json:"list"`
+	Current int      `json:"current"` // Nummer im aktiven Fenster
+}
+
 // vimLink wartet auf genau ein Vim, das sich mit dem Token ausweist.
 type vimLink struct {
-	listener net.Listener
-	token    string
-	script   string // temporäre Datei mit dem Vim-Skript
-	onFile   func(path string)
+	listener  net.Listener
+	token     string
+	script    string // temporäre Datei mit dem Vim-Skript
+	onFile    func(path string)
+	onBuffers func(Buffers)
 
 	mu     sync.Mutex
 	conn   net.Conn
 	closed bool
 }
 
-func newVimLink(onFile func(path string)) (*vimLink, error) {
+func newVimLink(onFile func(path string), onBuffers func(Buffers)) (*vimLink, error) {
 	secret := make([]byte, 32)
 	if _, err := rand.Read(secret); err != nil {
 		return nil, err
@@ -48,10 +62,11 @@ func newVimLink(onFile func(path string)) (*vimLink, error) {
 		return nil, err
 	}
 	l := &vimLink{
-		listener: listener,
-		token:    hex.EncodeToString(secret),
-		script:   script,
-		onFile:   onFile,
+		listener:  listener,
+		token:     hex.EncodeToString(secret),
+		script:    script,
+		onFile:    onFile,
+		onBuffers: onBuffers,
 	}
 	go l.accept()
 	return l, nil
@@ -123,8 +138,11 @@ func (l *vimLink) serve(conn net.Conn) {
 		if err != nil {
 			return
 		}
-		if ev.Event == "file" {
+		switch ev.Event {
+		case "file":
 			l.onFile(ev.Name)
+		case "buffers":
+			l.onBuffers(Buffers{List: ev.List, Current: ev.Current})
 		}
 	}
 }
@@ -144,9 +162,11 @@ func (l *vimLink) adopt(conn net.Conn) bool {
 }
 
 type vimEvent struct {
-	Event string `json:"event"`
-	Token string `json:"token"`
-	Name  string `json:"name"`
+	Event   string   `json:"event"`
+	Token   string   `json:"token"`
+	Name    string   `json:"name"`
+	List    []Buffer `json:"list"`
+	Current int      `json:"current"`
 }
 
 // readEvent liest eine Nachricht der Form [nummer, {...}].
@@ -189,6 +209,16 @@ func (l *vimLink) open(path string) error {
 // save lässt Vim die aktive Datei speichern.
 func (l *vimLink) save() error {
 	return l.send("call", "VimframeSave", []any{})
+}
+
+// show lässt Vim eine offene Datei anzeigen.
+func (l *vimLink) show(nr int) error {
+	return l.send("call", "VimframeShow", []any{nr})
+}
+
+// closeBuffer lässt Vim eine offene Datei schliessen.
+func (l *vimLink) closeBuffer(nr int) error {
+	return l.send("call", "VimframeClose", []any{nr})
 }
 
 // changeDir setzt den Arbeitsordner von Vim.

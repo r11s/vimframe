@@ -20,6 +20,9 @@ function! s:Connect(addr, token) abort
   augroup vimframe
     autocmd!
     autocmd VimEnter,BufEnter,BufFilePost,BufWritePost * call s:ReportFile()
+    " Immer wenn Vim auf Eingaben wartet: so entgeht den Tabs keine Änderung,
+    " auch nicht an 'modified' (dafür hat Vim kein eigenes Ereignis).
+    autocmd SafeState,SafeStateAgain * call s:ReportBuffers()
   augroup END
 endfunction
 
@@ -27,6 +30,28 @@ endfunction
 function! s:ReportFile() abort
   if ch_status(s:channel) ==# 'open'
     call ch_sendexpr(s:channel, {'event': 'file', 'name': expand('%:p')})
+  endif
+endfunction
+
+" Offene Dateien, ohne Hilfe-, Terminal-, Quickfix- und ähnliche Buffer.
+function! s:FileBuffers() abort
+  return filter(getbufinfo({'buflisted': 1}),
+        \ {_, b -> index(['', 'acwrite'], getbufvar(b.bufnr, '&buftype')) >= 0})
+endfunction
+
+" Meldet die offenen Dateien für die Tabs, aber nur bei Änderungen.
+let s:reported = ''
+function! s:ReportBuffers() abort
+  if ch_status(s:channel) !=# 'open'
+    return
+  endif
+  let list = map(s:FileBuffers(), {_, b -> {'nr': b.bufnr, 'name': b.name,
+        \ 'modified': b.changed ? v:true : v:false}})
+  let message = {'event': 'buffers', 'list': list, 'current': bufnr('%')}
+  let state = json_encode(message)
+  if state !=# s:reported
+    let s:reported = state
+    call ch_sendexpr(s:channel, message)
   endif
 endfunction
 
@@ -51,7 +76,21 @@ function! VimframeSave() abort
   call s:FromNormalMode("\<Plug>(vimframe-save)")
 endfunction
 
+" Zeigt eine offene Datei, aufgerufen von vimframe (Klick auf einen Tab).
+function! VimframeShow(nr) abort
+  let s:target = a:nr
+  call s:FromNormalMode("\<Plug>(vimframe-show)")
+endfunction
+
+" Schliesst eine offene Datei, aufgerufen von vimframe (x auf einem Tab).
+function! VimframeClose(nr) abort
+  let s:target = a:nr
+  call s:FromNormalMode("\<Plug>(vimframe-close)")
+endfunction
+
 nnoremap <silent> <Plug>(vimframe-open) :<C-U>call <SID>Edit()<CR>
+nnoremap <silent> <Plug>(vimframe-show) :<C-U>call <SID>Show()<CR>
+nnoremap <silent> <Plug>(vimframe-close) :<C-U>call <SID>Close()<CR>
 " update schreibt nur bei Änderungen, confirm fragt z. B. bei "nur lesen".
 nnoremap <silent> <Plug>(vimframe-save) :<C-U>confirm update<CR>
 
@@ -66,19 +105,93 @@ function! s:Edit() abort
     endif
   endfor
 
-  " Nicht in Hilfe-, Terminal- oder Quickfix-Fenster öffnen.
-  if &buftype !=# ''
-    let normal = filter(range(1, winnr('$')),
-          \ {_, nr -> getbufvar(winbufnr(nr), '&buftype') ==# ''})
-    if empty(normal)
-      new
-    else
-      execute normal[0] . 'wincmd w'
-    endif
+  call s:UseNormalWindow()
+  " confirm: Vim fragt nach, statt wegen Änderungen abzubrechen.
+  call s:Run('confirm edit ' . fnameescape(s:pending))
+endfunction
+
+" Führt einen Befehl aus, bei dem Vim nachfragen kann.
+function! s:Run(command) abort
+  try
+    execute a:command
+    " Sonst wartet Vim nach der Rückfrage auf ENTER.
+    redraw
+  catch /:E\%(37\|516\):/
+    " In der Rückfrage abgebrochen: keine Fehlermeldung nötig.
+    redraw
+  catch /^Vim/
+    echohl ErrorMsg
+    echomsg substitute(v:exception, '^Vim\%((\a\+)\)\=:', '', '')
+    echohl None
+  endtry
+endfunction
+
+" Nicht in Hilfe-, Terminal- oder Quickfix-Fenster öffnen.
+function! s:UseNormalWindow() abort
+  if &buftype ==# '' || &buftype ==# 'acwrite'
+    return
+  endif
+  let normal = filter(range(1, winnr('$')),
+        \ {_, nr -> getbufvar(winbufnr(nr), '&buftype') ==# ''})
+  if empty(normal)
+    new
+  else
+    execute normal[0] . 'wincmd w'
+  endif
+endfunction
+
+function! s:Show() abort
+  if !buflisted(s:target) || bufnr('%') == s:target
+    return
+  endif
+  " Schon in einem Fenster sichtbar: dorthin wechseln.
+  if bufwinnr(s:target) > 0
+    execute bufwinnr(s:target) . 'wincmd w'
+    return
+  endif
+  call s:UseNormalWindow()
+  " Ohne 'hidden' fragt Vim hier wie gewohnt wegen Änderungen.
+  call s:Run('confirm buffer ' . s:target)
+endfunction
+
+" Wie :bdelete, aber die Fenster bleiben und zeigen eine andere Datei.
+function! s:Close() abort
+  let nr = s:target
+  if !buflisted(nr)
+    return
+  endif
+  let numbers = map(s:FileBuffers(), {_, b -> b.bufnr})
+  let others = filter(copy(numbers), {_, n -> n != nr})
+  if empty(others)
+    call s:Run('confirm bdelete ' . nr)
+    return
+  endif
+  " Ersatz ist der rechte Nachbar in den Tabs, sonst der linke.
+  let right = filter(copy(others), {_, n -> n > nr})
+  let other = empty(right) ? others[-1] : right[0]
+
+  " Fragt Vim gleich wegen Änderungen, soll die Datei dabei zu sehen sein.
+  let before = 0
+  if getbufvar(nr, '&modified') && bufwinnr(nr) < 0
+    call s:UseNormalWindow()
+    let before = bufnr('%')
+    execute 'hide buffer' nr
+    redraw
   endif
 
-  " confirm: Vim fragt nach, statt wegen Änderungen abzubrechen.
-  execute 'confirm edit' fnameescape(s:pending)
+  let windows = win_findbuf(nr)
+  for id in windows
+    call win_execute(id, 'hide buffer ' . other)
+  endfor
+  call s:Run('confirm bdelete ' . nr)
+  if buflisted(nr)
+    " Abgebrochen: alles wieder zeigen wie vorher.
+    for id in windows
+      call win_execute(id, 'hide buffer ' . nr)
+    endfor
+  elseif before && buflisted(before)
+    execute 'hide buffer' before
+  endif
 endfunction
 
 " Arbeitsordner wechseln, aufgerufen von vimframe.

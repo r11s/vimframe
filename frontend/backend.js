@@ -30,3 +30,8 @@ export const toggleMaximise = () => Window.ToggleMaximise();
 export const isMaximised = () => Window.IsMaximised();
 export const closeWindow = () => Window.Close(); // fragt wie das X zuerst Vim
 export const onTitle = fn => Events.On("vim:title", event => fn(event.data));
+
+// Tabs: die in Vim offenen Dateien
+export const onBuffers = fn => Events.On("vim:buffers", event => fn(event.data));
+export const showBuffer = nr => Call.ByName(files + "ShowBuffer", nr);
+export const closeBuffer = nr => Call.ByName(files + "CloseBuffer", nr);

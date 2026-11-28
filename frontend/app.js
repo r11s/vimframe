@@ -3,6 +3,7 @@ import { createTree } from "./tree.js";
 import { createMenuBar } from "./menu.js";
 import { createTitleBar } from "./titlebar.js";
 import { createSash } from "./sash.js";
+import { createTabs } from "./tabs.js";
 
 const term = new Terminal({
   fontFamily: '"Cascadia Mono", Consolas, monospace',
@@ -62,6 +63,14 @@ async function chooseFolder() {
   }
   term.focus();
 }
+
+// Tabs. Was sie zeigen, kommt immer von Vim.
+const tabs = createTabs($("tabs"), {
+  show: nr => { showMessage(""); backend.showBuffer(nr).catch(showError); },
+  close: nr => { showMessage(""); backend.closeBuffer(nr).catch(showError); },
+  onDone: () => term.focus(),
+});
+backend.onBuffers(tabs.update);
 
 // Menü. Bewusst ohne Tastenkürzel: alle Tasten gehören Vim.
 const call = action => () => { showMessage(""); action().catch(showError); };
