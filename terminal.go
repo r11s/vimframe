@@ -93,6 +93,17 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 	return path, nil
 }
 
+// connection liefert die Befehlsleitung zum laufenden Vim.
+func (s *TerminalService) connection() (*vimLink, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if !s.running || s.link == nil {
+		return nil, errors.New("keine Verbindung zu Vim")
+	}
+	return s.link, nil
+}
+
 // Write reicht Tastatureingaben an Vim weiter.
 func (s *TerminalService) Write(data string) error {
 	s.mu.Lock()

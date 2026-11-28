@@ -30,6 +30,51 @@ function! s:ReportFile() abort
   endif
 endfunction
 
+" Öffnet eine Datei, aufgerufen von vimframe.
+function! VimframeOpen(path) abort
+  " Wartet Vim auf eine Antwort, würde der Befehl dazwischenfunken.
+  if mode(1)[0] ==# 'r'
+    return
+  endif
+  let s:pending = fnamemodify(a:path, ':p')
+  " Aus jedem Modus zuerst in den Normalmodus, dann öffnen.
+  call feedkeys("\<C-\>\<C-N>", 'n')
+  call feedkeys("\<Plug>(vimframe-open)", 'm')
+endfunction
+
+nnoremap <silent> <Plug>(vimframe-open) :<C-U>call <SID>Edit()<CR>
+
+function! s:Edit() abort
+  " Ist die Datei schon in einem Fenster sichtbar, dorthin wechseln.
+  " (Erneutes :edit würde sie neu laden.)
+  for nr in range(1, winnr('$'))
+    let name = fnamemodify(bufname(winbufnr(nr)), ':p')
+    if has('win32') ? name ==? s:pending : name ==# s:pending
+      execute nr . 'wincmd w'
+      return
+    endif
+  endfor
+
+  " Nicht in Hilfe-, Terminal- oder Quickfix-Fenster öffnen.
+  if &buftype !=# ''
+    let normal = filter(range(1, winnr('$')),
+          \ {_, nr -> getbufvar(winbufnr(nr), '&buftype') ==# ''})
+    if empty(normal)
+      new
+    else
+      execute normal[0] . 'wincmd w'
+    endif
+  endif
+
+  " confirm: Vim fragt nach, statt wegen Änderungen abzubrechen.
+  execute 'confirm edit' fnameescape(s:pending)
+endfunction
+
+" Arbeitsordner wechseln, aufgerufen von vimframe.
+function! VimframeCd(path) abort
+  execute 'cd' fnameescape(a:path)
+endfunction
+
 call s:Connect($VIMFRAME_ADDR, $VIMFRAME_TOKEN)
 
 " Programme, die aus Vim gestartet werden, sollen das Token nicht sehen.

@@ -1,6 +1,6 @@
 # vimframe - erster Test
 
-Ein Fenster, darin `vim.exe`. Bauen und starten: siehe [BUILD.md](BUILD.md).
+Links der Dateibaum, rechts `vim.exe`. Bauen und starten: siehe [BUILD.md](BUILD.md).
 
 ## Prüfen
 

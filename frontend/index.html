@@ -6,11 +6,46 @@
   <link rel="stylesheet" href="vendor/xterm.css">
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+    body { display: flex; }
+    #sidebar {
+      flex: none; width: 230px; display: flex; flex-direction: column;
+      background: #f3f3f3; color: #222; border-right: 1px solid #ccc;
+      font: 13px "Segoe UI", system-ui, sans-serif; user-select: none;
+    }
+    #toolbar { display: flex; gap: 4px; padding: 6px; }
+    #toolbar button { font: inherit; }
+    #open-folder { flex: 1; }
+    #folder-name { padding: 2px 8px 4px; font-weight: 600; }
+    #folder-name, .row { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    #tree { flex: 1; overflow: auto; }
+    #sidebar ul { list-style: none; margin: 0; padding: 0; }
+    #sidebar ul ul { padding-left: 12px; }
+    .row {
+      display: block; width: 100%; border: 0; background: none; color: inherit;
+      font: inherit; text-align: left; padding: 2px 8px;
+    }
+    .row::before { content: ""; display: inline-block; width: 14px; }
+    .row.dir::before { content: "▸"; }
+    .row.dir.open::before { content: "▾"; }
+    .row:hover { background: #e4e4e4; }
+    .row.active { background: #cfe3ff; }
+    #message { padding: 6px 8px; color: #a00; overflow-wrap: anywhere; }
+    #message:empty { display: none; }
+    main { flex: 1; min-width: 0; position: relative; }
     #terminal { position: absolute; inset: 0; }
   </style>
 </head>
 <body>
-  <div id="terminal"></div>
+  <aside id="sidebar">
+    <div id="toolbar">
+      <button id="open-folder">Ordner öffnen</button>
+      <button id="refresh" title="Aktualisieren" disabled>↻</button>
+    </div>
+    <div id="folder-name"></div>
+    <ul id="tree"></ul>
+    <div id="message"></div>
+  </aside>
+  <main><div id="terminal"></div></main>
   <script src="vendor/xterm.js"></script>
   <script src="vendor/addon-fit.js"></script>
   <script type="module" src="app.js"></script>

@@ -181,6 +181,16 @@ func (l *vimLink) send(command ...any) error {
 	return err
 }
 
+// open lässt Vim eine Datei öffnen (Funktion in vim/vimframe.vim).
+func (l *vimLink) open(path string) error {
+	return l.send("call", "VimframeOpen", []any{path})
+}
+
+// changeDir setzt den Arbeitsordner von Vim.
+func (l *vimLink) changeDir(path string) error {
+	return l.send("call", "VimframeCd", []any{path})
+}
+
 // close darf mehrfach aufgerufen werden.
 func (l *vimLink) close() {
 	l.mu.Lock()
