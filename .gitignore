@@ -1,0 +1,7 @@
+*.exe
+
+# Swap-, Sicherungs- und Undo-Dateien von Vim
+.*.sw?
+*.sw[op]
+*~
+test/
