@@ -2,6 +2,9 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
+  <!-- Nur eigene Dateien: nichts aus dem Netz, keine Skripte im Text. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>vimframe</title>
   <link rel="stylesheet" href="vendor/xterm.css">
   <link rel="stylesheet" href="style.css">
@@ -30,10 +33,16 @@
       <div id="folder-name" class="empty">Datei → Ordner öffnen …</div>
       <ul id="tree"></ul>
     </aside>
-    <div id="sash"></div>
+    <div id="sash" class="sash"></div>
     <main>
       <div id="tabs" role="tablist" aria-label="Offene Dateien"></div>
-      <div id="editor"><div id="terminal"></div></div>
+      <div id="work">
+        <div id="editor"><div id="terminal"></div></div>
+        <div id="preview-sash" class="sash" hidden></div>
+        <section id="preview" aria-label="Markdown-Vorschau" hidden>
+          <div id="preview-body"></div>
+        </section>
+      </div>
     </main>
   </div>
   <div id="message"></div>
@@ -51,6 +60,7 @@
   </dialog>
   <script src="vendor/xterm.js"></script>
   <script src="vendor/addon-fit.js"></script>
+  <script src="vendor/markdown-it.min.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

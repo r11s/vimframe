@@ -45,5 +45,9 @@ export const closeBuffer = nr => Call.ByName(files + "CloseBuffer", nr);
 export const setColors = (name, theme) => Call.ByName(service + "SetColors", name, theme);
 export const onColors = fn => Events.On("vim:colors", event => fn(event.data));
 
+// Markdown-Vorschau
+export const setPreview = on => Call.ByName(service + "SetPreview", on);
+export const onPreview = fn => Events.On("vim:preview", event => fn(event.data));
+
 // Statusleiste
 export const onStatus = fn => Events.On("vim:status", event => fn(event.data));

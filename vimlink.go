@@ -65,6 +65,7 @@ type vimHandlers struct {
 	saveAs  func(SaveRequest) // Vim braucht einen Dateinamen
 	written func()            // unter neuem Namen gespeichert
 	colors  func(Colors)      // Farbschemas und Wahl aus dem Menü
+	preview func(Preview)     // Text für die Markdown-Vorschau
 }
 
 // vimLink wartet auf genau ein Vim, das sich mit dem Token ausweist.
@@ -174,6 +175,7 @@ func (l *vimLink) serve(conn net.Conn) {
 	if l.send("ex", "echomsg 'vimframe verbunden'") != nil || l.send("redraw", "") != nil {
 		return
 	}
+	previews := 0
 	for {
 		ev, err := readEvent(dec)
 		if err != nil {
@@ -193,6 +195,10 @@ func (l *vimLink) serve(conn net.Conn) {
 			l.on.written()
 		case "colors":
 			l.on.colors(ev.Colors)
+		case "preview":
+			previews++
+			ev.Preview.Seq = previews
+			l.on.preview(ev.Preview)
 		}
 	}
 }
@@ -221,6 +227,7 @@ type vimEvent struct {
 	Current int      `json:"current"`
 	Status           // bei "status"
 	Colors           // bei "colors"
+	Preview          // bei "preview"
 }
 
 // readEvent liest eine Nachricht der Form [nummer, {...}].
@@ -283,6 +290,15 @@ func (l *vimLink) write(nr int, path string) error {
 // colors wählt ein Farbschema, "" heisst: wie in der vimrc.
 func (l *vimLink) colors(name, theme string) error {
 	return l.send("call", "VimframeColors", []any{name, theme})
+}
+
+// preview schaltet die Markdown-Vorschau ein oder aus.
+func (l *vimLink) preview(on bool) error {
+	value := 0
+	if on {
+		value = 1
+	}
+	return l.send("call", "VimframePreview", []any{value})
 }
 
 // show lässt Vim eine offene Datei anzeigen.

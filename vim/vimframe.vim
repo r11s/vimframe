@@ -17,6 +17,11 @@ let s:choice_background = $VIMFRAME_BACKGROUND
 let s:themes_script = $VIMFRAME_THEMES
 let s:themes = {}
 
+" Markdown-Vorschau: ob sie offen ist und was sie zuletzt bekommen hat.
+let s:preview = 0
+let s:previewed = []
+let s:preview_timer = 0
+
 function! s:Connect(addr, token) abort
   let s:channel = ch_open(a:addr, {'mode': 'json', 'waittime': 2000})
   if ch_status(s:channel) !=# 'open'
@@ -57,6 +62,50 @@ function! s:ReportState() abort
   endif
   call s:Report(s:Buffers())
   call s:Report(s:Status())
+  call s:WatchPreview()
+endfunction
+
+" Die Vorschau ein- oder ausschalten, aufgerufen von vimframe.
+function! VimframePreview(on) abort
+  let s:preview = a:on
+  let s:previewed = []
+  if s:preview
+    call s:SendPreview(0)
+  endif
+endfunction
+
+" Hat sich der Text geändert, bald schicken. Beim Tippen höchstens alle
+" 150 Millisekunden.
+function! s:WatchPreview() abort
+  if s:preview && !s:preview_timer && s:previewed !=# s:PreviewKey()
+    let s:preview_timer = timer_start(150, function('s:SendPreview'))
+  endif
+endfunction
+
+function! s:PreviewKey() abort
+  return [bufnr('%'), b:changedtick, &filetype, bufname('%')]
+endfunction
+
+function! s:SendPreview(timer) abort
+  let s:preview_timer = 0
+  if !s:preview || ch_status(s:channel) !=# 'open'
+    return
+  endif
+  let s:previewed = s:PreviewKey()
+  " Hilfe, Terminal usw.: die Vorschau bleibt, wie sie ist.
+  if index(['', 'acwrite'], &buftype) < 0
+    return
+  endif
+  let message = {'event': 'preview', 'buffer': bufnr('%'), 'markdown': v:false}
+  if &filetype ==# 'markdown' || bufname('%') =~? '\.\(md\|markdown\|mdown\|mkd\)$'
+    let message.markdown = v:true
+    if line2byte(line('$') + 1) > 1000000
+      let message.tooBig = v:true
+    else
+      let message.text = join(getline(1, '$'), "\n")
+    endif
+  endif
+  call ch_sendexpr(s:channel, message)
 endfunction
 
 function! s:Report(message) abort

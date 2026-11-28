@@ -33,6 +33,7 @@ type TerminalService struct {
 	onSaveAs  func(SaveRequest) // Vim braucht einen Dateinamen
 	onWritten func()            // Vim hat unter neuem Namen gespeichert
 	onColors  func(Colors)      // Farbschemas oder die Wahl haben sich geändert
+	onPreview func(Preview)     // Text für die Markdown-Vorschau
 	settings  string            // Einstellungsdatei
 
 	mu      sync.Mutex
@@ -84,6 +85,7 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 		saveAs:  s.onSaveAs,
 		written: s.onWritten,
 		colors:  s.onColors,
+		preview: s.onPreview,
 	})
 	if linkErr == nil {
 		args = append(args, link.args()...)

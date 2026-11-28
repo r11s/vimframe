@@ -5,6 +5,7 @@ import { createTitleBar } from "./titlebar.js";
 import { createSash } from "./sash.js";
 import { createTabs } from "./tabs.js";
 import { createStatusBar } from "./statusbar.js";
+import { createPreview } from "./preview.js";
 
 const term = new Terminal({
   fontFamily: '"Cascadia Mono", Consolas, monospace',
@@ -76,10 +77,26 @@ const tabs = createTabs($("tabs"), {
   onDone: () => term.focus(),
 });
 let buffers = { list: [] };
+let cursorLine = 0;
 backend.onBuffers(state => {
   buffers = state;
   tabs.update(state);
+  preview.setCursor(cursorLine, state.current);
 });
+
+// Markdown-Vorschau rechts neben Vim
+const preview = createPreview($("preview"), $("preview-body"), { onDone: () => term.focus() });
+createSash($("preview-sash"), $("preview"),
+  { key: "vorschauBreite", standard: "50%", minimum: 150, fromRight: true });
+backend.onPreview(preview.update);
+
+function togglePreview() {
+  const on = $("preview").hidden;
+  $("preview").hidden = $("preview-sash").hidden = !on;
+  if (!on) preview.clear();
+  showMessage("");
+  backend.setPreview(on).catch(showError);
+}
 
 // Farbschema: Liste und Wahl kommen von Vim.
 let colors = { light: [], dark: [], choice: "" };
@@ -103,6 +120,8 @@ try { setTheme(localStorage.getItem("thema") || "light"); } catch {}
 const statusBar = createStatusBar($("statusbar"));
 backend.onStatus(status => {
   statusBar.update(status);
+  cursorLine = status.line;
+  preview.setCursor(cursorLine, buffers.current);
   scheme = status.scheme;
   theme = status.theme;
   setTheme(theme);
@@ -134,6 +153,7 @@ createMenuBar($("menubar"), () => [
       run: () => { $("sidebar").hidden = !$("sidebar").hidden; } },
     { text: "Statusleiste", checked: !$("statusbar").hidden,
       run: () => { $("statusbar").hidden = !$("statusbar").hidden; } },
+    { text: "Markdown-Vorschau", checked: !$("preview").hidden, run: togglePreview },
     { separator: true },
     { text: "Aktualisieren", enabled: folderOpen,
       run: () => { showMessage(""); tree.refresh(); } },

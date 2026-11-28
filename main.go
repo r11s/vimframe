@@ -69,6 +69,7 @@ func main() {
 		}
 		app.Event.Emit("vim:colors", colors)
 	}
+	term.onPreview = func(preview Preview) { app.Event.Emit("vim:preview", preview) }
 	term.onSaveAs = files.saveAs
 	term.onWritten = func() { app.Event.Emit("vim:written") }
 

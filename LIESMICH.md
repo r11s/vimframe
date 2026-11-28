@@ -11,6 +11,7 @@ vimframe ist eine frühe Version.
 - Dateibaum: Ordner öffnen, Ordner auf- und zuklappen, Datei anklicken.
 - Fenstertitel und Baum zeigen die aktive Datei.
 - Tabs zeigen die offenen Dateien.
+- Markdown-Vorschau neben Vim.
 - Statusleiste mit Zeile, Spalte, Zeichencodierung, Zeilenende und Dateityp.
 - Deine vimrc bleibt unverändert.
 
@@ -59,6 +60,9 @@ die GitHub beim Release anzeigt (PowerShell):
   auf.
 - Titelleiste, Explorer, Tabs und Statusleiste werden hell oder dunkel, je nach
   Vims Hintergrund.
+- Ansicht → Markdown-Vorschau zeigt die aktive Markdown-Datei rechts neben Vim.
+  Sie läuft beim Tippen mit und folgt der Cursorzeile. HTML in der Datei wird
+  als Text gezeigt, Links sind nicht anklickbar, Bilder erscheinen noch nicht.
 - Ansicht → Aktualisieren liest den Baum neu ein, Ansicht → Explorer blendet
   den Explorer ein und aus.
 - Die Breite des Explorers stellst du an der Trennlinie mit der Maus ein.
@@ -93,6 +97,8 @@ MIT, siehe [LICENSE](LICENSE).
 
 Verwendete Bibliotheken haben eigene Lizenzen, unter anderem
 [Wails](https://github.com/wailsapp/wails),
-[go-pty](https://github.com/aymanbagabas/go-pty) und
+[go-pty](https://github.com/aymanbagabas/go-pty),
 [xterm.js](https://github.com/xtermjs/xterm.js)
-(siehe [frontend/vendor/LICENSE.xterm.txt](frontend/vendor/LICENSE.xterm.txt)).
+(siehe [frontend/vendor/LICENSE.xterm.txt](frontend/vendor/LICENSE.xterm.txt)) und
+[markdown-it](https://github.com/markdown-it/markdown-it)
+(siehe [frontend/vendor/LICENSE.markdown-it.txt](frontend/vendor/LICENSE.markdown-it.txt)).
