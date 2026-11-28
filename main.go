@@ -55,6 +55,7 @@ func main() {
 		files.setActive(path)
 	}
 	term.onBuffers = func(list Buffers) { app.Event.Emit("vim:buffers", list) }
+	term.onStatus = func(status Status) { app.Event.Emit("vim:status", status) }
 
 	files.showFile = func(rel string) { app.Event.Emit("vim:file", rel) }
 	files.chooseDir = func() (string, error) {

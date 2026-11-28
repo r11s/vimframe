@@ -4,6 +4,7 @@ import { createMenuBar } from "./menu.js";
 import { createTitleBar } from "./titlebar.js";
 import { createSash } from "./sash.js";
 import { createTabs } from "./tabs.js";
+import { createStatusBar } from "./statusbar.js";
 
 const term = new Terminal({
   fontFamily: '"Cascadia Mono", Consolas, monospace',
@@ -42,6 +43,8 @@ backend.onActiveFile(tree.setActive);
 // Nach jedem Klick links soll die Tastatur wieder bei Vim sein.
 $("sidebar").addEventListener("click", () => term.focus());
 createSash($("sash"), $("sidebar"));
+// Solange kein Ordner offen ist, öffnet ein Klick auf den Hinweis den Dialog.
+$("folder-name").addEventListener("click", () => { if (!folderOpen) chooseFolder(); });
 
 let folderOpen = false;
 
@@ -72,6 +75,15 @@ const tabs = createTabs($("tabs"), {
 });
 backend.onBuffers(tabs.update);
 
+const statusBar = createStatusBar($("statusbar"));
+backend.onStatus(status => {
+  statusBar.update(status);
+  // Farbe für den Rest neben Vims Zeilen und Spalten (siehe style.css).
+  const root = document.documentElement.style;
+  if (status.background) root.setProperty("--vim-background", status.background);
+  else root.removeProperty("--vim-background");
+});
+
 // Menü. Bewusst ohne Tastenkürzel: alle Tasten gehören Vim.
 const call = action => () => { showMessage(""); action().catch(showError); };
 createMenuBar($("menubar"), () => [
@@ -84,6 +96,9 @@ createMenuBar($("menubar"), () => [
   { text: "Ansicht", mnemonic: "A", items: [
     { text: "Explorer", checked: !$("sidebar").hidden,
       run: () => { $("sidebar").hidden = !$("sidebar").hidden; } },
+    { text: "Statusleiste", checked: !$("statusbar").hidden,
+      run: () => { $("statusbar").hidden = !$("statusbar").hidden; } },
+    { separator: true },
     { text: "Aktualisieren", enabled: folderOpen,
       run: () => { showMessage(""); tree.refresh(); } },
   ] },

@@ -35,3 +35,6 @@ export const onTitle = fn => Events.On("vim:title", event => fn(event.data));
 export const onBuffers = fn => Events.On("vim:buffers", event => fn(event.data));
 export const showBuffer = nr => Call.ByName(files + "ShowBuffer", nr);
 export const closeBuffer = nr => Call.ByName(files + "CloseBuffer", nr);
+
+// Statusleiste
+export const onStatus = fn => Events.On("vim:status", event => fn(event.data));

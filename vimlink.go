@@ -33,6 +33,18 @@ type Buffers struct {
 	Current int      `json:"current"` // Nummer im aktiven Fenster
 }
 
+// Status beschreibt das aktive Fenster, für Statusleiste und Rand.
+type Status struct {
+	Line     int    `json:"line"` // 0: nichts anzeigen
+	Column   int    `json:"column"`
+	Encoding string `json:"encoding"`
+	BOM      bool   `json:"bom"`
+	Format   string `json:"format"` // 'fileformat': unix, dos oder mac
+	Filetype string `json:"filetype"`
+	// Hintergrund des Farbschemas als "#rrggbb", "" ohne eigene Farbe.
+	Background string `json:"background"`
+}
+
 // vimLink wartet auf genau ein Vim, das sich mit dem Token ausweist.
 type vimLink struct {
 	listener  net.Listener
@@ -40,13 +52,14 @@ type vimLink struct {
 	script    string // temporäre Datei mit dem Vim-Skript
 	onFile    func(path string)
 	onBuffers func(Buffers)
+	onStatus  func(Status)
 
 	mu     sync.Mutex
 	conn   net.Conn
 	closed bool
 }
 
-func newVimLink(onFile func(path string), onBuffers func(Buffers)) (*vimLink, error) {
+func newVimLink(onFile func(path string), onBuffers func(Buffers), onStatus func(Status)) (*vimLink, error) {
 	secret := make([]byte, 32)
 	if _, err := rand.Read(secret); err != nil {
 		return nil, err
@@ -67,6 +80,7 @@ func newVimLink(onFile func(path string), onBuffers func(Buffers)) (*vimLink, er
 		script:    script,
 		onFile:    onFile,
 		onBuffers: onBuffers,
+		onStatus:  onStatus,
 	}
 	go l.accept()
 	return l, nil
@@ -143,6 +157,8 @@ func (l *vimLink) serve(conn net.Conn) {
 			l.onFile(ev.Name)
 		case "buffers":
 			l.onBuffers(Buffers{List: ev.List, Current: ev.Current})
+		case "status":
+			l.onStatus(ev.Status)
 		}
 	}
 }
@@ -167,6 +183,7 @@ type vimEvent struct {
 	Name    string   `json:"name"`
 	List    []Buffer `json:"list"`
 	Current int      `json:"current"`
+	Status           // bei "status"
 }
 
 // readEvent liest eine Nachricht der Form [nummer, {...}].

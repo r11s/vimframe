@@ -11,6 +11,7 @@ vimframe ist eine frühe Version.
 - Dateibaum: Ordner öffnen, Ordner auf- und zuklappen, Datei anklicken.
 - Fenstertitel und Baum zeigen die aktive Datei.
 - Tabs zeigen die offenen Dateien.
+- Statusleiste mit Zeile, Spalte, Zeichencodierung, Zeilenende und Dateityp.
 - Deine vimrc bleibt unverändert.
 
 Die Verbindung zwischen vimframe und Vim läuft nur auf deinem Rechner
@@ -52,6 +53,7 @@ die GitHub beim Release anzeigt (PowerShell):
 - Die Tabs zeigen die in Vim offenen Dateien (Buffer, nicht Vims Tabpages).
   Klick zeigt die Datei, `×` oder die mittlere Maustaste schliesst sie, `●`
   heisst ungespeichert. Ohne `set hidden` fragt Vim beim Wechseln wie gewohnt.
+- Ansicht → Statusleiste blendet die Statusleiste ein und aus.
 - Vim hat Vorrang: `Alt` mit einem Buchstaben geht an Vim. Das Menü öffnest
   du mit der Maus oder mit `Alt` allein (drücken, loslassen), dann `D`, `A`,
   `H` oder die Pfeiltasten.

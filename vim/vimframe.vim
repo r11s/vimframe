@@ -20,9 +20,9 @@ function! s:Connect(addr, token) abort
   augroup vimframe
     autocmd!
     autocmd VimEnter,BufEnter,BufFilePost,BufWritePost * call s:ReportFile()
-    " Immer wenn Vim auf Eingaben wartet: so entgeht den Tabs keine Änderung,
-    " auch nicht an 'modified' (dafür hat Vim kein eigenes Ereignis).
-    autocmd SafeState,SafeStateAgain * call s:ReportBuffers()
+    " Immer wenn Vim auf Eingaben wartet: so entgeht Tabs und Statusleiste
+    " keine Änderung, auch nicht an 'modified' (dafür hat Vim kein Ereignis).
+    autocmd SafeState,SafeStateAgain * call s:ReportState()
   augroup END
 endfunction
 
@@ -39,20 +39,45 @@ function! s:FileBuffers() abort
         \ {_, b -> index(['', 'acwrite'], getbufvar(b.bufnr, '&buftype')) >= 0})
 endfunction
 
-" Meldet die offenen Dateien für die Tabs, aber nur bei Änderungen.
-let s:reported = ''
-function! s:ReportBuffers() abort
+" Meldet offene Dateien und Cursor, aber nur was sich geändert hat.
+let s:reported = {}
+function! s:ReportState() abort
   if ch_status(s:channel) !=# 'open'
     return
   endif
+  call s:Report(s:Buffers())
+  call s:Report(s:Status())
+endfunction
+
+function! s:Report(message) abort
+  let state = json_encode(a:message)
+  if state !=# get(s:reported, a:message.event, '')
+    let s:reported[a:message.event] = state
+    call ch_sendexpr(s:channel, a:message)
+  endif
+endfunction
+
+" Für die Tabs.
+function! s:Buffers() abort
   let list = map(s:FileBuffers(), {_, b -> {'nr': b.bufnr, 'name': b.name,
         \ 'modified': b.changed ? v:true : v:false}})
-  let message = {'event': 'buffers', 'list': list, 'current': bufnr('%')}
-  let state = json_encode(message)
-  if state !=# s:reported
-    let s:reported = state
-    call ch_sendexpr(s:channel, message)
+  return {'event': 'buffers', 'list': list, 'current': bufnr('%')}
+endfunction
+
+" Für die Statusleiste: das aktive Fenster. Zeile 0 heisst: nichts anzeigen.
+function! s:Status() abort
+  " Hintergrundfarbe des Farbschemas, "" wenn es keine hat.
+  let background = &termguicolors ? synIDattr(hlID('Normal'), 'bg#', 'gui') : ''
+  if &buftype ==# 'terminal'
+    return {'event': 'status', 'line': 0, 'background': background}
   endif
+  " Spalte wie auf dem Bildschirm, Tabulatoren zählen also ausgeschrieben.
+  return {'event': 'status', 'line': line('.'),
+        \ 'column': strdisplaywidth(strpart(getline('.'), 0, col('.') - 1)) + 1,
+        \ 'encoding': &fileencoding ==# '' ? &encoding : &fileencoding,
+        \ 'bom': &bomb ? v:true : v:false,
+        \ 'format': &fileformat, 'filetype': &filetype,
+        \ 'background': background}
 endfunction
 
 " Führt eine Zuordnung im Normalmodus aus, egal in welchem Modus Vim ist.
