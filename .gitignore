@@ -4,7 +4,6 @@
 .*.sw?
 *.sw[op]
 *~
-test/
 
 # Zum Löschen vorgemerkt
 _to_delete/
