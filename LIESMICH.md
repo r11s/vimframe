@@ -44,8 +44,10 @@ die GitHub beim Release anzeigt (PowerShell):
 - Datei → Ordner öffnen zeigt den Ordner im Baum und wechselt auch in Vim
   dorthin.
 - Datei → Speichern speichert die aktive Datei.
-- Ansicht → Aktualisieren liest den Baum neu ein, Ansicht → Dateibaum blendet
-  ihn ein und aus.
+- Ansicht → Aktualisieren liest den Baum neu ein, Ansicht → Explorer blendet
+  den Explorer ein und aus.
+- Die Breite des Explorers stellst du an der Trennlinie mit der Maus ein.
+  Doppelklick darauf setzt sie zurück.
 - Vim hat Vorrang: `Alt` mit einem Buchstaben geht an Vim. Das Menü öffnest
   du mit der Maus oder mit `Alt` allein (drücken, loslassen), dann `D`, `A`,
   `H` oder die Pfeiltasten.

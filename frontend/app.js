@@ -2,6 +2,7 @@ import * as backend from "./backend.js";
 import { createTree } from "./tree.js";
 import { createMenuBar } from "./menu.js";
 import { createTitleBar } from "./titlebar.js";
+import { createSash } from "./sash.js";
 
 const term = new Terminal({
   fontFamily: '"Cascadia Mono", Consolas, monospace',
@@ -25,7 +26,7 @@ term.onData(backend.write);
 term.onResize(size => backend.resize(size.cols, size.rows));
 new ResizeObserver(() => fit.fit()).observe(box);
 
-// Dateibaum
+// Explorer mit Dateibaum
 const $ = id => document.getElementById(id);
 const showMessage = text => { $("message").textContent = text; };
 const showError = err => showMessage(String(err.message || err));
@@ -39,6 +40,7 @@ backend.onActiveFile(tree.setActive);
 
 // Nach jedem Klick links soll die Tastatur wieder bei Vim sein.
 $("sidebar").addEventListener("click", () => term.focus());
+createSash($("sash"), $("sidebar"));
 
 let folderOpen = false;
 
@@ -71,7 +73,7 @@ createMenuBar($("menubar"), () => [
     { text: "Beenden", run: call(backend.quit) },
   ] },
   { text: "Ansicht", mnemonic: "A", items: [
-    { text: "Dateibaum", checked: !$("sidebar").hidden,
+    { text: "Explorer", checked: !$("sidebar").hidden,
       run: () => { $("sidebar").hidden = !$("sidebar").hidden; } },
     { text: "Aktualisieren", enabled: folderOpen,
       run: () => { showMessage(""); tree.refresh(); } },

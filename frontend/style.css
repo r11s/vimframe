@@ -9,12 +9,21 @@ main { flex: 1; min-width: 0; position: relative; }
 #message { flex: none; padding: 4px 8px; background: #fff4f4; color: #a00; overflow-wrap: anywhere; }
 #message:empty { display: none; }
 
-/* Dateibaum */
+/* Explorer. Die Breite setzt sash.js. */
 #sidebar {
-  flex: none; width: 230px; display: flex; flex-direction: column;
+  flex: none; min-width: 120px; max-width: calc(100% - 200px); box-sizing: border-box;
+  display: flex; flex-direction: column;
   background: #f3f3f3; border-right: 1px solid #ccc; user-select: none;
 }
-#sidebar[hidden] { display: none; }
+#sidebar[hidden], #sidebar[hidden] + #sash { display: none; }
+#explorer-title {
+  padding: 8px 8px 4px 20px; font-size: 11px; color: #555; text-transform: uppercase;
+  overflow: hidden; white-space: nowrap;
+}
+/* Trennlinie zum Ziehen, liegt über der Grenze zwischen Explorer und Vim. */
+#sash { flex: none; width: 5px; margin: 0 -2px 0 -3px; position: relative; z-index: 20; cursor: col-resize; }
+#sash:hover, #sash.zieht { background: #0067c0; transition: background-color 0s 0.3s; }
+#sash.zieht { transition: none; }
 #folder-name { padding: 6px 8px 4px; font-weight: 600; }
 #folder-name.empty { font-weight: normal; color: #666; white-space: normal; }
 #folder-name, .row { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
