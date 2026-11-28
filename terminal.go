@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"os"
 	"strings"
 	"sync"
 	"time"
@@ -26,10 +27,12 @@ type TerminalService struct {
 	app       *application.App
 	args      []string
 	onStarted func(vim string)
+	onFile    func(path string) // aktive Datei in Vim hat gewechselt
 
 	mu      sync.Mutex
 	pty     pty.Pty
 	cmd     *pty.Cmd
+	link    *vimLink // nil, wenn die Verbindung nicht eingerichtet werden konnte
 	running bool
 	closing bool // Schliessen angefragt, Vim wartet evtl. auf eine Antwort
 }
@@ -66,13 +69,24 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 			return "", fmt.Errorf("Terminalgrösse: %w", err)
 		}
 	}
-	args := append([]string{"--cmd", vimSetup}, s.args...)
-	cmd := p.Command(path, args...)
+	args := []string{"--cmd", vimSetup}
+	// Ohne Verbindung läuft Vim trotzdem, nur ohne die Zusatzfunktionen.
+	link, linkErr := newVimLink(s.onFile)
+	if linkErr == nil {
+		args = append(args, link.args()...)
+	}
+	cmd := p.Command(path, append(args, s.args...)...)
+	if linkErr == nil {
+		cmd.Env = append(os.Environ(), link.env()...)
+	}
 	if err := cmd.Start(); err != nil {
 		p.Close()
+		if link != nil {
+			link.close()
+		}
 		return "", fmt.Errorf("Vim-Start: %w", err)
 	}
-	s.pty, s.cmd, s.running = p, cmd, true
+	s.pty, s.cmd, s.link, s.running = p, cmd, link, true
 
 	go s.read(p)
 	go s.wait(p, cmd)
@@ -136,7 +150,12 @@ func (s *TerminalService) wait(p pty.Pty, cmd *pty.Cmd) {
 
 	s.mu.Lock()
 	s.running = false
+	link := s.link
 	s.mu.Unlock()
+
+	if link != nil {
+		link.close()
+	}
 
 	// Restliche Ausgabe abholen, dann das Terminal schliessen.
 	time.Sleep(100 * time.Millisecond)
@@ -176,5 +195,8 @@ func (s *TerminalService) shutdown() {
 
 	if s.running && s.cmd.Process != nil {
 		_ = s.cmd.Process.Kill()
+	}
+	if s.link != nil {
+		s.link.close()
 	}
 }

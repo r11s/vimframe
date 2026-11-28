@@ -5,6 +5,8 @@ import (
 	"embed"
 	"log"
 	"os"
+	"path/filepath"
+	"sync"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -31,7 +33,9 @@ func main() {
 		Height: 650,
 		URL:    "/",
 	})
-	term.onStarted = func(vim string) { win.SetTitle("vimframe - " + vim) }
+	title := &windowTitle{show: func(text string) { win.SetTitle(text) }}
+	term.onStarted = title.setVim
+	term.onFile = title.setFile
 
 	// Fenster schliessen: zuerst Vim fragen, damit nichts verloren geht.
 	win.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
@@ -43,4 +47,37 @@ func main() {
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// windowTitle setzt den Fenstertitel aus aktiver Datei und Vim-Pfad zusammen.
+type windowTitle struct {
+	show func(string)
+
+	mu        sync.Mutex
+	vim, file string
+}
+
+func (t *windowTitle) setVim(path string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.vim = path
+	t.update()
+}
+
+func (t *windowTitle) setFile(path string) {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	t.file = "[Kein Name]"
+	if path != "" {
+		t.file = filepath.Base(path)
+	}
+	t.update()
+}
+
+func (t *windowTitle) update() {
+	text := "vimframe - " + t.vim
+	if t.file != "" {
+		text = t.file + " - " + text
+	}
+	t.show(text)
 }

@@ -1,0 +1,199 @@
+// Zweite Leitung zu Vim: ein JSON-Channel für Befehle und Meldungen.
+// Siehe ":help channel.txt" in Vim.
+package main
+
+import (
+	"crypto/rand"
+	"crypto/subtle"
+	_ "embed"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"io"
+	"math"
+	"net"
+	"os"
+	"sync"
+	"time"
+)
+
+//go:embed vim/vimframe.vim
+var vimScript []byte
+
+// vimLink wartet auf genau ein Vim, das sich mit dem Token ausweist.
+type vimLink struct {
+	listener net.Listener
+	token    string
+	script   string // temporäre Datei mit dem Vim-Skript
+	onFile   func(path string)
+
+	mu     sync.Mutex
+	conn   net.Conn
+	closed bool
+}
+
+func newVimLink(onFile func(path string)) (*vimLink, error) {
+	secret := make([]byte, 32)
+	if _, err := rand.Read(secret); err != nil {
+		return nil, err
+	}
+	script, err := writeScript()
+	if err != nil {
+		return nil, err
+	}
+	// Nur von diesem Rechner erreichbar; den Port wählt das System.
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		os.Remove(script)
+		return nil, err
+	}
+	l := &vimLink{
+		listener: listener,
+		token:    hex.EncodeToString(secret),
+		script:   script,
+		onFile:   onFile,
+	}
+	go l.accept()
+	return l, nil
+}
+
+func writeScript() (string, error) {
+	f, err := os.CreateTemp("", "vimframe-*.vim")
+	if err != nil {
+		return "", err
+	}
+	_, err = f.Write(vimScript)
+	if err = errors.Join(err, f.Close()); err != nil {
+		os.Remove(f.Name())
+		return "", err
+	}
+	return f.Name(), nil
+}
+
+// args lässt Vim das Skript laden. Der Pfad kommt über die Umgebung, damit
+// Leerzeichen und Sonderzeichen darin nicht stören.
+func (l *vimLink) args() []string {
+	return []string{"-c", "execute 'source' fnameescape($VIMFRAME_SCRIPT)"}
+}
+
+// env enthält Adresse und Token. In der Befehlszeile stünden sie für andere
+// Programme sichtbar.
+func (l *vimLink) env() []string {
+	return []string{
+		"VIMFRAME_ADDR=" + l.listener.Addr().String(),
+		"VIMFRAME_TOKEN=" + l.token,
+		"VIMFRAME_SCRIPT=" + l.script,
+	}
+}
+
+func (l *vimLink) accept() {
+	for {
+		conn, err := l.listener.Accept()
+		if err != nil {
+			return // Listener geschlossen
+		}
+		go l.serve(conn)
+	}
+}
+
+func (l *vimLink) serve(conn net.Conn) {
+	defer conn.Close()
+
+	// Bis zum gültigen Token: wenig Zeit und wenig Daten.
+	limited := &io.LimitedReader{R: conn, N: 4096}
+	dec := json.NewDecoder(limited)
+	_ = conn.SetReadDeadline(time.Now().Add(5 * time.Second))
+
+	hello, err := readEvent(dec)
+	if err != nil || hello.Event != "hello" ||
+		subtle.ConstantTimeCompare([]byte(hello.Token), []byte(l.token)) != 1 {
+		return
+	}
+	if !l.adopt(conn) {
+		return
+	}
+	limited.N = math.MaxInt64
+	_ = conn.SetReadDeadline(time.Time{})
+
+	if l.send("ex", "echomsg 'vimframe verbunden'") != nil || l.send("redraw", "") != nil {
+		return
+	}
+	for {
+		ev, err := readEvent(dec)
+		if err != nil {
+			return
+		}
+		if ev.Event == "file" {
+			l.onFile(ev.Name)
+		}
+	}
+}
+
+// adopt übernimmt die erste angemeldete Verbindung und nimmt danach keine
+// weiteren mehr an.
+func (l *vimLink) adopt(conn net.Conn) bool {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	if l.closed || l.conn != nil {
+		return false
+	}
+	l.conn = conn
+	l.listener.Close()
+	return true
+}
+
+type vimEvent struct {
+	Event string `json:"event"`
+	Token string `json:"token"`
+	Name  string `json:"name"`
+}
+
+// readEvent liest eine Nachricht der Form [nummer, {...}].
+func readEvent(dec *json.Decoder) (vimEvent, error) {
+	var msg []json.RawMessage
+	var ev vimEvent
+	if err := dec.Decode(&msg); err != nil {
+		return ev, err
+	}
+	if len(msg) != 2 {
+		return ev, nil // unbekannte Nachricht ignorieren
+	}
+	if err := json.Unmarshal(msg[1], &ev); err != nil {
+		return vimEvent{}, nil
+	}
+	return ev, nil
+}
+
+// send schickt einen Channel-Befehl wie ["ex", "..."] an Vim.
+func (l *vimLink) send(command ...any) error {
+	data, err := json.Marshal(command)
+	if err != nil {
+		return err
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	if l.conn == nil {
+		return errors.New("keine Verbindung zu Vim")
+	}
+	_, err = l.conn.Write(append(data, '\n'))
+	return err
+}
+
+// close darf mehrfach aufgerufen werden.
+func (l *vimLink) close() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	if l.closed {
+		return
+	}
+	l.closed = true
+	l.listener.Close()
+	if l.conn != nil {
+		l.conn.Close()
+		l.conn = nil
+	}
+	os.Remove(l.script)
+}
