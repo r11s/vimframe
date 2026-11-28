@@ -82,9 +82,15 @@ backend.onBuffers(state => {
 });
 
 // Farbschema: Liste und Wahl kommen von Vim.
-let colors = { schemes: [], choice: "" };
+let colors = { light: [], dark: [], choice: "" };
 let scheme = "";
+let theme = "light";
 backend.onColors(state => { colors = state; });
+// Menüpunkte für die hellen oder die dunklen Schemas.
+const schemeItems = look => (colors[look] || []).map(name => ({
+  text: name, checked: name === scheme && theme === look,
+  run: call(() => backend.setColors(name, look)),
+}));
 
 // Rahmen hell oder dunkel, passend zu Vim. Der letzte Stand wird gemerkt,
 // damit beim Start nichts aufblitzt.
@@ -98,7 +104,8 @@ const statusBar = createStatusBar($("statusbar"));
 backend.onStatus(status => {
   statusBar.update(status);
   scheme = status.scheme;
-  setTheme(status.theme);
+  theme = status.theme;
+  setTheme(theme);
   // Farbe für den Rest neben Vims Zeilen und Spalten (siehe style.css).
   const root = document.documentElement.style;
   if (status.background) root.setProperty("--vim-background", status.background);
@@ -131,13 +138,11 @@ createMenuBar($("menubar"), () => [
     { text: "Aktualisieren", enabled: folderOpen,
       run: () => { showMessage(""); tree.refresh(); } },
     { separator: true },
-    { text: "Farbschema", enabled: !!colors.schemes?.length, items: [
-      { text: "Wie in der vimrc", checked: !colors.choice,
-        run: call(() => backend.setColors("")) },
-      { separator: true },
-      ...(colors.schemes || []).map(name => ({ text: name, checked: name === scheme,
-        run: call(() => backend.setColors(name)) })),
-    ] },
+    { text: "Helle Farbschemas", enabled: !!colors.light?.length, items: schemeItems("light") },
+    { text: "Dunkle Farbschemas", enabled: !!colors.dark?.length, items: schemeItems("dark") },
+    // Häkchen: vimframe hat keine eigene Wahl gemerkt.
+    { text: "Farben wie in der vimrc", checked: !colors.choice,
+      run: call(() => backend.setColors("", "")) },
   ] },
   { text: "Hilfe", mnemonic: "H", items: [
     { text: "Über vimframe", run: () => $("about").showModal() },

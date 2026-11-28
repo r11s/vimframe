@@ -13,6 +13,10 @@ set cpo&vim
 let s:choice = $VIMFRAME_COLORS
 let s:choice_background = $VIMFRAME_BACKGROUND
 
+" Welche Schemas hell oder dunkel aussehen (siehe themes.vim).
+let s:themes_script = $VIMFRAME_THEMES
+let s:themes = {}
+
 function! s:Connect(addr, token) abort
   let s:channel = ch_open(a:addr, {'mode': 'json', 'waittime': 2000})
   if ch_status(s:channel) !=# 'open'
@@ -108,13 +112,45 @@ function! s:StartColors() abort
     call s:Apply(s:choice, s:choice_background)
   endif
   call s:ReportColors(v:false)
+  call s:FindThemes()
+endfunction
+
+" Startet im Hintergrund ein zweites Vim, das die Schemas einteilt.
+function! s:FindThemes() abort
+  if !has('job') || s:themes_script ==# ''
+    return
+  endif
+  let result = tempname()
+  call job_start([v:progpath, '-N', '-es', '-u', 'NONE', '-i', 'NONE', '-S', s:themes_script], {
+        \ 'in_io': 'null', 'out_io': 'null', 'err_io': 'null',
+        \ 'env': {'VIMFRAME_RESULT': result,
+        \         'VIMFRAME_RTP': &runtimepath, 'VIMFRAME_PP': &packpath},
+        \ 'exit_cb': {job, status -> s:ThemesFound(result)}})
+endfunction
+
+function! s:ThemesFound(result) abort
+  try
+    let s:themes = json_decode(join(readfile(a:result), ''))
+  catch
+    " Ohne Ergebnis stehen alle Schemas in beiden Listen.
+    return
+  endtry
+  call delete(a:result)
+  call s:ReportColors(v:false)
+endfunction
+
+" Schemas für ein Aussehen. Noch nicht eingeteilte zählen zu beiden.
+function! s:SchemesFor(theme) abort
+  return filter(getcompletion('', 'color'),
+        \ {_, name -> !has_key(s:themes, name) || has_key(s:themes[name], a:theme)})
 endfunction
 
 " Für das Menü; save: die Wahl ist neu und soll gemerkt werden.
 function! s:ReportColors(save) abort
   if ch_status(s:channel) ==# 'open'
     call ch_sendexpr(s:channel, {'event': 'colors',
-          \ 'schemes': getcompletion('', 'color'), 'choice': s:choice,
+          \ 'light': s:SchemesFor('light'), 'dark': s:SchemesFor('dark'),
+          \ 'choice': s:choice,
           \ 'choiceBackground': s:choice_background, 'save': a:save})
   endif
 endfunction
@@ -153,8 +189,9 @@ function! s:VimrcColors() abort
   endif
 endfunction
 
-" Farbschema aus dem Menü, "" heisst: wie in der vimrc. Der Modus bleibt.
-function! VimframeColors(name) abort
+" Farbschema aus dem Menü, "" heisst: wie in der vimrc. theme sagt, aus
+" welcher Liste ("light" oder "dark"). Der Modus bleibt.
+function! VimframeColors(name, theme) abort
   " Während einer Rückfrage nicht dazwischenreden.
   if mode(1)[0] ==# 'r'
     return
@@ -162,10 +199,13 @@ function! VimframeColors(name) abort
   if a:name ==# ''
     call s:VimrcColors()
     let [s:choice, s:choice_background] = ['', '']
-  elseif s:Apply(a:name, '')
-    let [s:choice, s:choice_background] = [a:name, &background]
   else
-    return
+    " Das 'background', mit dem das Schema so aussieht wie gewünscht.
+    let background = get(get(s:themes, a:name, {}), a:theme, a:theme)
+    if !s:Apply(a:name, background)
+      return
+    endif
+    let [s:choice, s:choice_background] = [a:name, background]
   endif
   call s:ReportColors(v:true)
   redraw!
@@ -384,7 +424,7 @@ call s:Connect($VIMFRAME_ADDR, $VIMFRAME_TOKEN)
 
 " Programme, die aus Vim gestartet werden, sollen das Token nicht sehen.
 unlet $VIMFRAME_ADDR $VIMFRAME_TOKEN $VIMFRAME_SCRIPT
-unlet $VIMFRAME_COLORS $VIMFRAME_BACKGROUND
+unlet $VIMFRAME_COLORS $VIMFRAME_BACKGROUND $VIMFRAME_THEMES
 
 let &cpo = s:cpo_save
 unlet s:cpo_save

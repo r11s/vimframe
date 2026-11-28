@@ -51,9 +51,12 @@ die GitHub beim Release anzeigt (PowerShell):
   sie unter einem neuen Namen ab. Hat die Datei noch keinen Namen, fragt auch
   Speichern danach.
 - Datei → Datei schliessen wirkt wie das `×` im Tab.
-- Ansicht → Farbschema zeigt alle Schemas, die dein Vim kennt. vimframe merkt
-  sich die Wahl in `%AppData%\vimframe\settings.json`; sie gilt dann vor dem
-  Schema aus der vimrc. "Wie in der vimrc" hebt das wieder auf.
+- Ansicht → Helle Farbschemas und Dunkle Farbschemas zeigen die Schemas, die
+  dein Vim kennt. Schemas mit beiden Varianten stehen in beiden Listen. Zum
+  Einteilen startet kurz ein zweites, unsichtbares Vim.
+- vimframe merkt sich die Wahl in `%AppData%\vimframe\settings.json`; sie gilt
+  dann vor dem Schema aus der vimrc. "Farben wie in der vimrc" hebt das wieder
+  auf.
 - Titelleiste, Explorer, Tabs und Statusleiste werden hell oder dunkel, je nach
   Vims Hintergrund.
 - Ansicht → Aktualisieren liest den Baum neu ein, Ansicht → Explorer blendet

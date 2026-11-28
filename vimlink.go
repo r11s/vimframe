@@ -20,6 +20,9 @@ import (
 //go:embed vim/vimframe.vim
 var vimScript []byte
 
+//go:embed vim/themes.vim
+var themesScript []byte
+
 // Buffer ist eine in Vim offene Datei.
 type Buffer struct {
 	Nr       int    `json:"nr"`
@@ -69,6 +72,7 @@ type vimLink struct {
 	listener net.Listener
 	token    string
 	script   string // temporäre Datei mit dem Vim-Skript
+	themes   string // ebenso, für das Einteilen der Farbschemas
 	on       vimHandlers
 
 	mu     sync.Mutex
@@ -81,32 +85,39 @@ func newVimLink(on vimHandlers) (*vimLink, error) {
 	if _, err := rand.Read(secret); err != nil {
 		return nil, err
 	}
-	script, err := writeScript()
+	script, err := writeScript(vimScript)
 	if err != nil {
+		return nil, err
+	}
+	themes, err := writeScript(themesScript)
+	if err != nil {
+		os.Remove(script)
 		return nil, err
 	}
 	// Nur von diesem Rechner erreichbar; den Port wählt das System.
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		os.Remove(script)
+		os.Remove(themes)
 		return nil, err
 	}
 	l := &vimLink{
 		listener: listener,
 		token:    hex.EncodeToString(secret),
 		script:   script,
+		themes:   themes,
 		on:       on,
 	}
 	go l.accept()
 	return l, nil
 }
 
-func writeScript() (string, error) {
+func writeScript(content []byte) (string, error) {
 	f, err := os.CreateTemp("", "vimframe-*.vim")
 	if err != nil {
 		return "", err
 	}
-	_, err = f.Write(vimScript)
+	_, err = f.Write(content)
 	if err = errors.Join(err, f.Close()); err != nil {
 		os.Remove(f.Name())
 		return "", err
@@ -127,6 +138,7 @@ func (l *vimLink) env() []string {
 		"VIMFRAME_ADDR=" + l.listener.Addr().String(),
 		"VIMFRAME_TOKEN=" + l.token,
 		"VIMFRAME_SCRIPT=" + l.script,
+		"VIMFRAME_THEMES=" + l.themes,
 	}
 }
 
@@ -269,8 +281,8 @@ func (l *vimLink) write(nr int, path string) error {
 }
 
 // colors wählt ein Farbschema, "" heisst: wie in der vimrc.
-func (l *vimLink) colors(name string) error {
-	return l.send("call", "VimframeColors", []any{name})
+func (l *vimLink) colors(name, theme string) error {
+	return l.send("call", "VimframeColors", []any{name, theme})
 }
 
 // show lässt Vim eine offene Datei anzeigen.
@@ -303,4 +315,5 @@ func (l *vimLink) close() {
 		l.conn = nil
 	}
 	os.Remove(l.script)
+	os.Remove(l.themes)
 }

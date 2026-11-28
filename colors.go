@@ -10,7 +10,8 @@ import (
 
 // Colors ist, was Vim über Farbschemas meldet.
 type Colors struct {
-	Schemes          []string `json:"schemes"`          // alle, die Vim kennt
+	Light            []string `json:"light"`            // Schemas, die hell aussehen
+	Dark             []string `json:"dark"`             // Schemas, die dunkel aussehen
 	Choice           string   `json:"choice"`           // aus dem Menü, "": wie in der vimrc
 	ChoiceBackground string   `json:"choiceBackground"` // 'background' dazu
 	Save             bool     `json:"save"`             // neue Wahl, zu merken
@@ -64,10 +65,11 @@ func (s settings) env() []string {
 }
 
 // SetColors wählt in Vim ein Farbschema, "" heisst: wie in der vimrc.
-func (s *TerminalService) SetColors(name string) error {
+// theme ("light" oder "dark") sagt, welche Variante gewünscht ist.
+func (s *TerminalService) SetColors(name, theme string) error {
 	link, err := s.connection()
 	if err != nil {
 		return err
 	}
-	return link.colors(name)
+	return link.colors(name, theme)
 }
