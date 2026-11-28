@@ -199,6 +199,13 @@ func (s *TerminalService) requestClose() bool {
 	return false
 }
 
+// Quit beendet die App wie das Schliessen des Fensters: Vim fragt zuerst.
+func (s *TerminalService) Quit() {
+	if s.requestClose() {
+		s.app.Quit()
+	}
+}
+
 // shutdown verhindert, dass vim.exe verwaist zurückbleibt.
 func (s *TerminalService) shutdown() {
 	s.mu.Lock()

@@ -75,6 +75,15 @@ func (f *FileService) Open(rel string) error {
 	return link.open(path)
 }
 
+// Save speichert die aktive Datei in Vim.
+func (f *FileService) Save() error {
+	link, err := f.term.connection()
+	if err != nil {
+		return err
+	}
+	return link.save()
+}
+
 func (f *FileService) folder() string {
 	f.mu.Lock()
 	defer f.mu.Unlock()

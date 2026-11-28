@@ -30,19 +30,30 @@ function! s:ReportFile() abort
   endif
 endfunction
 
-" Öffnet eine Datei, aufgerufen von vimframe.
-function! VimframeOpen(path) abort
+" Führt eine Zuordnung im Normalmodus aus, egal in welchem Modus Vim ist.
+function! s:FromNormalMode(keys) abort
   " Wartet Vim auf eine Antwort, würde der Befehl dazwischenfunken.
   if mode(1)[0] ==# 'r'
     return
   endif
-  let s:pending = fnamemodify(a:path, ':p')
-  " Aus jedem Modus zuerst in den Normalmodus, dann öffnen.
   call feedkeys("\<C-\>\<C-N>", 'n')
-  call feedkeys("\<Plug>(vimframe-open)", 'm')
+  call feedkeys(a:keys, 'm')
+endfunction
+
+" Öffnet eine Datei, aufgerufen von vimframe.
+function! VimframeOpen(path) abort
+  let s:pending = fnamemodify(a:path, ':p')
+  call s:FromNormalMode("\<Plug>(vimframe-open)")
+endfunction
+
+" Speichert die aktive Datei, aufgerufen von vimframe.
+function! VimframeSave() abort
+  call s:FromNormalMode("\<Plug>(vimframe-save)")
 endfunction
 
 nnoremap <silent> <Plug>(vimframe-open) :<C-U>call <SID>Edit()<CR>
+" update schreibt nur bei Änderungen, confirm fragt z. B. bei "nur lesen".
+nnoremap <silent> <Plug>(vimframe-save) :<C-U>confirm update<CR>
 
 function! s:Edit() abort
   " Ist die Datei schon in einem Fenster sichtbar, dorthin wechseln.

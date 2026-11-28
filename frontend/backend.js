@@ -14,10 +14,12 @@ function queue(method, ...args) {
 export const start = (cols, rows) => Call.ByName(service + "Start", cols, rows);
 export const write = data => queue("Write", data);
 export const resize = (cols, rows) => queue("Resize", cols, rows);
+export const quit = () => Call.ByName(service + "Quit");
 export const onOutput = fn => Events.On("vim:data", event => fn(event.data));
 
 const files = "main.FileService.";
 export const chooseFolder = () => Call.ByName(files + "ChooseFolder");
 export const listFolder = dir => Call.ByName(files + "List", dir);
 export const openFile = path => Call.ByName(files + "Open", path);
+export const save = () => Call.ByName(files + "Save");
 export const onActiveFile = fn => Events.On("vim:file", event => fn(event.data));

@@ -186,6 +186,11 @@ func (l *vimLink) open(path string) error {
 	return l.send("call", "VimframeOpen", []any{path})
 }
 
+// save lässt Vim die aktive Datei speichern.
+func (l *vimLink) save() error {
+	return l.send("call", "VimframeSave", []any{})
+}
+
 // changeDir setzt den Arbeitsordner von Vim.
 func (l *vimLink) changeDir(path string) error {
 	return l.send("call", "VimframeCd", []any{path})

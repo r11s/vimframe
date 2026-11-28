@@ -1,5 +1,6 @@
 import * as backend from "./backend.js";
 import { createTree } from "./tree.js";
+import { createMenuBar } from "./menu.js";
 
 const term = new Terminal({
   fontFamily: '"Cascadia Mono", Consolas, monospace',
@@ -35,14 +36,21 @@ const tree = createTree($("tree"), {
 });
 backend.onActiveFile(tree.setActive);
 
-$("open-folder").addEventListener("click", async () => {
+// Nach jedem Klick links soll die Tastatur wieder bei Vim sein.
+$("sidebar").addEventListener("click", () => term.focus());
+
+let folderOpen = false;
+
+async function chooseFolder() {
   showMessage("");
   try {
     const folder = await backend.chooseFolder();
     if (folder) {
+      folderOpen = true;
+      $("sidebar").hidden = false;
+      $("folder-name").className = "";
       $("folder-name").textContent = folder.name;
       $("folder-name").title = folder.path;
-      $("refresh").disabled = false;
       showMessage(folder.warning);
       await tree.load();
     }
@@ -50,10 +58,28 @@ $("open-folder").addEventListener("click", async () => {
     showError(err);
   }
   term.focus();
-});
-$("refresh").addEventListener("click", () => { showMessage(""); tree.refresh(); });
-// Nach jedem Klick links soll die Tastatur wieder bei Vim sein.
-$("sidebar").addEventListener("click", () => term.focus());
+}
+
+// Menü. Bewusst ohne Tastenkürzel: alle Tasten gehören Vim.
+const call = action => () => { showMessage(""); action().catch(showError); };
+createMenuBar($("menubar"), () => [
+  { text: "Datei", mnemonic: "D", items: [
+    { text: "Ordner öffnen …", run: chooseFolder },
+    { text: "Speichern", run: call(backend.save) },
+    { separator: true },
+    { text: "Beenden", run: call(backend.quit) },
+  ] },
+  { text: "Ansicht", mnemonic: "A", items: [
+    { text: "Dateibaum", checked: !$("sidebar").hidden,
+      run: () => { $("sidebar").hidden = !$("sidebar").hidden; } },
+    { text: "Aktualisieren", enabled: folderOpen,
+      run: () => { showMessage(""); tree.refresh(); } },
+  ] },
+  { text: "Hilfe", mnemonic: "H", items: [
+    { text: "Über vimframe", run: () => $("about").showModal() },
+  ] },
+], { isBlocked: () => $("about").open, onDone: () => term.focus() });
+$("about").addEventListener("close", () => term.focus());
 
 backend.start(term.cols, term.rows)
   .catch(err => term.write("Fehler: " + (err.message || err) + "\r\n"));

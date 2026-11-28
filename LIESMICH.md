@@ -41,8 +41,13 @@ die GitHub beim Release anzeigt (PowerShell):
 
     ./vimframe.exe [Dateien]
 
-- "Ordner öffnen" zeigt den Ordner im Baum und wechselt auch in Vim dorthin.
-- Der Knopf mit dem Pfeil liest den Baum neu ein.
+- Datei → Ordner öffnen zeigt den Ordner im Baum und wechselt auch in Vim
+  dorthin.
+- Datei → Speichern speichert die aktive Datei.
+- Ansicht → Aktualisieren liest den Baum neu ein, Ansicht → Dateibaum blendet
+  ihn ein und aus.
+- Das Menü lässt sich mit `Alt` bedienen. `Alt+D`, `Alt+A` und `Alt+H` gehen
+  deshalb nicht an Vim.
 - Ausgeblendet sind `.git` sowie Swap-, Sicherungs- und Undo-Dateien.
 - vimframe startet Vim mit `termguicolors`. Abschalten: `set notermguicolors`
   in der vimrc.
