@@ -70,7 +70,7 @@ The Windows icon is in `rsrc_windows_amd64.syso`. `go build` picks the file up
 automatically. It was created from `icon/vimframe.ico` with `windres` (command
 in `icon/vimframe.rc`).
 
-## Colors
+## Colors and mouse
 
-vimframe starts Vim with `termguicolors`. If you don't want that, put
-`set notermguicolors` in your vimrc.
+vimframe starts Vim with `termguicolors` and `mouse=a`. If you don't want
+that, put `set notermguicolors` or `set mouse=` in your vimrc.

@@ -72,6 +72,12 @@ Arguments are passed on to Vim.
 - Open the menu with the mouse, or press and release `Alt` alone, then use `F`,
   `V`, `H` (German: `D`, `A`, `H`) or the arrow keys.
 
+### Mouse
+
+vimframe turns Vim's mouse support on (`mouse=a`) before your vimrc is read:
+click to place the cursor, drag to select, use the wheel to scroll. Your vimrc
+has the last word. To turn the mouse off, put `set mouse=` there.
+
 ### File
 
 | Menu entry | Meaning |

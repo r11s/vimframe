@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -18,9 +19,21 @@ import (
 const chunkSize = 4096
 
 // Wird vor der vimrc ausgeführt, die vimrc behält also das letzte Wort.
+// Die Maus ist nicht bei jedem Vim von sich aus an, z. B. nicht bei Ubuntu.
 // Ohne 24-Bit-Farben läuft Vim unter Windows mit 16 Farben und füllt den
 // Hintergrund mancher Farbschemas nicht vollständig.
-const vimSetup = "silent! set termguicolors"
+const vimSetup = "silent! set mouse=a | silent! set termguicolors"
+
+// terminalEnv ist die Umgebung für Vim. Sein Terminal ist immer xterm.js,
+// egal von wo vimframe gestartet wurde. Windows braucht TERM nicht.
+func terminalEnv() []string {
+	env := os.Environ()
+	if runtime.GOOS != "windows" {
+		// Bei doppelten Namen zählt der letzte.
+		env = append(env, "TERM=xterm-256color")
+	}
+	return env
+}
 
 // TerminalService: Öffentliche Methoden sind aus JavaScript aufrufbar.
 type TerminalService struct {
@@ -100,8 +113,9 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 		args = append(args, link.args()...)
 	}
 	cmd := p.Command(path, append(args, s.args...)...)
+	cmd.Env = terminalEnv()
 	if linkErr == nil {
-		cmd.Env = append(os.Environ(), link.env()...)
+		cmd.Env = append(cmd.Env, link.env()...)
 		cmd.Env = append(cmd.Env, loadSettings(s.settings).env()...)
 		cmd.Env = append(cmd.Env, "VIMFRAME_LANG="+currentLanguage())
 		if s.restoreEnv != nil {
