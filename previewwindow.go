@@ -15,11 +15,9 @@ type PreviewState struct {
 type PreviewService struct {
 	term *TerminalService
 	// Setzt main.go: Fenster öffnen (closed meldet sein Schliessen, zurück
-	// kommt die Funktion zum Schliessen), vimframe wieder an seinen alten
-	// Platz stellen, Vim in den Vordergrund holen und der Oberfläche sagen,
-	// dass der Benutzer das Fenster geschlossen hat.
+	// kommt die Funktion zum Schliessen), Vim in den Vordergrund holen und der
+	// Oberfläche sagen, dass der Benutzer das Fenster geschlossen hat.
 	newWindow   func(closed func()) (close func())
-	restore     func()
 	focusEditor func()
 	onClosed    func()
 
@@ -43,28 +41,20 @@ func (p *PreviewService) OpenWindow() {
 	p.closeWindow = p.newWindow(func() { p.closedByUser(number) })
 }
 
-// CloseWindow schliesst das Fenster (Haken im Menü weg).
+// CloseWindow schliesst das Fenster, falls eines offen ist: beim Haken im Menü
+// und beim Beenden.
 func (p *PreviewService) CloseWindow() {
-	if p.discard() {
-		p.restore()
-	}
-}
-
-// discard schliesst das Fenster, ohne vimframe zu verschieben, z. B. beim
-// Beenden. false: es war keines offen.
-func (p *PreviewService) discard() bool {
 	p.mu.Lock()
 	closeWindow := p.closeWindow
 	p.closeWindow = nil
 	p.mu.Unlock()
 
 	if closeWindow == nil {
-		return false
+		return
 	}
 	// Zuerst abschalten: der Aufrufer schaltet vielleicht gleich wieder ein.
 	_ = p.term.SetPreview(false)
 	closeWindow()
-	return true
 }
 
 // closedByUser: Das Fenster wurde mit seinem × geschlossen. Kommt die Meldung
@@ -79,7 +69,6 @@ func (p *PreviewService) closedByUser(number int) {
 	p.mu.Unlock()
 
 	_ = p.term.SetPreview(false)
-	p.restore()
 	p.onClosed()
 }
 

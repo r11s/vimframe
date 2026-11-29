@@ -31,12 +31,11 @@ type windowMemory struct {
 	mu    sync.Mutex
 	state windowState
 	known bool
-	held  bool // die Vorschau hat das Fenster verschoben
 }
 
 // note schaut nach, wie das Fenster jetzt ist.
 func (m *windowMemory) note() {
-	if m.isHeld() || m.win.IsMinimised() || m.win.IsFullscreen() {
+	if m.win.IsMinimised() || m.win.IsFullscreen() {
 		return
 	}
 	// Ausserhalb der Sperre: Das Fenster antwortet über seinen eigenen Thread.
@@ -48,34 +47,11 @@ func (m *windowMemory) note() {
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if m.held {
-		return
-	}
 	if bounds.Width >= minWidth && bounds.Height >= minHeight {
 		m.state = windowState{X: bounds.X, Y: bounds.Y, Width: bounds.Width, Height: bounds.Height}
 		m.known = true
 	}
 	m.state.Maximised = maximised
-}
-
-// hold lässt den Stand stehen, solange die Vorschau das Fenster verschiebt.
-func (m *windowMemory) hold() {
-	m.note()
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.held = true
-}
-
-func (m *windowMemory) release() {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	m.held = false
-}
-
-func (m *windowMemory) isHeld() bool {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	return m.held
 }
 
 // load übernimmt den gemerkten Stand.

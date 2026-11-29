@@ -166,15 +166,15 @@ empty.
 ### Markdown preview
 
 - **View → Markdown Preview** opens a separate window. It is available when
-  the active file is a Markdown file. vimframe and the preview are placed side
-  by side, each on half of the screen. When you close the preview, vimframe
-  gets its previous size and position back.
-- Every Markdown file you switch to gets a tab in the preview. The tab stays
-  until you close it there, even if the file is closed in Vim. Clicking a tab
-  changes only the preview, not Vim.
-- With **Pin** checked, the preview no longer follows Vim to other
-  files.
-- The preview updates while you type and follows the cursor line.
+  the active file is a Markdown file. The window opens in front. Put it where
+  you like, then click into vimframe to go on typing; vimframe does not move
+  or resize windows for it.
+- The preview stays with the file it shows, also when you switch to another
+  file in Vim.
+- Every Markdown file you switch to gets a tab in the preview. Click a tab to
+  show that file; this changes only the preview, not Vim. A tab stays until
+  you close it there, even if the file is closed in Vim.
+- The shown file updates while you type in it and follows the cursor line.
 - HTML in the file is shown as text, links cannot be clicked, and images are
   not shown yet.
 

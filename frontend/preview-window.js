@@ -1,6 +1,7 @@
 // Das Vorschaufenster. Es zeigt nur an, bearbeitet wird in Vim.
 // Jede md, zu der man in Vim wechselt, bekommt einen Tab. Er bleibt, bis man
-// ihn hier schliesst, auch wenn die Datei in Vim längst zu ist.
+// ihn hier schliesst, auch wenn die Datei in Vim längst zu ist. Angezeigt
+// bleibt der gewählte Tab, auch wenn Vim zu einer anderen Datei wechselt.
 import * as backend from "./backend.js";
 import { createPreview } from "./preview.js";
 import { createTabs } from "./tabs.js";
@@ -11,16 +12,14 @@ const $ = id => document.getElementById(id);
 const panel = $("preview");
 const preview = createPreview(panel, $("preview-body"));
 const report = err => console.error(err);
-// Nach einem Klick auf Tabs oder Häkchen gehört die Tastatur wieder Vim.
+// Nach einem Klick auf die Tabs gehört die Tastatur wieder Vim.
 const focusEditor = () => backend.focusEditor().catch(report);
 
 const docs = [];             // die Tabs
 const closed = new Set();    // hier geschlossen, bis man wieder zu ihnen wechselt
 let shown = null;            // sichtbarer Tab
-let active = null;           // md, zu der Vim zuletzt gewechselt hat
 let visit = 0;               // zählt diese Wechsel
 let lastId = 0;
-let pinned = false;
 let outdated = 0;            // Texte bis zu dieser Nummer: aus dem alten Ordner
 let line = 0;                // Vims Cursorzeile
 let buffers = { list: [], current: 0 };
@@ -72,7 +71,6 @@ function remove(doc) {
   const at = docs.indexOf(doc);
   docs.splice(at, 1);
   closed.add(doc.key);
-  if (active === doc) active = null;
   if (shown === doc) {
     shown = null;
     select(docs[at] || docs[at - 1] || null);
@@ -85,7 +83,7 @@ function reset(change) {
   outdated = change.previewSeq;
   docs.length = 0;
   closed.clear();
-  shown = active = null;
+  shown = null;
   preview.show(null);
   panel.scrollTop = 0;
   drawTabs();
@@ -117,9 +115,8 @@ function update(message) {
     docs.push(doc);
   }
   Object.assign(doc, { seq: message.seq, nr: message.buffer, text, tooBig: !!message.tooBig });
-  if (entered) active = doc;
 
-  if (!shown || (entered && !pinned && doc !== shown)) {
+  if (!shown) {
     select(doc);
     return;
   }
@@ -129,13 +126,6 @@ function update(message) {
   }
   drawTabs();
 }
-
-$("pin").addEventListener("change", e => {
-  pinned = e.target.checked;
-  // Wieder frei: dorthin, wo Vim gerade ist.
-  if (!pinned && active && active !== shown) select(active);
-});
-$("pin").addEventListener("click", focusEditor);
 
 new ResizeObserver(() => follow(true)).observe(panel);
 
@@ -188,7 +178,3 @@ async function ready() {
 ready().catch(report);
 // Sicherheitshalber noch einmal, falls die erste Meldung verloren ging.
 setTimeout(() => { if (!received) ready().catch(report); }, 1500);
-
-// Beim Öffnen nimmt Windows dem Editor die Tastatur. Sie geht zurück, sobald
-// das Fenster zu sehen ist.
-window.addEventListener("load", () => setTimeout(focusEditor, 300));
