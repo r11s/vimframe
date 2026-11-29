@@ -22,8 +22,7 @@ body {
 }
 #content { flex: 1; min-height: 0; display: flex; }
 main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-#work { flex: 1; min-height: 0; display: flex; }
-#editor { flex: 1; min-width: 0; position: relative; }
+#editor { flex: 1; min-height: 0; position: relative; }
 #terminal { position: absolute; inset: 0; }
 /* Vim zeichnet nur ganze Zeilen und Spalten. Der Rest daneben bekommt Vims
    Hintergrundfarbe. Die Zeichenfläche selbst bleibt schwarz, damit z. B. die
@@ -46,11 +45,10 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   padding: 8px 8px 4px 20px; font-size: 11px; color: var(--fg-soft); text-transform: uppercase;
   overflow: hidden; white-space: nowrap;
 }
-/* Trennlinien zum Ziehen, liegen über der Grenze zweier Felder. */
-.sash { flex: none; width: 5px; margin: 0 -2px 0 -3px; position: relative; z-index: 20; cursor: col-resize; }
-.sash[hidden] { display: none; }
-.sash:hover, .sash.zieht { background: var(--accent); transition: background-color 0s 0.3s; }
-.sash.zieht { transition: none; }
+/* Trennlinie zum Ziehen, liegt über der Grenze zwischen Explorer und Vim. */
+#sash { flex: none; width: 5px; margin: 0 -2px 0 -3px; position: relative; z-index: 20; cursor: col-resize; }
+#sash:hover, #sash.zieht { background: var(--accent); transition: background-color 0s 0.3s; }
+#sash.zieht { transition: none; }
 #folder-name { padding: 6px 8px 4px; font-weight: 600; }
 #folder-name.empty { font-weight: normal; color: var(--fg-dim); white-space: normal; cursor: pointer; }
 #folder-name, .row { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -69,7 +67,7 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 
 /* Tabs: die in Vim offenen Dateien. Die Höhe ist fest, damit Vim beim
    ersten Tab nicht die Grösse ändert. */
-#tabs {
+#tabs, #preview-tabs {
   flex: none; height: 35px; display: flex; overflow-x: auto; overflow-y: hidden;
   background: var(--bar); user-select: none; cursor: default; scrollbar-width: none;
 }
@@ -91,14 +89,17 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .tab.modified .tab-close::before { content: "●"; font-size: 12px; visibility: visible; }
 .tab.modified .tab-close:hover::before { content: "×"; font-size: 16px; }
 
-/* Markdown-Vorschau */
+/* Markdown-Vorschau, ein eigenes Fenster: oben Tabs und "Festhalten". */
+body.preview-window { background: var(--active); }
+#preview-head { flex: none; display: flex; align-items: stretch; background: var(--bar); user-select: none; }
+#preview-tabs { flex: 1; min-width: 0; }
+#pin { flex: none; display: flex; align-items: center; gap: 5px; padding: 0 10px; color: var(--fg-soft); white-space: nowrap; }
+#pin input { margin: 0; accent-color: var(--accent); }
 #preview {
-  flex: none; min-width: 150px; max-width: calc(100% - 150px); box-sizing: border-box;
-  overflow: auto; padding: 4px 20px 40px; border-left: 1px solid var(--line);
+  flex: 1; min-height: 0; box-sizing: border-box; overflow: auto; padding: 4px 20px 40px;
   background: var(--active); color: var(--fg); font-size: 14px; line-height: 1.55;
   overflow-wrap: break-word;
 }
-#preview[hidden] { display: none; }
 #preview h1, #preview h2 { padding-bottom: 4px; border-bottom: 1px solid var(--line-soft); }
 #preview h1 { font-size: 1.8em; }
 #preview h2 { font-size: 1.4em; }
@@ -114,10 +115,6 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .md-link { color: var(--accent); text-decoration: underline; }
 .md-image { padding: 0 6px; border: 1px dashed var(--line); border-radius: 4px; color: var(--fg-faint); }
 .md-hint { color: var(--fg-dim); }
-/* Die Vorschau im eigenen Fenster füllt es ganz. */
-body.preview-window { background: var(--active); }
-body.preview-window #preview { flex: 1; min-width: 0; min-height: 0; max-width: none; border-left: 0; }
-
 /* Statusleiste. Feste Höhe, damit Vim beim ersten Wert nicht die Grösse ändert. */
 #statusbar {
   flex: none; height: 22px; display: flex; justify-content: flex-end; padding-right: 8px;

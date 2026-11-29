@@ -5,7 +5,6 @@ import { createTitleBar } from "./titlebar.js";
 import { createSash } from "./sash.js";
 import { createTabs } from "./tabs.js";
 import { createStatusBar } from "./statusbar.js";
-import { createPreview } from "./preview.js";
 
 const term = new Terminal({
   fontFamily: '"Cascadia Mono", Consolas, monospace',
@@ -77,51 +76,25 @@ const tabs = createTabs($("tabs"), {
   onDone: () => term.focus(),
 });
 let buffers = { list: [] };
-let cursorLine = 0;
 backend.onBuffers(state => {
   buffers = state;
   tabs.update(state);
-  preview.setCursor(cursorLine, state.current);
 });
 
-// Markdown-Vorschau, rechts neben Vim oder in einem eigenen Fenster
-const preview = createPreview($("preview"), $("preview-body"), { onDone: () => term.focus() });
-createSash($("preview-sash"), $("preview"),
-  { key: "vorschauBreite", standard: "50%", minimum: 150, fromRight: true });
-// Die Meldungen gehen an alle Fenster, hier zählen sie nur, wenn offen.
-backend.onPreview(state => { if (!$("preview").hidden) preview.update(state); });
-
-let previewWindow = false; // eigenes Fenster offen
+// Markdown-Vorschau in einem eigenen Fenster
+let previewWindow = false; // offen
+let isMarkdown = false;    // aktive Datei: nur dann lässt es sich öffnen
 backend.onPreviewClosed(() => { previewWindow = false; });
 
-function showSidePreview(on) {
-  $("preview").hidden = $("preview-sash").hidden = !on;
-  if (!on) preview.clear();
-}
-
-// Immer nur eine der beiden Vorschauen. Die Aufrufe nacheinander, sonst
-// könnte das Ausschalten der alten die neue treffen.
 async function togglePreview() {
-  const on = $("preview").hidden;
-  if (on && previewWindow) {
-    previewWindow = false;
-    await backend.closePreviewWindow();
-  }
-  showSidePreview(on);
-  await backend.setPreview(on);
-}
-
-async function togglePreviewWindow() {
   if (previewWindow) {
     previewWindow = false;
     await backend.closePreviewWindow();
     return;
   }
-  if (!$("preview").hidden) {
-    showSidePreview(false);
-    await backend.setPreview(false);
-  }
   previewWindow = true;
+  // Nacheinander: zuerst Vim, dann das Fenster, das den Text abholt.
+  await backend.setPreview(true);
   await backend.openPreviewWindow();
 }
 
@@ -147,8 +120,7 @@ try { setTheme(localStorage.getItem("thema") || "light"); } catch {}
 const statusBar = createStatusBar($("statusbar"));
 backend.onStatus(status => {
   statusBar.update(status);
-  cursorLine = status.line;
-  preview.setCursor(cursorLine, buffers.current);
+  isMarkdown = !!status.isMarkdown;
   scheme = status.scheme;
   theme = status.theme;
   setTheme(theme);
@@ -180,9 +152,9 @@ createMenuBar($("menubar"), () => [
       run: () => { $("sidebar").hidden = !$("sidebar").hidden; } },
     { text: "Statusleiste", checked: !$("statusbar").hidden,
       run: () => { $("statusbar").hidden = !$("statusbar").hidden; } },
-    { text: "Markdown-Vorschau", checked: !$("preview").hidden, run: call(togglePreview) },
-    { text: "Markdown-Vorschau in eigenem Fenster", checked: previewWindow,
-      run: call(togglePreviewWindow) },
+    // Neu öffnen nur bei einer md.
+    { text: "Markdown-Vorschau", checked: previewWindow,
+      enabled: previewWindow || isMarkdown, run: call(togglePreview) },
     { separator: true },
     { text: "Aktualisieren", enabled: folderOpen,
       run: () => { showMessage(""); tree.refresh(); } },

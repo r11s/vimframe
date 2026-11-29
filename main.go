@@ -78,18 +78,57 @@ func main() {
 		app.Event.Emit("vim:colors", colors)
 	}
 	term.onPreview = func(text Preview) { app.Event.Emit("vim:preview", text) }
-	// Eigenes Fenster für die Vorschau, mit der Titelleiste von Windows.
+	// Eigenes Fenster für die Vorschau, mit der Titelleiste von Windows. Beide
+	// stehen nebeneinander, je auf der halben Arbeitsfläche des Bildschirms,
+	// auf dem vimframe gerade ist.
+	var restore func() // stellt vimframe wieder an seinen alten Platz
 	preview.newWindow = func(closed func()) func() {
-		w := app.Window.NewWithOptions(application.WebviewWindowOptions{
+		options := application.WebviewWindowOptions{
 			Title:     "Markdown-Vorschau - vimframe",
 			Width:     700,
 			Height:    700,
 			MinWidth:  250,
 			MinHeight: 150,
 			URL:       "/preview.html",
-		})
+		}
+		restore = nil
+		var right application.Rect
+		screen, err := win.GetScreen()
+		arrange := err == nil && screen != nil && screen.WorkArea.Width > 0
+		if arrange {
+			var left application.Rect
+			left, right = halves(screen.WorkArea)
+			maximised := win.IsMaximised()
+			if maximised {
+				win.UnMaximise()
+			}
+			before := win.Bounds()
+			restore = func() {
+				// Inzwischen minimiert oder maximiert: so lassen.
+				if win.IsMinimised() || win.IsMaximised() {
+					return
+				}
+				win.SetBounds(before)
+				if maximised {
+					win.Maximise()
+				}
+			}
+			win.SetBounds(left)
+			options.InitialPosition = application.WindowXY
+			options.X, options.Y = right.X, right.Y
+			options.Width, options.Height = right.Width, right.Height
+		}
+		w := app.Window.NewWithOptions(options)
+		if arrange {
+			w.SetBounds(right)
+		}
 		w.RegisterHook(events.Common.WindowClosing, func(*application.WindowEvent) { closed() })
 		return w.Close
+	}
+	preview.restore = func() {
+		if restore != nil {
+			restore()
+		}
 	}
 	preview.focusEditor = func() { win.Focus() }
 	preview.onClosed = func() { app.Event.Emit("vim:previewclosed") }
@@ -136,12 +175,21 @@ func main() {
 			return
 		}
 		// Sonst liefe vimframe mit dem Vorschaufenster allein weiter.
-		preview.CloseWindow()
+		preview.discard()
 	})
 
 	if err := app.Run(); err != nil {
 		log.Fatal(err)
 	}
+}
+
+// halves teilt eine Fläche in eine linke und eine rechte Hälfte.
+func halves(area application.Rect) (left, right application.Rect) {
+	left, right = area, area
+	left.Width = area.Width / 2
+	right.X = area.X + left.Width
+	right.Width = area.Width - left.Width
+	return left, right
 }
 
 // chosen: Wails meldet den Abbruch eines Dialogs unter Windows als Fehler.

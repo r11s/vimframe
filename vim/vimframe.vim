@@ -17,9 +17,12 @@ let s:choice_background = $VIMFRAME_BACKGROUND
 let s:themes_script = $VIMFRAME_THEMES
 let s:themes = {}
 
-" Markdown-Vorschau: ob sie offen ist und was sie zuletzt bekommen hat.
+" Markdown-Vorschau: ihr Fenster bekommt den Text der md, die Vim zeigt.
 let s:preview = 0
-let s:previewed = []
+let s:preview_file = []    " zuletzt gesehene Datei
+let s:preview_visit = 0    " zählt Wechsel zu einer md
+let s:previewed = []       " Stand des zuletzt geschickten Texts
+let s:preview_content = {}
 let s:preview_timer = 0
 
 function! s:Connect(addr, token) abort
@@ -38,6 +41,7 @@ function! s:Connect(addr, token) abort
     " Immer wenn Vim auf Eingaben wartet: so entgeht Tabs und Statusleiste
     " keine Änderung, auch nicht an 'modified' (dafür hat Vim kein Ereignis).
     autocmd SafeState,SafeStateAgain * call s:ReportState()
+    autocmd BufLeave * call s:FlushPreview()
   augroup END
 endfunction
 
@@ -68,22 +72,71 @@ endfunction
 " Die Vorschau ein- oder ausschalten, aufgerufen von vimframe.
 function! VimframePreview(on) abort
   let s:preview = a:on
+  let s:preview_file = []
   let s:previewed = []
+  let s:preview_content = {}
   if s:preview
     call s:SendPreview(0)
   endif
 endfunction
 
-" Hat sich der Text geändert, bald schicken. Beim Tippen höchstens alle
-" 150 Millisekunden.
-function! s:WatchPreview() abort
-  if s:preview && !s:preview_timer && s:previewed !=# s:PreviewKey()
-    let s:preview_timer = timer_start(150, function('s:SendPreview'))
+" Den Text noch einmal schicken, z. B. an das eben geöffnete Vorschaufenster.
+function! VimframePreviewResend() abort
+  if !s:preview
+    return
+  endif
+  if s:IsMarkdown(bufnr('%'))
+    call s:SendPreview(0)
+  elseif !empty(s:preview_content)
+    call ch_sendexpr(s:channel, s:preview_content)
+  endif
+endfunction
+
+function! s:IsFile(nr) abort
+  return index(['', 'acwrite'], getbufvar(a:nr, '&buftype')) >= 0
+endfunction
+
+function! s:IsMarkdown(nr) abort
+  return s:IsFile(a:nr) && (getbufvar(a:nr, '&filetype') ==# 'markdown'
+        \ || bufname(a:nr) =~? '\.\(md\|markdown\|mdown\|mkd\|mkdn\)$')
+endfunction
+
+" Zählt, wenn Vim zu einer anderen Datei gewechselt hat und diese eine md ist.
+" Hilfe, Terminal usw. zählen nicht: von dort zurück ist kein Wechsel.
+function! s:Visit() abort
+  let here = bufnr('%')
+  if !s:IsFile(here)
+    return
+  endif
+  let file = [here, bufname(here), s:IsMarkdown(here)]
+  if file !=# s:preview_file
+    let s:preview_file = file
+    let s:preview_visit += file[2]
   endif
 endfunction
 
 function! s:PreviewKey() abort
-  return [bufnr('%'), b:changedtick, &filetype, bufname('%')]
+  return [s:preview_visit, bufnr('%'), b:changedtick, &filetype, bufname('%')]
+endfunction
+
+" Hat sich der Text geändert, bald schicken. Beim Tippen höchstens alle
+" 150 Millisekunden.
+function! s:WatchPreview() abort
+  if !s:preview
+    return
+  endif
+  call s:Visit()
+  if !s:preview_timer && s:IsMarkdown(bufnr('%')) && s:previewed !=# s:PreviewKey()
+    let s:preview_timer = timer_start(150, function('s:SendPreview'))
+  endif
+endfunction
+
+" Vor einem Dateiwechsel das zuletzt Getippte noch mitschicken.
+function! s:FlushPreview() abort
+  if s:preview && s:IsMarkdown(bufnr('%')) && s:previewed !=# s:PreviewKey()
+    call timer_stop(s:preview_timer)
+    call s:SendPreview(0)
+  endif
 endfunction
 
 function! s:SendPreview(timer) abort
@@ -91,20 +144,21 @@ function! s:SendPreview(timer) abort
   if !s:preview || ch_status(s:channel) !=# 'open'
     return
   endif
-  let s:previewed = s:PreviewKey()
-  " Hilfe, Terminal usw.: die Vorschau bleibt, wie sie ist.
-  if index(['', 'acwrite'], &buftype) < 0
+  call s:Visit()
+  let nr = bufnr('%')
+  if !s:IsMarkdown(nr)
     return
   endif
-  let message = {'event': 'preview', 'buffer': bufnr('%'), 'markdown': v:false}
-  if &filetype ==# 'markdown' || bufname('%') =~? '\.\(md\|markdown\|mdown\|mkd\)$'
-    let message.markdown = v:true
-    if line2byte(line('$') + 1) > 1000000
-      let message.tooBig = v:true
-    else
-      let message.text = join(getline(1, '$'), "\n")
-    endif
+  let s:previewed = s:PreviewKey()
+  let message = {'event': 'preview', 'buffer': nr, 'visit': s:preview_visit,
+        \ 'path': bufname(nr) ==# '' ? '' : fnamemodify(bufname(nr), ':p')}
+  " Über etwa 1 MB nicht mehr.
+  if line2byte(line('$') + 1) > 1000000
+    let message.tooBig = v:true
+  else
+    let message.text = join(getline(1, '$'), "\n")
   endif
+  let s:preview_content = message
   call ch_sendexpr(s:channel, message)
 endfunction
 
@@ -134,6 +188,7 @@ function! s:Status() abort
   endif
   " Spalte wie auf dem Bildschirm, Tabulatoren zählen also ausgeschrieben.
   return extend(status, {'line': line('.'),
+        \ 'isMarkdown': s:IsMarkdown(bufnr('%')) ? v:true : v:false,
         \ 'column': strdisplaywidth(strpart(getline('.'), 0, col('.') - 1)) + 1,
         \ 'encoding': &fileencoding ==# '' ? &encoding : &fileencoding,
         \ 'bom': &bomb ? v:true : v:false,

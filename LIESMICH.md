@@ -11,7 +11,7 @@ vimframe ist eine frühe Version.
 - Dateibaum: Ordner öffnen, Ordner auf- und zuklappen, Datei anklicken.
 - Fenstertitel und Baum zeigen die aktive Datei.
 - Tabs zeigen die offenen Dateien.
-- Markdown-Vorschau neben Vim oder in einem eigenen Fenster.
+- Markdown-Vorschau in einem eigenen Fenster, mit Tabs.
 - Statusleiste mit Zeile, Spalte, Zeichencodierung, Zeilenende und Dateityp.
 - Deine vimrc bleibt unverändert.
 
@@ -60,12 +60,16 @@ die GitHub beim Release anzeigt (PowerShell):
   auf.
 - Titelleiste, Explorer, Tabs und Statusleiste werden hell oder dunkel, je nach
   Vims Hintergrund.
-- Ansicht → Markdown-Vorschau zeigt die aktive Markdown-Datei rechts neben Vim.
-  Sie läuft beim Tippen mit und folgt der Cursorzeile. HTML in der Datei wird
-  als Text gezeigt, Links sind nicht anklickbar, Bilder erscheinen noch nicht.
-- Ansicht → Markdown-Vorschau in eigenem Fenster zeigt dasselbe in einem zweiten
-  Fenster, z. B. für einen zweiten Bildschirm. Es ist immer nur eine der beiden
-  Vorschauen offen. Grösse und Position des Fensters werden nicht gemerkt.
+- Ansicht → Markdown-Vorschau öffnet ein eigenes Fenster. vimframe und
+  Vorschau stehen dann je halb nebeneinander. Beim Schliessen der Vorschau
+  bekommt vimframe wieder seine alte Grösse und Position.
+- Jede Markdown-Datei, zu der du wechselst, bekommt in der Vorschau einen Tab.
+  Er bleibt, bis du ihn dort schliesst, auch wenn die Datei in Vim zu ist. Ein
+  Klick auf einen Tab wechselt nur die Vorschau, nicht Vim.
+- Mit dem Häkchen Festhalten wechselt die Vorschau nicht mehr mit Vim.
+- Die Vorschau läuft beim Tippen mit und folgt der Cursorzeile. HTML in der
+  Datei wird als Text gezeigt, Links sind nicht anklickbar, Bilder erscheinen
+  noch nicht.
 - Ansicht → Aktualisieren liest den Baum neu ein, Ansicht → Explorer blendet
   den Explorer ein und aus.
 - Die Breite des Explorers stellst du an der Trennlinie mit der Maus ein.
@@ -91,7 +95,7 @@ die GitHub beim Release anzeigt (PowerShell):
 
 ## Entstehung
 
-Code mit Hilfe von KI (Claude), Bilder und Icons mit Hilfe von KI (OpenAI).
+Code mit Hilfe von KI (Claude), Bilder und Icons mit Hilfe von KI (OpenAI) oder KI (Copilot).
 Ideen, Entscheidungen und Tests unter Windows: Rainer Strauss.
 
 ## Lizenz
@@ -99,9 +103,9 @@ Ideen, Entscheidungen und Tests unter Windows: Rainer Strauss.
 MIT, siehe [LICENSE](LICENSE).
 
 Verwendete Bibliotheken haben eigene Lizenzen, unter anderem
-[Wails](https://github.com/wailsapp/wails),
-[go-pty](https://github.com/aymanbagabas/go-pty),
-[xterm.js](https://github.com/xtermjs/xterm.js)
-(siehe [frontend/vendor/LICENSE.xterm.txt](frontend/vendor/LICENSE.xterm.txt)) und
-[markdown-it](https://github.com/markdown-it/markdown-it)
-(siehe [frontend/vendor/LICENSE.markdown-it.txt](frontend/vendor/LICENSE.markdown-it.txt)).
+- [Wails](https://github.com/wailsapp/wails),
+- [go-pty](https://github.com/aymanbagabas/go-pty),
+- [xterm.js](https://github.com/xtermjs/xterm.js)
+- (siehe [frontend/vendor/LICENSE.xterm.txt](frontend/vendor/LICENSE.xterm.txt)) und
+- [markdown-it](https://github.com/markdown-it/markdown-it)
+- (siehe [frontend/vendor/LICENSE.markdown-it.txt](frontend/vendor/LICENSE.markdown-it.txt)).

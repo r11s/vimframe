@@ -44,6 +44,7 @@ type Status struct {
 	BOM      bool   `json:"bom"`
 	Format   string `json:"format"` // 'fileformat': unix, dos oder mac
 	Filetype string `json:"filetype"`
+	Markdown bool   `json:"isMarkdown"` // dafür gibt es die Vorschau
 	// Hintergrund des Farbschemas als "#rrggbb", "" ohne eigene Farbe.
 	Background string `json:"background"`
 	Scheme     string `json:"scheme"` // aktives Farbschema, "" ohne
@@ -299,6 +300,11 @@ func (l *vimLink) preview(on bool) error {
 		value = 1
 	}
 	return l.send("call", "VimframePreview", []any{value})
+}
+
+// resendPreview lässt Vim den Text der Vorschau noch einmal schicken.
+func (l *vimLink) resendPreview() error {
+	return l.send("call", "VimframePreviewResend", []any{})
 }
 
 // show lässt Vim eine offene Datei anzeigen.
