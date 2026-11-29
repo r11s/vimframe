@@ -35,6 +35,10 @@ type TerminalService struct {
 	onColors  func(Colors)                    // Farbschemas oder die Wahl haben sich geändert
 	onPreview func(Preview)                   // Text für die Markdown-Vorschau
 	onFolder  func(path string, previews int) // Vim ist im neuen Ordner
+	onSession func(openFiles)                 // Vim beendet sich: was offen ist
+	onExit    func()                          // Vim ist beendet
+	// restoreEnv sagt Vim, was es wieder öffnen soll (session.go).
+	restoreEnv func() []string
 	// Die Sprache wurde gesetzt (language.go).
 	onLanguage func(lang string)
 	settings   string // Einstellungsdatei
@@ -90,6 +94,7 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 		colors:  s.onColors,
 		preview: s.onPreview,
 		folder:  s.onFolder,
+		session: s.onSession,
 	})
 	if linkErr == nil {
 		args = append(args, link.args()...)
@@ -99,6 +104,9 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 		cmd.Env = append(os.Environ(), link.env()...)
 		cmd.Env = append(cmd.Env, loadSettings(s.settings).env()...)
 		cmd.Env = append(cmd.Env, "VIMFRAME_LANG="+currentLanguage())
+		if s.restoreEnv != nil {
+			cmd.Env = append(cmd.Env, s.restoreEnv()...)
+		}
 	}
 	if err := cmd.Start(); err != nil {
 		p.Close()
@@ -186,7 +194,12 @@ func (s *TerminalService) wait(p pty.Pty, cmd *pty.Cmd) {
 	s.mu.Unlock()
 
 	if link != nil {
+		// Die letzte Meldung von Vim ist vielleicht noch unterwegs.
+		link.drain(time.Second)
 		link.close()
+	}
+	if s.onExit != nil {
+		s.onExit()
 	}
 
 	// Restliche Ausgabe abholen, dann das Terminal schliessen.

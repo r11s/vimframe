@@ -56,6 +56,17 @@ function showExplorer(shown) {
   toggle.textContent = shown ? "<" : ">";
   toggle.title = text;
   toggle.setAttribute("aria-label", text);
+  reportLayout();
+}
+function showStatusBar(shown) {
+  $("statusbar").hidden = !shown;
+  reportLayout();
+}
+// Was sichtbar ist, wird gemerkt, aber erst wenn der letzte Stand da ist.
+let restored = false;
+function reportLayout() {
+  if (!restored) return;
+  backend.setLayout(!$("sidebar").hidden, !$("statusbar").hidden).catch(showError);
 }
 showExplorer(true);
 toggle.addEventListener("mousedown", e => e.preventDefault());
@@ -172,7 +183,7 @@ const menuBar = createMenuBar($("menubar"), () => [
     { text: t("explorer"), checked: !$("sidebar").hidden,
       run: () => showExplorer($("sidebar").hidden) },
     { text: t("statusBar"), checked: !$("statusbar").hidden,
-      run: () => { $("statusbar").hidden = !$("statusbar").hidden; } },
+      run: () => showStatusBar($("statusbar").hidden) },
     // Neu öffnen nur bei einer md.
     { text: t("markdownPreview"), checked: previewWindow,
       enabled: previewWindow || isMarkdown, run: call(togglePreview) },
@@ -224,9 +235,23 @@ async function startLanguage() {
   await backend.useLanguage(language());
 }
 
+// Vor dem Start von Vim: Fenster, Ordner und Sichtbares wie beim letzten Mal.
+async function restoreLast() {
+  const last = await backend.restore();
+  if (last.folder) await showFolder(last.folder);
+  showExplorer(last.explorer);
+  showStatusBar(last.statusBar);
+  restored = true;
+  fit.fit();
+}
+
 startLanguage()
   .catch(showError)
+  .then(restoreLast)
+  .catch(showError)
   .then(() => backend.start(term.cols, term.rows))
+  // Hat sich die Grösse während des Starts geändert (maximiert), gilt sie jetzt.
+  .then(() => backend.resize(term.cols, term.rows))
   .catch(err => term.write(t("error", err.message || err) + "\r\n"));
 term.focus();
 window.addEventListener("focus", () => term.focus());

@@ -23,6 +23,16 @@ func main() {
 	term := &TerminalService{args: os.Args[1:]}
 	files := &FileService{term: term}
 	preview := &PreviewService{term: term}
+	// Ohne Ordner für Einstellungen läuft alles, nur wird nichts gemerkt.
+	term.settings, _ = settingsFile()
+	sessions := newSessionService(files, sessionPath(term.settings), len(term.args) > 0)
+	term.restoreEnv = sessions.vimEnv
+	term.onSession = sessions.setOpen
+	term.onExit = func() {
+		if err := sessions.save(); err != nil {
+			log.Print(err)
+		}
+	}
 
 	app := application.New(application.Options{
 		Name: "vimframe",
@@ -30,26 +40,62 @@ func main() {
 			application.NewService(term),
 			application.NewService(files),
 			application.NewService(preview),
+			application.NewService(sessions),
 		},
 		Assets:     application.AssetOptions{Handler: application.AssetFileServerFS(assets)},
 		OnShutdown: term.shutdown,
 	})
 	term.app = app
-	// Ohne Ordner für Einstellungen läuft alles, nur wird nichts gemerkt.
-	term.settings, _ = settingsFile()
 
-	win := app.Window.NewWithOptions(application.WebviewWindowOptions{
+	options := application.WebviewWindowOptions{
 		Title:     "vimframe",
-		Width:     1200,
-		Height:    650,
-		MinWidth:  400,
-		MinHeight: 200,
+		Width:     standardWidth,
+		Height:    standardHeight,
+		MinWidth:  minWidth,
+		MinHeight: minHeight,
 		URL:       "/",
 		// Ohne Windows-Titelleiste: sie wird mit dem Menü selbst gezeichnet.
 		Frameless: true,
 		// Ziehen und Doppelklick auf der Leiste macht dann Windows selbst.
 		Windows: application.WindowsWindow{NonClientRegionSupport: true},
-	})
+	}
+	// Fenster wie beim letzten Schliessen. Maximiert wird erst in showWindow.
+	last := sessions.last.Window
+	if usable(last) {
+		options.InitialPosition = application.WindowXY
+		options.X, options.Y = last.X, last.Y
+		options.Width, options.Height = last.Width, last.Height
+	}
+	win := app.Window.NewWithOptions(options)
+
+	memory := &windowMemory{win: win}
+	if usable(last) {
+		memory.load(*last)
+	}
+	for _, event := range []events.WindowEventType{events.Common.WindowDidMove,
+		events.Common.WindowDidResize, events.Common.WindowMaximise,
+		events.Common.WindowUnMaximise} {
+		win.OnWindowEvent(event, func(*application.WindowEvent) { memory.note() })
+	}
+	sessions.window = memory.current
+	sessions.showWindow = func(saved *windowState) {
+		if usable(saved) {
+			var areas []application.Rect
+			for _, screen := range app.Screen.GetAll() {
+				areas = append(areas, screen.WorkArea)
+			}
+			if len(areas) > 0 && !onScreen(*saved, areas) {
+				win.SetSize(standardWidth, standardHeight)
+				win.Center()
+			} else {
+				win.SetBounds(application.Rect{X: saved.X, Y: saved.Y, Width: saved.Width, Height: saved.Height})
+			}
+			if saved.Maximised {
+				win.Maximise()
+			}
+		}
+		memory.note()
+	}
 	// Der Titel geht an Windows (Taskleiste) und an die eigene Titelleiste.
 	title := &windowTitle{show: func(text string) {
 		win.SetTitle(text)
@@ -108,6 +154,8 @@ func main() {
 		screen, err := win.GetScreen()
 		arrange := err == nil && screen != nil && screen.WorkArea.Width > 0
 		if arrange {
+			// Gemerkt bleibt der Platz von vorher.
+			memory.hold()
 			var left application.Rect
 			left, right = halves(screen.WorkArea)
 			maximised := win.IsMaximised()
@@ -145,6 +193,7 @@ func main() {
 		if restore != nil {
 			restore()
 		}
+		memory.release()
 	}
 	preview.focusEditor = func() { win.Focus() }
 	preview.onClosed = func() { app.Event.Emit("vim:previewclosed") }

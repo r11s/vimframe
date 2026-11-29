@@ -22,6 +22,7 @@ German. This README uses the English names.
 - Status bar with line, column, encoding, line ending and file type.
 - Window title and file tree show the active file.
 - User interface in English and German.
+- Folder, open files and window come back on the next start.
 
 The connection between vimframe and Vim stays on your machine (`127.0.0.1`,
 with a one-time token).
@@ -106,6 +107,30 @@ closed.
 - The tabs show the files open in Vim (buffers, not Vim's tab pages). Click a
   tab to show the file. `×` or the middle mouse button closes it, `●` means
   unsaved. Without `set hidden`, Vim asks as usual when you switch.
+
+### Last session
+
+When you close vimframe, it remembers:
+
+- the open folder
+- the open files in the order of their tabs, and the active file
+- the cursor position in each file
+- size and position of the window, also when maximized
+- whether explorer and status bar are visible
+
+The next start restores all of this.
+
+- If you start vimframe with files (`vimframe.exe file.txt`), only these are
+  opened. The remembered folder and tabs stay as they were, unless you open a
+  folder in that window.
+- Files that no longer exist are skipped.
+- Unsaved text is not kept. vimframe asks when you close it, as before.
+- With several vimframe windows, the one closed last wins.
+- Split windows in Vim, expanded subfolders and the Markdown preview are not
+  restored.
+
+This is stored in `session.json`, next to `settings.json` in
+`%AppData%\vimframe`. Delete it to start empty.
 
 ### Color schemes
 

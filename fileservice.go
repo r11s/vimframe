@@ -25,6 +25,7 @@ type FileService struct {
 
 	mu     sync.Mutex
 	root   string // geöffneter Ordner
+	opened bool   // in diesem Fenster wurde ein Ordner gewählt
 	active string // voller Pfad der aktiven Datei in Vim
 	// Ordner, die Vim noch nicht bestätigt hat.
 	asked map[string]bool
@@ -65,7 +66,7 @@ func (f *FileService) ChooseFolder() (*Folder, error) {
 		}
 	}
 	f.mu.Lock()
-	f.root = path
+	f.root, f.opened = path, true
 	f.mu.Unlock()
 
 	folder := &Folder{Name: filepath.Base(path), Path: path}
@@ -88,7 +89,7 @@ func (f *FileService) folderSwitched(path string, previews int) {
 		return
 	}
 	f.asked = nil
-	f.root = path
+	f.root, f.opened = path, true
 	f.mu.Unlock()
 
 	f.showFolder(FolderChange{
@@ -214,6 +215,20 @@ func (f *FileService) CloseBuffer(nr int) error {
 		return err
 	}
 	return link.closeBuffer(nr)
+}
+
+// restoreFolder setzt den Ordner vom letzten Mal. Vim wechselt beim Start
+// selbst dorthin.
+func (f *FileService) restoreFolder(path string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.root = path
+}
+
+func (f *FileService) openedFolder() bool {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.opened
 }
 
 func (f *FileService) folder() string {

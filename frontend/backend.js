@@ -65,5 +65,10 @@ export const useLanguage = lang => Call.ByName(service + "UseLanguage", lang);
 export const chooseLanguage = lang => Call.ByName(service + "ChooseLanguage", lang);
 export const onLanguage = fn => Events.On("vim:language", event => fn(event.data));
 
+// Letzter Stand: beim Start herstellen, danach melden, was sichtbar ist
+const session = "main.SessionService.";
+export const restore = () => Call.ByName(session + "Restore");
+export const setLayout = (explorer, statusBar) => Call.ByName(session + "SetLayout", explorer, statusBar);
+
 // Statusleiste
 export const onStatus = fn => Events.On("vim:status", event => fn(event.data));

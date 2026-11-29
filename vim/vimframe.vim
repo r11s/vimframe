@@ -29,6 +29,14 @@ let s:preview_timer = 0
 " Während des Ordnerwechsels geht nichts an die Vorschau.
 let s:switching = 0
 
+" Der letzte Stand von vimframe: Ordner, Dateien, Cursor (JSON), "" ohne.
+let s:restore = $VIMFRAME_RESTORE
+" Solange er nicht hergestellt ist, meldet Vim beim Beenden nichts: sonst
+" ginge der gemerkte Stand verloren.
+let s:restoring = s:restore !=# ''
+let s:cursor = {}    " Cursor je Buffer, gemerkt beim Verlassen
+let s:jump = {}      " dorthin beim ersten Anzeigen
+
 function! s:Connect(addr, token) abort
   let s:channel = ch_open(a:addr, {'mode': 'json', 'waittime': 2000})
   if ch_status(s:channel) !=# 'open'
@@ -43,12 +51,106 @@ function! s:Connect(addr, token) abort
     autocmd!
     " Erst nach der vimrc und den Plugins; ++nested für deren ColorScheme.
     autocmd VimEnter * ++nested call s:StartColors()
+    autocmd BufWinEnter * call s:Jump(str2nr(expand('<abuf>')))
+    autocmd BufLeave * let s:cursor[expand('<abuf>')] = [line('.'), col('.')]
+    autocmd VimLeavePre * call s:ReportSession()
     autocmd VimEnter,BufEnter,BufFilePost,BufWritePost * call s:ReportFile()
     " Immer wenn Vim auf Eingaben wartet: so entgeht Tabs und Statusleiste
     " keine Änderung, auch nicht an 'modified' (dafür hat Vim kein Ereignis).
     autocmd SafeState,SafeStateAgain * call s:ReportState()
     autocmd BufLeave * call s:FlushPreview()
   augroup END
+endfunction
+
+" Von vimframe nach der Begrüssung aufgerufen. Nicht schon bei VimEnter:
+" Die Begrüssung überschriebe sonst eine Rückfrage zur Swap-Datei.
+function! VimframeRestore() abort
+  if s:restoring
+    call s:FromNormalMode("\<Plug>(vimframe-restore)")
+  endif
+endfunction
+
+" Öffnet Ordner und Dateien vom letzten Mal. Zurück kommt der Befehl, der die
+" aktive Datei zeigt. Die Zuordnung führt ihn selbst aus: Liegt eine
+" Swap-Datei da, fragt Vim so wie beim Öffnen von Hand.
+function! s:Restore() abort
+  if !s:restoring
+    return ''
+  endif
+  let last = json_decode(s:restore)
+  if last.folder !=# '' && isdirectory(last.folder)
+    execute 'cd' fnameescape(last.folder)
+  endif
+
+  " Der leere Buffer, mit dem Vim ohne Datei beginnt.
+  let s:unused = bufname('%') ==# '' && &buftype ==# '' && !&modified
+        \ && line('$') == 1 && getline(1) ==# '' ? bufnr('%') : 0
+  " Zuerst alle in die Liste, in der Reihenfolge der Tabs.
+  let first = 0
+  let active = 0
+  for file in last.files
+    if !filereadable(file.path)
+      continue
+    endif
+    let nr = bufadd(file.path)
+    call setbufvar(nr, '&buflisted', 1)
+    let s:jump[nr] = [file.line, file.column]
+    let s:cursor[nr] = s:jump[nr]
+    let first = first ? first : nr
+    if file.path ==# last.active
+      let active = nr
+    endif
+  endfor
+
+  if !first
+    let s:restoring = 0
+    return ''
+  endif
+  " Weiter, sobald Vim wieder auf Eingaben wartet, auch nach einer Rückfrage.
+  autocmd vimframe SafeState * ++once call s:Restored()
+  return 'buffer ' . (active ? active : first)
+endfunction
+
+function! s:Restored() abort
+  if s:unused && bufexists(s:unused) && s:unused != bufnr('%')
+    execute 'bwipeout' s:unused
+  endif
+  let s:restoring = 0
+endfunction
+
+function! s:Jump(nr) abort
+  if has_key(s:jump, a:nr) && a:nr == bufnr('%')
+    let [lnum, column] = remove(s:jump, a:nr)
+    call cursor(min([lnum, line('$')]), column)
+    normal! zv
+  endif
+endfunction
+
+" Vim beendet sich: offene Dateien und Cursor für das nächste Mal.
+function! s:ReportSession() abort
+  if s:restoring || ch_status(s:channel) !=# 'open'
+    return
+  endif
+  let files = []
+  for file in s:FileBuffers()
+    if file.name ==# ''
+      continue
+    endif
+    let window = file.bufnr == bufnr('%') ? win_getid()
+          \ : get(win_findbuf(file.bufnr), 0, 0)
+    let [lnum, column] = window ? getcurpos(window)[1:2]
+          \ : get(s:cursor, file.bufnr, [file.lnum, 1])
+    call add(files, {'path': file.name, 'line': lnum, 'column': column})
+  endfor
+  " Zeigt das aktive Fenster z. B. die Hilfe, gilt die Datei daneben.
+  let active = ''
+  for nr in [bufnr('%')] + tabpagebuflist()
+    if buflisted(nr) && s:IsFile(nr) && bufname(nr) !=# ''
+      let active = getbufinfo(nr)[0].name
+      break
+    endif
+  endfor
+  call ch_sendexpr(s:channel, {'event': 'session', 'files': files, 'active': active})
 endfunction
 
 " Meldet die aktive Datei an vimframe.
@@ -380,6 +482,7 @@ function! VimframeFolder(path) abort
   call s:FromNormalMode("\<Plug>(vimframe-folder)")
 endfunction
 
+nnoremap <silent> <Plug>(vimframe-restore) :<C-U>execute <SID>Restore()<CR>
 nnoremap <silent> <Plug>(vimframe-folder) :<C-U>call <SID>Folder()<CR>
 nnoremap <silent> <Plug>(vimframe-open) :<C-U>call <SID>Edit()<CR>
 nnoremap <silent> <Plug>(vimframe-show) :<C-U>call <SID>Show()<CR>
@@ -578,6 +681,7 @@ call s:Connect($VIMFRAME_ADDR, $VIMFRAME_TOKEN)
 " Programme, die aus Vim gestartet werden, sollen das Token nicht sehen.
 unlet $VIMFRAME_ADDR $VIMFRAME_TOKEN $VIMFRAME_SCRIPT
 unlet $VIMFRAME_COLORS $VIMFRAME_BACKGROUND $VIMFRAME_THEMES $VIMFRAME_LANG
+unlet! $VIMFRAME_RESTORE
 
 let &cpo = s:cpo_save
 unlet s:cpo_save

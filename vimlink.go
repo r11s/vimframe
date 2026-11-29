@@ -70,6 +70,8 @@ type vimHandlers struct {
 	// Anderer Ordner: alle Dateien sind zu. previews zählt die bisherigen
 	// Texte für die Vorschau.
 	folder func(path string, previews int)
+	// Vim beendet sich und meldet, was offen ist.
+	session func(openFiles)
 }
 
 // vimLink wartet auf genau ein Vim, das sich mit dem Token ausweist.
@@ -79,6 +81,7 @@ type vimLink struct {
 	script   string // temporäre Datei mit dem Vim-Skript
 	themes   string // ebenso, für das Einteilen der Farbschemas
 	on       vimHandlers
+	done     chan struct{} // zu, wenn Vim nichts mehr meldet
 
 	mu     sync.Mutex
 	conn   net.Conn
@@ -112,6 +115,7 @@ func newVimLink(on vimHandlers) (*vimLink, error) {
 		script:   script,
 		themes:   themes,
 		on:       on,
+		done:     make(chan struct{}),
 	}
 	go l.accept()
 	return l, nil
@@ -173,10 +177,15 @@ func (l *vimLink) serve(conn net.Conn) {
 	if !l.adopt(conn) {
 		return
 	}
+	defer close(l.done)
 	limited.N = math.MaxInt64
 	_ = conn.SetReadDeadline(time.Time{})
 
 	if l.send("ex", "echomsg '"+tr("connected")+"'") != nil || l.send("redraw", "") != nil {
+		return
+	}
+	// Erst jetzt öffnet Vim, was beim letzten Mal offen war (falls verlangt).
+	if l.send("call", "VimframeRestore", []any{}) != nil {
 		return
 	}
 	previews := 0
@@ -205,6 +214,10 @@ func (l *vimLink) serve(conn net.Conn) {
 			l.on.preview(ev.Preview)
 		case "folder":
 			l.on.folder(ev.Name, previews)
+		case "session":
+			if l.on.session != nil {
+				l.on.session(openFiles{Files: ev.Files, Active: ev.Active})
+			}
 		}
 	}
 }
@@ -231,9 +244,12 @@ type vimEvent struct {
 	Dir     string   `json:"dir"` // bei "saveas"
 	List    []Buffer `json:"list"`
 	Current int      `json:"current"`
-	Status           // bei "status"
-	Colors           // bei "colors"
-	Preview          // bei "preview"
+	// bei "session"
+	Files   []SessionFile `json:"files"`
+	Active  string        `json:"active"`
+	Status                // bei "status"
+	Colors                // bei "colors"
+	Preview               // bei "preview"
 }
 
 // readEvent liest eine Nachricht der Form [nummer, {...}].
@@ -331,6 +347,20 @@ func (l *vimLink) changeDir(path string) error {
 // Danach meldet es "folder", bei Abbruch einer Rückfrage nichts.
 func (l *vimLink) switchFolder(path string) error {
 	return l.send("call", "VimframeFolder", []any{path})
+}
+
+// drain wartet, bis alles gelesen ist, was das beendete Vim geschickt hat.
+func (l *vimLink) drain(timeout time.Duration) {
+	l.mu.Lock()
+	connected := l.conn != nil
+	l.mu.Unlock()
+	if !connected {
+		return
+	}
+	select {
+	case <-l.done:
+	case <-time.After(timeout):
+	}
 }
 
 // close darf mehrfach aufgerufen werden.
