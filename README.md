@@ -23,7 +23,7 @@ German. This README uses the English names.
 - Status bar with line, column, encoding, line ending and file type.
 - Window title and file tree show the active file.
 - User interface in English and German.
-- Folder, open files and window come back on the next start.
+- Folder, open files, window and preview come back on the next start.
 
 The connection between vimframe and Vim stays on your machine (`127.0.0.1`,
 with a one-time token).
@@ -137,17 +137,21 @@ When you close vimframe, it remembers:
 - the cursor position in each file
 - size and position of the window, also when maximized
 - whether explorer and status bar are visible
+- whether the Markdown preview is open, its position and its size, separately
+  for Right and Below Editor
+- size and place of the preview's own window, also when maximized
 
 The next start restores all of this.
 
 - If you start vimframe with files (`vimframe.exe file.txt`), only these are
   opened. The remembered folder and tabs stay as they were, unless you open a
-  folder in that window.
+  folder in that window. The preview settings apply and are remembered as
+  usual.
 - Files that no longer exist are skipped.
 - Unsaved text is not kept. vimframe asks when you close it, as before.
 - With several vimframe windows, the one closed last wins.
-- Split windows in Vim, expanded subfolders and the Markdown preview are not
-  restored.
+- Split windows in Vim, expanded subfolders and the tabs of the preview are not
+  restored. A restored preview shows the active file if it is a Markdown file.
 
 This is stored in `session.json`, next to `settings.json` (see
 [Where settings are stored](#where-settings-are-stored)). Delete it to start
@@ -170,12 +174,14 @@ empty.
 - **View → Markdown Preview** opens or closes the preview. It can be opened
   when the active file is a Markdown file.
 - **View → Preview Position** puts it on the **Right** (the default), **Below
-  Editor** or into its **Own Window**. The position is not remembered yet:
-  vimframe starts with Right.
+  Editor** or into its **Own Window**.
+- vimframe remembers all of this, see [Last session](#last-session).
 - On the right and below, drag the divider to change the size. Double-click it
   to split in half again.
 - Its own window opens in front. Put it where you like, then click into
-  vimframe to go on typing; vimframe does not move or resize windows for it.
+  vimframe to go on typing; vimframe does not move or resize other windows for
+  it. It comes back where you left it; on Wayland only its size is restored.
+  When it opens with vimframe's start, the keyboard stays with Vim.
 - Switching between its own window and the other two positions starts with
   fresh tabs.
 - The keyboard stays with Vim. When you select text in the preview to copy it,

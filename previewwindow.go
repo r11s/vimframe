@@ -14,10 +14,11 @@ type PreviewState struct {
 // PreviewService verwaltet das Vorschaufenster.
 type PreviewService struct {
 	term *TerminalService
-	// Setzt main.go: Fenster öffnen (closed meldet sein Schliessen, zurück
-	// kommt die Funktion zum Schliessen), Vim in den Vordergrund holen und der
+	// Setzt main.go: Fenster öffnen (restored: wie beim letzten Mal, danach
+	// bleibt Vim vorne; closed meldet sein Schliessen, zurück kommt die
+	// Funktion zum Schliessen), Vim in den Vordergrund holen und der
 	// Oberfläche sagen, dass der Benutzer das Fenster geschlossen hat.
-	newWindow   func(closed func()) (close func())
+	newWindow   func(restored bool, closed func()) (close func())
 	focusEditor func()
 	onClosed    func()
 
@@ -29,8 +30,9 @@ type PreviewService struct {
 	state   PreviewState
 }
 
-// OpenWindow öffnet das Fenster, falls es noch keines gibt.
-func (p *PreviewService) OpenWindow() {
+// OpenWindow öffnet das Fenster, falls es noch keines gibt. restored: beim
+// Start von vimframe, die Tastatur soll bei Vim bleiben.
+func (p *PreviewService) OpenWindow(restored bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if p.closeWindow != nil {
@@ -38,7 +40,7 @@ func (p *PreviewService) OpenWindow() {
 	}
 	p.number++
 	number := p.number
-	p.closeWindow = p.newWindow(func() { p.closedByUser(number) })
+	p.closeWindow = p.newWindow(restored, func() { p.closedByUser(number) })
 }
 
 // CloseWindow schliesst das Fenster, falls eines offen ist: beim Haken im Menü

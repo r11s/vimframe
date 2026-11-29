@@ -52,7 +52,8 @@ export const onColors = fn => Events.On("vim:colors", event => fn(event.data));
 export const setPreview = on => Call.ByName(service + "SetPreview", on);
 export const onPreview = fn => Events.On("vim:preview", event => fn(event.data));
 const preview = "main.PreviewService.";
-export const openPreviewWindow = () => Call.ByName(preview + "OpenWindow");
+// restored: beim Start, die Tastatur bleibt bei Vim
+export const openPreviewWindow = (restored = false) => Call.ByName(preview + "OpenWindow", restored);
 export const closePreviewWindow = () => Call.ByName(preview + "CloseWindow");
 // Schliesst das Fenster, Vim schickt aber weiter: ins Hauptfenster wechseln.
 export const dockPreviewWindow = () => Call.ByName(preview + "Dock");
@@ -72,6 +73,8 @@ export const onLanguage = fn => Events.On("vim:language", event => fn(event.data
 const session = "main.SessionService.";
 export const restore = () => Call.ByName(session + "Restore");
 export const setLayout = (explorer, statusBar) => Call.ByName(session + "SetLayout", explorer, statusBar);
+// layout: { open, place, width, height }
+export const setPreviewLayout = layout => Call.ByName(session + "SetPreviewLayout", layout);
 
 // Statusleiste
 export const onStatus = fn => Events.On("vim:status", event => fn(event.data));

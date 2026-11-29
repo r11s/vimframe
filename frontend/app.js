@@ -120,11 +120,19 @@ let buffers = { list: [] };
 const previewPlaces = { right: "previewRight", below: "previewBelow", window: "previewOwnWindow" };
 let previewPlace = "right";
 let previewOpen = false;
+let previewPending = false; // vom letzten Mal offen, Vim ist noch nicht da
 let isMarkdown = false; // aktive Datei: nur dann lässt sie sich öffnen
 const pane = createPreviewPane({
   area: document.querySelector("main"), sash: $("preview-sash"), pane: $("preview-pane"),
   focusEditor: () => term.focus(),
+  onResize: () => reportPreview(),
 });
+// Offen oder zu, Platz und Grösse werden gemerkt.
+function reportPreview() {
+  if (!restored) return;
+  const layout = { open: previewOpen, place: previewPlace, ...pane.sizes() };
+  backend.setPreviewLayout(layout).catch(showError);
+}
 // Die Vorschau im Hauptfenster ist offen.
 const inPane = () => previewOpen && previewPlace !== "window";
 
@@ -136,11 +144,32 @@ backend.onBuffers(state => {
 backend.onPreview(message => { if (inPane()) pane.view.update(message); });
 backend.onFolder(change => pane.view.reset(change));
 // Das eigene Fenster wurde mit seinem × geschlossen.
-backend.onPreviewClosed(() => { if (previewPlace === "window") previewOpen = false; });
+backend.onPreviewClosed(() => {
+  if (previewPlace !== "window") return;
+  previewOpen = false;
+  reportPreview();
+});
+
+// Wie beim letzten Mal. Der Platz im Hauptfenster steht, bevor Vim startet,
+// damit es gleich die richtige Grösse bekommt.
+function restorePreview(last) {
+  previewPlace = last.place;
+  pane.setSizes(last.width, last.height);
+  previewOpen = previewPending = last.open;
+  if (previewOpen && previewPlace !== "window") pane.show(previewPlace);
+}
+// Vim ist da: jetzt soll es den Text schicken.
+async function startPreview() {
+  previewPending = false;
+  await backend.setPreview(true);
+  if (previewOpen && previewPlace === "window") await backend.openPreviewWindow(true);
+}
 
 async function togglePreview() {
+  previewPending = false;
   if (previewOpen) {
     previewOpen = false;
+    reportPreview();
     if (previewPlace === "window") {
       await backend.closePreviewWindow();
       return;
@@ -150,6 +179,7 @@ async function togglePreview() {
     return;
   }
   previewOpen = true;
+  reportPreview();
   if (previewPlace !== "window") pane.show(previewPlace);
   // Nacheinander: zuerst Vim, dann das Fenster, das den Text abholt.
   await backend.setPreview(true);
@@ -161,6 +191,7 @@ async function togglePreview() {
 async function placePreview(place) {
   const before = previewPlace;
   previewPlace = place;
+  reportPreview();
   if (!previewOpen || place === before) return;
   if (place === "window") {
     pane.hide();
@@ -195,6 +226,8 @@ try { setTheme(localStorage.getItem("thema") || "light"); } catch {}
 
 const statusBar = createStatusBar($("statusbar"));
 backend.onStatus(status => {
+  // Der erste Stand heisst: Vim ist verbunden.
+  if (previewPending) startPreview().catch(showError);
   statusBar.update(status);
   pane.view.setLine(status.line);
   isMarkdown = !!status.isMarkdown;
@@ -290,6 +323,7 @@ async function restoreLast() {
   if (last.folder) await showFolder(last.folder);
   showExplorer(last.explorer);
   showStatusBar(last.statusBar);
+  restorePreview(last.preview);
   restored = true;
   fit.fit();
 }

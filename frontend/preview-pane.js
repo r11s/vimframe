@@ -8,8 +8,9 @@ const sides = {
   below: { size: "height", end: "bottom", mouse: "clientY", offset: "offsetHeight", min: 80, rest: 120 },
 };
 
-// area enthält Editor, Trennstrich (sash) und Vorschau (pane).
-export function createPreviewPane({ area, sash, pane, focusEditor }) {
+// area enthält Editor, Trennstrich (sash) und Vorschau (pane). onResize: der
+// Benutzer hat die Grösse geändert.
+export function createPreviewPane({ area, sash, pane, focusEditor, onResize }) {
   const find = selector => pane.querySelector(selector);
   const view = createPreviewView({
     bar: find("#preview-tabs"), panel: find("#preview"), body: find("#preview-body"),
@@ -48,10 +49,12 @@ export function createPreviewPane({ area, sash, pane, focusEditor }) {
   sash.addEventListener("lostpointercapture", () => {
     offset = null;
     sash.classList.remove("zieht");
+    onResize();
   });
   sash.addEventListener("dblclick", () => {
     delete sizes[side];
     apply();
+    onResize();
   });
 
   // Nach einem Klick in die Vorschau gehört die Tastatur wieder Vim. Ist Text
@@ -75,6 +78,13 @@ export function createPreviewPane({ area, sash, pane, focusEditor }) {
 
   return {
     view,
+    // Gezogene Grössen, 0: die Hälfte.
+    sizes: () => ({ width: sizes.right || 0, height: sizes.below || 0 }),
+    setSizes(width, height) {
+      sizes.right = width;
+      sizes.below = height;
+      apply();
+    },
     // where: "right" oder "below"
     show(where) {
       side = where;

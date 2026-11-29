@@ -7,9 +7,11 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -68,7 +70,7 @@ func main() {
 	}
 	win := app.Window.NewWithOptions(options)
 
-	memory := &windowMemory{win: win}
+	memory := &windowMemory{win: win, minW: minWidth, minH: minHeight}
 	if usable(last) {
 		memory.load(*last)
 	}
@@ -77,14 +79,18 @@ func main() {
 		events.Common.WindowUnMaximise} {
 		win.OnWindowEvent(event, func(*application.WindowEvent) { memory.note() })
 	}
+	// Liegt genug davon auf einem der Bildschirme? Ohne Auskunft: ja.
+	visible := func(state windowState) bool {
+		var areas []application.Rect
+		for _, screen := range app.Screen.GetAll() {
+			areas = append(areas, screen.WorkArea)
+		}
+		return len(areas) == 0 || onScreen(state, areas)
+	}
 	sessions.window = memory.current
 	sessions.showWindow = func(saved *windowState) {
 		if usable(saved) {
-			var areas []application.Rect
-			for _, screen := range app.Screen.GetAll() {
-				areas = append(areas, screen.WorkArea)
-			}
-			if len(areas) > 0 && !onScreen(*saved, areas) {
+			if !visible(*saved) {
 				win.SetSize(standardWidth, standardHeight)
 				win.Center()
 			} else {
@@ -128,7 +134,10 @@ func main() {
 	}
 	term.onPreview = func(text Preview) { app.Event.Emit("vim:preview", text) }
 	// Eigenes Fenster für die Vorschau, mit der Titelleiste des Systems. Wo es
-	// liegt, bestimmt der Benutzer: vimframe verschiebt dafür kein Fenster.
+	// liegt, bestimmt der Benutzer: vimframe stellt nur wieder her, wohin er es
+	// zuletzt gelegt hat. Unter Wayland gilt dabei nur die Grösse.
+	previewBounds := &previewMemory{state: sessions.last.PreviewWindow}
+	sessions.previewWindow = previewBounds.current
 	var previewWin atomic.Pointer[application.WebviewWindow] // für den Titel
 	// Neue Sprache: die Titel ändern und es den Fenstern sagen.
 	term.onLanguage = func(lang string) {
@@ -138,17 +147,63 @@ func main() {
 		}
 		app.Event.Emit("vim:language", lang)
 	}
-	preview.newWindow = func(closed func()) func() {
-		w := app.Window.NewWithOptions(application.WebviewWindowOptions{
+	preview.newWindow = func(restored bool, closed func()) func() {
+		options := application.WebviewWindowOptions{
 			Title:     tr("previewTitle"),
-			Width:     700,
-			Height:    700,
-			MinWidth:  250,
-			MinHeight: 150,
+			Width:     previewWidth,
+			Height:    previewHeight,
+			MinWidth:  previewMinWidth,
+			MinHeight: previewMinHeight,
 			URL:       "/preview.html",
-		})
+		}
+		saved, known := previewBounds.saved()
+		place := known && visible(saved)
+		if known {
+			options.Width, options.Height = saved.Width, saved.Height
+		}
+		if place {
+			options.InitialPosition = application.WindowXY
+			options.X, options.Y = saved.X, saved.Y
+		}
+		w := app.Window.NewWithOptions(options)
 		previewWin.Store(w)
+
+		bounds := &windowMemory{win: w, minW: previewMinWidth, minH: previewMinHeight}
+		if known {
+			bounds.load(saved)
+		}
+		// Sobald die Seite läuft, steht das Fenster: genau hinsetzen wie das
+		// Hauptfenster und erst von da an ablesen.
+		var ready sync.Once
+		w.OnWindowEvent(events.Common.WindowRuntimeReady, func(*application.WindowEvent) {
+			ready.Do(func() {
+				if place {
+					want := application.Rect{X: saved.X, Y: saved.Y, Width: saved.Width, Height: saved.Height}
+					w.SetBounds(want)
+					if runtime.GOOS == "linux" {
+						time.Sleep(300 * time.Millisecond) // der Fensterverwalter braucht etwas
+						if shifted, ok := frameShift(want, w.Bounds()); ok {
+							w.SetBounds(shifted)
+							time.Sleep(300 * time.Millisecond)
+						}
+					}
+				}
+				if known && saved.Maximised {
+					w.Maximise()
+				}
+				previewBounds.watch(bounds)
+				if restored {
+					win.Focus()
+				}
+			})
+		})
+		for _, event := range []events.WindowEventType{events.Common.WindowDidMove,
+			events.Common.WindowDidResize, events.Common.WindowMaximise,
+			events.Common.WindowUnMaximise} {
+			w.OnWindowEvent(event, func(*application.WindowEvent) { previewBounds.read(bounds) })
+		}
 		w.RegisterHook(events.Common.WindowClosing, func(*application.WindowEvent) {
+			previewBounds.release(bounds)
 			previewWin.CompareAndSwap(w, nil)
 			closed()
 		})

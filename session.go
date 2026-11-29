@@ -31,20 +31,40 @@ type windowState struct {
 	Maximised bool `json:"maximised"`
 }
 
+// PreviewLayout sagt, ob die Markdown-Vorschau offen ist, wo und wie gross.
+type PreviewLayout struct {
+	Open   bool   `json:"open"`
+	Place  string `json:"place"`  // "right", "below" oder "window"
+	Width  int    `json:"width"`  // rechts, 0: die Hälfte
+	Height int    `json:"height"` // unten, 0: die Hälfte
+}
+
+// valid ersetzt, was die Oberfläche nicht versteht.
+func (p PreviewLayout) valid() PreviewLayout {
+	if p.Place != "below" && p.Place != "window" {
+		p.Place = "right"
+	}
+	p.Width, p.Height = max(p.Width, 0), max(p.Height, 0)
+	return p
+}
+
 // session steht in session.json neben den Einstellungen.
 type session struct {
 	Folder string `json:"folder,omitempty"`
 	openFiles
-	Window        *windowState `json:"window,omitempty"`
-	HideExplorer  bool         `json:"hideExplorer,omitempty"`
-	HideStatusBar bool         `json:"hideStatusBar,omitempty"`
+	Window        *windowState  `json:"window,omitempty"`
+	HideExplorer  bool          `json:"hideExplorer,omitempty"`
+	HideStatusBar bool          `json:"hideStatusBar,omitempty"`
+	Preview       PreviewLayout `json:"preview"`
+	PreviewWindow *windowState  `json:"previewWindow,omitempty"`
 }
 
 // Layout braucht die Oberfläche beim Start.
 type Layout struct {
-	Folder    *Folder `json:"folder"` // null: keiner
-	Explorer  bool    `json:"explorer"`
-	StatusBar bool    `json:"statusBar"`
+	Folder    *Folder       `json:"folder"` // null: keiner
+	Explorer  bool          `json:"explorer"`
+	StatusBar bool          `json:"statusBar"`
+	Preview   PreviewLayout `json:"preview"`
 }
 
 // So viele Dateien werden höchstens wieder geöffnet.
@@ -88,9 +108,12 @@ type SessionService struct {
 
 	window     func() (windowState, bool) // wie das Fenster gerade ist
 	showWindow func(*windowState)         // das gemerkte herstellen, nil: keines
+	// Das eigene Vorschaufenster, false ohne Neues.
+	previewWindow func() (windowState, bool)
 
 	mu                          sync.Mutex
 	hideExplorer, hideStatusBar bool
+	preview                     PreviewLayout
 	open                        *openFiles // von Vim beim Beenden
 }
 
@@ -99,6 +122,7 @@ func newSessionService(files *FileService, path string, withArgs bool) *SessionS
 	return &SessionService{
 		files: files, path: path, withArgs: withArgs, last: last,
 		hideExplorer: last.HideExplorer, hideStatusBar: last.HideStatusBar,
+		preview: last.Preview.valid(),
 	}
 }
 
@@ -108,7 +132,8 @@ func (s *SessionService) Restore() Layout {
 	if s.showWindow != nil {
 		s.showWindow(s.last.Window)
 	}
-	layout := Layout{Explorer: !s.last.HideExplorer, StatusBar: !s.last.HideStatusBar}
+	layout := Layout{Explorer: !s.last.HideExplorer, StatusBar: !s.last.HideStatusBar,
+		Preview: s.last.Preview.valid()}
 	if folder := s.folderToRestore(); folder != "" {
 		s.files.restoreFolder(folder)
 		layout.Folder = &Folder{Name: filepath.Base(folder), Path: folder}
@@ -121,6 +146,13 @@ func (s *SessionService) SetLayout(explorer, statusBar bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.hideExplorer, s.hideStatusBar = !explorer, !statusBar
+}
+
+// SetPreviewLayout meldet, wie die Vorschau gerade eingestellt ist.
+func (s *SessionService) SetPreviewLayout(preview PreviewLayout) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.preview = preview.valid()
 }
 
 func (s *SessionService) folderToRestore() string {
@@ -173,9 +205,15 @@ func (s *SessionService) save() error {
 			now.Window = &state
 		}
 	}
+	if s.previewWindow != nil {
+		if state, ok := s.previewWindow(); ok {
+			now.PreviewWindow = &state
+		}
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	now.HideExplorer, now.HideStatusBar = s.hideExplorer, s.hideStatusBar
+	now.Preview = s.preview
 	// Ein Start mit Dateien ändert Ordner und Tabs nur, wenn man darin einen
 	// Ordner geöffnet hat. Ohne Meldung von Vim bleibt der alte Stand.
 	if s.open != nil && (!s.withArgs || s.files.openedFolder()) {

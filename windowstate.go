@@ -26,7 +26,8 @@ type windowSource interface {
 // windowMemory hält fest, wie das Fenster zuletzt war. Maximiert behält es
 // Platz und Grösse von vorher.
 type windowMemory struct {
-	win windowSource
+	win        windowSource
+	minW, minH int // kleiner ist keine Grösse, die man sich merkt
 
 	mu    sync.Mutex
 	state windowState
@@ -47,7 +48,7 @@ func (m *windowMemory) note() {
 
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	if bounds.Width >= minWidth && bounds.Height >= minHeight {
+	if !maximised && bounds.Width >= m.minW && bounds.Height >= m.minH {
 		m.state = windowState{X: bounds.X, Y: bounds.Y, Width: bounds.Width, Height: bounds.Height}
 		m.known = true
 	}
@@ -66,6 +67,19 @@ func (m *windowMemory) current() (windowState, bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	return m.state, m.known
+}
+
+// frameShift: Unter X11 setzt Wails den Rahmen eines Fensters an die Stelle,
+// liest aber die Ecke darunter ab; sonst rutschte es bei jedem Start um die
+// Titelleiste weiter. Zurück kommt, wohin es stattdessen gesetzt werden muss,
+// false, wenn nichts zu tun ist oder der Unterschied nicht vom Rahmen kommt.
+func frameShift(want, got application.Rect) (application.Rect, bool) {
+	dx, dy := got.X-want.X, got.Y-want.Y
+	if (dx == 0 && dy == 0) || dx < 0 || dy < 0 || dx > 64 || dy > 64 {
+		return want, false
+	}
+	want.X, want.Y = want.X-dx, want.Y-dy
+	return want, true
 }
 
 // usable: Die Grösse passt zu einem Fenster von vimframe.
