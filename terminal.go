@@ -35,7 +35,9 @@ type TerminalService struct {
 	onColors  func(Colors)                    // Farbschemas oder die Wahl haben sich geändert
 	onPreview func(Preview)                   // Text für die Markdown-Vorschau
 	onFolder  func(path string, previews int) // Vim ist im neuen Ordner
-	settings  string                          // Einstellungsdatei
+	// Die Sprache wurde gesetzt (language.go).
+	onLanguage func(lang string)
+	settings   string // Einstellungsdatei
 
 	mu      sync.Mutex
 	pty     pty.Pty
@@ -61,7 +63,7 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 	defer s.mu.Unlock()
 
 	if s.running {
-		return "", errors.New("Vim läuft bereits")
+		return "", errors.New(tr("vimRunning"))
 	}
 	path, err := findVim()
 	if err != nil {
@@ -69,12 +71,12 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 	}
 	p, err := pty.New()
 	if err != nil {
-		return "", fmt.Errorf("Pseudo-Terminal: %w", err)
+		return "", fmt.Errorf("%s: %w", tr("pty"), err)
 	}
 	if validSize(cols, rows) {
 		if err := p.Resize(cols, rows); err != nil {
 			p.Close()
-			return "", fmt.Errorf("Terminalgrösse: %w", err)
+			return "", fmt.Errorf("%s: %w", tr("terminalSize"), err)
 		}
 	}
 	args := []string{"--cmd", vimSetup}
@@ -96,13 +98,14 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 	if linkErr == nil {
 		cmd.Env = append(os.Environ(), link.env()...)
 		cmd.Env = append(cmd.Env, loadSettings(s.settings).env()...)
+		cmd.Env = append(cmd.Env, "VIMFRAME_LANG="+currentLanguage())
 	}
 	if err := cmd.Start(); err != nil {
 		p.Close()
 		if link != nil {
 			link.close()
 		}
-		return "", fmt.Errorf("Vim-Start: %w", err)
+		return "", fmt.Errorf("%s: %w", tr("vimStart"), err)
 	}
 	s.pty, s.cmd, s.link, s.running = p, cmd, link, true
 
@@ -117,7 +120,7 @@ func (s *TerminalService) connection() (*vimLink, error) {
 	defer s.mu.Unlock()
 
 	if !s.running || s.link == nil {
-		return nil, errors.New("keine Verbindung zu Vim")
+		return nil, errors.New(tr("noConnection"))
 	}
 	return s.link, nil
 }
@@ -192,7 +195,7 @@ func (s *TerminalService) wait(p pty.Pty, cmd *pty.Cmd) {
 
 	if err != nil {
 		// Fenster offen lassen, damit man die Meldung sieht.
-		s.send([]byte("\r\n[Vim wurde mit Fehler beendet: " + err.Error() + "]\r\n"))
+		s.send([]byte("\r\n[" + tr("vimFailed") + ": " + err.Error() + "]\r\n"))
 		return
 	}
 	s.app.Quit()

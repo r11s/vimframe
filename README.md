@@ -6,9 +6,8 @@
 
 Vim in its own Windows window, with a file tree.
 
-vimframe is an early version. **The user interface is in German.** This README
-gives menu names as they appear on screen, with the English meaning in
-parentheses.
+vimframe is an early version. The user interface is available in English and
+German. This README uses the English names.
 
 ## Features
 
@@ -22,6 +21,7 @@ parentheses.
 - Markdown preview in a separate window, with tabs.
 - Status bar with line, column, encoding, line ending and file type.
 - Window title and file tree show the active file.
+- User interface in English and German.
 
 The connection between vimframe and Vim stays on your machine (`127.0.0.1`,
 with a one-time token).
@@ -58,35 +58,39 @@ Arguments are passed on to Vim.
 
 - vimframe adds no keyboard shortcuts of its own. `Alt` plus a letter goes to
   Vim.
-- Open the menu with the mouse, or press and release `Alt` alone, then use `D`,
-  `A`, `H` or the arrow keys.
+- Open the menu with the mouse, or press and release `Alt` alone, then use `F`,
+  `V`, `H` (German: `D`, `A`, `H`) or the arrow keys.
 
-### Datei (File)
+### File
 
 | Menu entry | Meaning |
 |---|---|
-| Neue Datei | New file: creates an empty one |
-| Datei öffnen … | Open file |
-| Ordner öffnen … | Open folder: shows it in the tree and changes to it in Vim (see below) |
-| Speichern | Save the active file; asks for a name if it has none |
-| Speichern unter … | Save as |
-| Datei schliessen | Close file, same as the `×` on its tab |
-| Beenden | Quit |
+| New File | Creates an empty file |
+| Open File … | Opens a file |
+| Open Folder … | Shows the folder in the tree and changes to it in Vim (see below) |
+| Save | Saves the active file; asks for a name if it has none |
+| Save As … | Saves under a new name |
+| Close File | Same as the `×` on its tab |
+| Exit | Quits vimframe |
 
-### Ansicht (View)
+### View
 
 | Menu entry | Meaning |
 |---|---|
 | Explorer | Show or hide the file tree |
-| Statusleiste | Show or hide the status bar |
-| Markdown-Vorschau | Open or close the Markdown preview |
-| Aktualisieren | Refresh the file tree |
-| Helle Farbschemas | Light color schemes |
-| Dunkle Farbschemas | Dark color schemes |
-| Farben wie in der vimrc | Colors as set in your vimrc |
+| Status Bar | Show or hide the status bar |
+| Markdown Preview | Open or close the Markdown preview |
+| Refresh | Refresh the file tree |
+| Light Color Schemes | Pick a light color scheme |
+| Dark Color Schemes | Pick a dark color scheme |
+| Colors as in vimrc | Colors as set in your vimrc |
+| Language | English or German |
 
-**Hilfe (Help)** has one entry, **Über vimframe** (About), which also shows
-the version number.
+**Help** has one entry, **About vimframe**, which also shows the version number.
+
+On first start, vimframe uses German if your system is set to German, otherwise
+English. A choice under **View → Language** applies at once and is remembered.
+Vim's own messages and questions follow Vim's language, not vimframe's.
 
 When you switch from one folder to another, all open files are closed first,
 and the preview loses its tabs. Vim asks about unsaved changes. If you cancel
@@ -109,7 +113,7 @@ closed.
   light and a dark variant appear in both lists. To sort them, a second,
   invisible Vim runs for a moment.
 - vimframe remembers your choice in `%AppData%\vimframe\settings.json`. It then
-  takes precedence over the scheme from your vimrc. **Farben wie in der vimrc**
+  takes precedence over the scheme from your vimrc. **Colors as in vimrc**
   undoes this.
 - Title bar, explorer, tabs and status bar turn light or dark to match Vim's
   background.
@@ -118,14 +122,14 @@ closed.
 
 ### Markdown preview
 
-- **Ansicht → Markdown-Vorschau** opens a separate window. It is available when
+- **View → Markdown Preview** opens a separate window. It is available when
   the active file is a Markdown file. vimframe and the preview are placed side
   by side, each on half of the screen. When you close the preview, vimframe
   gets its previous size and position back.
 - Every Markdown file you switch to gets a tab in the preview. The tab stays
   until you close it there, even if the file is closed in Vim. Clicking a tab
   changes only the preview, not Vim.
-- With **Festhalten** (pin) checked, the preview no longer follows Vim to other
+- With **Pin** checked, the preview no longer follows Vim to other
   files.
 - The preview updates while you type and follows the cursor line.
 - HTML in the file is shown as text, links cannot be clicked, and images are

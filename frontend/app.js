@@ -5,6 +5,10 @@ import { createTitleBar } from "./titlebar.js";
 import { createSash } from "./sash.js";
 import { createTabs } from "./tabs.js";
 import { createStatusBar } from "./statusbar.js";
+import { language, languages, systemLanguage, t, useLanguage } from "./i18n.js";
+
+// Zuerst die Sprache des Systems; gilt eine gemerkte, kommt sie gleich.
+useLanguage(systemLanguage());
 
 const term = new Terminal({
   fontFamily: '"Cascadia Mono", Consolas, monospace',
@@ -48,11 +52,12 @@ $("sidebar").addEventListener("click", () => term.focus());
 const toggle = $("explorer-toggle");
 function showExplorer(shown) {
   $("sidebar").hidden = !shown;
-  const text = shown ? "Explorer schliessen" : "Explorer öffnen";
+  const text = t(shown ? "hideExplorer" : "showExplorer");
   toggle.textContent = shown ? "<" : ">";
   toggle.title = text;
   toggle.setAttribute("aria-label", text);
 }
+showExplorer(true);
 toggle.addEventListener("mousedown", e => e.preventDefault());
 toggle.addEventListener("click", () => { showExplorer($("sidebar").hidden); term.focus(); });
 createSash($("sash"), $("sidebar"));
@@ -65,6 +70,7 @@ function showFolder(folder) {
   folderOpen = true;
   showExplorer(true);
   $("folder-name").className = "";
+  delete $("folder-name").dataset.i18n; // der Hinweis ist weg
   $("folder-name").textContent = folder.name;
   $("folder-name").title = folder.path;
   showMessage(folder.warning);
@@ -147,50 +153,80 @@ backend.onStatus(status => {
 
 // Menü. Bewusst ohne Tastenkürzel: alle Tasten gehören Vim.
 const call = action => () => { showMessage(""); action().catch(showError); };
-createMenuBar($("menubar"), () => [
-  { text: "Datei", mnemonic: "D", items: [
-    { text: "Neue Datei", run: call(backend.newFile) },
-    { text: "Datei öffnen …", run: call(backend.openDialog) },
-    { text: "Ordner öffnen …", run: chooseFolder },
+const menuBar = createMenuBar($("menubar"), () => [
+  { text: t("menuFile"), mnemonic: t("menuFileKey"), items: [
+    { text: t("newFile"), run: call(backend.newFile) },
+    { text: t("openFile"), run: call(backend.openDialog) },
+    { text: t("openFolder"), run: chooseFolder },
     { separator: true },
-    { text: "Speichern", run: call(backend.save) },
-    { text: "Speichern unter …", run: call(backend.saveAs) },
+    { text: t("save"), run: call(backend.save) },
+    { text: t("saveAs"), run: call(backend.saveAs) },
     { separator: true },
     // Wie das × im aktiven Tab. Hilfe und Terminal haben keinen.
-    { text: "Datei schliessen", enabled: !!buffers.list?.some(b => b.nr === buffers.current),
+    { text: t("closeFile"), enabled: !!buffers.list?.some(b => b.nr === buffers.current),
       run: call(() => backend.closeBuffer(buffers.current)) },
     { separator: true },
-    { text: "Beenden", run: call(backend.quit) },
+    { text: t("quit"), run: call(backend.quit) },
   ] },
-  { text: "Ansicht", mnemonic: "A", items: [
-    { text: "Explorer", checked: !$("sidebar").hidden,
+  { text: t("menuView"), mnemonic: t("menuViewKey"), items: [
+    { text: t("explorer"), checked: !$("sidebar").hidden,
       run: () => showExplorer($("sidebar").hidden) },
-    { text: "Statusleiste", checked: !$("statusbar").hidden,
+    { text: t("statusBar"), checked: !$("statusbar").hidden,
       run: () => { $("statusbar").hidden = !$("statusbar").hidden; } },
     // Neu öffnen nur bei einer md.
-    { text: "Markdown-Vorschau", checked: previewWindow,
+    { text: t("markdownPreview"), checked: previewWindow,
       enabled: previewWindow || isMarkdown, run: call(togglePreview) },
     { separator: true },
-    { text: "Aktualisieren", enabled: folderOpen,
+    { text: t("refresh"), enabled: folderOpen,
       run: () => { showMessage(""); tree.refresh(); } },
     { separator: true },
-    { text: "Helle Farbschemas", enabled: !!colors.light?.length, items: schemeItems("light") },
-    { text: "Dunkle Farbschemas", enabled: !!colors.dark?.length, items: schemeItems("dark") },
+    { text: t("lightSchemes"), enabled: !!colors.light?.length, items: schemeItems("light") },
+    { text: t("darkSchemes"), enabled: !!colors.dark?.length, items: schemeItems("dark") },
     // Häkchen: vimframe hat keine eigene Wahl gemerkt.
-    { text: "Farben wie in der vimrc", checked: !colors.choice,
+    { text: t("vimrcColors"), checked: !colors.choice,
       run: call(() => backend.setColors("", "")) },
+    { separator: true },
+    // Jede Sprache heisst so, wie sie sich selbst nennt.
+    { text: t("language"), items: Object.entries(languages).map(([code, name]) => ({
+      text: name, checked: code === language(),
+      run: call(() => backend.chooseLanguage(code)),
+    })) },
   ] },
-  { text: "Hilfe", mnemonic: "H", items: [
-    { text: "Über vimframe", run: () => $("about").showModal() },
+  { text: t("menuHelp"), mnemonic: t("menuHelpKey"), items: [
+    { text: t("about"), run: () => $("about").showModal() },
   ] },
 ], { isBlocked: () => $("about").open, onDone: () => term.focus() });
 $("about").addEventListener("close", () => term.focus());
 createTitleBar(backend, () => term.focus());
+
+let version = "";
+const showVersion = () => { $("about-version").textContent = version && t("version", version); };
 backend.version()
-  .then(version => { $("about-version").textContent = "Version " + version; })
+  .then(number => { version = number; showVersion(); })
   .catch(showError);
 
-backend.start(term.cols, term.rows)
-  .catch(err => term.write("Fehler: " + (err.message || err) + "\r\n"));
+// Alles neu beschriften, was nicht fest in der Seite steht.
+function applyLanguage(lang) {
+  useLanguage(lang);
+  showExplorer(!$("sidebar").hidden);
+  menuBar.rebuild();
+  tabs.update(buffers);
+  statusBar.refresh();
+  showVersion();
+}
+backend.onLanguage(applyLanguage);
+
+// Vor dem Start von Vim: gemerkte Sprache, sonst die des Systems. Auch der
+// Go-Teil und das Vim-Skript richten sich danach.
+async function startLanguage() {
+  const saved = await backend.savedLanguage();
+  applyLanguage(saved || systemLanguage());
+  await backend.useLanguage(language());
+}
+
+startLanguage()
+  .catch(showError)
+  .then(() => backend.start(term.cols, term.rows))
+  .catch(err => term.write(t("error", err.message || err) + "\r\n"));
 term.focus();
 window.addEventListener("focus", () => term.focus());

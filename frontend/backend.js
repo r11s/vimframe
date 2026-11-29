@@ -58,5 +58,12 @@ export const onPreviewClosed = fn => Events.On("vim:previewclosed", () => fn());
 export const previewReady = () => Call.ByName(preview + "Ready"); // im Vorschaufenster
 export const focusEditor = () => Call.ByName(preview + "FocusEditor");
 
+// Sprache: gemerkte ("" ohne Wahl), aktuelle, setzen und aus dem Menü wählen
+export const savedLanguage = () => Call.ByName(service + "SavedLanguage");
+export const currentLanguage = () => Call.ByName(service + "Language");
+export const useLanguage = lang => Call.ByName(service + "UseLanguage", lang);
+export const chooseLanguage = lang => Call.ByName(service + "ChooseLanguage", lang);
+export const onLanguage = fn => Events.On("vim:language", event => fn(event.data));
+
 // Statusleiste
 export const onStatus = fn => Events.On("vim:status", event => fn(event.data));

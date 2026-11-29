@@ -4,7 +4,9 @@
 import * as backend from "./backend.js";
 import { createPreview } from "./preview.js";
 import { createTabs } from "./tabs.js";
+import { systemLanguage, useLanguage } from "./i18n.js";
 
+useLanguage(systemLanguage());
 const $ = id => document.getElementById(id);
 const panel = $("preview");
 const preview = createPreview(panel, $("preview-body"));
@@ -160,6 +162,17 @@ backend.onStatus(status => {
 });
 
 preview.show(null);
+
+// Sprache: die von vimframe, auch wenn sie im Menü gewechselt wird.
+function applyLanguage(lang) {
+  useLanguage(lang);
+  const scroll = panel.scrollTop;
+  preview.show(shown);
+  panel.scrollTop = scroll;
+  drawTabs();
+}
+backend.onLanguage(applyLanguage);
+backend.currentLanguage().then(applyLanguage).catch(report);
 
 // Jetzt hören wir zu: den Stand holen und Vim den Text schicken lassen.
 async function ready() {

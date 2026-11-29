@@ -74,7 +74,7 @@ func (f *FileService) ChooseFolder() (*Folder, error) {
 		linkErr = link.changeDir(path)
 	}
 	if linkErr != nil {
-		folder.Warning = "Vim hat den Ordner nicht übernommen: " + linkErr.Error()
+		folder.Warning = tr("folderNotTaken") + ": " + linkErr.Error()
 	}
 	f.report()
 	return folder, nil
@@ -142,7 +142,7 @@ func (f *FileService) openPath(path string) error {
 	}
 	// Keine Ordner, Geräte oder Pipes.
 	if !info.Mode().IsRegular() {
-		return errors.New("keine normale Datei")
+		return errors.New(tr("notRegular"))
 	}
 	link, err := f.term.connection()
 	if err != nil {

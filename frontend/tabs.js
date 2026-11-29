@@ -1,8 +1,10 @@
 // Tabs über dem Editor wie in VS Code, einer pro in Vim offener Datei.
 // Die Leiste merkt sich selbst nichts: sie zeigt, was Vim meldet.
+import { t } from "./i18n.js";
+
 export function createTabs(bar, { show, close, onDone }) {
   const parts = path => path.split(/[\\/]/);
-  const nameOf = buffer => parts(buffer.name).pop() || "[Kein Name]";
+  const nameOf = buffer => parts(buffer.name).pop() || t("untitled");
   let current = 0;
 
   function element(tag, className, text = "") {
@@ -31,7 +33,7 @@ export function createTabs(bar, { show, close, onDone }) {
       }
       const button = element("button", "tab-close");
       button.tabIndex = -1;
-      button.setAttribute("aria-label", name + " schliessen");
+      button.setAttribute("aria-label", t("closeTab", name));
       tab.append(button);
       return tab;
     }));

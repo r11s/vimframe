@@ -31,5 +31,5 @@ func findVim() (string, error) {
 	if p, err := exec.LookPath("vim"); err == nil {
 		return filepath.Abs(p)
 	}
-	return "", errors.New("vim.exe nicht gefunden, bitte VIMFRAME_VIM setzen")
+	return "", errors.New(tr("vimNotFound"))
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <!-- Nur eigene Dateien: nichts aus dem Netz, keine Skripte im Text. -->
@@ -11,49 +11,49 @@
 </head>
 <body>
   <header id="titlebar">
-    <div id="menubar" role="menubar" aria-label="Menü"></div>
+    <div id="menubar" role="menubar" data-i18n-label="menu"></div>
     <div id="title">vimframe</div>
     <div id="window-buttons">
-      <button id="win-min" tabindex="-1" aria-label="Minimieren" title="Minimieren">
+      <button id="win-min" tabindex="-1" data-i18n-title="minimise">
         <svg viewBox="0 0 10 10"><path d="M0 5.5H10"/></svg>
       </button>
-      <button id="win-max" tabindex="-1" aria-label="Maximieren" title="Maximieren">
+      <button id="win-max" tabindex="-1" data-i18n-title="maximise">
         <svg class="icon-max" viewBox="0 0 10 10"><path d="M.5 .5H9.5V9.5H.5Z"/></svg>
         <svg class="icon-restore" viewBox="0 0 10 10"><path d="M.5 2.5H7.5V9.5H.5ZM2.5 2.5V.5H9.5V7.5H7.5"/></svg>
       </button>
-      <button id="win-close" tabindex="-1" aria-label="Schliessen" title="Schliessen">
+      <button id="win-close" tabindex="-1" data-i18n-title="close">
         <svg viewBox="0 0 10 10"><path d="M0 0L10 10M10 0L0 10"/></svg>
       </button>
     </div>
     <div id="top-edge"></div>
   </header>
   <div id="content">
-    <aside id="sidebar" aria-label="Explorer">
-      <div id="explorer-title">Explorer</div>
-      <div id="folder-name" class="empty">Datei → Ordner öffnen …</div>
+    <aside id="sidebar" data-i18n-label="explorer">
+      <div id="explorer-title" data-i18n="explorer"></div>
+      <div id="folder-name" class="empty" data-i18n="openFolderHint"></div>
       <ul id="tree"></ul>
     </aside>
     <div id="sash"></div>
     <!-- Steht immer am linken Rand (style.css): < schliesst, > öffnet. -->
-    <button id="explorer-toggle" tabindex="-1" aria-label="Explorer schliessen" title="Explorer schliessen">&lt;</button>
+    <button id="explorer-toggle" tabindex="-1">&lt;</button>
     <main>
-      <div id="tabs" role="tablist" aria-label="Offene Dateien"></div>
+      <div id="tabs" role="tablist" data-i18n-label="openFiles"></div>
       <div id="editor"><div id="terminal"></div></div>
     </main>
   </div>
   <div id="message"></div>
-  <footer id="statusbar" aria-label="Statusleiste">
+  <footer id="statusbar" data-i18n-label="statusBar">
     <span id="status-position"></span>
-    <span id="status-encoding" title="Zeichencodierung"></span>
-    <span id="status-eol" title="Zeilenende"></span>
-    <span id="status-filetype" title="Dateityp"></span>
+    <span id="status-encoding" data-i18n-hint="encoding"></span>
+    <span id="status-eol" data-i18n-hint="lineEnding"></span>
+    <span id="status-filetype" data-i18n-hint="filetype"></span>
   </footer>
   <dialog id="about">
     <h1>vimframe</h1>
-    <p>Vim in einem eigenen Fenster, mit Dateibaum.</p>
+    <p data-i18n="aboutText"></p>
     <p id="about-version"></p>
-    <p>MIT-Lizenz<br>Copyright (c) 2026 Rainer Strauss</p>
-    <form method="dialog"><button>OK</button></form>
+    <p><span data-i18n="license"></span><br>Copyright (c) 2026 Rainer Strauss</p>
+    <form method="dialog"><button data-i18n="ok">OK</button></form>
   </dialog>
   <script src="vendor/xterm.js"></script>
   <script src="vendor/addon-fit.js"></script>

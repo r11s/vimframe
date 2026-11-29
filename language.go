@@ -1,0 +1,87 @@
+// Sprache der Texte aus dem Go-Teil. Welche gilt, bestimmt die Oberfläche
+// (beim ersten Start nach dem System). Ihre Texte stehen in frontend/i18n.js.
+package main
+
+import "sync/atomic"
+
+var texts = map[string]map[string]string{
+	"de": {
+		"previewTitle":   "Markdown-Vorschau - vimframe",
+		"openFolder":     "Ordner öffnen",
+		"openFile":       "Datei öffnen",
+		"untitled":       "[Kein Name]",
+		"colorsNotSaved": "Farbschema nicht gemerkt",
+		"folderNotTaken": "Vim hat den Ordner nicht übernommen",
+		"notRegular":     "keine normale Datei",
+		"vimNotFound":    "vim.exe nicht gefunden, bitte VIMFRAME_VIM setzen",
+		"noSettingsDir":  "kein Ordner für Einstellungen",
+		"vimRunning":     "Vim läuft bereits",
+		"pty":            "Pseudo-Terminal",
+		"terminalSize":   "Terminalgrösse",
+		"vimStart":       "Vim-Start",
+		"noConnection":   "keine Verbindung zu Vim",
+		"vimFailed":      "Vim wurde mit Fehler beendet",
+		"connected":      "vimframe verbunden",
+		"noFolder":       "kein Ordner geöffnet",
+		"outsideFolder":  "Pfad liegt ausserhalb des Ordners",
+	},
+	"en": {
+		"previewTitle":   "Markdown Preview - vimframe",
+		"openFolder":     "Open Folder",
+		"openFile":       "Open File",
+		"untitled":       "[No Name]",
+		"colorsNotSaved": "color scheme not remembered",
+		"folderNotTaken": "Vim did not change to the folder",
+		"notRegular":     "not a regular file",
+		"vimNotFound":    "vim.exe not found, please set VIMFRAME_VIM",
+		"noSettingsDir":  "no folder for settings",
+		"vimRunning":     "Vim is already running",
+		"pty":            "pseudo terminal",
+		"terminalSize":   "terminal size",
+		"vimStart":       "starting Vim",
+		"noConnection":   "no connection to Vim",
+		"vimFailed":      "Vim exited with an error",
+		"connected":      "vimframe connected",
+		"noFolder":       "no folder open",
+		"outsideFolder":  "path is outside the folder",
+	},
+}
+
+var currentLang atomic.Value // "de" oder "en", leer: "en"
+
+func currentLanguage() string {
+	if lang, ok := currentLang.Load().(string); ok {
+		return lang
+	}
+	return "en"
+}
+
+// tr liefert den Text in der aktuellen Sprache.
+func tr(key string) string { return texts[currentLanguage()][key] }
+
+// SavedLanguage ist die im Menü gewählte Sprache, "" wenn keine gewählt ist.
+func (s *TerminalService) SavedLanguage() string {
+	return loadSettings(s.settings).Language
+}
+
+// Language ist die Sprache, die gerade gilt.
+func (s *TerminalService) Language() string { return currentLanguage() }
+
+// UseLanguage stellt um, ohne etwas zu merken (beim Start).
+func (s *TerminalService) UseLanguage(lang string) {
+	if texts[lang] == nil {
+		lang = "en"
+	}
+	currentLang.Store(lang)
+	if s.onLanguage != nil {
+		s.onLanguage(lang)
+	}
+}
+
+// ChooseLanguage stellt um und merkt sich die Wahl aus dem Menü.
+func (s *TerminalService) ChooseLanguage(lang string) error {
+	s.UseLanguage(lang)
+	return updateSettings(s.settings, func(saved *settings) {
+		saved.Language = currentLanguage()
+	})
+}

@@ -367,4 +367,12 @@ export function createMenuBar(bar, describe, { isBlocked, onDone }) {
   }, true);
 
   build();
+
+  // Neu beschriften, z. B. nach einem Sprachwechsel.
+  return {
+    rebuild() {
+      close();
+      build();
+    },
+  };
 }

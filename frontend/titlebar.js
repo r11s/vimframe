@@ -1,5 +1,7 @@
 // Eigene Titelleiste: Titel, Fensterknöpfe und was sonst Windows am
 // Rahmen erledigt hätte. frame enthält die Funktionen aus backend.js.
+import { t } from "./i18n.js";
+
 export function createTitleBar(frame, onDone) {
   const $ = id => document.getElementById(id);
   const bar = $("titlebar");
@@ -36,7 +38,9 @@ export function createTitleBar(frame, onDone) {
   async function update() {
     const max = await frame.isMaximised();
     document.body.classList.toggle("maximiert", max);
-    const text = max ? "Verkleinern" : "Maximieren";
+    const text = t(max ? "restore" : "maximise");
+    // Auch beim nächsten Sprachwechsel richtig beschriften.
+    $("win-max").dataset.i18nTitle = max ? "restore" : "maximise";
     $("win-max").title = text;
     $("win-max").setAttribute("aria-label", text);
   }

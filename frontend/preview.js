@@ -3,6 +3,8 @@
 // Eine fremde Datei darf hier nichts ausführen und nichts laden: HTML in der
 // Datei wird als Text gezeigt, Links haben kein Ziel, Bilder sind nur
 // Platzhalter. Zusätzlich gilt die Content-Security-Policy in preview.html.
+import { t } from "./i18n.js";
+
 export function createPreview(panel, body) {
   const md = window.markdownit({ html: false, linkify: false });
   const escape = md.utils.escapeHtml;
@@ -19,7 +21,7 @@ export function createPreview(panel, body) {
   md.renderer.rules.link_open = (tokens, i) =>
     `<a class="md-link" title="${escape(tokens[i].attrGet("href") || "")}">`;
   md.renderer.rules.image = (tokens, i) =>
-    `<span class="md-image">Bild: ${escape(tokens[i].content || tokens[i].attrGet("src") || "")}</span>`;
+    `<span class="md-image">${escape(t("image", tokens[i].content || tokens[i].attrGet("src") || ""))}</span>`;
 
   function hint(text) {
     const p = document.createElement("p");
@@ -31,8 +33,8 @@ export function createPreview(panel, body) {
   return {
     // doc: { text, tooBig } oder null
     show(doc) {
-      if (!doc) return hint("Keine Markdown-Datei.");
-      if (doc.tooBig) return hint("Die Datei ist für die Vorschau zu gross.");
+      if (!doc) return hint(t("noMarkdown"));
+      if (doc.tooBig) return hint(t("tooBig"));
       body.innerHTML = md.render(doc.text);
     },
     // Rollt so, dass die Zeile (ab 1) zu sehen ist.

@@ -14,6 +14,8 @@ let s:choice = $VIMFRAME_COLORS
 let s:choice_background = $VIMFRAME_BACKGROUND
 
 " Welche Schemas hell oder dunkel aussehen (siehe themes.vim).
+" Sprache von vimframe, für die eigenen Meldungen.
+let s:german = $VIMFRAME_LANG ==# 'de'
 let s:themes_script = $VIMFRAME_THEMES
 let s:themes = {}
 
@@ -30,7 +32,9 @@ let s:switching = 0
 function! s:Connect(addr, token) abort
   let s:channel = ch_open(a:addr, {'mode': 'json', 'waittime': 2000})
   if ch_status(s:channel) !=# 'open'
-    echohl WarningMsg | echomsg 'vimframe: keine Verbindung' | echohl None
+    echohl WarningMsg
+    echomsg 'vimframe: ' . (s:german ? 'keine Verbindung' : 'no connection')
+    echohl None
     return
   endif
   call ch_sendexpr(s:channel, {'event': 'hello', 'token': a:token})
@@ -573,7 +577,7 @@ call s:Connect($VIMFRAME_ADDR, $VIMFRAME_TOKEN)
 
 " Programme, die aus Vim gestartet werden, sollen das Token nicht sehen.
 unlet $VIMFRAME_ADDR $VIMFRAME_TOKEN $VIMFRAME_SCRIPT
-unlet $VIMFRAME_COLORS $VIMFRAME_BACKGROUND $VIMFRAME_THEMES
+unlet $VIMFRAME_COLORS $VIMFRAME_BACKGROUND $VIMFRAME_THEMES $VIMFRAME_LANG
 
 let &cpo = s:cpo_save
 unlet s:cpo_save

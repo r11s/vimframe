@@ -1,7 +1,6 @@
 # Sample files
 
-Files for trying out vimframe. Open this folder with **Datei → Ordner öffnen**
-(File → Open folder).
+Files for trying out vimframe. Open this folder with **File → Open Folder**.
 
 ## What to try
 
@@ -9,9 +8,9 @@ Files for trying out vimframe. Open this folder with **Datei → Ordner öffnen*
 - **Tabs:** `sub` holds copies of `02_javascript.js` and `102_html.html`. Open a
   file and its copy: the tabs then also show the folder name.
 - **Status bar:** shows the file type Vim detects for each file.
-- **Color schemes:** pick one under **Ansicht** (View) and switch between files.
-- **Markdown preview:** open `104_markdown.md`, then **Ansicht →
-  Markdown-Vorschau**.
+- **Color schemes:** pick one under **View** and switch between files.
+- **Markdown preview:** open `104_markdown.md`, then **View →
+  Markdown Preview**.
 
 ## Contents
 

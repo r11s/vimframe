@@ -29,14 +29,14 @@ func hidden(name string) bool {
 // Pfad. Pfade, die aus dem Ordner herausführen, werden abgelehnt.
 func resolve(root, rel string) (string, error) {
 	if root == "" {
-		return "", errors.New("kein Ordner geöffnet")
+		return "", errors.New(tr("noFolder"))
 	}
 	if rel == "" {
 		return root, nil
 	}
 	local := filepath.FromSlash(rel)
 	if !filepath.IsLocal(local) {
-		return "", errors.New("Pfad liegt ausserhalb des Ordners")
+		return "", errors.New(tr("outsideFolder"))
 	}
 	return filepath.Join(root, local), nil
 }

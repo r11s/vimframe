@@ -176,7 +176,7 @@ func (l *vimLink) serve(conn net.Conn) {
 	limited.N = math.MaxInt64
 	_ = conn.SetReadDeadline(time.Time{})
 
-	if l.send("ex", "echomsg 'vimframe verbunden'") != nil || l.send("redraw", "") != nil {
+	if l.send("ex", "echomsg '"+tr("connected")+"'") != nil || l.send("redraw", "") != nil {
 		return
 	}
 	previews := 0
@@ -262,7 +262,7 @@ func (l *vimLink) send(command ...any) error {
 	defer l.mu.Unlock()
 
 	if l.conn == nil {
-		return errors.New("keine Verbindung zu Vim")
+		return errors.New(tr("noConnection"))
 	}
 	_, err = l.conn.Write(append(data, '\n'))
 	return err

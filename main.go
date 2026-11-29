@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -70,9 +71,11 @@ func main() {
 
 	term.onColors = func(colors Colors) {
 		if colors.Save {
-			choice := settings{ColorScheme: colors.Choice, Background: colors.ChoiceBackground}
-			if err := saveSettings(term.settings, choice); err != nil {
-				files.showError(fmt.Errorf("Farbschema nicht gemerkt: %w", err))
+			err := updateSettings(term.settings, func(saved *settings) {
+				saved.ColorScheme, saved.Background = colors.Choice, colors.ChoiceBackground
+			})
+			if err != nil {
+				files.showError(fmt.Errorf("%s: %w", tr("colorsNotSaved"), err))
 			}
 		}
 		app.Event.Emit("vim:colors", colors)
@@ -81,10 +84,19 @@ func main() {
 	// Eigenes Fenster für die Vorschau, mit der Titelleiste von Windows. Beide
 	// stehen nebeneinander, je auf der halben Arbeitsfläche des Bildschirms,
 	// auf dem vimframe gerade ist.
-	var restore func() // stellt vimframe wieder an seinen alten Platz
+	var restore func()                                       // stellt vimframe wieder an seinen alten Platz
+	var previewWin atomic.Pointer[application.WebviewWindow] // für den Titel
+	// Neue Sprache: die Titel ändern und es den Fenstern sagen.
+	term.onLanguage = func(lang string) {
+		title.refresh()
+		if w := previewWin.Load(); w != nil {
+			w.SetTitle(tr("previewTitle"))
+		}
+		app.Event.Emit("vim:language", lang)
+	}
 	preview.newWindow = func(closed func()) func() {
 		options := application.WebviewWindowOptions{
-			Title:     "Markdown-Vorschau - vimframe",
+			Title:     tr("previewTitle"),
 			Width:     700,
 			Height:    700,
 			MinWidth:  250,
@@ -122,7 +134,11 @@ func main() {
 		if arrange {
 			w.SetBounds(right)
 		}
-		w.RegisterHook(events.Common.WindowClosing, func(*application.WindowEvent) { closed() })
+		previewWin.Store(w)
+		w.RegisterHook(events.Common.WindowClosing, func(*application.WindowEvent) {
+			previewWin.CompareAndSwap(w, nil)
+			closed()
+		})
 		return w.Close
 	}
 	preview.restore = func() {
@@ -144,7 +160,7 @@ func main() {
 			CanChooseDirectories(true).
 			CanChooseFiles(false).
 			AttachToWindow(win).
-			SetTitle("Ordner öffnen").
+			SetTitle(tr("openFolder")).
 			PromptForSingleSelection())
 	}
 	files.chooseFile = func(dir string) (string, error) {
@@ -152,7 +168,7 @@ func main() {
 			CanChooseDirectories(false).
 			CanChooseFiles(true).
 			AttachToWindow(win).
-			SetTitle("Datei öffnen")
+			SetTitle(tr("openFile"))
 		if isDir(dir) {
 			dialog.SetDirectory(dir)
 		}
@@ -212,7 +228,8 @@ type windowTitle struct {
 	show func(string)
 
 	mu        sync.Mutex
-	vim, file string
+	vim, file string // file: "" ohne Namen
+	reported  bool   // Vim hat schon eine Datei gemeldet
 }
 
 func (t *windowTitle) setVim(path string) {
@@ -225,17 +242,30 @@ func (t *windowTitle) setVim(path string) {
 func (t *windowTitle) setFile(path string) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	t.file = "[Kein Name]"
+	t.file, t.reported = "", true
 	if path != "" {
 		t.file = filepath.Base(path)
 	}
 	t.update()
 }
 
+// refresh schreibt den Titel neu, z. B. in einer anderen Sprache.
+func (t *windowTitle) refresh() {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	if t.vim != "" {
+		t.update()
+	}
+}
+
 func (t *windowTitle) update() {
 	text := "vimframe - " + t.vim
-	if t.file != "" {
-		text = t.file + " - " + text
+	if t.reported {
+		name := t.file
+		if name == "" {
+			name = tr("untitled")
+		}
+		text = name + " - " + text
 	}
 	t.show(text)
 }

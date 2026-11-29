@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <!-- Wie in index.html: nur eigene Dateien, keine Skripte im Text. -->
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>Markdown-Vorschau - vimframe</title>
+  <title data-i18n="previewTitle">vimframe</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body class="preview-window">
   <header id="preview-head">
-    <div id="preview-tabs" role="tablist" aria-label="Dateien in der Vorschau"></div>
-    <label id="pin" title="Die Vorschau wechselt nicht mehr mit Vim"><input type="checkbox"> Festhalten</label>
+    <div id="preview-tabs" role="tablist" data-i18n-label="previewFiles"></div>
+    <label id="pin" data-i18n-hint="pinHint"><input type="checkbox"> <span data-i18n="pin"></span></label>
   </header>
-  <section id="preview" aria-label="Markdown-Vorschau">
+  <section id="preview" data-i18n-label="markdownPreview">
     <div id="preview-body"></div>
   </section>
   <script src="vendor/markdown-it.min.js"></script>

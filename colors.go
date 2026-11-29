@@ -6,6 +6,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"sync"
 )
 
 // Colors ist, was Vim über Farbschemas meldet.
@@ -21,6 +22,7 @@ type Colors struct {
 type settings struct {
 	ColorScheme string `json:"colorScheme,omitempty"`
 	Background  string `json:"background,omitempty"`
+	Language    string `json:"language,omitempty"`
 }
 
 // settingsFile ist unter Windows %AppData%\vimframe\settings.json.
@@ -42,9 +44,21 @@ func loadSettings(path string) settings {
 	return s
 }
 
+var settingsMu sync.Mutex
+
+// updateSettings ändert einen Teil, der Rest bleibt wie gespeichert.
+func updateSettings(path string, change func(*settings)) error {
+	settingsMu.Lock()
+	defer settingsMu.Unlock()
+
+	s := loadSettings(path)
+	change(&s)
+	return saveSettings(path, s)
+}
+
 func saveSettings(path string, s settings) error {
 	if path == "" {
-		return errors.New("kein Ordner für Einstellungen")
+		return errors.New(tr("noSettingsDir"))
 	}
 	data, err := json.MarshalIndent(s, "", "  ")
 	if err != nil {
