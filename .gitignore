@@ -7,3 +7,11 @@
 
 # Zum Löschen vorgemerkt
 _to_delete/
+temp/
+
+# Auf dem Mac gebautes Programm
+/vimframe
+
+# Von macOS angelegt
+.DS_Store
+

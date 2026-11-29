@@ -27,14 +27,15 @@ type TerminalService struct {
 	app       *application.App
 	args      []string
 	onStarted func(vim string)
-	onFile    func(path string) // aktive Datei in Vim hat gewechselt
-	onBuffers func(Buffers)     // offene Dateien in Vim haben sich geändert
-	onStatus  func(Status)      // Cursor oder Dateiart in Vim haben sich geändert
-	onSaveAs  func(SaveRequest) // Vim braucht einen Dateinamen
-	onWritten func()            // Vim hat unter neuem Namen gespeichert
-	onColors  func(Colors)      // Farbschemas oder die Wahl haben sich geändert
-	onPreview func(Preview)     // Text für die Markdown-Vorschau
-	settings  string            // Einstellungsdatei
+	onFile    func(path string)               // aktive Datei in Vim hat gewechselt
+	onBuffers func(Buffers)                   // offene Dateien in Vim haben sich geändert
+	onStatus  func(Status)                    // Cursor oder Dateiart in Vim haben sich geändert
+	onSaveAs  func(SaveRequest)               // Vim braucht einen Dateinamen
+	onWritten func()                          // Vim hat unter neuem Namen gespeichert
+	onColors  func(Colors)                    // Farbschemas oder die Wahl haben sich geändert
+	onPreview func(Preview)                   // Text für die Markdown-Vorschau
+	onFolder  func(path string, previews int) // Vim ist im neuen Ordner
+	settings  string                          // Einstellungsdatei
 
 	mu      sync.Mutex
 	pty     pty.Pty
@@ -86,6 +87,7 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 		written: s.onWritten,
 		colors:  s.onColors,
 		preview: s.onPreview,
+		folder:  s.onFolder,
 	})
 	if linkErr == nil {
 		args = append(args, link.args()...)

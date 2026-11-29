@@ -14,11 +14,14 @@ function queue(method, ...args) {
 export const start = (cols, rows) => Call.ByName(service + "Start", cols, rows);
 export const write = data => queue("Write", data);
 export const resize = (cols, rows) => queue("Resize", cols, rows);
+export const version = () => Call.ByName(service + "Version");
 export const quit = () => Call.ByName(service + "Quit");
 export const onOutput = fn => Events.On("vim:data", event => fn(event.data));
 
 const files = "main.FileService.";
 export const chooseFolder = () => Call.ByName(files + "ChooseFolder");
+// Wechsel zu einem anderen Ordner, nachdem Vim alle Dateien geschlossen hat
+export const onFolder = fn => Events.On("vim:folder", event => fn(event.data));
 export const listFolder = dir => Call.ByName(files + "List", dir);
 export const openFile = path => Call.ByName(files + "Open", path);
 export const newFile = () => Call.ByName(files + "New");

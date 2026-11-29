@@ -34,6 +34,8 @@
       <ul id="tree"></ul>
     </aside>
     <div id="sash"></div>
+    <!-- Steht immer am linken Rand (style.css): < schliesst, > öffnet. -->
+    <button id="explorer-toggle" tabindex="-1" aria-label="Explorer schliessen" title="Explorer schliessen">&lt;</button>
     <main>
       <div id="tabs" role="tablist" aria-label="Offene Dateien"></div>
       <div id="editor"><div id="terminal"></div></div>
@@ -49,6 +51,7 @@
   <dialog id="about">
     <h1>vimframe</h1>
     <p>Vim in einem eigenen Fenster, mit Dateibaum.</p>
+    <p id="about-version"></p>
     <p>MIT-Lizenz<br>Copyright (c) 2026 Rainer Strauss</p>
     <form method="dialog"><button>OK</button></form>
   </dialog>

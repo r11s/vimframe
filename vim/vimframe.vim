@@ -24,6 +24,8 @@ let s:preview_visit = 0    " zählt Wechsel zu einer md
 let s:previewed = []       " Stand des zuletzt geschickten Texts
 let s:preview_content = {}
 let s:preview_timer = 0
+" Während des Ordnerwechsels geht nichts an die Vorschau.
+let s:switching = 0
 
 function! s:Connect(addr, token) abort
   let s:channel = ch_open(a:addr, {'mode': 'json', 'waittime': 2000})
@@ -122,7 +124,7 @@ endfunction
 " Hat sich der Text geändert, bald schicken. Beim Tippen höchstens alle
 " 150 Millisekunden.
 function! s:WatchPreview() abort
-  if !s:preview
+  if !s:preview || s:switching
     return
   endif
   call s:Visit()
@@ -133,7 +135,7 @@ endfunction
 
 " Vor einem Dateiwechsel das zuletzt Getippte noch mitschicken.
 function! s:FlushPreview() abort
-  if s:preview && s:IsMarkdown(bufnr('%')) && s:previewed !=# s:PreviewKey()
+  if s:preview && !s:switching && s:IsMarkdown(bufnr('%')) && s:previewed !=# s:PreviewKey()
     call timer_stop(s:preview_timer)
     call s:SendPreview(0)
   endif
@@ -141,7 +143,7 @@ endfunction
 
 function! s:SendPreview(timer) abort
   let s:preview_timer = 0
-  if !s:preview || ch_status(s:channel) !=# 'open'
+  if !s:preview || s:switching || ch_status(s:channel) !=# 'open'
     return
   endif
   call s:Visit()
@@ -365,6 +367,16 @@ function! VimframeClose(nr) abort
   call s:FromNormalMode("\<Plug>(vimframe-close)")
 endfunction
 
+" Anderer Ordner, aufgerufen von vimframe: alle Dateien schliessen, dann dorthin.
+function! VimframeFolder(path) abort
+  if mode(1)[0] ==# 'r'
+    return
+  endif
+  let s:folder = a:path
+  call s:FromNormalMode("\<Plug>(vimframe-folder)")
+endfunction
+
+nnoremap <silent> <Plug>(vimframe-folder) :<C-U>call <SID>Folder()<CR>
 nnoremap <silent> <Plug>(vimframe-open) :<C-U>call <SID>Edit()<CR>
 nnoremap <silent> <Plug>(vimframe-show) :<C-U>call <SID>Show()<CR>
 nnoremap <silent> <Plug>(vimframe-close) :<C-U>call <SID>Close()<CR>
@@ -517,6 +529,39 @@ function! s:Close() abort
   elseif before && buflisted(before)
     execute 'hide buffer' before
   endif
+endfunction
+
+" Bricht man eine Rückfrage ab, bleibt alles beim alten Ordner.
+function! s:Folder() abort
+  " Während einer Rückfrage kann schon der nächste Aufruf kommen.
+  let path = s:folder
+  let s:switching = 1
+  try
+    if !s:CloseAll()
+      return
+    endif
+    call VimframeCd(path)
+    " Die Vorschau fängt von vorn an.
+    let s:preview_file = []
+    let s:previewed = []
+    let s:preview_content = {}
+    call ch_sendexpr(s:channel, {'event': 'folder', 'name': path})
+  finally
+    let s:switching = 0
+  endtry
+endfunction
+
+" Schliesst alle Dateien, zuerst die geänderten: wird bei ihnen abgebrochen,
+" bleiben die übrigen offen. 0: abgebrochen.
+function! s:CloseAll() abort
+  for file in sort(s:FileBuffers(), {a, b -> b.changed - a.changed})
+    let s:target = file.bufnr
+    call s:Close()
+    if buflisted(file.bufnr) && getbufvar(file.bufnr, '&modified')
+      return 0
+    endif
+  endfor
+  return 1
 endfunction
 
 " Arbeitsordner wechseln, aufgerufen von vimframe.

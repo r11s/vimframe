@@ -44,25 +44,40 @@ backend.onError(showError);
 
 // Nach jedem Klick links soll die Tastatur wieder bei Vim sein.
 $("sidebar").addEventListener("click", () => term.focus());
+// Der schmale Streifen links blendet den Explorer ein und aus.
+const toggle = $("explorer-toggle");
+function showExplorer(shown) {
+  $("sidebar").hidden = !shown;
+  const text = shown ? "Explorer schliessen" : "Explorer öffnen";
+  toggle.textContent = shown ? "<" : ">";
+  toggle.title = text;
+  toggle.setAttribute("aria-label", text);
+}
+toggle.addEventListener("mousedown", e => e.preventDefault());
+toggle.addEventListener("click", () => { showExplorer($("sidebar").hidden); term.focus(); });
 createSash($("sash"), $("sidebar"));
 // Solange kein Ordner offen ist, öffnet ein Klick auf den Hinweis den Dialog.
 $("folder-name").addEventListener("click", () => { if (!folderOpen) chooseFolder(); });
 
 let folderOpen = false;
 
+function showFolder(folder) {
+  folderOpen = true;
+  showExplorer(true);
+  $("folder-name").className = "";
+  $("folder-name").textContent = folder.name;
+  $("folder-name").title = folder.path;
+  showMessage(folder.warning);
+  return tree.load();
+}
+backend.onFolder(change => showFolder(change.folder).catch(showError));
+
 async function chooseFolder() {
   showMessage("");
   try {
+    // null: abgebrochen, oder Vim schliesst zuerst die Dateien (onFolder).
     const folder = await backend.chooseFolder();
-    if (folder) {
-      folderOpen = true;
-      $("sidebar").hidden = false;
-      $("folder-name").className = "";
-      $("folder-name").textContent = folder.name;
-      $("folder-name").title = folder.path;
-      showMessage(folder.warning);
-      await tree.load();
-    }
+    if (folder) await showFolder(folder);
   } catch (err) {
     showError(err);
   }
@@ -149,7 +164,7 @@ createMenuBar($("menubar"), () => [
   ] },
   { text: "Ansicht", mnemonic: "A", items: [
     { text: "Explorer", checked: !$("sidebar").hidden,
-      run: () => { $("sidebar").hidden = !$("sidebar").hidden; } },
+      run: () => showExplorer($("sidebar").hidden) },
     { text: "Statusleiste", checked: !$("statusbar").hidden,
       run: () => { $("statusbar").hidden = !$("statusbar").hidden; } },
     // Neu öffnen nur bei einer md.
@@ -171,6 +186,9 @@ createMenuBar($("menubar"), () => [
 ], { isBlocked: () => $("about").open, onDone: () => term.focus() });
 $("about").addEventListener("close", () => term.focus());
 createTitleBar(backend, () => term.focus());
+backend.version()
+  .then(version => { $("about-version").textContent = "Version " + version; })
+  .catch(showError);
 
 backend.start(term.cols, term.rows)
   .catch(err => term.write("Fehler: " + (err.message || err) + "\r\n"));

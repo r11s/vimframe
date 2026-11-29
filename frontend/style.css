@@ -45,6 +45,13 @@ main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   padding: 8px 8px 4px 20px; font-size: 11px; color: var(--fg-soft); text-transform: uppercase;
   overflow: hidden; white-space: nowrap;
 }
+/* Schmaler Streifen am linken Rand, blendet den Explorer ein und aus. */
+#explorer-toggle {
+  order: -1; flex: none; display: flex; align-items: flex-start; justify-content: center;
+  width: 16px; padding: 6px 0 0; border: 0; border-right: 1px solid var(--line);
+  background: var(--bar); color: var(--fg-soft); font: 15px/1 "Segoe UI", system-ui, sans-serif;
+}
+#explorer-toggle:hover { background: var(--hover); color: var(--fg); }
 /* Trennlinie zum Ziehen, liegt über der Grenze zwischen Explorer und Vim. */
 #sash { flex: none; width: 5px; margin: 0 -2px 0 -3px; position: relative; z-index: 20; cursor: col-resize; }
 #sash:hover, #sash.zieht { background: var(--accent); transition: background-color 0s 0.3s; }

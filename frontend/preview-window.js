@@ -19,6 +19,7 @@ let active = null;           // md, zu der Vim zuletzt gewechselt hat
 let visit = 0;               // zählt diese Wechsel
 let lastId = 0;
 let pinned = false;
+let outdated = 0;            // Texte bis zu dieser Nummer: aus dem alten Ordner
 let line = 0;                // Vims Cursorzeile
 let buffers = { list: [], current: 0 };
 let followed = "";           // Cursorstand, dem schon gefolgt wurde
@@ -77,8 +78,20 @@ function remove(doc) {
   drawTabs();
 }
 
+// Anderer Ordner: Vim hat alle Dateien geschlossen, die Tabs verschwinden.
+function reset(change) {
+  outdated = change.previewSeq;
+  docs.length = 0;
+  closed.clear();
+  shown = active = null;
+  preview.show(null);
+  panel.scrollTop = 0;
+  drawTabs();
+}
+
 // Text von Vim
 function update(message) {
+  if (message.seq <= outdated) return;
   const key = message.path || "#" + message.buffer;
   const entered = message.visit > visit; // Vim hat eben hierher gewechselt
   if (entered) {
@@ -133,6 +146,7 @@ let received = false;
 let gotBuffers = false;
 let gotStatus = false;
 backend.onPreview(message => { received = true; update(message); });
+backend.onFolder(reset);
 backend.onBuffers(state => {
   gotBuffers = true;
   buffers = state;

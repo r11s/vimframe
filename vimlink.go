@@ -67,6 +67,9 @@ type vimHandlers struct {
 	written func()            // unter neuem Namen gespeichert
 	colors  func(Colors)      // Farbschemas und Wahl aus dem Menü
 	preview func(Preview)     // Text für die Markdown-Vorschau
+	// Anderer Ordner: alle Dateien sind zu. previews zählt die bisherigen
+	// Texte für die Vorschau.
+	folder func(path string, previews int)
 }
 
 // vimLink wartet auf genau ein Vim, das sich mit dem Token ausweist.
@@ -200,6 +203,8 @@ func (l *vimLink) serve(conn net.Conn) {
 			previews++
 			ev.Preview.Seq = previews
 			l.on.preview(ev.Preview)
+		case "folder":
+			l.on.folder(ev.Name, previews)
 		}
 	}
 }
@@ -320,6 +325,12 @@ func (l *vimLink) closeBuffer(nr int) error {
 // changeDir setzt den Arbeitsordner von Vim.
 func (l *vimLink) changeDir(path string) error {
 	return l.send("call", "VimframeCd", []any{path})
+}
+
+// switchFolder lässt Vim alle Dateien schliessen und in den Ordner wechseln.
+// Danach meldet es "folder", bei Abbruch einer Rückfrage nichts.
+func (l *vimLink) switchFolder(path string) error {
+	return l.send("call", "VimframeFolder", []any{path})
 }
 
 // close darf mehrfach aufgerufen werden.

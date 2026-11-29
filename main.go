@@ -137,6 +137,8 @@ func main() {
 
 	files.showFile = func(rel string) { app.Event.Emit("vim:file", rel) }
 	files.showError = func(err error) { app.Event.Emit("vim:error", err.Error()) }
+	files.showFolder = func(change FolderChange) { app.Event.Emit("vim:folder", change) }
+	term.onFolder = files.folderSwitched
 	files.chooseDir = func() (string, error) {
 		return chosen(app.Dialog.OpenFile().
 			CanChooseDirectories(true).

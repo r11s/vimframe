@@ -67,7 +67,7 @@ Arguments are passed on to Vim.
 |---|---|
 | Neue Datei | New file: creates an empty one |
 | Datei öffnen … | Open file |
-| Ordner öffnen … | Open folder: shows it in the tree and changes to it in Vim |
+| Ordner öffnen … | Open folder: shows it in the tree and changes to it in Vim (see below) |
 | Speichern | Save the active file; asks for a name if it has none |
 | Speichern unter … | Save as |
 | Datei schliessen | Close file, same as the `×` on its tab |
@@ -85,10 +85,17 @@ Arguments are passed on to Vim.
 | Dunkle Farbschemas | Dark color schemes |
 | Farben wie in der vimrc | Colors as set in your vimrc |
 
-**Hilfe (Help)** has one entry, **Über vimframe** (About).
+**Hilfe (Help)** has one entry, **Über vimframe** (About), which also shows
+the version number.
+
+When you switch from one folder to another, all open files are closed first,
+and the preview loses its tabs. Vim asks about unsaved changes. If you cancel
+there, you stay in the old folder; files you have already answered for are
+closed.
 
 ### Explorer and tabs
 
+- The narrow strip at the left edge hides (`<`) and shows (`>`) the explorer.
 - Drag the divider to change the width of the explorer. Double-click it to
   reset the width.
 - `.git` as well as swap, backup and undo files are hidden.

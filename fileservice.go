@@ -13,6 +13,8 @@ type FileService struct {
 	term      *TerminalService
 	chooseDir func() (string, error) // "" bei Abbruch
 	showFile  func(rel string)       // aktive Datei im Baum markieren
+	// Vim hat alle Dateien geschlossen und ist im neuen Ordner.
+	showFolder func(FolderChange)
 
 	// Dialoge für Dateien, "" bei Abbruch.
 	chooseFile func(dir string) (string, error)
@@ -24,6 +26,8 @@ type FileService struct {
 	mu     sync.Mutex
 	root   string // geöffneter Ordner
 	active string // voller Pfad der aktiven Datei in Vim
+	// Ordner, die Vim noch nicht bestätigt hat.
+	asked map[string]bool
 }
 
 // Folder beschreibt den geöffneten Ordner.
@@ -33,11 +37,32 @@ type Folder struct {
 	Warning string `json:"warning"`
 }
 
-// ChooseFolder zeigt den Ordner-Dialog. Bei Abbruch ist das Ergebnis null.
+// FolderChange meldet den Wechsel zu einem anderen Ordner.
+type FolderChange struct {
+	Folder Folder `json:"folder"`
+	// Texte für die Vorschau bis zu dieser Nummer sind aus dem alten Ordner.
+	PreviewSeq int `json:"previewSeq"`
+}
+
+// ChooseFolder zeigt den Ordner-Dialog. Das Ergebnis ist null bei Abbruch
+// und beim Wechsel von einem Ordner zu einem anderen: dann schliesst Vim
+// zuerst alle Dateien, und erst danach gilt der neue (folderSwitched).
 func (f *FileService) ChooseFolder() (*Folder, error) {
 	path, err := f.chooseDir()
 	if err != nil || path == "" {
 		return nil, err
+	}
+	link, linkErr := f.term.connection()
+	if old := f.folder(); linkErr == nil && old != "" && !sameDir(old, path) {
+		f.mu.Lock()
+		if f.asked == nil {
+			f.asked = map[string]bool{}
+		}
+		f.asked[path] = true
+		f.mu.Unlock()
+		if linkErr = link.switchFolder(path); linkErr == nil {
+			return nil, nil
+		}
 	}
 	f.mu.Lock()
 	f.root = path
@@ -45,15 +70,39 @@ func (f *FileService) ChooseFolder() (*Folder, error) {
 
 	folder := &Folder{Name: filepath.Base(path), Path: path}
 	// Vim arbeitet danach im selben Ordner.
-	link, err := f.term.connection()
-	if err == nil {
-		err = link.changeDir(path)
+	if linkErr == nil {
+		linkErr = link.changeDir(path)
 	}
-	if err != nil {
-		folder.Warning = "Vim hat den Ordner nicht übernommen: " + err.Error()
+	if linkErr != nil {
+		folder.Warning = "Vim hat den Ordner nicht übernommen: " + linkErr.Error()
 	}
 	f.report()
 	return folder, nil
+}
+
+// folderSwitched: Vim ist im neuen Ordner. Nur was vimframe verlangt hat.
+func (f *FileService) folderSwitched(path string, previews int) {
+	f.mu.Lock()
+	if !f.asked[path] {
+		f.mu.Unlock()
+		return
+	}
+	f.asked = nil
+	f.root = path
+	f.mu.Unlock()
+
+	f.showFolder(FolderChange{
+		Folder:     Folder{Name: filepath.Base(path), Path: path},
+		PreviewSeq: previews,
+	})
+	f.report()
+}
+
+// sameDir: Beide Pfade meinen denselben Ordner.
+func sameDir(a, b string) bool {
+	first, err1 := os.Stat(a)
+	second, err2 := os.Stat(b)
+	return err1 == nil && err2 == nil && os.SameFile(first, second)
 }
 
 // List liefert die Einträge eines Unterordners ("" ist der Ordner selbst).
