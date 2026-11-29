@@ -1,16 +1,12 @@
 # Building vimframe
 
-The commands work in PowerShell and in Git Bash.
+Step by step for each system:
+[Windows](https://r11s.github.io/vimframe/windows.html),
+[Linux](https://r11s.github.io/vimframe/linux.html),
+[macOS](https://r11s.github.io/vimframe/macos.html).
 
-## Requirements
-
-- Windows 10 or 11
-- [Go](https://go.dev/dl/) 1.26 or newer, stable release
-- [Vim for Windows](https://www.vim.org/download.php) with `vim.exe`
-  (tested with 9.2)
-- Microsoft Edge WebView2 (already part of Windows 11)
-
-Node.js and a C compiler are not needed.
+All systems need [Go](https://go.dev/dl/) 1.26 or newer (stable release) and
+the console version of Vim. Node.js is not needed.
 
 ## Getting the source
 
@@ -19,33 +15,60 @@ Node.js and a C compiler are not needed.
 
 Or download the ZIP from GitHub, unpack it and change into the folder.
 
-## Building
+The first build downloads the required modules from the internet and checks
+them against the checksums in `go.sum`. The result is in the same folder.
+
+## Windows
+
+Requirements: Windows 10 or 11,
+[Vim for Windows](https://www.vim.org/download.php) with `vim.exe` (tested
+with 9.2), Microsoft Edge WebView2 (already part of Windows 11). A C compiler
+is not needed.
+
+The commands work in PowerShell and in Git Bash:
 
     go build -tags production -trimpath -ldflags "-w -s -H windowsgui"
-
-The first time, Go downloads the required modules from the internet and checks
-them against the checksums in `go.sum`. The result is `vimframe.exe` in the
-same folder.
+    ./vimframe.exe file.txt
 
 Go cannot overwrite the exe while vimframe is running. Close it first.
 
-## Icon
+## Linux
 
-The icon is in `rsrc_windows_amd64.syso`. `go build` picks the file up
-automatically. It was created from `icon/vimframe.ico` with `windres` (command
-in `icon/vimframe.rc`).
+Ubuntu 24.04 or newer:
 
-## Running
+    sudo apt update
+    sudo apt install git golang-1.26-go build-essential pkg-config \
+        libgtk-4-dev libwebkitgtk-6.0-dev vim-gtk3
+    /usr/lib/go-1.26/bin/go build -tags production -trimpath -ldflags "-w -s"
+    ./vimframe file.txt
 
-    ./vimframe.exe file.txt
+The small `vim` that Ubuntu preinstalls is not enough. With Go 1.26 or newer
+already on the search path, plain `go build` works too.
 
-vimframe looks for Vim in this order:
+## macOS
 
-1. Environment variable `VIMFRAME_VIM` (full path to `vim.exe`)
-2. `Program Files\Vim`, then `Program Files (x86)\Vim`, highest version
+Install the Xcode Command Line Tools (`xcode-select --install`) and Go. Both
+the built-in Vim and the one from Homebrew work.
+
+    go build -tags production -trimpath -ldflags "-w -s"
+    ./vimframe file.txt
+
+There is no app bundle yet; start it from Terminal.
+
+## Which Vim is used
+
+1. Environment variable `VIMFRAME_VIM` (full path to Vim)
+2. Windows only: `Program Files\Vim`, then `Program Files (x86)\Vim`, highest
+   version
 3. Search path (`PATH`)
 
-The window title shows which `vim.exe` is used.
+The window title shows which Vim is used.
+
+## Icon
+
+The Windows icon is in `rsrc_windows_amd64.syso`. `go build` picks the file up
+automatically. It was created from `icon/vimframe.ico` with `windres` (command
+in `icon/vimframe.rc`).
 
 ## Colors
 

@@ -1,0 +1,107 @@
+:root {
+  color-scheme: dark;
+  --background: #0f1424;
+  --panel: #171e33;
+  --line: #2c3654;
+  --text: #e6e8f0;
+  --soft: #a9b0c6;
+  --gold: #e8b866;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #faf7f0;
+  --panel: #efe9da;
+  --line: #dcd2bb;
+  --text: #1f2436;
+  --soft: #555b70;
+  --gold: #83560c;
+}
+#theme {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 5px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 17px/1.6 "Segoe UI", system-ui, sans-serif;
+}
+main { max-width: 760px; margin: 0 auto; padding: 56px 20px 60px; }
+header { text-align: center; }
+header img {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+h1 { margin: 20px 0 0; font-size: 2.6rem; color: var(--gold); }
+.claim { margin: 4px 0 24px; font-size: 1.2rem; }
+h2 {
+  margin: 44px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+  font-size: 1.35rem;
+  color: var(--gold);
+}
+a { color: var(--gold); }
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.button {
+  padding: 9px 20px;
+  border: 1px solid var(--gold);
+  border-radius: 6px;
+  text-decoration: none;
+}
+.button.main { background: var(--gold); color: var(--background); font-weight: 600; }
+li { margin: 4px 0; }
+code, pre {
+  background: var(--panel);
+  border-radius: 5px;
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 0.9em;
+}
+code { padding: 1px 5px; }
+pre { padding: 14px 16px; overflow-x: auto; }
+pre code { padding: 0; font-size: 1em; }
+.note { color: var(--soft); }
+footer {
+  margin-top: 48px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  color: var(--soft);
+  font-size: 0.9rem;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+nav a { text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+nav a[aria-current="page"] {
+  border-bottom: 2px solid var(--gold);
+  font-weight: 600;
+}
+h1.page { margin: 0; text-align: center; font-size: 2rem; }
+.lead { text-align: center; color: var(--soft); }
+li code, p code, td code { overflow-wrap: anywhere; }
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vimframe on Linux</title>
+<meta name="description" content="How to install, build, start and update vimframe on Ubuntu 24.04 or newer.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<button id="theme" type="button" hidden></button>
+<main>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="windows.html">Windows</a>
+    <a href="linux.html" aria-current="page">Linux</a>
+    <a href="macos.html">macOS</a>
+  </nav>
+
+  <h1 class="page">vimframe on Linux</h1>
+  <p class="lead">Described for Ubuntu 24.04 or newer. Less tested than Windows.</p>
+
+  <h2>Requirements</h2>
+  <ul>
+    <li>Go 1.26 or newer</li>
+    <li>A C compiler, <code>pkg-config</code>, GTK 4 and WebKitGTK 6.0 (development packages)</li>
+    <li>Vim. The small <code>vim</code> that Ubuntu preinstalls is not enough.</li>
+    <li>Git</li>
+  </ul>
+
+  <h2>Install the packages</h2>
+  <pre><code>sudo apt update
+sudo apt install git golang-1.26-go build-essential pkg-config \
+    libgtk-4-dev libwebkitgtk-6.0-dev vim-gtk3</code></pre>
+  <p><code>vim-gtk3</code> also brings clipboard support to Vim in the terminal.</p>
+
+  <h2>Build</h2>
+  <pre><code>git clone https://github.com/r11s/vimframe.git
+cd vimframe
+/usr/lib/go-1.26/bin/go build -tags production -trimpath -ldflags "-w -s"</code></pre>
+  <p>The package <code>golang-1.26-go</code> does not put <code>go</code> on the
+    search path, hence the long path. If you already have Go 1.26 or newer,
+    plain <code>go build</code> with the same options works. The first build
+    downloads the required modules and can take a few minutes.</p>
+
+  <h2>Start</h2>
+  <pre><code>./vimframe file.txt</code></pre>
+  <p>To start it from any folder, copy it to your personal program folder. You
+    may need to log in again before the command is found.</p>
+  <pre><code>install -D vimframe ~/.local/bin/vimframe</code></pre>
+  <p>vimframe uses the first <code>vim</code> on your search path. To use
+    another one, set <code>VIMFRAME_VIM</code>:</p>
+  <pre><code>VIMFRAME_VIM=/path/to/vim ./vimframe</code></pre>
+  <p>The window title shows which Vim is used.</p>
+
+  <h2>Update</h2>
+  <p>In the <code>vimframe</code> folder:</p>
+  <pre><code>git pull
+/usr/lib/go-1.26/bin/go build -tags production -trimpath -ldflags "-w -s"</code></pre>
+  <p>If you copied the program to <code>~/.local/bin</code>, run the
+    <code>install</code> command again.</p>
+
+  <h2>Settings</h2>
+  <p>Settings are stored in <code>~/.config/vimframe</code>:
+    <code>settings.json</code> (color scheme, language) and
+    <code>session.json</code> (last state). Delete a file to start it fresh.</p>
+
+  <h2>Note</h2>
+  <p>Depending on the desktop, the window position may not be restored on the
+    next start.</p>
+
+  <footer>
+    MIT license, Copyright (c) 2026 Rainer Strauss
+  </footer>
+</main>
+</body>
+</html>

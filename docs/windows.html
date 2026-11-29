@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vimframe on Windows</title>
+<meta name="description" content="How to install, build, start and update vimframe on Windows 10 and 11.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<button id="theme" type="button" hidden></button>
+<main>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="windows.html" aria-current="page">Windows</a>
+    <a href="linux.html">Linux</a>
+    <a href="macos.html">macOS</a>
+  </nav>
+
+  <h1 class="page">vimframe on Windows</h1>
+  <p class="lead">Windows 10 or 11</p>
+
+  <h2>Requirements</h2>
+  <ul>
+    <li><a href="https://go.dev/dl/">Go</a> 1.26 or newer, stable release</li>
+    <li><a href="https://git-scm.com/downloads">Git</a>, or download the
+      source as a ZIP from GitHub</li>
+    <li><a href="https://www.vim.org/download.php">Vim for Windows</a> with
+      <code>vim.exe</code>, tested with 9.2</li>
+    <li>Microsoft Edge WebView2 (already part of Windows 11)</li>
+  </ul>
+  <p>Node.js and a C compiler are not needed.</p>
+
+  <h2>Build</h2>
+  <p>The commands work in PowerShell and in Git Bash.</p>
+  <pre><code>git clone https://github.com/r11s/vimframe.git
+cd vimframe
+go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
+  <p>The first time, Go downloads the required modules and checks them against
+    <code>go.sum</code>. The result is <code>vimframe.exe</code> in the same
+    folder.</p>
+
+  <h2>Start</h2>
+  <p>Double-click <code>vimframe.exe</code>, or start it with files:</p>
+  <pre><code>./vimframe.exe file.txt</code></pre>
+  <p>vimframe looks for Vim in this order:</p>
+  <ol>
+    <li>Environment variable <code>VIMFRAME_VIM</code> (full path to <code>vim.exe</code>)</li>
+    <li><code>Program Files\Vim</code>, then <code>Program Files (x86)\Vim</code>, highest version</li>
+    <li>Search path (<code>PATH</code>)</li>
+  </ol>
+  <p>The window title shows which <code>vim.exe</code> is used.</p>
+
+  <h2>Update</h2>
+  <p>Close vimframe first, because the exe cannot be overwritten while it runs.
+    Then, in the <code>vimframe</code> folder:</p>
+  <pre><code>git pull
+go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
+
+  <h2>Settings</h2>
+  <p>Settings are stored in <code>%AppData%\vimframe</code>:
+    <code>settings.json</code> (color scheme, language) and
+    <code>session.json</code> (last state). Delete a file to start it fresh.</p>
+
+  <h2>Ready-made exe</h2>
+  <p>A ready-made <code>vimframe.exe</code> will be under
+    <a href="https://github.com/r11s/vimframe/releases">Releases</a> once there is one.
+    The exe is not signed, so Windows may warn you on first start.</p>
+
+  <footer>
+    MIT license, Copyright (c) 2026 Rainer Strauss
+  </footer>
+</main>
+</body>
+</html>

@@ -4,14 +4,14 @@
   <img src="images/vimframe.png" alt="vimframe artwork: a golden frame floating above the clouds" width="420">
 </p>
 
-Vim in its own Windows window, with a file tree.
+Vim in its own window, with a file tree. For Windows, Linux and macOS.
 
 vimframe is an early version. The user interface is available in English and
 German. This README uses the English names.
 
 ## Features
 
-- Runs your installed `vim.exe` (the console version) in its own window.
+- Runs your installed Vim (the console version) in its own window.
   Vim is not included.
 - Your vimrc stays unchanged.
 - File tree: open a folder, expand and collapse folders, click a file.
@@ -29,14 +29,23 @@ with a one-time token).
 
 ## Requirements
 
-- Windows 10 or 11
-- [Vim for Windows](https://www.vim.org/download.php), tested with 9.2
-- Microsoft Edge WebView2 (already part of Windows 11)
+- **Windows** 10 or 11,
+  [Vim for Windows](https://www.vim.org/download.php) (tested with 9.2) and
+  Microsoft Edge WebView2 (already part of Windows 11)
+- **Linux**, described for Ubuntu 24.04 or newer, with GTK 4, WebKitGTK 6.0
+  and Vim
+- **macOS** 13 or newer, with the built-in Vim or the one from Homebrew
+
+vimframe is used most on Windows. Linux and macOS are less tested.
 
 ## Installation
 
-Build it yourself, see [BUILD.md](BUILD.md), or download a ready-made
-`vimframe.exe` from "Releases" once there is one.
+Build it yourself. Step by step for each system:
+[Windows](https://r11s.github.io/vimframe/windows.html),
+[Linux](https://r11s.github.io/vimframe/linux.html),
+[macOS](https://r11s.github.io/vimframe/macos.html), or in short in
+[BUILD.md](BUILD.md). A ready-made `vimframe.exe` for Windows will be under
+"Releases" once there is one.
 
 ### The exe is not signed
 
@@ -51,7 +60,8 @@ for the release (PowerShell):
 
 ## Usage
 
-    ./vimframe.exe [files]
+    ./vimframe.exe [files]     # Windows
+    ./vimframe [files]         # Linux, macOS
 
 Arguments are passed on to Vim.
 
@@ -129,17 +139,17 @@ The next start restores all of this.
 - Split windows in Vim, expanded subfolders and the Markdown preview are not
   restored.
 
-This is stored in `session.json`, next to `settings.json` in
-`%AppData%\vimframe`. Delete it to start empty.
+This is stored in `session.json`, next to `settings.json` (see
+[Where settings are stored](#where-settings-are-stored)). Delete it to start
+empty.
 
 ### Color schemes
 
 - The two scheme menus list the schemes your Vim knows. Schemes with both a
   light and a dark variant appear in both lists. To sort them, a second,
   invisible Vim runs for a moment.
-- vimframe remembers your choice in `%AppData%\vimframe\settings.json`. It then
-  takes precedence over the scheme from your vimrc. **Colors as in vimrc**
-  undoes this.
+- vimframe remembers your choice in `settings.json`. It then takes precedence
+  over the scheme from your vimrc. **Colors as in vimrc** undoes this.
 - Title bar, explorer, tabs and status bar turn light or dark to match Vim's
   background.
 - vimframe starts Vim with `termguicolors`. To turn this off, put
@@ -164,7 +174,20 @@ This is stored in `session.json`, next to `settings.json` in
 
 - vimframe draws its own title bar: drag it to move the window, double-click it
   to maximize.
-- To use a different `vim.exe`, set the environment variable `VIMFRAME_VIM`.
+- To use a different Vim, set the environment variable `VIMFRAME_VIM` to its
+  full path. The window title shows which Vim is used.
+- On some Linux desktops the window position may not be restored.
+
+### Where settings are stored
+
+| System | Folder |
+|---|---|
+| Windows | `%AppData%\vimframe` |
+| Linux | `~/.config/vimframe` |
+| macOS | `~/Library/Application Support/vimframe` |
+
+`settings.json` holds the color scheme and the language, `session.json` the
+last state.
 
 ## Known limitations
 
