@@ -105,3 +105,26 @@ th, td {
   text-align: left;
   vertical-align: top;
 }
+/* A command block with its "Copy" button beside it, so no text is covered. */
+.block {
+  display: flex;
+  align-items: flex-start;
+  margin: 1em 0;
+  background: var(--panel);
+  border-radius: 5px;
+}
+.block pre { flex: 1; min-width: 0; margin: 0; }
+.copy {
+  flex: none;
+  min-width: 5.4rem;
+  margin: 8px 8px 0 0;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.copy:hover { border-color: var(--gold); color: var(--gold); }

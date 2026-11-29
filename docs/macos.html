@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
+<script src="copy.js"></script>
 </head>
 <body>
 <button id="theme" type="button" hidden></button>
@@ -45,11 +46,10 @@
   <p>vimframe uses the first <code>vim</code> on your search path;
     <code>which vim</code> shows which one that is. To choose one yourself, set
     <code>VIMFRAME_VIM</code>:</p>
-  <pre><code># built-in Vim
-VIMFRAME_VIM=/usr/bin/vim ./vimframe
-
-# Homebrew Vim
-VIMFRAME_VIM="$(brew --prefix)/bin/vim" ./vimframe</code></pre>
+  <p>Built-in Vim:</p>
+  <pre><code>VIMFRAME_VIM=/usr/bin/vim ./vimframe</code></pre>
+  <p>Homebrew Vim:</p>
+  <pre><code>VIMFRAME_VIM="$(brew --prefix)/bin/vim" ./vimframe</code></pre>
   <p>To keep the choice, add a line such as
     <code>export VIMFRAME_VIM=/usr/bin/vim</code> to <code>~/.zshrc</code>.
     The window title shows which Vim is used.</p>
