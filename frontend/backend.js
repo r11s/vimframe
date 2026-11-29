@@ -54,8 +54,11 @@ export const onPreview = fn => Events.On("vim:preview", event => fn(event.data))
 const preview = "main.PreviewService.";
 export const openPreviewWindow = () => Call.ByName(preview + "OpenWindow");
 export const closePreviewWindow = () => Call.ByName(preview + "CloseWindow");
+// Schliesst das Fenster, Vim schickt aber weiter: ins Hauptfenster wechseln.
+export const dockPreviewWindow = () => Call.ByName(preview + "Dock");
 export const onPreviewClosed = fn => Events.On("vim:previewclosed", () => fn());
-export const previewReady = () => Call.ByName(preview + "Ready"); // im Vorschaufenster
+// Wer eben zuzuhören begann: Vim schickt den Text noch einmal.
+export const previewReady = () => Call.ByName(preview + "Ready");
 export const focusEditor = () => Call.ByName(preview + "FocusEditor");
 
 // Sprache: gemerkte ("" ohne Wahl), aktuelle, setzen und aus dem Menü wählen

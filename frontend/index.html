@@ -37,8 +37,20 @@
     <!-- Steht immer am linken Rand (style.css): < schliesst, > öffnet. -->
     <button id="explorer-toggle" tabindex="-1">&lt;</button>
     <main>
-      <div id="tabs" role="tablist" data-i18n-label="openFiles"></div>
-      <div id="editor"><div id="terminal"></div></div>
+      <div id="editor-group">
+        <div id="tabs" role="tablist" data-i18n-label="openFiles"></div>
+        <div id="editor"><div id="terminal"></div></div>
+      </div>
+      <!-- Markdown-Vorschau, rechts oder darunter (preview-pane.js). -->
+      <div id="preview-sash" hidden></div>
+      <div id="preview-pane" hidden>
+        <header id="preview-head">
+          <div id="preview-tabs" role="tablist" data-i18n-label="previewFiles"></div>
+        </header>
+        <section id="preview" data-i18n-label="markdownPreview">
+          <div id="preview-body"></div>
+        </section>
+      </div>
     </main>
   </div>
   <div id="message"></div>
@@ -57,6 +69,7 @@
   </dialog>
   <script src="vendor/xterm.js"></script>
   <script src="vendor/addon-fit.js"></script>
+  <script src="vendor/markdown-it.min.js"></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

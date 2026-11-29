@@ -4,6 +4,7 @@ import { createMenuBar } from "./menu.js";
 import { createTitleBar } from "./titlebar.js";
 import { createSash } from "./sash.js";
 import { createTabs } from "./tabs.js";
+import { createPreviewPane } from "./preview-pane.js";
 import { createStatusBar } from "./statusbar.js";
 import { language, languages, systemLanguage, t, useLanguage } from "./i18n.js";
 
@@ -31,6 +32,13 @@ backend.onOutput(data => {
 term.onData(backend.write);
 term.onResize(size => backend.resize(size.cols, size.rows));
 new ResizeObserver(() => fit.fit()).observe(box);
+// Neben und unter Vims ganzen Zeilen und Spalten bleibt ein Rand. Ein Klick
+// dorthin soll Vim die Tastatur nicht nehmen.
+box.addEventListener("mousedown", e => {
+  if (e.target.closest(".xterm")) return;
+  e.preventDefault();
+  term.focus();
+});
 
 // Explorer mit Dateibaum
 const $ = id => document.getElementById(id);
@@ -108,26 +116,62 @@ const tabs = createTabs($("tabs"), {
   onDone: () => term.focus(),
 });
 let buffers = { list: [] };
+// Markdown-Vorschau: rechts, unter dem Editor oder in einem eigenen Fenster.
+const previewPlaces = { right: "previewRight", below: "previewBelow", window: "previewOwnWindow" };
+let previewPlace = "right";
+let previewOpen = false;
+let isMarkdown = false; // aktive Datei: nur dann lässt sie sich öffnen
+const pane = createPreviewPane({
+  area: document.querySelector("main"), sash: $("preview-sash"), pane: $("preview-pane"),
+  focusEditor: () => term.focus(),
+});
+// Die Vorschau im Hauptfenster ist offen.
+const inPane = () => previewOpen && previewPlace !== "window";
+
 backend.onBuffers(state => {
   buffers = state;
   tabs.update(state);
+  pane.view.setBuffers(state);
 });
-
-// Markdown-Vorschau in einem eigenen Fenster
-let previewWindow = false; // offen
-let isMarkdown = false;    // aktive Datei: nur dann lässt es sich öffnen
-backend.onPreviewClosed(() => { previewWindow = false; });
+backend.onPreview(message => { if (inPane()) pane.view.update(message); });
+backend.onFolder(change => pane.view.reset(change));
+// Das eigene Fenster wurde mit seinem × geschlossen.
+backend.onPreviewClosed(() => { if (previewPlace === "window") previewOpen = false; });
 
 async function togglePreview() {
-  if (previewWindow) {
-    previewWindow = false;
-    await backend.closePreviewWindow();
+  if (previewOpen) {
+    previewOpen = false;
+    if (previewPlace === "window") {
+      await backend.closePreviewWindow();
+      return;
+    }
+    pane.hide();
+    await backend.setPreview(false);
     return;
   }
-  previewWindow = true;
+  previewOpen = true;
+  if (previewPlace !== "window") pane.show(previewPlace);
   // Nacheinander: zuerst Vim, dann das Fenster, das den Text abholt.
   await backend.setPreview(true);
-  await backend.openPreviewWindow();
+  if (previewPlace === "window") await backend.openPreviewWindow();
+}
+
+// Wechselt zwischen Hauptfenster und eigenem Fenster die Seite, schickt Vim
+// weiter und die neue Vorschau holt sich den Text.
+async function placePreview(place) {
+  const before = previewPlace;
+  previewPlace = place;
+  if (!previewOpen || place === before) return;
+  if (place === "window") {
+    pane.hide();
+    await backend.openPreviewWindow();
+    return;
+  }
+  pane.show(place);
+  if (before === "window") {
+    await backend.dockPreviewWindow();
+    await backend.previewReady();
+  }
 }
 
 // Farbschema: Liste und Wahl kommen von Vim.
@@ -152,6 +196,7 @@ try { setTheme(localStorage.getItem("thema") || "light"); } catch {}
 const statusBar = createStatusBar($("statusbar"));
 backend.onStatus(status => {
   statusBar.update(status);
+  pane.view.setLine(status.line);
   isMarkdown = !!status.isMarkdown;
   scheme = status.scheme;
   theme = status.theme;
@@ -185,8 +230,11 @@ const menuBar = createMenuBar($("menubar"), () => [
     { text: t("statusBar"), checked: !$("statusbar").hidden,
       run: () => showStatusBar($("statusbar").hidden) },
     // Neu öffnen nur bei einer md.
-    { text: t("markdownPreview"), checked: previewWindow,
-      enabled: previewWindow || isMarkdown, run: call(togglePreview) },
+    { text: t("markdownPreview"), checked: previewOpen,
+      enabled: previewOpen || isMarkdown, run: call(togglePreview) },
+    { text: t("previewPosition"), items: Object.entries(previewPlaces).map(([place, key]) => ({
+      text: t(key), checked: place === previewPlace, run: call(() => placePreview(place)),
+    })) },
     { separator: true },
     { text: t("refresh"), enabled: folderOpen,
       run: () => { showMessage(""); tree.refresh(); } },
@@ -222,6 +270,7 @@ function applyLanguage(lang) {
   showExplorer(!$("sidebar").hidden);
   menuBar.rebuild();
   tabs.update(buffers);
+  pane.view.redraw();
   statusBar.refresh();
   showVersion();
 }

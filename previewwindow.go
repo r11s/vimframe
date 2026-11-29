@@ -44,11 +44,7 @@ func (p *PreviewService) OpenWindow() {
 // CloseWindow schliesst das Fenster, falls eines offen ist: beim Haken im Menü
 // und beim Beenden.
 func (p *PreviewService) CloseWindow() {
-	p.mu.Lock()
-	closeWindow := p.closeWindow
-	p.closeWindow = nil
-	p.mu.Unlock()
-
+	closeWindow := p.take()
 	if closeWindow == nil {
 		return
 	}
@@ -57,8 +53,26 @@ func (p *PreviewService) CloseWindow() {
 	closeWindow()
 }
 
+// Dock schliesst das Fenster, weil die Vorschau ins Hauptfenster wechselt:
+// Vim schickt also weiter.
+func (p *PreviewService) Dock() {
+	if closeWindow := p.take(); closeWindow != nil {
+		closeWindow()
+	}
+}
+
+// take vergisst das Fenster und gibt die Funktion zum Schliessen zurück, nil
+// ohne offenes Fenster.
+func (p *PreviewService) take() func() {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	closeWindow := p.closeWindow
+	p.closeWindow = nil
+	return closeWindow
+}
+
 // closedByUser: Das Fenster wurde mit seinem × geschlossen. Kommt die Meldung
-// von CloseWindow selbst, ist nichts mehr zu tun.
+// von CloseWindow oder Dock selbst, ist nichts mehr zu tun.
 func (p *PreviewService) closedByUser(number int) {
 	p.mu.Lock()
 	if p.closeWindow == nil || number != p.number {
@@ -72,8 +86,8 @@ func (p *PreviewService) closedByUser(number int) {
 	p.onClosed()
 }
 
-// Ready ruft das Fenster auf, sobald es zuhört: dann schickt Vim den Text
-// noch einmal.
+// Ready ruft auf, wer eben zuzuhören begann, das Fenster oder die Vorschau im
+// Hauptfenster: Vim schickt den Text noch einmal.
 func (p *PreviewService) Ready() (PreviewState, error) {
 	p.stateMu.Lock()
 	state := p.state

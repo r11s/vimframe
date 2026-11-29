@@ -18,7 +18,8 @@ German. This README uses the English names.
 - Tabs for the open files.
 - Menu with the usual file actions.
 - Color schemes can be picked from a menu.
-- Markdown preview in a separate window, with tabs.
+- Markdown preview on the right, below the editor or in its own window, with
+  tabs.
 - Status bar with line, column, encoding, line ending and file type.
 - Window title and file tree show the active file.
 - User interface in English and German.
@@ -99,6 +100,7 @@ has the last word. To turn the mouse off, put `set mouse=` there.
 | Explorer | Show or hide the file tree |
 | Status Bar | Show or hide the status bar |
 | Markdown Preview | Open or close the Markdown preview |
+| Preview Position | Right, below the editor or in its own window |
 | Refresh | Refresh the file tree |
 | Light Color Schemes | Pick a light color scheme |
 | Dark Color Schemes | Pick a dark color scheme |
@@ -165,10 +167,19 @@ empty.
 
 ### Markdown preview
 
-- **View → Markdown Preview** opens a separate window. It is available when
-  the active file is a Markdown file. The window opens in front. Put it where
-  you like, then click into vimframe to go on typing; vimframe does not move
-  or resize windows for it.
+- **View → Markdown Preview** opens or closes the preview. It can be opened
+  when the active file is a Markdown file.
+- **View → Preview Position** puts it on the **Right** (the default), **Below
+  Editor** or into its **Own Window**. The position is not remembered yet:
+  vimframe starts with Right.
+- On the right and below, drag the divider to change the size. Double-click it
+  to split in half again.
+- Its own window opens in front. Put it where you like, then click into
+  vimframe to go on typing; vimframe does not move or resize windows for it.
+- Switching between its own window and the other two positions starts with
+  fresh tabs.
+- The keyboard stays with Vim. When you select text in the preview to copy it,
+  copy with `Ctrl+C` (`Cmd+C` on macOS); the keyboard then returns to Vim.
 - The preview stays with the file it shows, also when you switch to another
   file in Vim.
 - Every Markdown file you switch to gets a tab in the preview. Click a tab to
