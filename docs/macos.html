@@ -59,7 +59,9 @@
 cd vimframe
 go build -tags production -trimpath -ldflags "-w -s"</code></pre>
   <p>The first build downloads the required modules and can take a few minutes.</p>
-  <p>The build script runs the same command:</p>
+  <p>The build script runs the same command. It also sets macOS 13.0 as the
+    minimum version, which avoids a linker warning about a newer macOS
+    version:</p>
   <pre><code>./build-macos.sh</code></pre>
 
   <h2>Start</h2>

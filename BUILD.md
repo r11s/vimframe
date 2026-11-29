@@ -30,6 +30,9 @@ One script for each system runs the build command shown below:
 script if yours is elsewhere) and hides the deprecation warnings that a newer
 GTK causes in a library.
 
+`build-macos.sh` builds for macOS 13 or newer. Setting that one version for
+compiling and linking avoids the linker warning about a newer macOS version.
+
 ## Windows
 
 Requirements: Windows 10 or 11,
