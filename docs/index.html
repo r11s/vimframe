@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vimframe: Vim in its own Windows window</title>
+<meta name="description" content="Your installed Vim in its own Windows window, with a file tree, tabs and a Markdown preview.">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root {
+    --background: #0f1424;
+    --panel: #171e33;
+    --line: #2c3654;
+    --text: #e6e8f0;
+    --soft: #a9b0c6;
+    --gold: #e8b866;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    font: 17px/1.6 "Segoe UI", system-ui, sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 60px; }
+  header { text-align: center; }
+  header img {
+    width: 100%;
+    max-width: 420px;
+    height: auto;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  h1 { margin: 20px 0 0; font-size: 2.6rem; color: var(--gold); }
+  .claim { margin: 4px 0 24px; font-size: 1.2rem; }
+  h2 {
+    margin: 44px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.35rem;
+    color: var(--gold);
+  }
+  a { color: var(--gold); }
+  .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .button {
+    padding: 9px 20px;
+    border: 1px solid var(--gold);
+    border-radius: 6px;
+    text-decoration: none;
+  }
+  .button.main { background: var(--gold); color: var(--background); font-weight: 600; }
+  li { margin: 4px 0; }
+  code, pre {
+    background: var(--panel);
+    border-radius: 5px;
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 0.9em;
+  }
+  code { padding: 1px 5px; }
+  pre { padding: 14px 16px; overflow-x: auto; }
+  pre code { padding: 0; font-size: 1em; }
+  .note { color: var(--soft); }
+  footer {
+    margin-top: 48px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    text-align: center;
+    color: var(--soft);
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="vimframe.jpg" width="840" height="840"
+         alt="vimframe artwork: a golden frame floating above the clouds">
+    <h1>vimframe</h1>
+    <p class="claim">Vim in its own Windows window, with a file tree.</p>
+    <p class="buttons">
+      <a class="button main" href="https://github.com/r11s/vimframe/releases">Download</a>
+      <a class="button" href="https://github.com/r11s/vimframe">Source on GitHub</a>
+    </p>
+    <p class="note">An early version. The user interface is in German.</p>
+  </header>
+
+  <h2>Features</h2>
+  <ul>
+    <li>Runs your installed <code>vim.exe</code> (the console version). Vim is not included.</li>
+    <li>Your vimrc stays unchanged.</li>
+    <li>Vim comes first: no extra keyboard shortcuts, <code>Alt</code> plus a letter goes to Vim.</li>
+    <li>File tree, tabs for the open files and a menu with the usual file actions.</li>
+    <li>Color schemes can be picked from a menu. The window turns light or dark to match.</li>
+    <li>Markdown preview in a separate window, side by side with the editor.</li>
+    <li>Status bar with line, column, encoding, line ending and file type.</li>
+    <li>The connection to Vim stays on your machine.</li>
+  </ul>
+
+  <h2>Requirements</h2>
+  <ul>
+    <li>Windows 10 or 11</li>
+    <li><a href="https://www.vim.org/download.php">Vim for Windows</a>, tested with 9.2</li>
+    <li>Microsoft Edge WebView2 (already part of Windows 11)</li>
+  </ul>
+
+  <h2>Get it</h2>
+  <p>A ready-made <code>vimframe.exe</code> will be under
+    <a href="https://github.com/r11s/vimframe/releases">Releases</a> once there is one.
+    The exe is not signed, so Windows may warn you on first start.</p>
+  <p>Or build it yourself with <a href="https://go.dev/dl/">Go</a> 1.26 or newer:</p>
+  <pre><code>git clone https://github.com/r11s/vimframe.git
+cd vimframe
+go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
+  <p>Details are in
+    <a href="https://github.com/r11s/vimframe/blob/main/BUILD.md">BUILD.md</a>, usage and
+    known limitations in the
+    <a href="https://github.com/r11s/vimframe#readme">README</a>.</p>
+
+  <footer>
+    MIT license, Copyright (c) 2026 Rainer Strauss
+  </footer>
+</main>
+</body>
+</html>
