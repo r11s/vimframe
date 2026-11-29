@@ -6,14 +6,43 @@
 <title>vimframe: Vim in its own Windows window</title>
 <meta name="description" content="Your installed Vim in its own Windows window, with a file tree, tabs and a Markdown preview.">
 <link rel="icon" type="image/png" href="favicon.png">
+<script>
+  // Before the page is drawn, so the colors do not flash. Dark unless chosen.
+  try {
+    if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
+  } catch {}
+</script>
 <style>
   :root {
+    color-scheme: dark;
     --background: #0f1424;
     --panel: #171e33;
     --line: #2c3654;
     --text: #e6e8f0;
     --soft: #a9b0c6;
     --gold: #e8b866;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --background: #faf7f0;
+    --panel: #efe9da;
+    --line: #dcd2bb;
+    --text: #1f2436;
+    --soft: #555b70;
+    --gold: #83560c;
+  }
+  #theme {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 5px 14px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
   }
   * { box-sizing: border-box; }
   body {
@@ -22,7 +51,7 @@
     color: var(--text);
     font: 17px/1.6 "Segoe UI", system-ui, sans-serif;
   }
-  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 60px; }
+  main { max-width: 760px; margin: 0 auto; padding: 56px 20px 60px; }
   header { text-align: center; }
   header img {
     width: 100%;
@@ -71,6 +100,7 @@
 </style>
 </head>
 <body>
+<button id="theme" type="button" hidden></button>
 <main>
   <header>
     <img src="vimframe.jpg" width="840" height="840"
@@ -78,7 +108,7 @@
     <h1>vimframe</h1>
     <p class="claim">Vim in its own Windows window, with a file tree.</p>
     <p class="buttons">
-      <a class="button main" href="https://github.com/r11s/vimframe/releases">Download</a>
+      <a class="button main" href="https://github.com/r11s/vimframe/blob/main/BUILD.md">Build it yourself</a>
       <a class="button" href="https://github.com/r11s/vimframe">Source on GitHub</a>
     </p>
     <p class="note">An early version. The user interface is in German.</p>
@@ -120,5 +150,19 @@ go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
     MIT license, Copyright (c) 2026 Rainer Strauss
   </footer>
 </main>
+<script>
+  const button = document.getElementById("theme");
+  const root = document.documentElement;
+  // The label names the colors a click switches to.
+  const label = () => { button.textContent = root.dataset.theme === "light" ? "Dark" : "Light"; };
+  button.addEventListener("click", () => {
+    const next = root.dataset.theme === "light" ? "dark" : "light";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch {}
+    label();
+  });
+  label();
+  button.hidden = false;
+</script>
 </body>
 </html>
