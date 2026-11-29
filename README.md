@@ -44,7 +44,9 @@ Build it yourself. Step by step for each system:
 [Windows](https://r11s.github.io/vimframe/windows.html),
 [Linux](https://r11s.github.io/vimframe/linux.html),
 [macOS](https://r11s.github.io/vimframe/macos.html), or in short in
-[BUILD.md](BUILD.md). A ready-made `vimframe.exe` for Windows will be under
+[BUILD.md](BUILD.md). There is a build script for each system:
+`build-windows.sh` (Git Bash), `build-linux.sh` and `build-macos.sh`.
+A ready-made `vimframe.exe` for Windows will be under
 "Releases" once there is one.
 
 ### The exe is not signed

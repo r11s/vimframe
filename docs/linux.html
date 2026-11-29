@@ -45,6 +45,9 @@ cd vimframe
     search path, hence the long path. If you already have Go 1.26 or newer,
     plain <code>go build</code> with the same options works. The first build
     downloads the required modules and can take a few minutes.</p>
+  <p>The build script runs the same command and hides the deprecation warnings
+    that a newer GTK causes in a library. They are harmless.</p>
+  <pre><code>./build-linux.sh</code></pre>
 
   <h2>Start</h2>
   <pre><code>./vimframe file.txt</code></pre>
@@ -60,7 +63,8 @@ cd vimframe
   <p>In the <code>vimframe</code> folder:</p>
   <pre><code>git pull
 /usr/lib/go-1.26/bin/go build -tags production -trimpath -ldflags "-w -s"</code></pre>
-  <p>If you copied the program to <code>~/.local/bin</code>, run the
+  <p><code>./build-linux.sh</code> can replace the <code>go build</code> line.
+    If you copied the program to <code>~/.local/bin</code>, run the
     <code>install</code> command again.</p>
 
   <h2>Settings</h2>

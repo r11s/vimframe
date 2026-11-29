@@ -18,6 +18,18 @@ Or download the ZIP from GitHub, unpack it and change into the folder.
 The first build downloads the required modules from the internet and checks
 them against the checksums in `go.sum`. The result is in the same folder.
 
+## Build scripts
+
+One script for each system runs the build command shown below:
+
+    ./build-windows.sh    # Windows, in Git Bash
+    ./build-linux.sh      # Linux
+    ./build-macos.sh      # macOS
+
+`build-linux.sh` expects Go in `/usr/lib/go-1.26/bin` (change the path in the
+script if yours is elsewhere) and hides the deprecation warnings that a newer
+GTK causes in a library.
+
 ## Windows
 
 Requirements: Windows 10 or 11,
