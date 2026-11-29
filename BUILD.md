@@ -1,51 +1,53 @@
-# vimframe selbst bauen
+# Building vimframe
 
-Die Befehle funktionieren in PowerShell und in Git Bash.
+The commands work in PowerShell and in Git Bash.
 
-## Voraussetzungen
+## Requirements
 
-- Windows 10 oder 11
-- [Go](https://go.dev/dl/) 1.26 oder neuer, stabile Version
-- [Vim für Windows](https://www.vim.org/download.php) mit `vim.exe`
-  (getestet mit 9.2)
-- Microsoft Edge WebView2 (bei Windows 11 schon vorhanden)
+- Windows 10 or 11
+- [Go](https://go.dev/dl/) 1.26 or newer, stable release
+- [Vim for Windows](https://www.vim.org/download.php) with `vim.exe`
+  (tested with 9.2)
+- Microsoft Edge WebView2 (already part of Windows 11)
 
-Node.js und ein C-Compiler werden nicht gebraucht.
+Node.js and a C compiler are not needed.
 
-## Quellcode holen
+## Getting the source
 
-Mit `git clone` oder als ZIP von GitHub herunterladen und entpacken.
-Danach in den Ordner `vimframe` wechseln.
+    git clone https://github.com/r11s/vimframe.git
+    cd vimframe
 
-## Bauen
+Or download the ZIP from GitHub, unpack it and change into the folder.
+
+## Building
 
     go build -tags production -trimpath -ldflags "-w -s -H windowsgui"
 
-Beim ersten Mal lädt Go die benötigten Module aus dem Internet und prüft sie
-gegen die Prüfsummen in `go.sum`. Das Ergebnis ist `vimframe.exe` im selben
-Ordner.
+The first time, Go downloads the required modules from the internet and checks
+them against the checksums in `go.sum`. The result is `vimframe.exe` in the
+same folder.
 
-Läuft vimframe noch, kann Go die exe nicht überschreiben. Schliesse es vorher.
+Go cannot overwrite the exe while vimframe is running. Close it first.
 
 ## Icon
 
-Das Icon steckt in `rsrc_windows_amd64.syso`. `go build` nimmt die Datei
-automatisch mit. Erzeugt wurde sie aus `icon/vimframe.ico` mit `windres`
-(Befehl in `icon/vimframe.rc`).
+The icon is in `rsrc_windows_amd64.syso`. `go build` picks the file up
+automatically. It was created from `icon/vimframe.ico` with `windres` (command
+in `icon/vimframe.rc`).
 
-## Starten
+## Running
 
-    ./vimframe.exe datei.txt
+    ./vimframe.exe file.txt
 
-vimframe sucht Vim in dieser Reihenfolge:
+vimframe looks for Vim in this order:
 
-1. Umgebungsvariable `VIMFRAME_VIM` (voller Pfad zu `vim.exe`)
-2. `Program Files\Vim`, höchste Version
-3. Suchpfad (`PATH`)
+1. Environment variable `VIMFRAME_VIM` (full path to `vim.exe`)
+2. `Program Files\Vim`, then `Program Files (x86)\Vim`, highest version
+3. Search path (`PATH`)
 
-Der Fenstertitel zeigt, welches `vim.exe` verwendet wird.
+The window title shows which `vim.exe` is used.
 
-## Farben
+## Colors
 
-vimframe startet Vim mit `termguicolors`. Wer das nicht will, setzt in der
-vimrc `set notermguicolors`.
+vimframe starts Vim with `termguicolors`. If you don't want that, put
+`set notermguicolors` in your vimrc.
