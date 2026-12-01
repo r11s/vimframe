@@ -25,17 +25,9 @@ export function createMarkdown(panel, body) {
   md.renderer.rules.image = (tokens, i) =>
     `<span class="md-image">${escape(t("image", tokens[i].content || tokens[i].attrGet("src") || ""))}</span>`;
 
-  function hint(text) {
-    const p = document.createElement("p");
-    p.className = "md-hint";
-    p.textContent = text;
-    body.replaceChildren(p);
-  }
-
   return {
-    // doc: { text, tooBig }
+    // doc: { text }
     show(doc) {
-      if (doc.tooBig) return hint(t("tooBig"));
       body.innerHTML = md.render(doc.text);
     },
     // Scrolls so that the line (from 1) is visible.

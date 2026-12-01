@@ -21,7 +21,7 @@ es nicht, dafür gibt es in Vim `:help`.
 
 vimframe zeigt dein installiertes Vim in einem eigenen Fenster und ergänzt, was
 rundherum nützlich ist: einen Dateibaum, Tabs, ein Menü, eine Statusleiste und
-eine Leseansicht für Markdown.
+eine Leseansicht für Markdown und HTML.
 
 Im Fenster läuft ganz normales Vim, in der Konsolen-Version. Deine vimrc und
 deine Plugins gelten wie gewohnt, vimframe ändert sie nicht. Alles, was du in
@@ -114,7 +114,7 @@ nicht Vims Tab-Seiten. Auch Dateien, die du mit `:e` öffnest, erscheinen hier.
 |---|---|
 | Klick auf den Tab | Datei zeigen |
 | Klick auf `×` oder mittlere Maustaste | Datei schliessen |
-| Klick auf das Seitenzeichen (nur Markdown) | [Leseansicht](#leseansicht) ein und aus |
+| Klick auf das Seitenzeichen (Markdown und HTML) | [Leseansicht](#leseansicht) ein und aus |
 | `●` im Tab | nicht gespeichert |
 
 Haben zwei Dateien denselben Namen, steht der Ordner dabei.
@@ -181,18 +181,19 @@ bleibt alles offen.
 
 ## Leseansicht
 
-Die Leseansicht zeigt eine Markdown-Datei formatiert, und zwar dort, wo sonst
-Vim ist. Sie ist nur zum Lesen, geschrieben wird in Vim.
+Die Leseansicht zeigt eine Markdown- oder HTML-Datei formatiert, und zwar dort,
+wo sonst Vim ist, auch mit noch nicht gespeicherten Änderungen. Sie ist nur zum
+Lesen, geschrieben wird in Vim.
 
 ### Ein und aus
 
-Der Tab einer Markdown-Datei hat hinter dem Namen ein kleines Seitenzeichen.
+Der Tab einer Markdown- oder HTML-Datei hat hinter dem Namen ein kleines Seitenzeichen.
 Ein Klick darauf zeigt die Leseansicht. Zurück zu Vim kommst du mit:
 
 - `Esc`,
 - noch einem Klick auf das Zeichen, oder
-- einem Doppelklick auf einen Absatz, eine Überschrift oder einen anderen
-  Block. Vim steht dann mit dem Cursor an dieser Stelle.
+- bei Markdown mit einem Doppelklick auf einen Absatz, eine Überschrift oder
+  einen anderen Block. Vim steht dann mit dem Cursor an dieser Stelle.
 
 Jeder Tab merkt sich seine Ansicht. Beim nächsten Start beginnen alle wieder
 mit Vim.
@@ -211,10 +212,22 @@ Menübefehl einen Fehler, bleibst du bei Vim, damit du die Meldung siehst.
 
 ### Was sie nicht zeigt
 
-- HTML in der Datei erscheint als Text.
 - Links kann man nicht anklicken.
-- Bilder werden nicht angezeigt.
 - Sehr grosse Dateien (ab etwa 1 MB) zeigt sie nicht an.
+- In Markdown erscheint HTML als Text, und Bilder werden nicht angezeigt.
+
+### HTML-Seiten
+
+Eine HTML-Seite erscheint mit ihren Stylesheets, Bildern und Schriften, soweit
+diese im geöffneten Ordner oder im Ordner der Datei (und darunter) liegen. Eine
+Adresse, die mit `/` beginnt, zählt vom geöffneten Ordner aus.
+
+Zu deiner Sicherheit gilt, weil eine Seite von irgendwoher stammen kann:
+
+- Skripte laufen nicht, Formulare lassen sich nicht abschicken.
+- Aus dem Internet wird nichts geladen. Eine Seite, die Stylesheets oder
+  Schriften von dort holt, sieht darum anders aus.
+- Dateien über 5 MB werden weggelassen.
 
 ## Zeilennummern und Cursor
 
@@ -347,7 +360,7 @@ verlässt (`127.0.0.1`, mit einem einmaligen Schlüssel).
 | Problem | Was tun |
 |---|---|
 | Vim wird nicht gefunden | Vim installieren oder `VIMFRAME_VIM` setzen |
-| Im Tab fehlt das Seitenzeichen | Es gibt es nur für Markdown-Dateien (Endung `.md` oder Dateityp `markdown`) |
+| Im Tab fehlt das Seitenzeichen | Es gibt es nur für Markdown und HTML (Endung `.md`, `.html`, `.htm` oder der passende Dateityp) |
 | Die Maus stört | `set mouse=` in die vimrc |
 | Die Farben sehen falsch aus | **Farben wie in der vimrc** wählen oder `set notermguicolors` |
 | Der Baum zeigt eine neue Datei nicht | **Ansicht → Aktualisieren** |

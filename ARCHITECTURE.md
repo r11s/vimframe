@@ -119,6 +119,20 @@ wrong place until the next key.
 3. Before a command of vimframe, Vim sends "busy", and "idle" once it waits for
    input again. While Vim asks a question, "idle" does not come. If it takes
    longer than a moment, the panel uncovers Vim and returns after "idle".
+4. Markdown is turned into HTML by `markdown.js`.
+
+An HTML file goes into a frame (`page.js`). It may come from anywhere, so
+nothing in it must run, load or call anything:
+
+- The frame has no `allow-scripts`. As a consequence it hears no events either:
+  `reading.js` takes the keyboard back from it and scrolls it from outside.
+- The page gets its own Content-Security-Policy: only styles written into the
+  page, and images and fonts as data. `page.js` asks Go (`page.go`,
+  `PageResource`) for the files beside the page and puts them into it.
+- `index.html` forbids the frame to go to any address (`frame-src 'none'`).
+- `guardRuntime` in `page.go` accepts calls of the Go program only as POST.
+  Wails would also take them as a plain address, so the address of an image
+  could call a method. Keep this guard.
 
 ## The files
 
@@ -136,6 +150,7 @@ wrong place until the next key.
 | `recent.go` | the folders opened last, for the File menu |
 | `windowstate.go` | position and size of the window |
 | `reading.go` | reading view: ask for the text, jump to a line |
+| `page.go` | HTML view: files beside the page, guard for calls |
 | `colors.go` | color scheme and settings file |
 | `view.go` | line numbers, cursor line, cursor shape and color, contrast from the menu |
 | `language.go` | German and English |
@@ -158,7 +173,7 @@ wrong place until the next key.
 | `menu.js`, `titlebar.js` | menu and own title bar |
 | `tree.js`, `sash.js` | file tree and the divider next to it |
 | `tabs.js`, `statusbar.js` | tabs and status bar |
-| `reading.js`, `markdown.js` | reading view in place of Vim |
+| `reading.js`, `markdown.js`, `page.js` | reading view in place of Vim |
 | `i18n.js` | texts of the interface |
 | `vendor/` | third party libraries, among them xterm.js |
 

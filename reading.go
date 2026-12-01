@@ -1,10 +1,11 @@
-// reading.go: the reading view. It shows a Markdown file formatted in place of
-// Vim, read only. The user interface does that (frontend/reading.js); Go only
-// passes on the requests and Vim's answers.
+// reading.go: the reading view. It shows a Markdown or HTML file formatted in
+// place of Vim, read only. The user interface does that (frontend/reading.js);
+// Go only passes on the requests and Vim's answers. What an HTML page needs
+// besides is in page.go.
 
 package main
 
-// Reading is the text of a Markdown file for the reading view.
+// Reading is the text of a file for the reading view.
 type Reading struct {
 	Seq    int    `json:"seq"`    // order, so nothing old wins
 	Buffer int    `json:"buffer"` // Vim's number of the file

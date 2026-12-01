@@ -20,7 +20,7 @@ German. This README uses the English names.
 - Color schemes can be picked from a menu.
 - Line numbers, the cursor line, and shape and color of the cursor too.
 - Cursor and cursor line stay easy to see in every color scheme.
-- Reading view: shows a Markdown file formatted in place of Vim.
+- Reading view: shows a Markdown or HTML file formatted in place of Vim.
 - Status bar with Vim's mode, line, column, encoding, line ending and file type.
 - Window title and file tree show the active file.
 - User interface in English and German.
@@ -198,13 +198,13 @@ empty.
 
 ### Reading view
 
-The tab of a Markdown file has a small page sign behind the name. A click on it
-shows the file formatted, in place of Vim. This is for reading only; you edit
-in Vim.
+The tab of a Markdown or HTML file has a small page sign behind the name. A
+click on it shows the file formatted, in place of Vim, including changes that
+are not saved yet. This is for reading only; you edit in Vim.
 
 - Back to Vim: `Esc`, or the sign again.
-- Double-click a paragraph, heading or other block to go back to Vim with the
-  cursor there.
+- Markdown: double-click a paragraph, heading or other block to go back to Vim
+  with the cursor there.
 - Scroll with the mouse, the arrow keys, `Page Up`, `Page Down`, `Home` and
   `End`. Select text and copy it with `Ctrl+C` (`Cmd+C`).
 - No key reaches Vim while the reading view is shown.
@@ -212,8 +212,18 @@ in Vim.
 - When Vim has a question, for example about unsaved changes, the reading view
   makes way for it and returns once you have answered. It also makes way for an
   error message of a menu command.
-- HTML in the file is shown as text, links cannot be clicked, and images are
-  not shown yet. Files over about 1 MB are not shown.
+- Links cannot be clicked. Files over about 1 MB are not shown.
+
+In a **Markdown** file, HTML is shown as text and images are not shown yet.
+
+An **HTML** page is shown with its style sheets, images and fonts, as far as
+they lie in the opened folder or in the folder of the file (and below). An
+address beginning with `/` counts from the opened folder. For safety:
+
+- No script runs, and forms cannot be sent.
+- Nothing is loaded from the internet, so a page using style sheets or fonts
+  from there looks different.
+- Files over 5 MB are left out.
 
 ### Window
 

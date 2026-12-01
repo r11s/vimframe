@@ -7,7 +7,7 @@
 //   - Events.On("vim:...", fn) calls fn whenever Go sends that event. The names
 //     starting with "on" are of this kind.
 
-import { Call, Events, Window } from "/wails/runtime.js";
+import { Call, Clipboard, Events, Window } from "/wails/runtime.js";
 
 // Names of the Go services, as "package.Type.".
 const service = "main.TerminalService.";
@@ -67,6 +67,11 @@ export const onError = fn => Events.On("vim:error", event => fn(event.data));
 // The active file, relative to the folder.
 export const onActiveFile = fn => Events.On("vim:file", event => fn(event.data));
 
+// --- Clipboard ---
+//
+// Puts text on the clipboard (for the HTML view).
+export const copy = text => Clipboard.SetText(text);
+
 // --- Window (for the own title bar) ---
 //
 // These use the window functions of Wails directly.
@@ -90,6 +95,8 @@ export const closeBuffer = nr => Call.ByName(files + "CloseBuffer", nr);
 
 // --- Reading view (reading.go) ---
 //
+// A file an HTML page refers to (page.go).
+export const pageResource = (doc, base, ref) => Call.ByName(files + "PageResource", doc, base, ref);
 // Asks Vim for the text of a file.
 export const read = nr => Call.ByName(files + "ReadBuffer", nr);
 // The text from Vim.

@@ -247,7 +247,7 @@ endfunction
 
 " --- Reading view ---
 "
-" The reading view shows a Markdown file formatted in place of Vim.
+" The reading view shows a Markdown or HTML file formatted in place of Vim.
 "
 " Is buffer nr a file (not help, terminal, quickfix, ...)?
 function! s:IsFile(nr) abort
@@ -260,10 +260,16 @@ function! s:IsMarkdown(nr) abort
         \ || bufname(a:nr) =~? '\.\(md\|markdown\|mdown\|mkd\|mkdn\)$')
 endfunction
 
-" Sends the text of the Markdown file nr ("reading"), if Vim still shows that
+" Is buffer nr an HTML file, by 'filetype' or by its name?
+function! s:IsHTML(nr) abort
+  return s:IsFile(a:nr) && (index(['html', 'xhtml'], getbufvar(a:nr, '&filetype')) >= 0
+        \ || bufname(a:nr) =~? '\.\(html\|htm\|xhtml\)$')
+endfunction
+
+" Sends the text of the Markdown or HTML file nr ("reading"), if Vim still shows that
 " file. Not for more than about 1 MB. Called by vimframe.
 function! VimframeRead(nr) abort
-  if a:nr != bufnr('%') || !s:IsMarkdown(a:nr) || ch_status(s:channel) !=# 'open'
+  if a:nr != bufnr('%') || !(s:IsMarkdown(a:nr) || s:IsHTML(a:nr)) || ch_status(s:channel) !=# 'open'
     return
   endif
   let message = {'event': 'reading', 'buffer': a:nr}
@@ -288,7 +294,8 @@ endfunction
 function! s:Buffers() abort
   let list = map(s:FileBuffers(), {_, b -> {'nr': b.bufnr, 'name': b.name,
         \ 'modified': b.changed ? v:true : v:false,
-        \ 'markdown': s:IsMarkdown(b.bufnr) ? v:true : v:false}})
+        \ 'markdown': s:IsMarkdown(b.bufnr) ? v:true : v:false,
+        \ 'html': s:IsHTML(b.bufnr) ? v:true : v:false}})
   return {'event': 'buffers', 'list': list, 'current': bufnr('%')}
 endfunction
 

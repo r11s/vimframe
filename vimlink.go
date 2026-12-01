@@ -45,6 +45,7 @@ type Buffer struct {
 	Name     string `json:"name"` // full path, "" without a name
 	Modified bool   `json:"modified"`
 	Markdown bool   `json:"markdown"` // the reading view exists for these
+	HTML     bool   `json:"html"`     // and for these
 }
 
 // Buffers are all open files, the tabs are made from them.

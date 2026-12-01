@@ -68,7 +68,10 @@ func main() {
 			application.NewService(files),
 			application.NewService(sessions),
 		},
-		Assets:     application.AssetOptions{Handler: application.AssetFileServerFS(assets)},
+		Assets: application.AssetOptions{
+			Handler:    application.AssetFileServerFS(assets),
+			Middleware: guardRuntime, // page.go
+		},
 		OnShutdown: term.shutdown,
 	})
 	term.app = app

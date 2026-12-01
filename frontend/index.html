@@ -10,7 +10,7 @@
   <meta charset="utf-8">
   <!-- Own files only: nothing from the net, no scripts inside the page. -->
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>vimframe</title>
   <link rel="stylesheet" href="vendor/xterm.css">
   <link rel="stylesheet" href="style.css">
@@ -50,13 +50,16 @@
     <main>
       <!-- One tab per file open in Vim (tabs.js); below them the terminal in
            which Vim runs (xterm.js, set up in app.js). Over the terminal lies
-           the reading view of a Markdown file, hidden at first (reading.js). -->
+           the reading view of a Markdown or HTML file, hidden at first
+           (reading.js). The frame shows HTML pages; without "allow-scripts"
+           nothing in it runs (page.js). -->
       <div id="editor-group">
         <div id="tabs" role="tablist" data-i18n-label="openFiles"></div>
         <div id="editor">
           <div id="terminal"></div>
           <section id="reading" class="markdown" tabindex="0" hidden data-i18n-label="readingView">
             <div id="reading-body"></div>
+            <iframe id="reading-page" sandbox="allow-same-origin" hidden data-i18n-label="readingView"></iframe>
           </section>
         </div>
       </div>
