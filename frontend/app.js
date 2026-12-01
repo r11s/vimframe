@@ -39,6 +39,10 @@ const box = document.getElementById("terminal");
 term.open(box);
 fit.fit();
 
+// The hex view uses the font of the terminal.
+document.documentElement.style.setProperty("--terminal-font", term.options.fontFamily);
+document.documentElement.style.setProperty("--terminal-size", term.options.fontSize + "px");
+
 // Output arrives as Base64, xterm.js decodes the UTF-8 bytes itself.
 backend.onOutput(data => {
   term.write(Uint8Array.from(atob(data), c => c.charCodeAt(0)));
@@ -387,6 +391,8 @@ const menuBar = createMenuBar($("menubar"), () => [
       run: () => { showMessage(""); tree.refresh(); } },
     { separator: true },
     ...viewItems(),
+    { text: t("hexView"), enabled: reading.canHex(), checked: reading.isHex(),
+      run: () => { showMessage(""); reading.toggleHex(); } },
     { separator: true },
     { text: t("lightSchemes"), enabled: !!colors.light?.length, items: schemeItems("light") },
     { text: t("darkSchemes"), enabled: !!colors.dark?.length, items: schemeItems("dark") },

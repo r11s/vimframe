@@ -267,6 +267,20 @@ ist.
   bleiben darum Text. Bei ZIP-Archiven (auch `.docx`) zeigt Vim wie gewohnt die
   Liste der Dateien darin.
 
+Mit **Ansicht → Hex-Anzeige** zeigst du jede Datei so, auch Text und Quellcode.
+Das hilft, versteckte Zeichen zu finden, die Probleme machen. Bytes, die kein
+gewöhnliches ASCII-Zeichen sind, sind farbig:
+
+- **rot:** Steuerzeichen, zum Beispiel `0d` (Wagenrücklauf, CR) und `09`
+  (Tabulator). Das normale Zeilenende `0a` bleibt ungefärbt.
+- **orange:** Bytes ab `80`, also Umlaute und Sonderzeichen wie die Byte-Order-Mark
+  `ef bb bf`, das geschützte Leerzeichen `c2 a0` und das Leerzeichen ohne Breite
+  `e2 80 8b`.
+
+Die Schrift ist die des Terminals. Gezeigt wird die gespeicherte Datei. Hat Vim
+Änderungen, die noch nicht gespeichert sind, steht ein Hinweis dabei. Mit `Esc`
+oder dem Menüeintrag kommst du zurück zu Vim. Die Datei braucht einen Namen.
+
 Bytes ändern kannst du in Vim: `:e ++bin` liest die Datei unverändert ein,
 `:%!xxd` wandelt sie in die Hex-Darstellung, `:%!xxd -r` wieder zurück, dann
 speicherst du.

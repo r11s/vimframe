@@ -133,6 +133,10 @@ if its text in Vim has NUL bytes, so that files Vim decodes (UTF-16, `.gz`) stay
 text. `vimframe.vim` decides this once after reading, so that editing the bytes
 in Vim does not switch the view back on.
 
+The menu entry **View → Hex View** puts any named file into this view
+(`reading.toggleHex`, a mode entry with `hex: true`). `hex.js` colors the bytes
+and takes font and size from the terminal (CSS variables set in `app.js`).
+
 An HTML file goes into a frame (`page.js`). It may come from anywhere, so
 nothing in it must run, load or call anything:
 

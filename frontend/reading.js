@@ -66,6 +66,8 @@ export function createReading({ panel, body, frame, box, table, read, image, sec
 
   const wanted = () => !waiting && modes.has(buffers.current);
   const buffer = nr => buffers.list?.find(b => b.nr === nr);
+  // What the view shows for the file nr. Any file can be shown as hex.
+  const kindFor = nr => modes.get(nr)?.hex ? "hex" : kindOf(buffer(nr));
   const isPage = () => !frame.hidden;
   const isPicture = () => !box.hidden;
 
@@ -96,7 +98,7 @@ export function createReading({ panel, body, frame, box, table, read, image, sec
 
   // Empties the panel and makes it ready for the file shown.
   function prepareFor(nr) {
-    kind = kindOf(buffer(nr));
+    kind = kindFor(nr);
     body.replaceChildren();
     page.clear();
     picture.clear();
@@ -158,7 +160,8 @@ export function createReading({ panel, body, frame, box, table, read, image, sec
   }
 
   function showBytes(path, file) {
-    const src = `${file.offset} ${file.size} ${file.data || ""}`;
+    const flags = { binary: !!buffer(shown)?.binary, modified: !!buffer(shown)?.modified };
+    const src = `${file.offset} ${file.size} ${flags.binary} ${flags.modified} ${file.data || ""}`;
     if (doc?.src === src && doc.path === path) return;
     const mode = modes.get(shown);
     // Where to scroll: as before, but another section starts at its top.
@@ -168,7 +171,7 @@ export function createReading({ panel, body, frame, box, table, read, image, sec
     mode.offset = file.offset;
     arrange(kind);
     body.replaceChildren();
-    hex.show(file);
+    hex.show(file, flags);
     panel.scrollTop = y;
   }
 
@@ -282,6 +285,23 @@ export function createReading({ panel, body, frame, box, table, read, image, sec
     // Is the view chosen for the file nr? For the current one: is it visible?
     isOn: nr => nr === buffers.current ? wanted() : modes.has(nr),
 
+    // Is the current file shown as hex?
+    isHex: () => !!modes.get(buffers.current)?.hex && wanted(),
+    // Can the current file be shown as hex? It needs a name: the file is read.
+    canHex: () => !!buffer(buffers.current)?.name,
+
+    // Menu "Hex View": on or off for the current file.
+    toggleHex() {
+      if (waiting || !buffer(buffers.current)?.name) return;
+      if (modes.get(buffers.current)?.hex) {
+        leave();
+        return;
+      }
+      modes.set(buffers.current, { scroll: null, hex: true });
+      shown = 0;
+      update();
+    },
+
     // Click on the sign in a tab. show(nr) makes Vim show another file.
     toggle(nr, show) {
       if (waiting) return; // answer Vim first
@@ -300,7 +320,7 @@ export function createReading({ panel, body, frame, box, table, read, image, sec
       buffers = state;
       // Closed files, and files without a view any more, are forgotten.
       for (const nr of modes.keys()) {
-        if (!kindOf(buffer(nr))) modes.delete(nr);
+        if (!(modes.get(nr).hex ? buffer(nr)?.name : kindOf(buffer(nr)))) modes.delete(nr);
       }
       for (const old of seen) {
         if (!state.list?.some(b => key(b) === old)) seen.delete(old);
@@ -313,7 +333,7 @@ export function createReading({ panel, body, frame, box, table, read, image, sec
         }
       }
       // The file shown has become another kind, for example by "Save As".
-      if (shown && buffer(shown) && kindOf(buffer(shown)) !== kind) shown = 0;
+      if (shown && buffer(shown) && kindFor(shown) !== kind) shown = 0;
       if (!modes.has(shown)) shown = 0;
       const before = !panel.hidden && shown === state.current;
       update();

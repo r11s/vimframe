@@ -1,15 +1,24 @@
-// hex.js: displays a binary file as hex and ASCII, for the reading view, one
-// section at a time:
+// hex.js: displays a file as hex and ASCII, for the reading view, one section
+// at a time:
 //
 //   00000000  25 50 44 46 2d 31 2e 37  0a 25 e2 e3 cf d3 0a 31  |%PDF-1.7.%.....1|
+//
+// Bytes that are no plain ASCII character are colored, so that hidden characters
+// stand out: class "lo" for control characters (a line feed is normal text and
+// stays plain), class "hi" for bytes from 80 on (umlauts, BOM, no-break space).
 import { language, t } from "./i18n.js";
 
 // Bytes per section, as sectionSize in hex.go.
 const section = 65536;
 
 const pairs = Array.from({ length: 256 }, (_, i) => i.toString(16).padStart(2, "0"));
+const escaped = { "<": "&lt;", ">": "&gt;", "&": "&amp;" };
 
-// The lines for bytes that start at offset. width: digits of the address.
+// The color class of a byte, "" for plain text.
+const kindOfByte = byte => byte >= 0x80 ? "hi" : (byte < 32 && byte !== 10) || byte === 127 ? "lo" : "";
+
+// The lines (as HTML, only digits and escaped characters) for bytes that start
+// at offset. width: digits of the address.
 function lines(bytes, offset, width) {
   const out = [];
   for (let start = 0; start < bytes.length; start += 16) {
@@ -22,8 +31,10 @@ function lines(bytes, offset, width) {
         hex += "   ";
         continue;
       }
-      hex += pairs[byte] + " ";
-      text += byte >= 32 && byte < 127 ? String.fromCharCode(byte) : ".";
+      const kind = kindOfByte(byte);
+      const char = byte >= 32 && byte < 127 ? String.fromCharCode(byte) : ".";
+      hex += kind ? `<b class="${kind}">${pairs[byte]}</b> ` : pairs[byte] + " ";
+      text += kind ? `<b class="${kind}">.</b>` : escaped[char] || char;
     }
     out.push(`${(offset + start).toString(16).padStart(width, "0")}  ${hex} |${text}|`);
   }
@@ -54,7 +65,8 @@ export function createHex(box, { go }) {
   const last = () => Math.max(0, Math.ceil(file.size / section) - 1);
 
   function label() {
-    info.textContent = file ? t("binaryFile", sizeText(file.size)) : "";
+    info.textContent = !file ? "" : t(file.binary ? "binaryFile" : "textFile", sizeText(file.size))
+      + (file.modified ? " · " + t("unsavedHex") : "");
     nav.hidden = !file || last() === 0;
     if (nav.hidden) return;
     const at = file.offset / section;
@@ -76,12 +88,13 @@ export function createHex(box, { go }) {
   });
 
   return {
-    // next: { offset, size, data } with data as Base64.
-    show(next) {
-      file = next;
+    // next: { offset, size, data } with data as Base64. binary: the file is no
+    // text, modified: Vim has changes that are not saved.
+    show(next, { binary, modified }) {
+      file = { ...next, binary, modified };
       const bytes = Uint8Array.from(atob(next.data || ""), c => c.charCodeAt(0));
       const width = Math.max(8, next.size.toString(16).length);
-      pre.textContent = lines(bytes, next.offset, width);
+      pre.innerHTML = lines(bytes, next.offset, width);
       label();
     },
     clear() {

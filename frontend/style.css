@@ -12,6 +12,7 @@
   --hover: #e4e4e4; --selected: #cfe3ff; --press: #e0e0e0;
   --menu: #fafafa; --menu-line: #d0d0d0; --menu-hover: #e6e6e6;
   --error-bg: #fff4f4; --error: #a00;
+  --hex-lo: #c40000; --hex-hi: #b85c00;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -20,6 +21,7 @@
   --hover: #2a2d2e; --selected: #04395e; --press: #333;
   --menu: #252526; --menu-line: #454545; --menu-hover: #37373d;
   --error-bg: #3a1d1d; --error: #f88;
+  --hex-lo: #ff7b7b; --hex-hi: #ffb454;
 }
 
 /* Page: title bar, content, message and status bar from top to bottom. */
@@ -68,10 +70,15 @@ main { flex: 1; min-width: 0; display: flex; }
 }
 .hex-nav button:hover:enabled { background: var(--press); }
 .hex-nav button:disabled { opacity: 0.35; }
+/* Same font and size as the terminal (app.js sets the two values). */
 #reading-hex pre {
-  margin: 8px 0 0; font: 13px/1.4 Consolas, "Cascadia Mono", Menlo, "DejaVu Sans Mono", monospace;
-  overflow-wrap: normal;
+  margin: 8px 0 0; font-family: var(--terminal-font, monospace); font-size: var(--terminal-size, 15px);
+  line-height: 1.4; overflow-wrap: normal;
 }
+.hex-legend { color: var(--fg-dim); font-size: 12px; }
+#reading-hex b { font-weight: normal; }
+#reading-hex b.lo { color: var(--hex-lo); }
+#reading-hex b.hi { color: var(--hex-hi); }
 /* An image: fitted into the panel, never enlarged, its size below. The pattern
    shows through where it is transparent. */
 #reading.picture { padding: 12px 20px 4px; overflow: hidden; }

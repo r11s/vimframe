@@ -229,6 +229,12 @@ between them. `Esc` or the sign leads to Vim, where you can edit bytes with
 `:e ++bin`, then `:%!xxd`, and `:%!xxd -r` before writing. Files that Vim itself
 shows as text, such as the list of a ZIP archive, stay as they are.
 
+**View → Hex View** shows any file this way, for example to find hidden characters.
+Bytes that are no plain ASCII character are colored: control characters in red,
+bytes from `80` on (umlauts, byte order mark, no-break space, zero-width space) in
+orange. The font is the one of the terminal. A file that is not saved yet is
+shown as it is on disk, with a note.
+
 An **HTML** page is shown with its style sheets, images and fonts, as far as
 they lie in the opened folder or in the folder of the file (and below). An
 address beginning with `/` counts from the opened folder. For safety:
