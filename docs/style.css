@@ -46,6 +46,7 @@ header img {
   border: 1px solid var(--line);
 }
 h1 { margin: 20px 0 0; font-size: 2.6rem; color: var(--gold); }
+.intro { font-size: 1.15rem; font-style: italic; }
 .claim { margin: 4px 0 24px; font-size: 1.2rem; }
 h2 {
   margin: 44px 0 12px;

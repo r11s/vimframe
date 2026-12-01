@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>vimframe: Vim in its own window</title>
-<meta name="description" content="Your installed Vim in its own window, with a file tree, tabs and a reading view for Markdown. For Windows, Linux and macOS.">
+<meta name="description" content="Your installed Vim in its own window, with a file tree, tabs, saved sessions and a reading view for Markdown, HTML, images and hex. For Windows, Linux and macOS.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
@@ -34,6 +34,40 @@
     <p class="note">An early version. The user interface is available in English and German.</p>
   </header>
 
+  <h2>Why vimframe?</h2>
+  <p class="intro">Vim is the best editor you already know. vimframe gives it the
+    comforts of a modern editor, without changing Vim.</p>
+  <p>You like Vim: the keys, the speed, your vimrc, your plugins. But around Vim
+    there is little. You can't see your project, you can't see which files are
+    open, and every morning you move to your folder again and reopen what you
+    were working on.</p>
+  <p>vimframe is a window for the Vim you already have. It adds what is missing
+    around it:</p>
+  <ul>
+    <li><strong>See your project.</strong> A file tree on the left, tabs for the
+      open files, a menu for the usual actions.</li>
+    <li><strong>Pick up where you left off.</strong> Folder, open files, cursor
+      positions and window come back on the next start. Recent folders are one
+      click away.</li>
+    <li><strong>Look at things that are not text.</strong> Markdown and HTML open
+      formatted. Images show as images. Any file can be shown as hex, to find the
+      hidden character that breaks your build.</li>
+    <li><strong>Make Vim comfortable to look at.</strong> Choose a color scheme
+      from a menu. The window follows Vim's colors, and the cursor stays easy to
+      see.</li>
+  </ul>
+  <p><strong>It is still Vim.</strong> Not a lookalike, not an emulation. The
+    console Vim you installed runs inside the window. Your vimrc, plugins and
+    habits work as before, and vimframe leaves them alone. It adds no keyboard
+    shortcuts of its own, because Vim comes first.</p>
+  <p><strong>Who it is for.</strong> People who edit in Vim and want a project
+    view and tabs around it. People who come back to the same folders every day.
+    People who like Vim but find the plain terminal too bare. vimframe runs on
+    Windows, Linux (Ubuntu) and macOS.</p>
+  <p><strong>Who it is not for.</strong> If you want a new editor with its own
+    keys and settings, vimframe isn't that. It deliberately does less of its own,
+    so that Vim stays Vim.</p>
+
   <h2>Features</h2>
   <ul>
     <li>Runs your installed Vim (the console version). Vim is not included.</li>
@@ -42,10 +76,19 @@
     <li>The mouse works in Vim. Your vimrc has the last word (<code>set mouse=</code>
       turns it off).</li>
     <li>File tree, tabs for the open files and a menu with the usual file actions.</li>
-    <li>Folder, open files and window come back on the next start.</li>
+    <li>Folder, open files and window come back on the next start. The folders
+      opened last are in the File menu.</li>
     <li>Color schemes can be picked from a menu. The window turns light or dark to match.</li>
-    <li>Reading view: shows a Markdown file formatted in place of Vim.</li>
-    <li>Status bar with line, column, encoding, line ending and file type.</li>
+    <li>Line numbers, the cursor line, and shape and color of the cursor can be
+      set from the View menu. Cursor and cursor line stay easy to see in every
+      color scheme.</li>
+    <li>Reading view: shows a Markdown or HTML file formatted in place of Vim.
+      HTML is shown without scripts and without loading anything from the
+      internet.</li>
+    <li>Image files are shown as images, other binary files as hex and ASCII.</li>
+    <li>Hex view for any file, with control characters and non-ASCII bytes in
+      color, to find hidden characters.</li>
+    <li>Status bar with Vim's mode, line, column, encoding, line ending and file type.</li>
     <li>The connection to Vim stays on your machine.</li>
   </ul>
 
@@ -57,7 +100,7 @@
     <li><a href="linux.html">Linux</a>, described for Ubuntu 24.04 or newer</li>
     <li><a href="macos.html">macOS</a></li>
   </ul>
-  <p class="note">vimframe is used most on Windows. Linux and macOS are less tested.</p>
+  <p class="note">An early version. Windows is used and tested most; Linux and macOS work too, with less testing.</p>
   <p>Usage and known limitations are in the
     <a href="https://github.com/r11s/vimframe#readme">README</a>.</p>
 
