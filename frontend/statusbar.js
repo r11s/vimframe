@@ -1,4 +1,5 @@
-// Statusleiste unten wie in VS Code. Sie zeigt nur an, was Vim meldet.
+// statusbar.js: status bar at the bottom as in VS Code. It only shows what Vim
+// reports.
 import { t } from "./i18n.js";
 
 export function createStatusBar(bar) {
@@ -8,7 +9,7 @@ export function createStatusBar(bar) {
   let last = null;
   function update(status) {
     last = status;
-    const shown = status.line > 0; // nicht in einem Terminalfenster
+    const shown = status.line > 0; // not in a terminal window
     set("position", shown ? t("position", status.line, status.column) : "");
     const encoding = shown ? status.encoding.toUpperCase() : "";
     set("encoding", shown && status.bom ? t("withBom", encoding) : encoding);
@@ -16,10 +17,10 @@ export function createStatusBar(bar) {
     set("filetype", shown ? status.filetype || t("noFiletype") : "");
   }
 
-  // Vim behält die Tastatur.
+  // Vim keeps the keyboard.
   bar.addEventListener("mousedown", e => e.preventDefault());
 
-  // Nach einem Sprachwechsel neu beschriften.
+  // Label anew after a change of language.
   const refresh = () => { if (last) update(last); };
 
   return { update, refresh };

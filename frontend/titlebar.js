@@ -1,5 +1,6 @@
-// Eigene Titelleiste: Titel, Fensterknöpfe und was sonst Windows am
-// Rahmen erledigt hätte. frame enthält die Funktionen aus backend.js.
+// titlebar.js: own title bar: title, window buttons and what Windows would
+// otherwise have done at the frame. frame contains the functions from
+// backend.js.
 import { t } from "./i18n.js";
 
 export function createTitleBar(frame, onDone) {
@@ -8,24 +9,24 @@ export function createTitleBar(frame, onDone) {
 
   frame.onTitle(text => { $("title").textContent = text; });
 
-  // Ein Klick in die Leiste nimmt Vim die Tastatur nicht weg.
+  // A click into the bar does not take the keyboard away from Vim.
   bar.addEventListener("mousedown", e => e.preventDefault());
 
   $("win-min").addEventListener("click", () => frame.minimise());
   $("win-max").addEventListener("click", () => frame.toggleMaximise());
   $("win-close").addEventListener("click", () => {
     frame.closeWindow();
-    onDone(); // Vim fragt eventuell wegen ungespeicherter Änderungen
+    onDone(); // Vim may ask about unsaved changes
   });
 
-  // Doppelklick zum Maximieren, falls WebView2 das nicht selbst macht.
+  // Double click to maximise, in case WebView2 does not do it itself.
   bar.addEventListener("dblclick", e => {
     const drag = getComputedStyle(e.target).getPropertyValue("--wails-draggable").trim();
     if (drag === "drag") frame.toggleMaximise();
   });
 
-  // Ein Klick auf den Fensterrand ändert nur die Grösse und geht nicht
-  // als Mausklick an Vim. Den Pfeil dafür setzt Wails auf body.
+  // A click on the window border only changes the size and does not go to Vim as
+  // a mouse click. Wails sets the arrow for it on body.
   document.addEventListener("mousedown", e => {
     if (document.body.style.cursor.includes("resize") && !document.body.classList.contains("maximiert")) {
       e.preventDefault();
@@ -33,13 +34,13 @@ export function createTitleBar(frame, onDone) {
     }
   }, true);
 
-  // Knopf "Maximieren" oder "Verkleinern": nach jeder Grössenänderung prüfen.
+  // Button "Maximise" or "Restore": check after every change of size.
   let timer = null;
   async function update() {
     const max = await frame.isMaximised();
     document.body.classList.toggle("maximiert", max);
     const text = t(max ? "restore" : "maximise");
-    // Auch beim nächsten Sprachwechsel richtig beschriften.
+    // Label it correctly at the next change of language, too.
     $("win-max").dataset.i18nTitle = max ? "restore" : "maximise";
     $("win-max").title = text;
     $("win-max").setAttribute("aria-label", text);
@@ -50,7 +51,7 @@ export function createTitleBar(frame, onDone) {
   });
   update().catch(err => console.error(err));
 
-  // Wie bei Windows: Leiste ausgegraut, wenn das Fenster nicht aktiv ist.
+  // As on Windows: the bar is greyed out when the window is not active.
   window.addEventListener("blur", () => document.body.classList.add("inaktiv"));
   window.addEventListener("focus", () => document.body.classList.remove("inaktiv"));
 }

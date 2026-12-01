@@ -1,5 +1,5 @@
-// Die Vorschau in einem eigenen Fenster. Es zeigt nur an, bearbeitet wird
-// in Vim.
+// preview-window.js: the preview in its own window. It only displays, editing
+// happens in Vim.
 import * as backend from "./backend.js";
 import { createPreviewView } from "./preview-view.js";
 import { systemLanguage, useLanguage } from "./i18n.js";
@@ -33,7 +33,7 @@ backend.onStatus(status => {
   view.setLine(status.line);
 });
 
-// Sprache: die von vimframe, auch wenn sie im Menü gewechselt wird.
+// Language: that of vimframe, also when it is changed in the menu.
 function applyLanguage(lang) {
   useLanguage(lang);
   view.redraw();
@@ -41,10 +41,10 @@ function applyLanguage(lang) {
 backend.onLanguage(applyLanguage);
 backend.currentLanguage().then(applyLanguage).catch(report);
 
-// Jetzt hören wir zu: den Stand holen und Vim den Text schicken lassen.
+// We are listening now: get the state and make Vim send the text.
 async function ready() {
   const state = await backend.previewReady();
-  // Was inzwischen als Meldung kam, ist neuer.
+  // What has arrived as a message meanwhile is newer.
   if (!gotBuffers && state.buffers.list) view.setBuffers(state.buffers);
   if (!gotStatus) {
     setTheme(state.theme);
@@ -52,5 +52,5 @@ async function ready() {
   }
 }
 ready().catch(report);
-// Sicherheitshalber noch einmal, falls die erste Meldung verloren ging.
+// Once more to be safe, in case the first message got lost.
 setTimeout(() => { if (!received) ready().catch(report); }, 1500);

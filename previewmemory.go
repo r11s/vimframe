@@ -1,9 +1,11 @@
-// Merkt sich Platz und Grösse des eigenen Vorschaufensters, auch über das
-// Schliessen hinaus.
+// previewmemory.go: remembers position and size of the separate preview window,
+// also after it is closed.
+
 package main
 
 import "sync"
 
+// Size of the preview window at first, and the smallest allowed size.
 const (
 	previewWidth     = 700
 	previewHeight    = 700
@@ -11,14 +13,16 @@ const (
 	previewMinHeight = 150
 )
 
+// previewMemory remembers the preview window. The window can be opened and
+// closed many times, the memory stays. main.go uses it, session.go saves it.
 type previewMemory struct {
 	mu    sync.Mutex
-	state *windowState  // nil: noch nie
-	live  *windowMemory // nil: kein Fenster, an dem sich etwas ablesen lässt
-	used  bool          // in diesem Lauf war ein Fenster offen
+	state *windowState  // nil: never yet
+	live  *windowMemory // nil: no window to read from
+	used  bool          // a window was open in this run
 }
 
-// saved ist der gemerkte Stand, ok nur, wenn er zu einem Vorschaufenster passt.
+// saved returns the remembered state, ok only if it fits a preview window.
 func (p *previewMemory) saved() (windowState, bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -28,14 +32,15 @@ func (p *previewMemory) saved() (windowState, bool) {
 	return *p.state, true
 }
 
-// watch: Das Fenster steht jetzt, wo es soll; ab hier gilt, was es zeigt.
+// watch: the window is now where it should be; from here on what it shows
+// counts.
 func (p *previewMemory) watch(window *windowMemory) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.live, p.used = window, true
 }
 
-// release liest das Fenster ein letztes Mal ab, bevor es zugeht.
+// release reads the window a last time before it closes.
 func (p *previewMemory) release(window *windowMemory) {
 	p.read(window)
 	p.mu.Lock()
@@ -45,7 +50,7 @@ func (p *previewMemory) release(window *windowMemory) {
 	}
 }
 
-// read übernimmt den Stand, falls window das beobachtete Fenster ist.
+// read takes over the state if window is the watched window.
 func (p *previewMemory) read(window *windowMemory) {
 	p.mu.Lock()
 	watched := window != nil && p.live == window
@@ -53,7 +58,7 @@ func (p *previewMemory) read(window *windowMemory) {
 	if !watched {
 		return
 	}
-	// Ausserhalb der Sperre: Das Fenster antwortet über seinen eigenen Thread.
+	// Outside of the lock: the window answers through its own thread.
 	if state, ok := window.current(); ok {
 		p.mu.Lock()
 		defer p.mu.Unlock()
@@ -61,8 +66,8 @@ func (p *previewMemory) read(window *windowMemory) {
 	}
 }
 
-// current ist der Stand zum Speichern. Ohne ein Fenster in diesem Lauf gibt es
-// nichts Neues.
+// current returns the state to be saved. Without a window in this run there is
+// nothing new.
 func (p *previewMemory) current() (windowState, bool) {
 	p.mu.Lock()
 	live := p.live

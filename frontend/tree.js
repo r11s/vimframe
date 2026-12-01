@@ -1,10 +1,11 @@
-// Dateibaum. Pfade sind relativ zum geöffneten Ordner, getrennt durch "/".
+// tree.js: the file tree. Paths are relative to the opened folder, separated by
+// "/".
 export function createTree(root, { list, open, onError }) {
   const expanded = new Set();
   let active = "";
-  let generation = 0; // verwirft Antworten eines früheren Ordners
+  let generation = 0; // discards answers for an earlier folder
 
-  // Gross-/Kleinschreibung wie unter Windows nicht unterscheiden.
+  // Ignore upper and lower case, as Windows does.
   function mark() {
     for (const row of root.querySelectorAll(".row")) {
       row.classList.toggle("active", row.dataset.path.toLowerCase() === active.toLowerCase());
@@ -23,6 +24,7 @@ export function createTree(root, { list, open, onError }) {
       }
       return;
     }
+    // Another folder or a refresh has started while list() was running.
     if (current !== generation) return;
     ul.replaceChildren(...entries.map(entry => item(dir, entry)));
     mark();
@@ -63,14 +65,14 @@ export function createTree(root, { list, open, onError }) {
   }
 
   return {
-    // Neuer Ordner: alles zugeklappt.
+    // New folder: everything collapsed.
     load() {
       generation++;
       expanded.clear();
       root.replaceChildren();
       return fill(root, "");
     },
-    // Neu einlesen, aufgeklappte Ordner bleiben offen.
+    // Read again, expanded folders stay open.
     refresh() {
       generation++;
       return fill(root, "");

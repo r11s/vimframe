@@ -1,24 +1,24 @@
-// Trennlinie wie in VS Code: Ziehen ändert die Breite des Explorers,
-// Doppelklick setzt sie zurück. Die Breite wird gemerkt.
+// sash.js: divider as in VS Code: dragging changes the width of the explorer, a
+// double click resets it. The width is remembered.
 export function createSash(sash, panel) {
-  const minimum = 120;  // wie min-width in style.css
+  const minimum = 120;  // like min-width in style.css
   const standard = 230;
-  const rest = 200;     // so viel bleibt mindestens für Vim
+  const rest = 200;     // this much remains for Vim at least
   const key = "explorerBreite";
 
   const apply = width => { panel.style.width = width + "px"; };
   function set(width) {
     apply(width);
-    try { localStorage.setItem(key, width); } catch { /* dann eben nicht gemerkt */ }
+    try { localStorage.setItem(key, width); } catch { /* then it is just not remembered */ }
   }
 
   let saved = 0;
-  try { saved = Number(localStorage.getItem(key)); } catch { /* Standardbreite */ }
+  try { saved = Number(localStorage.getItem(key)); } catch { /* standard width */ }
   apply(saved >= minimum ? saved : standard);
 
-  let offset = null; // Abstand Maus zu rechtem Rand, solange gezogen wird
+  let offset = null; // distance mouse to right edge while dragging
 
-  // Vim behält die Tastatur.
+  // Vim keeps the keyboard.
   sash.addEventListener("mousedown", e => e.preventDefault());
   sash.addEventListener("pointerdown", e => {
     if (e.button !== 0) return;
@@ -30,7 +30,7 @@ export function createSash(sash, panel) {
     if (offset === null) return;
     set(Math.round(Math.max(minimum, Math.min(e.clientX - offset, window.innerWidth - rest))));
   });
-  // Kommt nach dem Loslassen und auch bei einem Abbruch.
+  // Comes after releasing and also when dragging is cancelled.
   sash.addEventListener("lostpointercapture", () => {
     offset = null;
     sash.classList.remove("zieht");

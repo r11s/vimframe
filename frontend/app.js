@@ -1,3 +1,13 @@
+// app.js: the main script of the window. It connects all parts of the user
+// interface with each other and with the Go program.
+//
+// The other files each do one thing (tree.js the file tree, tabs.js the tabs,
+// menu.js the menu, ...) and get what they need from here. Calls to Go and
+// events from Go go through backend.js.
+//
+// Parts, from top to bottom: terminal, explorer and status bar, folder, tabs,
+// Markdown preview, color schemes, status, menu, language, start.
+
 import * as backend from "./backend.js";
 import { createTree } from "./tree.js";
 import { createMenuBar } from "./menu.js";
@@ -8,14 +18,17 @@ import { createPreviewPane } from "./preview-pane.js";
 import { createStatusBar } from "./statusbar.js";
 import { language, languages, systemLanguage, t, useLanguage } from "./i18n.js";
 
-// Zuerst die Sprache des Systems; gilt eine gemerkte, kommt sie gleich.
+// First the language of the system; a saved one follows shortly (startLanguage).
 useLanguage(systemLanguage());
 
+// --- Terminal ---
+//
+// xterm.js draws what Vim prints and turns keys into what a terminal sends.
 const term = new Terminal({
   fontFamily: '"Cascadia Mono", Consolas, monospace',
   fontSize: 15,
-  // Vim scrollt selbst. Ohne eigenen Verlauf entfällt auch der Platz
-  // für den Scrollbalken.
+  // Vim scrolls by itself. Without own history there is also no space taken for
+  // a scroll bar.
   scrollback: 0,
 });
 const fit = new FitAddon.FitAddon();
@@ -25,26 +38,32 @@ const box = document.getElementById("terminal");
 term.open(box);
 fit.fit();
 
-// Ausgabe kommt als Base64, xterm.js dekodiert die UTF-8-Bytes selbst.
+// Output arrives as Base64, xterm.js decodes the UTF-8 bytes itself.
 backend.onOutput(data => {
   term.write(Uint8Array.from(atob(data), c => c.charCodeAt(0)));
 });
+// Keys go to Vim, a new size too.
 term.onData(backend.write);
 term.onResize(size => backend.resize(size.cols, size.rows));
 new ResizeObserver(() => fit.fit()).observe(box);
-// Neben und unter Vims ganzen Zeilen und Spalten bleibt ein Rand. Ein Klick
-// dorthin soll Vim die Tastatur nicht nehmen.
+// Beside and below Vim's whole lines and columns a margin remains. A click
+// there shall not take the keyboard away from Vim.
 box.addEventListener("mousedown", e => {
   if (e.target.closest(".xterm")) return;
   e.preventDefault();
   term.focus();
 });
 
-// Explorer mit Dateibaum
+// --- Explorer with the file tree, status bar ---
+//
+// $ is short for document.getElementById.
 const $ = id => document.getElementById(id);
+// showMessage shows a line of text at the bottom, "" removes it.
 const showMessage = text => { $("message").textContent = text; };
+// showError shows an error there. Used as .catch(showError) for calls to Go.
 const showError = err => showMessage(String(err.message || err));
 
+// The tree itself is in tree.js. It gets the functions it needs from here.
 const tree = createTree($("tree"), {
   list: backend.listFolder,
   open: path => { showMessage(""); backend.openFile(path).catch(showError); },
@@ -54,10 +73,11 @@ backend.onActiveFile(tree.setActive);
 backend.onWritten(() => { if (folderOpen) tree.refresh(); });
 backend.onError(showError);
 
-// Nach jedem Klick links soll die Tastatur wieder bei Vim sein.
+// After every click on the left the keyboard shall be back with Vim.
 $("sidebar").addEventListener("click", () => term.focus());
-// Der schmale Streifen links blendet den Explorer ein und aus.
+// The narrow strip on the left shows and hides the explorer.
 const toggle = $("explorer-toggle");
+// showExplorer shows or hides the file tree.
 function showExplorer(shown) {
   $("sidebar").hidden = !shown;
   const text = t(shown ? "hideExplorer" : "showExplorer");
@@ -66,12 +86,14 @@ function showExplorer(shown) {
   toggle.setAttribute("aria-label", text);
   reportLayout();
 }
+// showStatusBar shows or hides the status bar.
 function showStatusBar(shown) {
   $("statusbar").hidden = !shown;
   reportLayout();
 }
-// Was sichtbar ist, wird gemerkt, aber erst wenn der letzte Stand da ist.
+// What is visible is remembered, but only once the last session is restored.
 let restored = false;
+// reportLayout tells Go what is visible, for the next start.
 function reportLayout() {
   if (!restored) return;
   backend.setLayout(!$("sidebar").hidden, !$("statusbar").hidden).catch(showError);
@@ -80,27 +102,33 @@ showExplorer(true);
 toggle.addEventListener("mousedown", e => e.preventDefault());
 toggle.addEventListener("click", () => { showExplorer($("sidebar").hidden); term.focus(); });
 createSash($("sash"), $("sidebar"));
-// Solange kein Ordner offen ist, öffnet ein Klick auf den Hinweis den Dialog.
+// As long as no folder is open, a click on the hint opens the dialog.
 $("folder-name").addEventListener("click", () => { if (!folderOpen) chooseFolder(); });
 
 let folderOpen = false;
 
+// --- Folder ---
+//
+// showFolder shows the folder name and loads the tree. folder comes from Go
+// (name, path, warning).
 function showFolder(folder) {
   folderOpen = true;
   showExplorer(true);
   $("folder-name").className = "";
-  delete $("folder-name").dataset.i18n; // der Hinweis ist weg
+  delete $("folder-name").dataset.i18n; // the hint is gone
   $("folder-name").textContent = folder.name;
   $("folder-name").title = folder.path;
   showMessage(folder.warning);
   return tree.load();
 }
+// Vim has closed all files and changed to another folder.
 backend.onFolder(change => showFolder(change.folder).catch(showError));
 
+// chooseFolder shows the folder dialog (menu and hint).
 async function chooseFolder() {
   showMessage("");
   try {
-    // null: abgebrochen, oder Vim schliesst zuerst die Dateien (onFolder).
+    // null: cancelled, or Vim closes the files first (onFolder).
     const folder = await backend.chooseFolder();
     if (folder) await showFolder(folder);
   } catch (err) {
@@ -109,33 +137,40 @@ async function chooseFolder() {
   term.focus();
 }
 
-// Tabs. Was sie zeigen, kommt immer von Vim.
+// --- Tabs ---
+//
+// What they show always comes from Vim.
 const tabs = createTabs($("tabs"), {
   show: nr => { showMessage(""); backend.showBuffer(nr).catch(showError); },
   close: nr => { showMessage(""); backend.closeBuffer(nr).catch(showError); },
   onDone: () => term.focus(),
 });
 let buffers = { list: [] };
-// Markdown-Vorschau: rechts, unter dem Editor oder in einem eigenen Fenster.
+// --- Markdown preview ---
+//
+// On the right, below the editor or in its own window. The keys are the places,
+// the values the names of the menu texts.
 const previewPlaces = { right: "previewRight", below: "previewBelow", window: "previewOwnWindow" };
 let previewPlace = "right";
 let previewOpen = false;
-let previewPending = false; // vom letzten Mal offen, Vim ist noch nicht da
-let isMarkdown = false; // aktive Datei: nur dann lässt sie sich öffnen
+let previewPending = false; // was open last time, Vim is not there yet
+let isMarkdown = false; // active file: only then the preview can be opened
+// The preview inside the main window (preview-pane.js).
 const pane = createPreviewPane({
   area: document.querySelector("main"), sash: $("preview-sash"), pane: $("preview-pane"),
   focusEditor: () => term.focus(),
   onResize: () => reportPreview(),
 });
-// Offen oder zu, Platz und Grösse werden gemerkt.
+// reportPreview: open or closed, place and size are remembered.
 function reportPreview() {
   if (!restored) return;
   const layout = { open: previewOpen, place: previewPlace, ...pane.sizes() };
   backend.setPreviewLayout(layout).catch(showError);
 }
-// Die Vorschau im Hauptfenster ist offen.
+// inPane: is the preview in the main window open?
 const inPane = () => previewOpen && previewPlace !== "window";
 
+// Vim reports the open files: update the tabs and the preview.
 backend.onBuffers(state => {
   buffers = state;
   tabs.update(state);
@@ -143,28 +178,29 @@ backend.onBuffers(state => {
 });
 backend.onPreview(message => { if (inPane()) pane.view.update(message); });
 backend.onFolder(change => pane.view.reset(change));
-// Das eigene Fenster wurde mit seinem × geschlossen.
+// The separate window was closed with its ×.
 backend.onPreviewClosed(() => {
   if (previewPlace !== "window") return;
   previewOpen = false;
   reportPreview();
 });
 
-// Wie beim letzten Mal. Der Platz im Hauptfenster steht, bevor Vim startet,
-// damit es gleich die richtige Grösse bekommt.
+// restorePreview sets the preview as last time. The place in the main window is
+// there before Vim starts, so Vim gets the right size at once.
 function restorePreview(last) {
   previewPlace = last.place;
   pane.setSizes(last.width, last.height);
   previewOpen = previewPending = last.open;
   if (previewOpen && previewPlace !== "window") pane.show(previewPlace);
 }
-// Vim ist da: jetzt soll es den Text schicken.
+// startPreview: Vim is there now, it shall send the text.
 async function startPreview() {
   previewPending = false;
   await backend.setPreview(true);
   if (previewOpen && previewPlace === "window") await backend.openPreviewWindow(true);
 }
 
+// togglePreview opens or closes the preview (menu).
 async function togglePreview() {
   previewPending = false;
   if (previewOpen) {
@@ -181,13 +217,13 @@ async function togglePreview() {
   previewOpen = true;
   reportPreview();
   if (previewPlace !== "window") pane.show(previewPlace);
-  // Nacheinander: zuerst Vim, dann das Fenster, das den Text abholt.
   await backend.setPreview(true);
   if (previewPlace === "window") await backend.openPreviewWindow();
 }
 
-// Wechselt zwischen Hauptfenster und eigenem Fenster die Seite, schickt Vim
-// weiter und die neue Vorschau holt sich den Text.
+// placePreview moves the preview to another place. If it moves between the main
+// window and the own window, Vim keeps sending and the new preview fetches the
+// text.
 async function placePreview(place) {
   const before = previewPlace;
   previewPlace = place;
@@ -205,28 +241,31 @@ async function placePreview(place) {
   }
 }
 
-// Farbschema: Liste und Wahl kommen von Vim.
+// --- Color schemes ---
+//
+// The list and the choice come from Vim.
 let colors = { light: [], dark: [], choice: "" };
 let scheme = "";
 let theme = "light";
 backend.onColors(state => { colors = state; });
-// Menüpunkte für die hellen oder die dunklen Schemas.
+// schemeItems: the menu entries for the light or the dark schemes.
 const schemeItems = look => (colors[look] || []).map(name => ({
   text: name, checked: name === scheme && theme === look,
   run: call(() => backend.setColors(name, look)),
 }));
 
-// Rahmen hell oder dunkel, passend zu Vim. Der letzte Stand wird gemerkt,
-// damit beim Start nichts aufblitzt.
+// setTheme makes the frame around Vim light or dark, to match Vim. The last
+// value is remembered, so nothing flashes at the start.
 function setTheme(theme) {
   document.documentElement.dataset.theme = theme;
   try { localStorage.setItem("thema", theme); } catch {}
 }
 try { setTheme(localStorage.getItem("thema") || "light"); } catch {}
 
+// --- Status from Vim ---
 const statusBar = createStatusBar($("statusbar"));
 backend.onStatus(status => {
-  // Der erste Stand heisst: Vim ist verbunden.
+  // The first status means: Vim is connected.
   if (previewPending) startPreview().catch(showError);
   statusBar.update(status);
   pane.view.setLine(status.line);
@@ -234,14 +273,20 @@ backend.onStatus(status => {
   scheme = status.scheme;
   theme = status.theme;
   setTheme(theme);
-  // Farbe für den Rest neben Vims Zeilen und Spalten (siehe style.css).
+  // Color for the rest beside Vim's lines and columns (see style.css).
   const root = document.documentElement.style;
   if (status.background) root.setProperty("--vim-background", status.background);
   else root.removeProperty("--vim-background");
 });
 
-// Menü. Bewusst ohne Tastenkürzel: alle Tasten gehören Vim.
+// --- Menu ---
+//
+// Deliberately without keyboard shortcuts: all keys belong to Vim.
+//
+// call wraps a menu action: clear the message, run it, show an error.
 const call = action => () => { showMessage(""); action().catch(showError); };
+// The menus are built anew every time they open (menu.js), so check marks and
+// enabled entries show the current state.
 const menuBar = createMenuBar($("menubar"), () => [
   { text: t("menuFile"), mnemonic: t("menuFileKey"), items: [
     { text: t("newFile"), run: call(backend.newFile) },
@@ -251,7 +296,7 @@ const menuBar = createMenuBar($("menubar"), () => [
     { text: t("save"), run: call(backend.save) },
     { text: t("saveAs"), run: call(backend.saveAs) },
     { separator: true },
-    // Wie das × im aktiven Tab. Hilfe und Terminal haben keinen.
+    // Like the × in the active tab. Help and terminal have none.
     { text: t("closeFile"), enabled: !!buffers.list?.some(b => b.nr === buffers.current),
       run: call(() => backend.closeBuffer(buffers.current)) },
     { separator: true },
@@ -262,7 +307,7 @@ const menuBar = createMenuBar($("menubar"), () => [
       run: () => showExplorer($("sidebar").hidden) },
     { text: t("statusBar"), checked: !$("statusbar").hidden,
       run: () => showStatusBar($("statusbar").hidden) },
-    // Neu öffnen nur bei einer md.
+    // Opening anew only for a Markdown file.
     { text: t("markdownPreview"), checked: previewOpen,
       enabled: previewOpen || isMarkdown, run: call(togglePreview) },
     { text: t("previewPosition"), items: Object.entries(previewPlaces).map(([place, key]) => ({
@@ -274,11 +319,11 @@ const menuBar = createMenuBar($("menubar"), () => [
     { separator: true },
     { text: t("lightSchemes"), enabled: !!colors.light?.length, items: schemeItems("light") },
     { text: t("darkSchemes"), enabled: !!colors.dark?.length, items: schemeItems("dark") },
-    // Häkchen: vimframe hat keine eigene Wahl gemerkt.
+    // Check mark: vimframe has no choice of its own remembered.
     { text: t("vimrcColors"), checked: !colors.choice,
       run: call(() => backend.setColors("", "")) },
     { separator: true },
-    // Jede Sprache heisst so, wie sie sich selbst nennt.
+    // Every language is named as it calls itself.
     { text: t("language"), items: Object.entries(languages).map(([code, name]) => ({
       text: name, checked: code === language(),
       run: call(() => backend.chooseLanguage(code)),
@@ -291,13 +336,15 @@ const menuBar = createMenuBar($("menubar"), () => [
 $("about").addEventListener("close", () => term.focus());
 createTitleBar(backend, () => term.focus());
 
+// --- "About" dialog and language ---
 let version = "";
+// showVersion writes the version number into the dialog.
 const showVersion = () => { $("about-version").textContent = version && t("version", version); };
 backend.version()
   .then(number => { version = number; showVersion(); })
   .catch(showError);
 
-// Alles neu beschriften, was nicht fest in der Seite steht.
+// applyLanguage labels everything anew that is not fixed text in the page.
 function applyLanguage(lang) {
   useLanguage(lang);
   showExplorer(!$("sidebar").hidden);
@@ -309,15 +356,18 @@ function applyLanguage(lang) {
 }
 backend.onLanguage(applyLanguage);
 
-// Vor dem Start von Vim: gemerkte Sprache, sonst die des Systems. Auch der
-// Go-Teil und das Vim-Skript richten sich danach.
+// --- Start ---
+//
+// startLanguage runs before Vim starts: the saved language, otherwise that of
+// the system. The Go part and the Vim script follow it too.
 async function startLanguage() {
   const saved = await backend.savedLanguage();
   applyLanguage(saved || systemLanguage());
   await backend.useLanguage(language());
 }
 
-// Vor dem Start von Vim: Fenster, Ordner und Sichtbares wie beim letzten Mal.
+// restoreLast runs before Vim starts: window, folder and what is visible as
+// last time.
 async function restoreLast() {
   const last = await backend.restore();
   if (last.folder) await showFolder(last.folder);
@@ -328,12 +378,13 @@ async function restoreLast() {
   fit.fit();
 }
 
+// The order matters: language, last session, then start Vim.
 startLanguage()
   .catch(showError)
   .then(restoreLast)
   .catch(showError)
   .then(() => backend.start(term.cols, term.rows))
-  // Hat sich die Grösse während des Starts geändert (maximiert), gilt sie jetzt.
+  // If the size changed while starting (maximised), the new one applies now.
   .then(() => backend.resize(term.cols, term.rows))
   .catch(err => term.write(t("error", err.message || err) + "\r\n"));
 term.focus();

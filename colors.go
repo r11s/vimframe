@@ -1,4 +1,8 @@
-// Farbschema: Vim wendet es an, vimframe merkt sich die Wahl aus dem Menü.
+// colors.go: color schemes and the settings file.
+//
+// Vim applies a color scheme, vimframe remembers the choice from the menu and
+// gives it to Vim at the next start. The same file also holds the language.
+
 package main
 
 import (
@@ -9,23 +13,24 @@ import (
 	"sync"
 )
 
-// Colors ist, was Vim über Farbschemas meldet.
+// Colors is what Vim reports about color schemes.
 type Colors struct {
-	Light            []string `json:"light"`            // Schemas, die hell aussehen
-	Dark             []string `json:"dark"`             // Schemas, die dunkel aussehen
-	Choice           string   `json:"choice"`           // aus dem Menü, "": wie in der vimrc
-	ChoiceBackground string   `json:"choiceBackground"` // 'background' dazu
-	Save             bool     `json:"save"`             // neue Wahl, zu merken
+	Light            []string `json:"light"`            // schemes that look light
+	Dark             []string `json:"dark"`             // schemes that look dark
+	Choice           string   `json:"choice"`           // from the menu, "": as in the vimrc
+	ChoiceBackground string   `json:"choiceBackground"` // 'background' that goes with it
+	Save             bool     `json:"save"`             // new choice, to be saved
 }
 
-// settings steht in der Einstellungsdatei.
+// settings is what the settings file contains.
 type settings struct {
 	ColorScheme string `json:"colorScheme,omitempty"`
 	Background  string `json:"background,omitempty"`
 	Language    string `json:"language,omitempty"`
 }
 
-// settingsFile ist unter Windows %AppData%\vimframe\settings.json.
+// settingsFile returns the path of the settings file, on Windows
+// %AppData%\vimframe\settings.json.
 func settingsFile() (string, error) {
 	dir, err := os.UserConfigDir()
 	if err != nil {
@@ -34,7 +39,8 @@ func settingsFile() (string, error) {
 	return filepath.Join(dir, "vimframe", "settings.json"), nil
 }
 
-// loadSettings: Fehlt die Datei oder ist sie unlesbar, gilt nichts als gewählt.
+// loadSettings reads the settings. If the file is missing or unreadable, nothing
+// counts as chosen.
 func loadSettings(path string) settings {
 	var s settings
 	data, err := os.ReadFile(path)
@@ -44,9 +50,10 @@ func loadSettings(path string) settings {
 	return s
 }
 
+// settingsMu makes sure only one change of the settings file happens at a time.
 var settingsMu sync.Mutex
 
-// updateSettings ändert einen Teil, der Rest bleibt wie gespeichert.
+// updateSettings changes one part, the rest stays as saved.
 func updateSettings(path string, change func(*settings)) error {
 	settingsMu.Lock()
 	defer settingsMu.Unlock()
@@ -56,6 +63,7 @@ func updateSettings(path string, change func(*settings)) error {
 	return saveSettings(path, s)
 }
 
+// saveSettings writes the settings file and creates its folder if needed.
 func saveSettings(path string, s settings) error {
 	if path == "" {
 		return errors.New(tr("noSettingsDir"))
@@ -70,7 +78,7 @@ func saveSettings(path string, s settings) error {
 	return os.WriteFile(path, append(data, '\n'), 0o600)
 }
 
-// env gibt Vim die gemerkte Wahl mit.
+// env passes the saved color choice on to Vim.
 func (s settings) env() []string {
 	return []string{
 		"VIMFRAME_COLORS=" + s.ColorScheme,
@@ -78,8 +86,10 @@ func (s settings) env() []string {
 	}
 }
 
-// SetColors wählt in Vim ein Farbschema, "" heisst: wie in der vimrc.
-// theme ("light" oder "dark") sagt, welche Variante gewünscht ist.
+// SetColors chooses a color scheme in Vim, "" means: as in the vimrc.
+// theme ("light" or "dark") says which variant is wanted.
+//
+// Called by the menu (app.js). Vim reports the result as "colors".
 func (s *TerminalService) SetColors(name, theme string) error {
 	link, err := s.connection()
 	if err != nil {

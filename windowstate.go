@@ -1,4 +1,5 @@
-// Merkt sich Platz und Grösse des Fensters.
+// windowstate.go: remembers position and size of the window.
+
 package main
 
 import (
@@ -7,15 +8,16 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
+// Size of the main window at first, and the smallest allowed size.
 const (
 	standardWidth  = 1200
 	standardHeight = 650
 	minWidth       = 400
 	minHeight      = 200
-	titleHeight    = 32 // eigene Titelleiste, daran greift man das Fenster
+	titleHeight    = 32 // own title bar, the window is grabbed there
 )
 
-// windowSource ist, was vom Fenster gebraucht wird.
+// windowSource is what is needed from a window.
 type windowSource interface {
 	Bounds() application.Rect
 	IsMaximised() bool
@@ -23,23 +25,23 @@ type windowSource interface {
 	IsFullscreen() bool
 }
 
-// windowMemory hält fest, wie das Fenster zuletzt war. Maximiert behält es
-// Platz und Grösse von vorher.
+// windowMemory keeps track of how the window was last. While maximised it
+// keeps position and size from before.
 type windowMemory struct {
 	win        windowSource
-	minW, minH int // kleiner ist keine Grösse, die man sich merkt
+	minW, minH int // anything smaller is not a size to remember
 
 	mu    sync.Mutex
 	state windowState
 	known bool
 }
 
-// note schaut nach, wie das Fenster jetzt ist.
+// note looks at how the window is now.
 func (m *windowMemory) note() {
 	if m.win.IsMinimised() || m.win.IsFullscreen() {
 		return
 	}
-	// Ausserhalb der Sperre: Das Fenster antwortet über seinen eigenen Thread.
+	// Outside of the lock: the window answers through its own thread.
 	maximised := m.win.IsMaximised()
 	var bounds application.Rect
 	if !maximised {
@@ -55,13 +57,14 @@ func (m *windowMemory) note() {
 	m.state.Maximised = maximised
 }
 
-// load übernimmt den gemerkten Stand.
+// load takes over the remembered state.
 func (m *windowMemory) load(state windowState) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.state, m.known = state, true
 }
 
+// current looks at the window and returns the state, false if none is known.
 func (m *windowMemory) current() (windowState, bool) {
 	m.note()
 	m.mu.Lock()
@@ -69,10 +72,10 @@ func (m *windowMemory) current() (windowState, bool) {
 	return m.state, m.known
 }
 
-// frameShift: Unter X11 setzt Wails den Rahmen eines Fensters an die Stelle,
-// liest aber die Ecke darunter ab; sonst rutschte es bei jedem Start um die
-// Titelleiste weiter. Zurück kommt, wohin es stattdessen gesetzt werden muss,
-// false, wenn nichts zu tun ist oder der Unterschied nicht vom Rahmen kommt.
+// frameShift: on X11, Wails puts the frame of a window at the given position,
+// but reads the corner below it; without a correction the window would move down
+// by the title bar at every start. The result is where it has to be put instead,
+// false if there is nothing to do or the difference is not caused by the frame.
 func frameShift(want, got application.Rect) (application.Rect, bool) {
 	dx, dy := got.X-want.X, got.Y-want.Y
 	if (dx == 0 && dy == 0) || dx < 0 || dy < 0 || dx > 64 || dy > 64 {
@@ -82,13 +85,13 @@ func frameShift(want, got application.Rect) (application.Rect, bool) {
 	return want, true
 }
 
-// usable: Die Grösse passt zu einem Fenster von vimframe.
+// usable reports whether the size fits a window of vimframe.
 func usable(w *windowState) bool {
 	return w != nil && w.Width >= minWidth && w.Height >= minHeight
 }
 
-// onScreen: Ist genug von der Titelleiste auf einem Bildschirm, um das
-// Fenster zu greifen? Sonst fehlt vielleicht ein Bildschirm von damals.
+// onScreen: is enough of the title bar on a screen to grab the window?
+// Otherwise a screen from back then may be missing.
 func onScreen(w windowState, areas []application.Rect) bool {
 	for _, a := range areas {
 		width := min(w.X+w.Width, a.X+a.Width) - max(w.X, a.X)

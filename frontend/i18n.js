@@ -1,5 +1,5 @@
-// Texte der Oberfläche in allen Sprachen. Eine neue Sprache kommt hierher und
-// in language.go (Go-Teil). {0}, {1} werden beim Anzeigen ersetzt.
+// i18n.js: texts of the user interface in all languages. A new language comes
+// here and into language.go (Go part). {0}, {1} are replaced when shown.
 export const languages = { de: "Deutsch", en: "English" };
 
 export const texts = {
@@ -112,16 +112,16 @@ export const texts = {
 let current = "en";
 export const language = () => current;
 
-// Gilt, solange im Menü nichts gewählt wurde.
+// Applies as long as nothing is chosen in the menu.
 export const systemLanguage = () =>
   (navigator.language || "").toLowerCase().startsWith("de") ? "de" : "en";
 
 export const t = (key, ...values) =>
   (texts[current][key] ?? key).replace(/\{(\d)\}/g, (_, i) => values[i]);
 
-// Setzt die Sprache und beschriftet, was fest in der Seite steht: data-i18n
-// ist der Text, data-i18n-title Tooltip und Name, data-i18n-hint nur der
-// Tooltip, data-i18n-label nur der Name (für Vorlesehilfen).
+// Sets the language and labels what is fixed in the page: data-i18n is the
+// text, data-i18n-title tooltip and name, data-i18n-hint only the tooltip,
+// data-i18n-label only the name (for screen readers).
 export function useLanguage(lang) {
   current = texts[lang] ? lang : "en";
   document.documentElement.lang = current;

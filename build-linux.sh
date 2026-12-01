@@ -1,9 +1,9 @@
 #!/bin/sh
-# vimframe unter Linux bauen.
-set -e                # beim ersten Fehler abbrechen
-cd "$(dirname "$0")"  # in den Ordner des Skripts
-# Blendet die harmlosen deprecated-Warnungen aus.
+# build-linux.sh: builds vimframe on Linux. The result is ./vimframe.
+set -e                # stop at the first error
+cd "$(dirname "$0")"  # go to the script's folder
+# Hides the harmless "deprecated" warnings.
 export CGO_CFLAGS="-O2 -g -Wno-deprecated-declarations"
-# Pfad anpassen, falls Go woanders liegt.
+# Change the path if Go is somewhere else.
 /usr/lib/go-1.26/bin/go build -tags production -trimpath -ldflags "-w -s"
 echo "Done: ./vimframe"

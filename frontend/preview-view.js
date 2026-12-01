@@ -1,31 +1,34 @@
-// Tabs und Inhalt der Vorschau, im Hauptfenster wie im eigenen Fenster.
-// Jede md, zu der man in Vim wechselt, bekommt einen Tab. Er bleibt, bis man
-// ihn hier schliesst, auch wenn die Datei in Vim längst zu ist. Angezeigt
-// bleibt der gewählte Tab, auch wenn Vim zu einer anderen Datei wechselt.
+// preview-view.js: tabs and content of the preview, in the main window as well
+// as in its own window.
+// Every Markdown file you switch to in Vim gets a tab. It stays until you close
+// it here, even if the file has long been closed in Vim. The chosen tab stays
+// visible even when Vim switches to another file.
 import { createPreview } from "./preview.js";
 import { createTabs } from "./tabs.js";
 
-// onDone: gibt die Tastatur nach einem Klick auf die Tabs wieder Vim.
+// onDone: gives the keyboard back to Vim after a click on the tabs.
 export function createPreviewView({ bar, panel, body, onDone }) {
   const preview = createPreview(panel, body);
-  const docs = [];             // die Tabs
-  const closed = new Set();    // hier geschlossen, bis man wieder zu ihnen wechselt
-  let shown = null;            // sichtbarer Tab
-  let visit = 0;               // zählt diese Wechsel
+  // One entry per tab. key is the path, or "#" and Vim's buffer number for a
+  // file without a name.
+  const docs = [];             // the tabs
+  const closed = new Set();    // closed here, until you switch to them again
+  let shown = null;            // visible tab
+  let visit = 0;               // latest switch that Vim has reported
   let lastId = 0;
-  let outdated = 0;            // Texte bis zu dieser Nummer: aus dem alten Ordner
-  let line = 0;                // Vims Cursorzeile
+  let outdated = 0;            // texts up to this number: from the old folder
+  let line = 0;                // Vim's cursor line
   let buffers = { list: [], current: 0 };
-  let followed = "";           // Cursorstand, dem schon gefolgt wurde
+  let followed = "";           // cursor position already followed
 
-  // Gehört Vims Cursor zu diesem Tab?
+  // Does Vim's cursor belong to this tab?
   function isCurrent(doc) {
     const now = buffers.list?.find(b => b.nr === buffers.current);
     if (!now) return false;
     return doc.path ? now.name === doc.path : now.nr === doc.nr;
   }
 
-  // Rollt zur Cursorzeile, wenn sich an ihr etwas geändert hat oder always.
+  // Scrolls to the cursor line if something about it has changed, or always.
   function follow(always) {
     if (!shown || !isCurrent(shown)) {
       followed = "";
@@ -71,7 +74,7 @@ export function createPreviewView({ bar, panel, body, onDone }) {
     drawTabs();
   }
 
-  // Alle Tabs weg.
+  // Remove all tabs.
   function clear() {
     docs.length = 0;
     closed.clear();
@@ -82,11 +85,11 @@ export function createPreviewView({ bar, panel, body, onDone }) {
     drawTabs();
   }
 
-  // Text von Vim
+  // Text from Vim
   function update(message) {
     if (message.seq <= outdated) return;
     const key = message.path || "#" + message.buffer;
-    const entered = message.visit > visit; // Vim hat eben hierher gewechselt
+    const entered = message.visit > visit; // Vim has just switched here
     if (entered) {
       visit = message.visit;
       closed.delete(key);
@@ -95,11 +98,11 @@ export function createPreviewView({ bar, panel, body, onDone }) {
 
     let doc = docs.find(d => d.key === key);
     if (!doc && message.path) {
-      // Eine neue Datei bekam beim Speichern ihren Namen: derselbe Tab.
+      // A new file got its name when saved: the same tab.
       doc = docs.find(d => !d.path && d.nr === message.buffer);
       if (doc) Object.assign(doc, { key, path: message.path });
     }
-    // Meldungen können sich überholen: Älteres zählt nicht.
+    // Messages can overtake each other: an older one does not count.
     if (doc && message.seq <= doc.seq) return;
     const text = message.text || "";
     const changed = !doc || doc.text !== text || doc.tooBig !== !!message.tooBig;
@@ -126,7 +129,7 @@ export function createPreviewView({ bar, panel, body, onDone }) {
   return {
     update,
     clear,
-    // Anderer Ordner: Vim hat alle Dateien geschlossen, die Tabs verschwinden.
+    // Another folder: Vim has closed all files, the tabs disappear.
     reset(change) {
       outdated = change.previewSeq;
       clear();
@@ -139,7 +142,7 @@ export function createPreviewView({ bar, panel, body, onDone }) {
       line = number;
       follow(false);
     },
-    // Neu beschriften, z. B. nach einem Wechsel der Sprache.
+    // Label anew, for example after a change of language.
     redraw() {
       const scroll = panel.scrollTop;
       preview.show(shown);

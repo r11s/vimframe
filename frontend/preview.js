@@ -1,15 +1,15 @@
-// Stellt Markdown dar. Bearbeitet wird nur in Vim.
+// preview.js: displays Markdown. Editing happens only in Vim.
 //
-// Eine fremde Datei darf hier nichts ausführen und nichts laden: HTML in der
-// Datei wird als Text gezeigt, Links haben kein Ziel, Bilder sind nur
-// Platzhalter. Zusätzlich gilt die Content-Security-Policy in preview.html.
+// A file from elsewhere must not run or load anything here: HTML in the file is
+// shown as text, links have no target, images are only placeholders. The
+// Content-Security-Policy in preview.html applies in addition.
 import { t } from "./i18n.js";
 
 export function createPreview(panel, body) {
   const md = window.markdownit({ html: false, linkify: false });
   const escape = md.utils.escapeHtml;
 
-  // Jeder Block bekommt seine Zeilen aus dem Quelltext, zum Mitscrollen.
+  // Every block gets its lines in the source text, for scrolling along.
   md.core.ruler.push("zeilen", state => {
     for (const token of state.tokens) {
       if (token.map && token.nesting >= 0) {
@@ -31,13 +31,13 @@ export function createPreview(panel, body) {
   }
 
   return {
-    // doc: { text, tooBig } oder null
+    // doc: { text, tooBig } or null
     show(doc) {
       if (!doc) return hint(t("noMarkdown"));
       if (doc.tooBig) return hint(t("tooBig"));
       body.innerHTML = md.render(doc.text);
     },
-    // Rollt so, dass die Zeile (ab 1) zu sehen ist.
+    // Scrolls so that the line (from 1) is visible.
     follow(cursor) {
       if (cursor < 1) return;
       const line = cursor - 1;
@@ -51,7 +51,7 @@ export function createPreview(panel, body) {
       }
       const box = block.getBoundingClientRect();
       const view = panel.getBoundingClientRect();
-      // Bei langen Blöcken, z. B. Code, anteilig hineinrechnen.
+      // With long blocks, for example code, go a proportional part into them.
       const start = Number(block.dataset.line);
       const length = Math.max(Number(block.dataset.end) - start, 1);
       const y = box.top - view.top + box.height * Math.min((line - start) / length, 1);

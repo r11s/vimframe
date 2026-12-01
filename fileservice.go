@@ -1,4 +1,8 @@
-// Verbindung zwischen Dateibaum, Tabs, Dateisystem und Vim.
+// fileservice.go: connects file tree, tabs, file system and Vim.
+//
+// FileService keeps track of the opened folder and the active file. It does not
+// change files itself: opening, saving and closing is always done by Vim.
+
 package main
 
 import (
@@ -8,46 +12,49 @@ import (
 	"sync"
 )
 
-// FileService: Öffentliche Methoden sind aus JavaScript aufrufbar.
+// FileService does everything about files that the user interface asks for.
+// Its public methods can be called from JavaScript (backend.js).
+//
+// The function fields are filled in by main.go.
 type FileService struct {
 	term      *TerminalService
-	chooseDir func() (string, error) // "" bei Abbruch
-	showFile  func(rel string)       // aktive Datei im Baum markieren
-	// Vim hat alle Dateien geschlossen und ist im neuen Ordner.
+	chooseDir func() (string, error) // "" if cancelled
+	showFile  func(rel string)       // mark the active file in the tree
+	// Vim has closed all files and is in the new folder.
 	showFolder func(FolderChange)
 
-	// Dialoge für Dateien, "" bei Abbruch.
+	// File dialogs, "" if cancelled.
 	chooseFile func(dir string) (string, error)
 	chooseSave func(dir, name string) (string, error)
-	showError  func(error) // Fehler ohne wartenden Aufruf aus JavaScript
+	showError  func(error) // error without a waiting call from JavaScript
 
-	saving sync.Mutex // nur ein Dialog "Speichern unter" zugleich
+	saving sync.Mutex // only one "Save As" dialog at a time
 
 	mu     sync.Mutex
-	root   string // geöffneter Ordner
-	opened bool   // in diesem Fenster wurde ein Ordner gewählt
-	active string // voller Pfad der aktiven Datei in Vim
-	// Ordner, die Vim noch nicht bestätigt hat.
+	root   string // opened folder
+	opened bool   // a folder was chosen in this window
+	active string // full path of the active file in Vim
+	// Folders that Vim has not confirmed yet.
 	asked map[string]bool
 }
 
-// Folder beschreibt den geöffneten Ordner.
+// Folder describes the opened folder.
 type Folder struct {
 	Name    string `json:"name"`
 	Path    string `json:"path"`
 	Warning string `json:"warning"`
 }
 
-// FolderChange meldet den Wechsel zu einem anderen Ordner.
+// FolderChange reports the change to another folder.
 type FolderChange struct {
 	Folder Folder `json:"folder"`
-	// Texte für die Vorschau bis zu dieser Nummer sind aus dem alten Ordner.
+	// Preview texts up to this number are from the old folder.
 	PreviewSeq int `json:"previewSeq"`
 }
 
-// ChooseFolder zeigt den Ordner-Dialog. Das Ergebnis ist null bei Abbruch
-// und beim Wechsel von einem Ordner zu einem anderen: dann schliesst Vim
-// zuerst alle Dateien, und erst danach gilt der neue (folderSwitched).
+// ChooseFolder shows the folder dialog. The result is null when cancelled, and
+// when changing from one folder to another: then Vim first closes all files, and
+// only after that the new folder applies (folderSwitched).
 func (f *FileService) ChooseFolder() (*Folder, error) {
 	path, err := f.chooseDir()
 	if err != nil || path == "" {
@@ -70,7 +77,7 @@ func (f *FileService) ChooseFolder() (*Folder, error) {
 	f.mu.Unlock()
 
 	folder := &Folder{Name: filepath.Base(path), Path: path}
-	// Vim arbeitet danach im selben Ordner.
+	// Vim then works in the same folder.
 	if linkErr == nil {
 		linkErr = link.changeDir(path)
 	}
@@ -81,7 +88,8 @@ func (f *FileService) ChooseFolder() (*Folder, error) {
 	return folder, nil
 }
 
-// folderSwitched: Vim ist im neuen Ordner. Nur was vimframe verlangt hat.
+// folderSwitched is called when Vim is in the new folder. It only accepts what
+// vimframe asked for.
 func (f *FileService) folderSwitched(path string, previews int) {
 	f.mu.Lock()
 	if !f.asked[path] {
@@ -99,19 +107,19 @@ func (f *FileService) folderSwitched(path string, previews int) {
 	f.report()
 }
 
-// sameDir: Beide Pfade meinen denselben Ordner.
+// sameDir reports whether both paths mean the same folder.
 func sameDir(a, b string) bool {
 	first, err1 := os.Stat(a)
 	second, err2 := os.Stat(b)
 	return err1 == nil && err2 == nil && os.SameFile(first, second)
 }
 
-// List liefert die Einträge eines Unterordners ("" ist der Ordner selbst).
+// List returns the entries of a subfolder ("" is the folder itself).
 func (f *FileService) List(rel string) ([]Entry, error) {
 	return listDir(f.folder(), rel)
 }
 
-// Open öffnet eine Datei aus dem Ordner in Vim.
+// Open opens a file from the folder in Vim.
 func (f *FileService) Open(rel string) error {
 	path, err := resolve(f.folder(), rel)
 	if err != nil {
@@ -120,7 +128,7 @@ func (f *FileService) Open(rel string) error {
 	return f.openPath(path)
 }
 
-// OpenDialog lässt eine Datei wählen und öffnet sie in Vim.
+// OpenDialog lets the user choose a file and opens it in Vim.
 func (f *FileService) OpenDialog() error {
 	f.mu.Lock()
 	dir := f.root
@@ -136,12 +144,14 @@ func (f *FileService) OpenDialog() error {
 	return f.openPath(path)
 }
 
+// openPath checks that path is an ordinary file and opens it in Vim. Used by
+// Open and OpenDialog.
 func (f *FileService) openPath(path string) error {
 	info, err := os.Stat(path)
 	if err != nil {
 		return err
 	}
-	// Keine Ordner, Geräte oder Pipes.
+	// No folders, devices or pipes.
 	if !info.Mode().IsRegular() {
 		return errors.New(tr("notRegular"))
 	}
@@ -152,7 +162,7 @@ func (f *FileService) openPath(path string) error {
 	return link.open(path)
 }
 
-// New legt in Vim eine neue, leere Datei an.
+// New creates a new, empty file in Vim.
 func (f *FileService) New() error {
 	link, err := f.term.connection()
 	if err != nil {
@@ -161,7 +171,7 @@ func (f *FileService) New() error {
 	return link.newFile()
 }
 
-// Save speichert die aktive Datei in Vim.
+// Save saves the active file in Vim.
 func (f *FileService) Save() error {
 	link, err := f.term.connection()
 	if err != nil {
@@ -170,8 +180,7 @@ func (f *FileService) Save() error {
 	return link.save()
 }
 
-// SaveAs speichert unter neuem Namen. Vim meldet sich darauf mit der Bitte
-// um den Dialog (siehe saveAs).
+// SaveAs saves under a new name. Vim then asks for the dialog (see saveAs).
 func (f *FileService) SaveAs() error {
 	link, err := f.term.connection()
 	if err != nil {
@@ -180,7 +189,7 @@ func (f *FileService) SaveAs() error {
 	return link.saveAs()
 }
 
-// saveAs zeigt den Dialog und gibt Vim den gewählten Namen.
+// saveAs shows the dialog and gives Vim the chosen name.
 func (f *FileService) saveAs(request SaveRequest) {
 	if !f.saving.TryLock() {
 		return
@@ -199,7 +208,7 @@ func (f *FileService) saveAs(request SaveRequest) {
 	}
 }
 
-// ShowBuffer zeigt eine offene Datei (Klick auf einen Tab).
+// ShowBuffer shows an open file (click on a tab).
 func (f *FileService) ShowBuffer(nr int) error {
 	link, err := f.term.connection()
 	if err != nil {
@@ -208,7 +217,7 @@ func (f *FileService) ShowBuffer(nr int) error {
 	return link.show(nr)
 }
 
-// CloseBuffer schliesst eine offene Datei (x auf einem Tab).
+// CloseBuffer closes an open file (x on a tab).
 func (f *FileService) CloseBuffer(nr int) error {
 	link, err := f.term.connection()
 	if err != nil {
@@ -217,27 +226,30 @@ func (f *FileService) CloseBuffer(nr int) error {
 	return link.closeBuffer(nr)
 }
 
-// restoreFolder setzt den Ordner vom letzten Mal. Vim wechselt beim Start
-// selbst dorthin.
+// restoreFolder sets the folder from last time. Vim changes there itself when
+// it starts.
 func (f *FileService) restoreFolder(path string) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.root = path
 }
 
+// openedFolder reports whether a folder was chosen in this window
+// (session.go needs to know).
 func (f *FileService) openedFolder() bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.opened
 }
 
+// folder returns the opened folder, "" if none.
 func (f *FileService) folder() string {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.root
 }
 
-// setActive wird aufgerufen, wenn Vim eine andere Datei meldet.
+// setActive is called when Vim reports another file.
 func (f *FileService) setActive(path string) {
 	f.mu.Lock()
 	f.active = path
@@ -245,6 +257,7 @@ func (f *FileService) setActive(path string) {
 	f.report()
 }
 
+// report tells the user interface which file in the tree is the active one.
 func (f *FileService) report() {
 	f.mu.Lock()
 	rel := relative(f.root, f.active)

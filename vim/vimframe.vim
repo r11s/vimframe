@@ -1,42 +1,63 @@
-" vimframe: Verbindung zwischen Vim und der Oberfläche.
-" Wird von vimframe beim Start geladen, die vimrc bleibt unverändert.
+" vimframe: the Vim side of the connection between Vim and the user interface.
+" vimframe loads this script when it starts Vim; the vimrc stays unchanged.
+"
+" It does two things:
+"   - it reports what changes in Vim (active file, open files, cursor, ...)
+"     with ch_sendexpr(). vimlink.go receives these messages.
+"   - it carries out commands. vimframe calls the functions whose names start
+"     with "Vimframe" through the channel.
+"
+" Parts of this file, from top to bottom:
+"   connecting, last session, reports, Markdown preview, color schemes,
+"   commands (open, save, close, ...)
+"
+" Without a connection address (a Vim started in the normal way) it does
+" nothing.
 
 if exists('g:loaded_vimframe') || !has('channel') || empty($VIMFRAME_ADDR)
   finish
 endif
 let g:loaded_vimframe = 1
 
+" Use Vim's own defaults for 'cpoptions' while this script is read, so line
+" continuation works whatever the user has set. Restored at the very end.
 let s:cpo_save = &cpo
 set cpo&vim
 
-" Im Menü gewähltes Farbschema, von vimframe gemerkt ("": keines).
+" Color scheme chosen in the menu, remembered by vimframe ("": none).
 let s:choice = $VIMFRAME_COLORS
 let s:choice_background = $VIMFRAME_BACKGROUND
 
-" Welche Schemas hell oder dunkel aussehen (siehe themes.vim).
-" Sprache von vimframe, für die eigenen Meldungen.
+" Language of vimframe, for the messages of this script.
 let s:german = $VIMFRAME_LANG ==# 'de'
+" The script themes.vim, and what it found out: which schemes look light or
+" dark (see s:FindThemes).
 let s:themes_script = $VIMFRAME_THEMES
 let s:themes = {}
 
-" Markdown-Vorschau: ihr Fenster bekommt den Text der md, die Vim zeigt.
+" Markdown preview: the user interface gets the text of the Markdown file that
+" Vim shows. s:preview is 1 while the preview is open.
 let s:preview = 0
-let s:preview_file = []    " zuletzt gesehene Datei
-let s:preview_visit = 0    " zählt Wechsel zu einer md
-let s:previewed = []       " Stand des zuletzt geschickten Texts
+let s:preview_file = []    " file seen last
+let s:preview_visit = 0    " counts changes to a Markdown file
+let s:previewed = []       " state of the text sent last
 let s:preview_content = {}
 let s:preview_timer = 0
-" Während des Ordnerwechsels geht nichts an die Vorschau.
+" While changing the folder, nothing is sent to the preview.
 let s:switching = 0
 
-" Der letzte Stand von vimframe: Ordner, Dateien, Cursor (JSON), "" ohne.
+" The last session of vimframe: folder, files, cursor (JSON), "" without.
 let s:restore = $VIMFRAME_RESTORE
-" Solange er nicht hergestellt ist, meldet Vim beim Beenden nichts: sonst
-" ginge der gemerkte Stand verloren.
+" Until the session is restored, Vim reports nothing when it quits: otherwise
+" the remembered session would be lost.
 let s:restoring = s:restore !=# ''
-let s:cursor = {}    " Cursor je Buffer, gemerkt beim Verlassen
-let s:jump = {}      " dorthin beim ersten Anzeigen
+let s:cursor = {}    " cursor per buffer, remembered when leaving it
+let s:jump = {}      " where to jump when first shown
 
+" --- Connecting ---
+"
+" Connects to vimframe, sends the token as first message ("hello") and sets up
+" the autocommands that report changes. Called once, at the end of this file.
 function! s:Connect(addr, token) abort
   let s:channel = ch_open(a:addr, {'mode': 'json', 'waittime': 2000})
   if ch_status(s:channel) !=# 'open'
@@ -49,30 +70,34 @@ function! s:Connect(addr, token) abort
 
   augroup vimframe
     autocmd!
-    " Erst nach der vimrc und den Plugins; ++nested für deren ColorScheme.
+    " Only after the vimrc and the plugins; ++nested so their ColorScheme
+    " autocommands run.
     autocmd VimEnter * ++nested call s:StartColors()
     autocmd BufWinEnter * call s:Jump(str2nr(expand('<abuf>')))
     autocmd BufLeave * let s:cursor[expand('<abuf>')] = [line('.'), col('.')]
     autocmd VimLeavePre * call s:ReportSession()
     autocmd VimEnter,BufEnter,BufFilePost,BufWritePost * call s:ReportFile()
-    " Immer wenn Vim auf Eingaben wartet: so entgeht Tabs und Statusleiste
-    " keine Änderung, auch nicht an 'modified' (dafür hat Vim kein Ereignis).
+    " Every time Vim waits for input: so tabs and status bar miss no change, not
+    " even of 'modified' (Vim has no event for that).
     autocmd SafeState,SafeStateAgain * call s:ReportState()
     autocmd BufLeave * call s:FlushPreview()
   augroup END
 endfunction
 
-" Von vimframe nach der Begrüssung aufgerufen. Nicht schon bei VimEnter:
-" Die Begrüssung überschriebe sonst eine Rückfrage zur Swap-Datei.
+" --- Last session ---
+"
+" Called by vimframe after the greeting (vimlink.go, serve). Not already at
+" VimEnter: the greeting would otherwise overwrite a question about a swap
+" file.
 function! VimframeRestore() abort
   if s:restoring
     call s:FromNormalMode("\<Plug>(vimframe-restore)")
   endif
 endfunction
 
-" Öffnet Ordner und Dateien vom letzten Mal. Zurück kommt der Befehl, der die
-" aktive Datei zeigt. Die Zuordnung führt ihn selbst aus: Liegt eine
-" Swap-Datei da, fragt Vim so wie beim Öffnen von Hand.
+" Opens folder and files from last time. Returns the command that shows the
+" active file; the mapping <Plug>(vimframe-restore) runs it. So if there is a
+" swap file, Vim asks as when opening by hand.
 function! s:Restore() abort
   if !s:restoring
     return ''
@@ -82,10 +107,10 @@ function! s:Restore() abort
     execute 'cd' fnameescape(last.folder)
   endif
 
-  " Der leere Buffer, mit dem Vim ohne Datei beginnt.
+  " The empty buffer Vim starts with when no file is given.
   let s:unused = bufname('%') ==# '' && &buftype ==# '' && !&modified
         \ && line('$') == 1 && getline(1) ==# '' ? bufnr('%') : 0
-  " Zuerst alle in die Liste, in der Reihenfolge der Tabs.
+  " First put all files into the buffer list, in the order of the tabs.
   let first = 0
   let active = 0
   for file in last.files
@@ -106,11 +131,12 @@ function! s:Restore() abort
     let s:restoring = 0
     return ''
   endif
-  " Weiter, sobald Vim wieder auf Eingaben wartet, auch nach einer Rückfrage.
+  " Go on once Vim waits for input again, also after a question.
   autocmd vimframe SafeState * ++once call s:Restored()
   return 'buffer ' . (active ? active : first)
 endfunction
 
+" The files are open: remove the empty buffer from the start.
 function! s:Restored() abort
   if s:unused && bufexists(s:unused) && s:unused != bufnr('%')
     execute 'bwipeout' s:unused
@@ -118,6 +144,8 @@ function! s:Restored() abort
   let s:restoring = 0
 endfunction
 
+" When a restored file is shown for the first time, puts the cursor where it
+" was (autocommand BufWinEnter).
 function! s:Jump(nr) abort
   if has_key(s:jump, a:nr) && a:nr == bufnr('%')
     let [lnum, column] = remove(s:jump, a:nr)
@@ -126,7 +154,8 @@ function! s:Jump(nr) abort
   endif
 endfunction
 
-" Vim beendet sich: offene Dateien und Cursor für das nächste Mal.
+" Vim is quitting: sends the open files and their cursor positions for the
+" next start ("session"). vimframe saves them (session.go).
 function! s:ReportSession() abort
   if s:restoring || ch_status(s:channel) !=# 'open'
     return
@@ -142,7 +171,7 @@ function! s:ReportSession() abort
           \ : get(s:cursor, file.bufnr, [file.lnum, 1])
     call add(files, {'path': file.name, 'line': lnum, 'column': column})
   endfor
-  " Zeigt das aktive Fenster z. B. die Hilfe, gilt die Datei daneben.
+  " If the active window shows e.g. the help, the file next to it counts.
   let active = ''
   for nr in [bufnr('%')] + tabpagebuflist()
     if buflisted(nr) && s:IsFile(nr) && bufname(nr) !=# ''
@@ -153,21 +182,26 @@ function! s:ReportSession() abort
   call ch_sendexpr(s:channel, {'event': 'session', 'files': files, 'active': active})
 endfunction
 
-" Meldet die aktive Datei an vimframe.
+" --- Reports ---
+"
+" Reports the active file ("file"): for the title and the file tree.
 function! s:ReportFile() abort
   if ch_status(s:channel) ==# 'open'
     call ch_sendexpr(s:channel, {'event': 'file', 'name': expand('%:p')})
   endif
 endfunction
 
-" Offene Dateien, ohne Hilfe-, Terminal-, Quickfix- und ähnliche Buffer.
+" The open files as getbufinfo() lists them, without help, terminal, quickfix
+" and similar buffers.
 function! s:FileBuffers() abort
   return filter(getbufinfo({'buflisted': 1}),
         \ {_, b -> index(['', 'acwrite'], getbufvar(b.bufnr, '&buftype')) >= 0})
 endfunction
 
-" Meldet offene Dateien und Cursor, aber nur was sich geändert hat.
+" What was reported last, per kind of message (see s:Report).
 let s:reported = {}
+" Reports open files and cursor, but only what has changed, and looks whether
+" the preview needs a new text. Runs whenever Vim waits for input.
 function! s:ReportState() abort
   if ch_status(s:channel) !=# 'open'
     return
@@ -177,7 +211,9 @@ function! s:ReportState() abort
   call s:WatchPreview()
 endfunction
 
-" Die Vorschau ein- oder ausschalten, aufgerufen von vimframe.
+" --- Markdown preview ---
+"
+" Switches the preview on or off. Called by vimframe.
 function! VimframePreview(on) abort
   let s:preview = a:on
   let s:preview_file = []
@@ -188,7 +224,8 @@ function! VimframePreview(on) abort
   endif
 endfunction
 
-" Den Text noch einmal schicken, z. B. an das eben geöffnete Vorschaufenster.
+" Sends the text again, e.g. to the preview window that has just been opened.
+" Called by vimframe.
 function! VimframePreviewResend() abort
   if !s:preview
     return
@@ -200,17 +237,19 @@ function! VimframePreviewResend() abort
   endif
 endfunction
 
+" Is buffer nr a file (not help, terminal, quickfix, ...)?
 function! s:IsFile(nr) abort
   return index(['', 'acwrite'], getbufvar(a:nr, '&buftype')) >= 0
 endfunction
 
+" Is buffer nr a Markdown file, by 'filetype' or by its name?
 function! s:IsMarkdown(nr) abort
   return s:IsFile(a:nr) && (getbufvar(a:nr, '&filetype') ==# 'markdown'
         \ || bufname(a:nr) =~? '\.\(md\|markdown\|mdown\|mkd\|mkdn\)$')
 endfunction
 
-" Zählt, wenn Vim zu einer anderen Datei gewechselt hat und diese eine md ist.
-" Hilfe, Terminal usw. zählen nicht: von dort zurück ist kein Wechsel.
+" Counts when Vim has changed to another file and that one is Markdown. Help,
+" terminal etc. do not count: coming back from there is not a change.
 function! s:Visit() abort
   let here = bufnr('%')
   if !s:IsFile(here)
@@ -223,12 +262,14 @@ function! s:Visit() abort
   endif
 endfunction
 
+" Everything a preview text depends on. As long as the result equals
+" s:previewed (what was sent last), the preview needs no new text.
 function! s:PreviewKey() abort
   return [s:preview_visit, bufnr('%'), b:changedtick, &filetype, bufname('%')]
 endfunction
 
-" Hat sich der Text geändert, bald schicken. Beim Tippen höchstens alle
-" 150 Millisekunden.
+" If the text has changed, send it soon: while typing at most every 150
+" milliseconds.
 function! s:WatchPreview() abort
   if !s:preview || s:switching
     return
@@ -239,7 +280,8 @@ function! s:WatchPreview() abort
   endif
 endfunction
 
-" Vor einem Dateiwechsel das zuletzt Getippte noch mitschicken.
+" Before leaving a file, send what was typed last without waiting for the
+" timer (autocommand BufLeave).
 function! s:FlushPreview() abort
   if s:preview && !s:switching && s:IsMarkdown(bufnr('%')) && s:previewed !=# s:PreviewKey()
     call timer_stop(s:preview_timer)
@@ -247,6 +289,8 @@ function! s:FlushPreview() abort
   endif
 endfunction
 
+" Sends the text of the current Markdown file ("preview"). timer is the number
+" of the timer that called, or 0.
 function! s:SendPreview(timer) abort
   let s:preview_timer = 0
   if !s:preview || s:switching || ch_status(s:channel) !=# 'open'
@@ -260,7 +304,7 @@ function! s:SendPreview(timer) abort
   let s:previewed = s:PreviewKey()
   let message = {'event': 'preview', 'buffer': nr, 'visit': s:preview_visit,
         \ 'path': bufname(nr) ==# '' ? '' : fnamemodify(bufname(nr), ':p')}
-  " Über etwa 1 MB nicht mehr.
+  " Not for more than about 1 MB.
   if line2byte(line('$') + 1) > 1000000
     let message.tooBig = v:true
   else
@@ -270,6 +314,7 @@ function! s:SendPreview(timer) abort
   call ch_sendexpr(s:channel, message)
 endfunction
 
+" Sends message only if it differs from the last one of its kind.
 function! s:Report(message) abort
   let state = json_encode(a:message)
   if state !=# get(s:reported, a:message.event, '')
@@ -278,23 +323,24 @@ function! s:Report(message) abort
   endif
 endfunction
 
-" Für die Tabs.
+" The message "buffers": the open files, for the tabs.
 function! s:Buffers() abort
   let list = map(s:FileBuffers(), {_, b -> {'nr': b.bufnr, 'name': b.name,
         \ 'modified': b.changed ? v:true : v:false}})
   return {'event': 'buffers', 'list': list, 'current': bufnr('%')}
 endfunction
 
-" Für die Statusleiste: das aktive Fenster. Zeile 0 heisst: nichts anzeigen.
+" The message "status": the active window, for the status bar and the frame.
+" Line 0 means: show nothing.
 function! s:Status() abort
-  " Hintergrundfarbe des Farbschemas, "" wenn es keine hat.
+  " Background color of the color scheme, "" if it has none.
   let background = &termguicolors ? synIDattr(hlID('Normal'), 'bg#', 'gui') : ''
   let status = {'event': 'status', 'line': 0, 'background': background,
         \ 'scheme': get(g:, 'colors_name', ''), 'theme': s:Theme(background)}
   if &buftype ==# 'terminal'
     return status
   endif
-  " Spalte wie auf dem Bildschirm, Tabulatoren zählen also ausgeschrieben.
+  " Column as on the screen, so tabs count with their full width.
   return extend(status, {'line': line('.'),
         \ 'isMarkdown': s:IsMarkdown(bufnr('%')) ? v:true : v:false,
         \ 'column': strdisplaywidth(strpart(getline('.'), 0, col('.') - 1)) + 1,
@@ -303,12 +349,15 @@ function! s:Status() abort
         \ 'format': &fileformat, 'filetype': &filetype})
 endfunction
 
-" Soll der Rahmen um Vim hell oder dunkel sein?
+" --- Color schemes ---
+"
+" Shall the frame around Vim be "light" or "dark"? Decided by how bright the
+" background color is.
 function! s:Theme(background) abort
   if !&termguicolors
     return &background
   endif
-  " Ohne eigene Farbe ist das Terminal schwarz.
+  " Without an own color the terminal is black.
   if a:background !~# '^#\x\{6}$'
     return 'dark'
   endif
@@ -316,8 +365,10 @@ function! s:Theme(background) abort
   return (299 * r + 587 * g + 114 * b) / 1000 < 128 ? 'dark' : 'light'
 endfunction
 
+" At VimEnter: applies the color scheme chosen in the menu, reports the list
+" of schemes and starts sorting them into light and dark.
 function! s:StartColors() abort
-  " Merken, was die vimrc eingestellt hat, für "Wie in der vimrc".
+  " Remember what the vimrc has set, for "As in vimrc".
   let s:vimrc_colors = get(g:, 'colors_name', '')
   let s:vimrc_background = &background
   if s:choice !=# ''
@@ -327,7 +378,8 @@ function! s:StartColors() abort
   call s:FindThemes()
 endfunction
 
-" Startet im Hintergrund ein zweites Vim, das die Schemas einteilt.
+" Starts a second, invisible Vim in the background that runs themes.vim and
+" writes its result to a temporary file. So the visible Vim stays untouched.
 function! s:FindThemes() abort
   if !has('job') || s:themes_script ==# ''
     return
@@ -340,24 +392,27 @@ function! s:FindThemes() abort
         \ 'exit_cb': {job, status -> s:ThemesFound(result)}})
 endfunction
 
+" The second Vim has finished: read the result and report the lists again.
+" Without a result all schemes stay in both lists.
 function! s:ThemesFound(result) abort
   try
     let s:themes = json_decode(join(readfile(a:result), ''))
   catch
-    " Ohne Ergebnis stehen alle Schemas in beiden Listen.
     return
   endtry
   call delete(a:result)
   call s:ReportColors(v:false)
 endfunction
 
-" Schemas für ein Aussehen. Noch nicht eingeteilte zählen zu beiden.
+" The color schemes for one look, "light" or "dark". Schemes not sorted yet
+" count for both.
 function! s:SchemesFor(theme) abort
   return filter(getcompletion('', 'color'),
         \ {_, name -> !has_key(s:themes, name) || has_key(s:themes[name], a:theme)})
 endfunction
 
-" Für das Menü; save: die Wahl ist neu und soll gemerkt werden.
+" Sends the lists and the choice for the menu ("colors"). save: the choice is
+" new and vimframe shall remember it.
 function! s:ReportColors(save) abort
   if ch_status(s:channel) ==# 'open'
     call ch_sendexpr(s:channel, {'event': 'colors',
@@ -367,15 +422,16 @@ function! s:ReportColors(save) abort
   endif
 endfunction
 
-" Wendet ein Farbschema an, wenn Vim es kennt. background: "dark", "light"
-" oder "" (unverändert).
+" Applies a color scheme if Vim knows it. background: "dark", "light" or ""
+" (unchanged). Returns 1 on success, 0 otherwise.
 function! s:Apply(name, background) abort
   if index(getcompletion('', 'color'), a:name) < 0
     return 0
   endif
   try
+    " g:colors_name is removed first, so that setting 'background' does not reload
+    " the old scheme.
     if a:background ==# 'dark' || a:background ==# 'light'
-      " Ohne Namen lädt Vim hier nicht zuerst das bisherige Schema neu.
       unlet! g:colors_name
       let &background = a:background
     endif
@@ -387,12 +443,13 @@ function! s:Apply(name, background) abort
   return 1
 endfunction
 
+" Goes back to the colors set by the vimrc. If the vimrc chooses no scheme,
+" that means Vim's own colors.
 function! s:VimrcColors() abort
   if s:vimrc_colors !=# ''
     call s:Apply(s:vimrc_colors, s:vimrc_background)
     return
   endif
-  " Die vimrc wählt keines: zurück zu Vims eigenen Farben.
   unlet! g:colors_name
   let &background = s:vimrc_background
   highlight clear
@@ -401,10 +458,10 @@ function! s:VimrcColors() abort
   endif
 endfunction
 
-" Farbschema aus dem Menü, "" heisst: wie in der vimrc. theme sagt, aus
-" welcher Liste ("light" oder "dark"). Der Modus bleibt.
+" Color scheme from the menu, "" means: as in the vimrc. theme says from which
+" list ("light" or "dark") it was chosen. The mode of Vim stays. Called by
+" vimframe. Does nothing while Vim is asking a question.
 function! VimframeColors(name, theme) abort
-  " Während einer Rückfrage nicht dazwischenreden.
   if mode(1)[0] ==# 'r'
     return
   endif
@@ -412,7 +469,7 @@ function! VimframeColors(name, theme) abort
     call s:VimrcColors()
     let [s:choice, s:choice_background] = ['', '']
   else
-    " Das 'background', mit dem das Schema so aussieht wie gewünscht.
+    " The 'background' with which the scheme looks as wanted.
     let background = get(get(s:themes, a:name, {}), a:theme, a:theme)
     if !s:Apply(a:name, background)
       return
@@ -423,9 +480,16 @@ function! VimframeColors(name, theme) abort
   redraw!
 endfunction
 
-" Führt eine Zuordnung im Normalmodus aus, egal in welchem Modus Vim ist.
+" --- Commands ---
+"
+" vimframe calls the Vimframe...() functions through the channel. Most of the
+" commands below only store their arguments and then type one of the <Plug>
+" mappings, as if from Normal mode. So Vim can ask its usual questions
+" (unsaved changes, swap file).
+"
+" Types the mapping keys from Normal mode, whatever mode Vim is in. Does
+" nothing while Vim is waiting for an answer, the keys would get in the way.
 function! s:FromNormalMode(keys) abort
-  " Wartet Vim auf eine Antwort, würde der Befehl dazwischenfunken.
   if mode(1)[0] ==# 'r'
     return
   endif
@@ -433,47 +497,47 @@ function! s:FromNormalMode(keys) abort
   call feedkeys(a:keys, 'm')
 endfunction
 
-" Öffnet eine Datei, aufgerufen von vimframe.
+" Opens a file. Called by vimframe (file tree, Open File).
 function! VimframeOpen(path) abort
   let s:pending = fnamemodify(a:path, ':p')
   call s:FromNormalMode("\<Plug>(vimframe-open)")
 endfunction
 
-" Legt eine neue, leere Datei an, aufgerufen von vimframe.
+" Creates a new, empty file. Called by vimframe.
 function! VimframeNew() abort
   call s:FromNormalMode("\<Plug>(vimframe-new)")
 endfunction
 
-" Speichert die aktive Datei, aufgerufen von vimframe.
+" Saves the active file. Called by vimframe.
 function! VimframeSave() abort
   call s:FromNormalMode("\<Plug>(vimframe-save)")
 endfunction
 
-" Speichert unter neuem Namen: bittet vimframe um den Dialog dazu.
+" Saves under a new name: asks vimframe for the dialog. Called by vimframe.
 function! VimframeSaveAs() abort
   call s:FromNormalMode("\<Plug>(vimframe-save-as)")
 endfunction
 
-" Antwort aus dem Dialog: Buffer nr als path speichern.
+" The answer from that dialog: save buffer nr as path. Called by vimframe.
 function! VimframeWrite(nr, path) abort
   let s:target = a:nr
   let s:pending = a:path
   call s:FromNormalMode("\<Plug>(vimframe-write)")
 endfunction
 
-" Zeigt eine offene Datei, aufgerufen von vimframe (Klick auf einen Tab).
+" Shows an open file. Called by vimframe (click on a tab).
 function! VimframeShow(nr) abort
   let s:target = a:nr
   call s:FromNormalMode("\<Plug>(vimframe-show)")
 endfunction
 
-" Schliesst eine offene Datei, aufgerufen von vimframe (x auf einem Tab).
+" Closes an open file. Called by vimframe (x on a tab).
 function! VimframeClose(nr) abort
   let s:target = a:nr
   call s:FromNormalMode("\<Plug>(vimframe-close)")
 endfunction
 
-" Anderer Ordner, aufgerufen von vimframe: alle Dateien schliessen, dann dorthin.
+" Another folder: close all files, then change there. Called by vimframe.
 function! VimframeFolder(path) abort
   if mode(1)[0] ==# 'r'
     return
@@ -482,6 +546,8 @@ function! VimframeFolder(path) abort
   call s:FromNormalMode("\<Plug>(vimframe-folder)")
 endfunction
 
+" The mappings used by s:FromNormalMode. <Plug> mappings cannot be typed on
+" the keyboard, so they take no key away from the user.
 nnoremap <silent> <Plug>(vimframe-restore) :<C-U>execute <SID>Restore()<CR>
 nnoremap <silent> <Plug>(vimframe-folder) :<C-U>call <SID>Folder()<CR>
 nnoremap <silent> <Plug>(vimframe-open) :<C-U>call <SID>Edit()<CR>
@@ -492,9 +558,10 @@ nnoremap <silent> <Plug>(vimframe-save) :<C-U>call <SID>Save()<CR>
 nnoremap <silent> <Plug>(vimframe-save-as) :<C-U>call <SID>SaveAs()<CR>
 nnoremap <silent> <Plug>(vimframe-write) :<C-U>call <SID>Write()<CR>
 
+" The work of VimframeOpen. The path is in s:pending.
 function! s:Edit() abort
-  " Ist die Datei schon in einem Fenster sichtbar, dorthin wechseln.
-  " (Erneutes :edit würde sie neu laden.)
+  " If the file is already visible in a window, go there. (Another :edit would
+  " load it again.)
   for nr in range(1, winnr('$'))
     let name = fnamemodify(bufname(winbufnr(nr)), ':p')
     if has('win32') ? name ==? s:pending : name ==# s:pending
@@ -504,27 +571,30 @@ function! s:Edit() abort
   endfor
 
   call s:UseNormalWindow()
-  " confirm: Vim fragt nach, statt wegen Änderungen abzubrechen.
+  " confirm: Vim asks instead of giving up because of changes.
   call s:Run('confirm edit ' . fnameescape(s:pending))
 endfunction
 
+" The work of VimframeNew.
 function! s:New() abort
   call s:UseNormalWindow()
-  " Ohne 'hidden' fragt Vim wie gewohnt wegen Änderungen.
+  " Without 'hidden' Vim asks about changes as usual.
   call s:Run('confirm enew')
 endfunction
 
+" The work of VimframeSave.
 function! s:Save() abort
-  " Ohne Namen kann Vim nicht schreiben: dann nach einem fragen.
+  " Without a name Vim cannot write: then ask for one.
   if &buftype ==# '' && bufname('%') ==# ''
     call s:SaveAs()
   else
-    " update schreibt nur bei Änderungen, confirm fragt z. B. bei "nur lesen".
+    " update writes only if there are changes, confirm asks e.g. for "readonly".
     call s:Run('confirm update')
   endif
 endfunction
 
-" Den Dialog zeigt vimframe, die Konsolenversion von Vim hat keinen.
+" Asks vimframe for the "Save As" dialog ("saveas"), the console version of
+" Vim has none. vimframe answers with VimframeWrite().
 function! s:SaveAs() abort
   call s:UseNormalWindow()
   call ch_sendexpr(s:channel, {'event': 'saveas', 'nr': bufnr('%'),
@@ -532,17 +602,18 @@ function! s:SaveAs() abort
         \ 'name': expand('%:t')})
 endfunction
 
+" The work of VimframeWrite: buffer s:target, name s:pending.
 function! s:Write() abort
-  " Zeigt Vim inzwischen etwas anderes, nichts schreiben.
+  " If Vim shows something else by now, write nothing.
   if bufnr('%') != s:target
     return
   endif
   let unnamed = bufname('%') ==# ''
   let last = bufnr('$')
-  " confirm: Vim fragt, bevor es eine andere Datei überschreibt.
+  " confirm: Vim asks before overwriting another file.
   call s:Run('confirm saveas ' . fnameescape(s:pending))
-  " :saveas merkt sich den alten Namen als eigenen Buffer. War keiner da,
-  " bliebe ein leerer Tab zurück.
+  " :saveas keeps the old name as a buffer of its own. If there was no name, an
+  " empty tab would be left over.
   if unnamed
     for nr in range(last + 1, bufnr('$'))
       if bufexists(nr) && bufname(nr) ==# '' && !bufloaded(nr)
@@ -550,18 +621,19 @@ function! s:Write() abort
       endif
     endfor
   endif
-  " Für den Dateibaum: vielleicht ist eine Datei dazugekommen.
+  " For the file tree: a file may have been added.
   call ch_sendexpr(s:channel, {'event': 'written'})
 endfunction
 
-" Führt einen Befehl aus, bei dem Vim nachfragen kann.
+" Runs a command during which Vim may ask a question. Shows an error as Vim
+" would. The redraw afterwards avoids that Vim waits for ENTER after a
+" question.
 function! s:Run(command) abort
   try
     execute a:command
-    " Sonst wartet Vim nach der Rückfrage auf ENTER.
     redraw
+  " E37, E516: cancelled in the question, no error message needed.
   catch /:E\%(37\|516\):/
-    " In der Rückfrage abgebrochen: keine Fehlermeldung nötig.
     redraw
   catch /^Vim/
     echohl ErrorMsg
@@ -570,7 +642,8 @@ function! s:Run(command) abort
   endtry
 endfunction
 
-" Nicht in Hilfe-, Terminal- oder Quickfix-Fenster öffnen.
+" Makes sure the current window is a normal one: files are not opened in help,
+" terminal or quickfix windows.
 function! s:UseNormalWindow() abort
   if &buftype ==# '' || &buftype ==# 'acwrite'
     return
@@ -584,21 +657,23 @@ function! s:UseNormalWindow() abort
   endif
 endfunction
 
+" The work of VimframeShow.
 function! s:Show() abort
   if !buflisted(s:target) || bufnr('%') == s:target
     return
   endif
-  " Schon in einem Fenster sichtbar: dorthin wechseln.
+  " Already visible in a window: go there.
   if bufwinnr(s:target) > 0
     execute bufwinnr(s:target) . 'wincmd w'
     return
   endif
   call s:UseNormalWindow()
-  " Ohne 'hidden' fragt Vim hier wie gewohnt wegen Änderungen.
+  " Without 'hidden' Vim asks about changes here as usual.
   call s:Run('confirm buffer ' . s:target)
 endfunction
 
-" Wie :bdelete, aber die Fenster bleiben und zeigen eine andere Datei.
+" The work of VimframeClose: like :bdelete, but the windows stay and show
+" another file.
 function! s:Close() abort
   let nr = s:target
   if !buflisted(nr)
@@ -610,11 +685,11 @@ function! s:Close() abort
     call s:Run('confirm bdelete ' . nr)
     return
   endif
-  " Ersatz ist der rechte Nachbar in den Tabs, sonst der linke.
+  " The replacement is the right neighbour in the tabs, otherwise the left one.
   let right = filter(copy(others), {_, n -> n > nr})
   let other = empty(right) ? others[-1] : right[0]
 
-  " Fragt Vim gleich wegen Änderungen, soll die Datei dabei zu sehen sein.
+  " If Vim is about to ask about changes, the file shall be visible then.
   let before = 0
   if getbufvar(nr, '&modified') && bufwinnr(nr) < 0
     call s:UseNormalWindow()
@@ -628,8 +703,8 @@ function! s:Close() abort
     call win_execute(id, 'hide buffer ' . other)
   endfor
   call s:Run('confirm bdelete ' . nr)
+  " Cancelled: show everything as before.
   if buflisted(nr)
-    " Abgebrochen: alles wieder zeigen wie vorher.
     for id in windows
       call win_execute(id, 'hide buffer ' . nr)
     endfor
@@ -638,17 +713,18 @@ function! s:Close() abort
   endif
 endfunction
 
-" Bricht man eine Rückfrage ab, bleibt alles beim alten Ordner.
+" The work of VimframeFolder. If a question is cancelled, everything stays in
+" the old folder.
 function! s:Folder() abort
-  " Während einer Rückfrage kann schon der nächste Aufruf kommen.
+  " During a question the next call may already arrive.
   let path = s:folder
   let s:switching = 1
   try
     if !s:CloseAll()
       return
     endif
+    " Change to the folder, and let the preview start from scratch.
     call VimframeCd(path)
-    " Die Vorschau fängt von vorn an.
     let s:preview_file = []
     let s:previewed = []
     let s:preview_content = {}
@@ -658,8 +734,8 @@ function! s:Folder() abort
   endtry
 endfunction
 
-" Schliesst alle Dateien, zuerst die geänderten: wird bei ihnen abgebrochen,
-" bleiben die übrigen offen. 0: abgebrochen.
+" Closes all files, the modified ones first: if that is cancelled for one of
+" them, the others stay open. Returns 0 if cancelled.
 function! s:CloseAll() abort
   for file in sort(s:FileBuffers(), {a, b -> b.changed - a.changed})
     let s:target = file.bufnr
@@ -671,14 +747,15 @@ function! s:CloseAll() abort
   return 1
 endfunction
 
-" Arbeitsordner wechseln, aufgerufen von vimframe.
+" Changes the working folder. Called by vimframe and by s:Folder.
 function! VimframeCd(path) abort
   execute 'cd' fnameescape(a:path)
 endfunction
 
+" --- Start ---
 call s:Connect($VIMFRAME_ADDR, $VIMFRAME_TOKEN)
 
-" Programme, die aus Vim gestartet werden, sollen das Token nicht sehen.
+" Programs started from Vim shall not see the token.
 unlet $VIMFRAME_ADDR $VIMFRAME_TOKEN $VIMFRAME_SCRIPT
 unlet $VIMFRAME_COLORS $VIMFRAME_BACKGROUND $VIMFRAME_THEMES $VIMFRAME_LANG
 unlet! $VIMFRAME_RESTORE

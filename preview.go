@@ -1,17 +1,19 @@
-// Markdown-Vorschau: Vim schickt den Text, die Oberfläche stellt ihn dar.
+// preview.go: the Markdown preview. Vim sends the text, the user interface
+// displays it.
+
 package main
 
-// Preview ist der Text einer md für die Vorschau.
+// Preview is the text of a Markdown file for the preview.
 type Preview struct {
-	Seq    int    `json:"seq"`    // Reihenfolge, damit nichts Altes gewinnt
-	Buffer int    `json:"buffer"` // Vims Nummer der Datei
-	Path   string `json:"path"`   // voller Pfad, "" ohne Namen
-	Visit  int    `json:"visit"`  // zählt Vims Wechsel zu einer md
+	Seq    int    `json:"seq"`    // order, so nothing old wins
+	Buffer int    `json:"buffer"` // Vim's number of the file
+	Path   string `json:"path"`   // full path, "" without a name
+	Visit  int    `json:"visit"`  // counts Vim's changes to a Markdown file
 	TooBig bool   `json:"tooBig"`
 	Text   string `json:"text"`
 }
 
-// SetPreview sagt Vim, ob es den Text der md-Dateien schicken soll.
+// SetPreview tells Vim whether to send the text of Markdown files.
 func (s *TerminalService) SetPreview(on bool) error {
 	link, err := s.connection()
 	if err != nil {
@@ -20,6 +22,8 @@ func (s *TerminalService) SetPreview(on bool) error {
 	return link.preview(on)
 }
 
+// resendPreview makes Vim send the text again, for a preview that has just
+// started to listen.
 func (s *TerminalService) resendPreview() error {
 	link, err := s.connection()
 	if err != nil {

@@ -1,4 +1,5 @@
-// Zugriff auf die Dateien im geöffneten Ordner.
+// filesystem.go: reading the files in the opened folder.
+
 package main
 
 import (
@@ -11,22 +12,23 @@ import (
 	"strings"
 )
 
-// Entry ist ein Eintrag im Dateibaum.
+// Entry is an entry in the file tree.
 type Entry struct {
 	Name string `json:"name"`
 	Dir  bool   `json:"dir"`
 }
 
+// swapFile matches the names of Vim's swap files, such as .notes.txt.swp.
 var swapFile = regexp.MustCompile(`^\..*\.s[a-w][a-z]$`)
 
-// hidden blendet aus, was beim Arbeiten nur stört: Git-Verwaltung sowie
-// Swap-, Sicherungs- und Undo-Dateien von Vim.
+// hidden hides what only gets in the way while working: Git's own folder and
+// Vim's swap, backup and undo files.
 func hidden(name string) bool {
 	return name == ".git" || swapFile.MatchString(name) || strings.HasSuffix(name, "~")
 }
 
-// resolve macht aus einem Pfad relativ zum Ordner (mit "/") einen vollen
-// Pfad. Pfade, die aus dem Ordner herausführen, werden abgelehnt.
+// resolve turns a path relative to the folder (with "/") into a full path.
+// Paths that lead out of the folder are rejected.
 func resolve(root, rel string) (string, error) {
 	if root == "" {
 		return "", errors.New(tr("noFolder"))
@@ -41,8 +43,8 @@ func resolve(root, rel string) (string, error) {
 	return filepath.Join(root, local), nil
 }
 
-// relative liefert path relativ zu root mit "/", oder "" wenn path nicht
-// innerhalb von root liegt.
+// relative returns path relative to root with "/", or "" if path is not inside
+// of root.
 func relative(root, path string) string {
 	if root == "" || path == "" {
 		return ""
@@ -54,7 +56,7 @@ func relative(root, path string) string {
 	return filepath.ToSlash(rel)
 }
 
-// listDir liefert die Einträge eines Ordners: zuerst Ordner, dann Dateien.
+// listDir returns the entries of a folder: folders first, then files.
 func listDir(root, rel string) ([]Entry, error) {
 	dir, err := resolve(root, rel)
 	if err != nil {
@@ -70,7 +72,7 @@ func listDir(root, rel string) ([]Entry, error) {
 			continue
 		}
 		isDir := f.IsDir()
-		// Verknüpfungen: nachsehen, worauf sie zeigen.
+		// Links: look at what they point to.
 		if f.Type()&(os.ModeSymlink|os.ModeIrregular) != 0 {
 			if info, err := os.Stat(filepath.Join(dir, f.Name())); err == nil {
 				isDir = info.IsDir()

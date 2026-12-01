@@ -1,5 +1,6 @@
-// Tabs über dem Editor wie in VS Code, einer pro in Vim offener Datei.
-// Die Leiste merkt sich selbst nichts: sie zeigt, was Vim meldet.
+// tabs.js: tabs above the editor as in VS Code, one per file open in Vim. The
+// bar remembers nothing itself: it shows what Vim reports.
+// The preview uses the same tabs (preview-view.js).
 import { t } from "./i18n.js";
 
 export function createTabs(bar, { show, close, onDone }) {
@@ -27,7 +28,7 @@ export function createTabs(bar, { show, close, onDone }) {
       tab.classList.toggle("active", buffer.nr === state.current);
       tab.classList.toggle("modified", buffer.modified);
       tab.append(element("span", "tab-name", name));
-      // Gleiche Dateinamen: den Ordner dazuschreiben.
+      // Same file names: add the folder.
       if (list.some(other => other !== buffer && nameOf(other) === name)) {
         tab.append(element("span", "tab-hint", parts(buffer.name).at(-2) || ""));
       }
@@ -38,7 +39,7 @@ export function createTabs(bar, { show, close, onDone }) {
       return tab;
     }));
     bar.scrollLeft = scroll;
-    // Nach einem Wechsel den aktiven Tab ins Bild schieben.
+    // After a switch, move the active tab into view.
     const active = bar.querySelector(".tab.active");
     if (active && current !== state.current) {
       const box = bar.getBoundingClientRect();
@@ -52,11 +53,11 @@ export function createTabs(bar, { show, close, onDone }) {
   const numberOf = e => Number(e.target.closest(".tab")?.dataset.nr || 0);
   function run(action, nr) {
     if (!nr) return;
-    onDone(); // Vim fragt eventuell nach: die Tastatur gehört ihm
+    onDone(); // Vim may ask a question: the keyboard belongs to it
     action(nr);
   }
 
-  // Vim behält die Tastatur; die mittlere Taste soll nicht scrollen.
+  // Vim keeps the keyboard; the middle button shall not scroll.
   bar.addEventListener("mousedown", e => e.preventDefault());
   bar.addEventListener("click", e => run(e.target.closest(".tab-close") ? close : show, numberOf(e)));
   bar.addEventListener("auxclick", e => { if (e.button === 1) run(close, numberOf(e)); });

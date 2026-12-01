@@ -1,9 +1,14 @@
-// Sprache der Texte aus dem Go-Teil. Welche gilt, bestimmt die Oberfläche
-// (beim ersten Start nach dem System). Ihre Texte stehen in frontend/i18n.js.
+// language.go: language of the texts from the Go part.
+//
+// The user interface decides which language applies (at the first start the
+// language of the system). Its own texts are in frontend/i18n.js.
+
 package main
 
 import "sync/atomic"
 
+// texts holds all texts of the Go part, per language and key. A new language
+// comes here and into frontend/i18n.js.
 var texts = map[string]map[string]string{
 	"de": {
 		"previewTitle":   "Markdown-Vorschau - vimframe",
@@ -47,8 +52,11 @@ var texts = map[string]map[string]string{
 	},
 }
 
-var currentLang atomic.Value // "de" oder "en", leer: "en"
+// currentLang is the language in use. atomic.Value can be read and written by
+// several goroutines without a lock.
+var currentLang atomic.Value // "de" or "en", empty: "en"
 
+// currentLanguage returns "de" or "en".
 func currentLanguage() string {
 	if lang, ok := currentLang.Load().(string); ok {
 		return lang
@@ -56,18 +64,18 @@ func currentLanguage() string {
 	return "en"
 }
 
-// tr liefert den Text in der aktuellen Sprache.
+// tr returns the text in the current language.
 func tr(key string) string { return texts[currentLanguage()][key] }
 
-// SavedLanguage ist die im Menü gewählte Sprache, "" wenn keine gewählt ist.
+// SavedLanguage returns the language chosen in the menu, "" if none is chosen.
 func (s *TerminalService) SavedLanguage() string {
 	return loadSettings(s.settings).Language
 }
 
-// Language ist die Sprache, die gerade gilt.
+// Language returns the language in use.
 func (s *TerminalService) Language() string { return currentLanguage() }
 
-// UseLanguage stellt um, ohne etwas zu merken (beim Start).
+// UseLanguage switches without saving anything (at the start).
 func (s *TerminalService) UseLanguage(lang string) {
 	if texts[lang] == nil {
 		lang = "en"
@@ -78,7 +86,7 @@ func (s *TerminalService) UseLanguage(lang string) {
 	}
 }
 
-// ChooseLanguage stellt um und merkt sich die Wahl aus dem Menü.
+// ChooseLanguage switches and saves the choice from the menu.
 func (s *TerminalService) ChooseLanguage(lang string) error {
 	s.UseLanguage(lang)
 	return updateSettings(s.settings, func(saved *settings) {

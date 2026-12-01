@@ -1,17 +1,17 @@
 *.exe
 
-# Swap-, Sicherungs- und Undo-Dateien von Vim
+# Vim's swap, backup and undo files
 .*.sw?
 *.sw[op]
 *~
 
-# Zum Löschen vorgemerkt
+# Marked for deletion, and own notes
 _to_delete/
 temp/
 
-# Auf dem Mac gebautes Programm
+# Program built on the Mac or on Linux
 /vimframe
 
-# Von macOS angelegt
+# Created by macOS
 .DS_Store
 

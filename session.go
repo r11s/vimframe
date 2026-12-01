@@ -1,5 +1,10 @@
-// Der letzte Stand: Was beim Schliessen offen war, kommt beim nächsten Start
-// wieder.
+// session.go: the last state. What was open when closing comes back at the next
+// start.
+//
+// At the start: Restore (window, folder, what is visible) and vimEnv (files for
+// Vim). At the end: Vim reports its open files (setOpen), then save writes
+// session.json.
+
 package main
 
 import (
@@ -9,20 +14,20 @@ import (
 	"sync"
 )
 
-// SessionFile ist eine offene Datei mit der Cursorposition.
+// SessionFile is an open file with the cursor position.
 type SessionFile struct {
 	Path   string `json:"path"`
 	Line   int    `json:"line"`
-	Column int    `json:"column"` // wie col() in Vim, also in Bytes
+	Column int    `json:"column"` // like col() in Vim, so in bytes
 }
 
-// openFiles meldet Vim beim Beenden und bekommt es beim nächsten Start.
+// openFiles is what Vim reports when quitting and gets back at the next start.
 type openFiles struct {
 	Files  []SessionFile `json:"files"`
 	Active string        `json:"active"`
 }
 
-// windowState ist Platz und Grösse des Fensters, wenn es nicht maximiert ist.
+// windowState is position and size of the window when it is not maximised.
 type windowState struct {
 	X         int  `json:"x"`
 	Y         int  `json:"y"`
@@ -31,15 +36,15 @@ type windowState struct {
 	Maximised bool `json:"maximised"`
 }
 
-// PreviewLayout sagt, ob die Markdown-Vorschau offen ist, wo und wie gross.
+// PreviewLayout says whether the Markdown preview is open, where and how big.
 type PreviewLayout struct {
 	Open   bool   `json:"open"`
-	Place  string `json:"place"`  // "right", "below" oder "window"
-	Width  int    `json:"width"`  // rechts, 0: die Hälfte
-	Height int    `json:"height"` // unten, 0: die Hälfte
+	Place  string `json:"place"`  // "right", "below" or "window"
+	Width  int    `json:"width"`  // on the right, 0: half
+	Height int    `json:"height"` // below, 0: half
 }
 
-// valid ersetzt, was die Oberfläche nicht versteht.
+// valid replaces what the user interface does not understand.
 func (p PreviewLayout) valid() PreviewLayout {
 	if p.Place != "below" && p.Place != "window" {
 		p.Place = "right"
@@ -48,7 +53,7 @@ func (p PreviewLayout) valid() PreviewLayout {
 	return p
 }
 
-// session steht in session.json neben den Einstellungen.
+// session is the content of session.json, next to the settings.
 type session struct {
 	Folder string `json:"folder,omitempty"`
 	openFiles
@@ -59,18 +64,18 @@ type session struct {
 	PreviewWindow *windowState  `json:"previewWindow,omitempty"`
 }
 
-// Layout braucht die Oberfläche beim Start.
+// Layout is what the user interface needs at the start.
 type Layout struct {
-	Folder    *Folder       `json:"folder"` // null: keiner
+	Folder    *Folder       `json:"folder"` // null: none
 	Explorer  bool          `json:"explorer"`
 	StatusBar bool          `json:"statusBar"`
 	Preview   PreviewLayout `json:"preview"`
 }
 
-// So viele Dateien werden höchstens wieder geöffnet.
+// At most this many files are opened again.
 const maxRestored = 100
 
-// sessionPath liegt neben der Einstellungsdatei, "" ohne diese.
+// sessionPath is next to the settings file, "" without that.
 func sessionPath(settings string) string {
 	if settings == "" {
 		return ""
@@ -78,7 +83,8 @@ func sessionPath(settings string) string {
 	return filepath.Join(filepath.Dir(settings), "session.json")
 }
 
-// loadSession: Fehlt die Datei oder ist sie unlesbar, ist nichts gemerkt.
+// loadSession reads the last state. If the file is missing or unreadable,
+// nothing is remembered.
 func loadSession(path string) session {
 	var s session
 	data, err := os.ReadFile(path)
@@ -88,6 +94,7 @@ func loadSession(path string) session {
 	return s
 }
 
+// saveSession writes session.json and creates its folder if needed.
 func saveSession(path string, s session) error {
 	data, err := json.MarshalIndent(s, "", "  ")
 	if err != nil {
@@ -99,24 +106,26 @@ func saveSession(path string, s session) error {
 	return os.WriteFile(path, append(data, '\n'), 0o600)
 }
 
-// SessionService: Öffentliche Methoden sind aus JavaScript aufrufbar.
+// SessionService collects the last state and saves it. Its public methods can
+// be called from JavaScript.
 type SessionService struct {
 	files    *FileService
-	path     string  // "": nichts merken
-	withArgs bool    // mit Dateien gestartet: Ordner und Tabs bleiben aussen vor
-	last     session // Stand beim Start
+	path     string  // "": remember nothing
+	withArgs bool    // started with files: folder and tabs are left out
+	last     session // state at the start
 
-	window     func() (windowState, bool) // wie das Fenster gerade ist
-	showWindow func(*windowState)         // das gemerkte herstellen, nil: keines
-	// Das eigene Vorschaufenster, false ohne Neues.
+	window     func() (windowState, bool) // how the window is right now
+	showWindow func(*windowState)         // restore the remembered one, nil: none
+	// The separate preview window, false if there is nothing new.
 	previewWindow func() (windowState, bool)
 
 	mu                          sync.Mutex
 	hideExplorer, hideStatusBar bool
 	preview                     PreviewLayout
-	open                        *openFiles // von Vim beim Beenden
+	open                        *openFiles // from Vim when quitting
 }
 
+// newSessionService reads the last state. Called by main.go.
 func newSessionService(files *FileService, path string, withArgs bool) *SessionService {
 	last := loadSession(path)
 	return &SessionService{
@@ -126,8 +135,8 @@ func newSessionService(files *FileService, path string, withArgs bool) *SessionS
 	}
 }
 
-// Restore stellt Fenster und Ordner wieder her. Die Oberfläche ruft es vor
-// dem Start von Vim auf.
+// Restore restores window and folder. The user interface calls it before
+// starting Vim.
 func (s *SessionService) Restore() Layout {
 	if s.showWindow != nil {
 		s.showWindow(s.last.Window)
@@ -141,20 +150,22 @@ func (s *SessionService) Restore() Layout {
 	return layout
 }
 
-// SetLayout meldet, was die Oberfläche gerade zeigt.
+// SetLayout reports what the user interface shows right now.
 func (s *SessionService) SetLayout(explorer, statusBar bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.hideExplorer, s.hideStatusBar = !explorer, !statusBar
 }
 
-// SetPreviewLayout meldet, wie die Vorschau gerade eingestellt ist.
+// SetPreviewLayout reports how the preview is set right now.
 func (s *SessionService) SetPreviewLayout(preview PreviewLayout) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.preview = preview.valid()
 }
 
+// folderToRestore returns the last folder, "" if it shall not or cannot be
+// opened again.
 func (s *SessionService) folderToRestore() string {
 	if s.withArgs || s.last.Folder == "" || !isDir(s.last.Folder) {
 		return ""
@@ -162,7 +173,7 @@ func (s *SessionService) folderToRestore() string {
 	return s.last.Folder
 }
 
-// vimEnv sagt dem Vim-Skript, was es wieder öffnen soll.
+// vimEnv tells the Vim script what to open again.
 func (s *SessionService) vimEnv() []string {
 	if s.withArgs {
 		return nil
@@ -175,7 +186,7 @@ func (s *SessionService) vimEnv() []string {
 		return nil
 	}
 	if restore.Files == nil {
-		restore.Files = []SessionFile{} // für Vim eine Liste, nicht null
+		restore.Files = []SessionFile{} // a list for Vim, not null
 	}
 	restore.Files = restore.Files[:min(len(restore.Files), maxRestored)]
 	data, err := json.Marshal(restore)
@@ -185,20 +196,20 @@ func (s *SessionService) vimEnv() []string {
 	return []string{"VIMFRAME_RESTORE=" + string(data)}
 }
 
-// setOpen: Vim beendet sich und meldet, was offen ist.
+// setOpen: Vim is quitting and reports what is open.
 func (s *SessionService) setOpen(open openFiles) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.open = &open
 }
 
-// save schreibt den Stand, wenn Vim beendet ist. Bei mehreren Fenstern von
-// vimframe gilt das zuletzt geschlossene.
+// save writes the state when Vim has ended. With several vimframe windows the
+// one closed last counts.
 func (s *SessionService) save() error {
 	if s.path == "" {
 		return nil
 	}
-	// Neu lesen: Was dieses Fenster nicht ändert, bleibt.
+	// Read again: what this window does not change stays.
 	now := loadSession(s.path)
 	if s.window != nil {
 		if state, ok := s.window(); ok {
@@ -214,8 +225,8 @@ func (s *SessionService) save() error {
 	defer s.mu.Unlock()
 	now.HideExplorer, now.HideStatusBar = s.hideExplorer, s.hideStatusBar
 	now.Preview = s.preview
-	// Ein Start mit Dateien ändert Ordner und Tabs nur, wenn man darin einen
-	// Ordner geöffnet hat. Ohne Meldung von Vim bleibt der alte Stand.
+	// A start with files changes folder and tabs only if a folder was opened in
+	// it. Without a message from Vim the old state stays.
 	if s.open != nil && (!s.withArgs || s.files.openedFolder()) {
 		now.openFiles = *s.open
 		now.Folder = s.files.folder()

@@ -1,37 +1,38 @@
-// Das Fenster der Markdown-Vorschau.
+// previewwindow.go: the window of the Markdown preview.
+
 package main
 
 import "sync"
 
-// PreviewState ist, was ein neu geöffnetes Vorschaufenster wissen muss: Vim
-// meldet nur Änderungen und wiederholt nichts.
+// PreviewState is what a newly opened preview window needs to know: Vim only
+// reports changes and does not repeat anything.
 type PreviewState struct {
-	Line    int     `json:"line"`    // Cursorzeile
-	Buffers Buffers `json:"buffers"` // offene und aktive Datei
-	Theme   string  `json:"theme"`   // "light" oder "dark"
+	Line    int     `json:"line"`    // cursor line
+	Buffers Buffers `json:"buffers"` // open and active file
+	Theme   string  `json:"theme"`   // "light" or "dark"
 }
 
-// PreviewService verwaltet das Vorschaufenster.
+// PreviewService manages the preview window.
 type PreviewService struct {
 	term *TerminalService
-	// Setzt main.go: Fenster öffnen (restored: wie beim letzten Mal, danach
-	// bleibt Vim vorne; closed meldet sein Schliessen, zurück kommt die
-	// Funktion zum Schliessen), Vim in den Vordergrund holen und der
-	// Oberfläche sagen, dass der Benutzer das Fenster geschlossen hat.
+	// Filled in by main.go: open the window (restored: as last time, Vim stays in
+	// front; closed reports that it was closed, the result is the function that
+	// closes it), bring Vim to the front, and tell the user interface that the user
+	// has closed the window.
 	newWindow   func(restored bool, closed func()) (close func())
 	focusEditor func()
 	onClosed    func()
 
 	mu          sync.Mutex
-	closeWindow func() // nil: kein Fenster offen
-	number      int    // des offenen Fensters, um alte Meldungen zu erkennen
+	closeWindow func() // nil: no window open
+	number      int    // of the open window, to recognise old messages
 
 	stateMu sync.Mutex
 	state   PreviewState
 }
 
-// OpenWindow öffnet das Fenster, falls es noch keines gibt. restored: beim
-// Start von vimframe, die Tastatur soll bei Vim bleiben.
+// OpenWindow opens the window if there is none yet. restored: at the start of
+// vimframe, the keyboard shall stay with Vim.
 func (p *PreviewService) OpenWindow(restored bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -43,28 +44,28 @@ func (p *PreviewService) OpenWindow(restored bool) {
 	p.closeWindow = p.newWindow(restored, func() { p.closedByUser(number) })
 }
 
-// CloseWindow schliesst das Fenster, falls eines offen ist: beim Haken im Menü
-// und beim Beenden.
+// CloseWindow closes the window if one is open: for the check mark in the menu
+// and when quitting.
 func (p *PreviewService) CloseWindow() {
 	closeWindow := p.take()
 	if closeWindow == nil {
 		return
 	}
-	// Zuerst abschalten: der Aufrufer schaltet vielleicht gleich wieder ein.
+	// Switch off first: the caller may switch it on again right away.
 	_ = p.term.SetPreview(false)
 	closeWindow()
 }
 
-// Dock schliesst das Fenster, weil die Vorschau ins Hauptfenster wechselt:
-// Vim schickt also weiter.
+// Dock closes the window because the preview moves into the main window, so Vim
+// keeps sending.
 func (p *PreviewService) Dock() {
 	if closeWindow := p.take(); closeWindow != nil {
 		closeWindow()
 	}
 }
 
-// take vergisst das Fenster und gibt die Funktion zum Schliessen zurück, nil
-// ohne offenes Fenster.
+// take forgets the window and returns the function that closes it, nil without
+// an open window.
 func (p *PreviewService) take() func() {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -73,8 +74,8 @@ func (p *PreviewService) take() func() {
 	return closeWindow
 }
 
-// closedByUser: Das Fenster wurde mit seinem × geschlossen. Kommt die Meldung
-// von CloseWindow oder Dock selbst, ist nichts mehr zu tun.
+// closedByUser: the window was closed with its ×. If the message comes from
+// CloseWindow or Dock itself, there is nothing left to do.
 func (p *PreviewService) closedByUser(number int) {
 	p.mu.Lock()
 	if p.closeWindow == nil || number != p.number {
@@ -88,8 +89,8 @@ func (p *PreviewService) closedByUser(number int) {
 	p.onClosed()
 }
 
-// Ready ruft auf, wer eben zuzuhören begann, das Fenster oder die Vorschau im
-// Hauptfenster: Vim schickt den Text noch einmal.
+// Ready is called by whoever has just started to listen, the window or the
+// preview in the main window: Vim sends the text again.
 func (p *PreviewService) Ready() (PreviewState, error) {
 	p.stateMu.Lock()
 	state := p.state
@@ -97,15 +98,17 @@ func (p *PreviewService) Ready() (PreviewState, error) {
 	return state, p.term.resendPreview()
 }
 
-// FocusEditor gibt die Tastatur an Vim zurück.
+// FocusEditor gives the keyboard back to Vim.
 func (p *PreviewService) FocusEditor() { p.focusEditor() }
 
+// setBuffers keeps the latest list of open files, for a window opened later.
 func (p *PreviewService) setBuffers(buffers Buffers) {
 	p.stateMu.Lock()
 	defer p.stateMu.Unlock()
 	p.state.Buffers = buffers
 }
 
+// setStatus keeps the latest cursor line and theme, for a window opened later.
 func (p *PreviewService) setStatus(status Status) {
 	p.stateMu.Lock()
 	defer p.stateMu.Unlock()

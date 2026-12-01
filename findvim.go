@@ -1,3 +1,5 @@
+// findvim.go: finding the installed Vim.
+
 package main
 
 import (
@@ -7,12 +9,12 @@ import (
 	"path/filepath"
 )
 
-// findVim sucht vim.exe. Reihenfolge:
-//  1. Umgebungsvariable VIMFRAME_VIM
-//  2. Installation unter "Program Files\Vim" (höchste Version)
-//  3. PATH
+// findVim looks for the installed Vim. Order:
+//  1. environment variable VIMFRAME_VIM
+//  2. installation under "Program Files\Vim" (highest version), on Windows
+//  3. PATH, this is the usual case on Linux and macOS
 //
-// PATH kommt zuletzt, weil dort in Git Bash das Vim von Git liegt.
+// On Windows PATH comes last, because in Git Bash it contains the Vim of Git.
 func findVim() (string, error) {
 	if p := os.Getenv("VIMFRAME_VIM"); p != "" {
 		return filepath.Abs(p)
@@ -22,7 +24,7 @@ func findVim() (string, error) {
 		if root == "" {
 			continue
 		}
-		// Glob liefert sortiert: vim91 vor vim92.
+		// Glob returns sorted names: vim91 before vim92.
 		found, _ := filepath.Glob(filepath.Join(root, "Vim", "vim*", "vim.exe"))
 		if len(found) > 0 {
 			return found[len(found)-1], nil

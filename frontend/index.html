@@ -1,8 +1,14 @@
 <!DOCTYPE html>
+<!-- index.html: the page of the main window. It only holds the empty parts;
+     app.js and the other JavaScript files fill them and make them work.
+     The ids are used by those files and by style.css.
+     Texts come from i18n.js: data-i18n sets the text, data-i18n-title the
+     tooltip and name, data-i18n-hint only the tooltip, data-i18n-label only the
+     name (for screen readers). -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <!-- Nur eigene Dateien: nichts aus dem Netz, keine Skripte im Text. -->
+  <!-- Own files only: nothing from the net, no scripts inside the page. -->
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>vimframe</title>
@@ -10,6 +16,8 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Own title bar with menu, title and window buttons (titlebar.js, menu.js).
+       top-edge keeps a strip free for resizing the window. -->
   <header id="titlebar">
     <div id="menubar" role="menubar" data-i18n-label="menu"></div>
     <div id="title">vimframe</div>
@@ -27,21 +35,26 @@
     </div>
     <div id="top-edge"></div>
   </header>
+  <!-- Everything between title bar and status bar, from left to right. -->
   <div id="content">
+    <!-- Explorer: folder name and file tree (tree.js, app.js). -->
     <aside id="sidebar" data-i18n-label="explorer">
       <div id="explorer-title" data-i18n="explorer"></div>
       <div id="folder-name" class="empty" data-i18n="openFolderHint"></div>
       <ul id="tree"></ul>
     </aside>
+    <!-- Divider to drag: width of the explorer (sash.js). -->
     <div id="sash"></div>
-    <!-- Steht immer am linken Rand (style.css): < schliesst, > öffnet. -->
+    <!-- Always at the left edge (style.css): < closes the explorer, > opens it. -->
     <button id="explorer-toggle" tabindex="-1">&lt;</button>
     <main>
+      <!-- One tab per file open in Vim (tabs.js); below them the terminal in
+           which Vim runs (xterm.js, set up in app.js). -->
       <div id="editor-group">
         <div id="tabs" role="tablist" data-i18n-label="openFiles"></div>
         <div id="editor"><div id="terminal"></div></div>
       </div>
-      <!-- Markdown-Vorschau, rechts oder darunter (preview-pane.js). -->
+      <!-- Markdown preview, right of the editor or below it (preview-pane.js). -->
       <div id="preview-sash" hidden></div>
       <div id="preview-pane" hidden>
         <header id="preview-head">
@@ -53,13 +66,16 @@
       </div>
     </main>
   </div>
+  <!-- Error messages of vimframe; hidden while empty. -->
   <div id="message"></div>
+  <!-- What Vim reports about the current file (statusbar.js). -->
   <footer id="statusbar" data-i18n-label="statusBar">
     <span id="status-position"></span>
     <span id="status-encoding" data-i18n-hint="encoding"></span>
     <span id="status-eol" data-i18n-hint="lineEnding"></span>
     <span id="status-filetype" data-i18n-hint="filetype"></span>
   </footer>
+  <!-- Help > About, opened by app.js. -->
   <dialog id="about">
     <h1>vimframe</h1>
     <p data-i18n="aboutText"></p>
@@ -67,6 +83,7 @@
     <p><span data-i18n="license"></span><br>Copyright (c) 2026 Rainer Strauss</p>
     <form method="dialog"><button data-i18n="ok">OK</button></form>
   </dialog>
+  <!-- Libraries from vendor/ first, then app.js, which loads the rest. -->
   <script src="vendor/xterm.js"></script>
   <script src="vendor/addon-fit.js"></script>
   <script src="vendor/markdown-it.min.js"></script>

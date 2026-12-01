@@ -1,4 +1,10 @@
-/* Farben des Rahmens. Hell oder dunkel richtet sich nach Vim (app.js). */
+/* style.css: the look of both windows (index.html and preview.html). vimframe
+   draws only the frame around Vim; the colors inside the terminal are Vim's own.
+
+   Order: colors, page and editor, explorer, tabs, preview, status bar, title
+   bar, menu bar, "About" dialog. */
+
+/* Colors of the frame. Light or dark follows Vim (app.js). */
 :root {
   color-scheme: light;
   --fg: #222; --fg-soft: #444; --fg-dim: #666; --fg-faint: #888; --fg-off: #999;
@@ -15,29 +21,32 @@
   --menu: #252526; --menu-line: #454545; --menu-hover: #37373d;
   --error-bg: #3a1d1d; --error: #f88;
 }
+
+/* Page: title bar, content, message and status bar from top to bottom. */
 html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
 body {
   display: flex; flex-direction: column;
   font: 13px "Segoe UI", system-ui, sans-serif; color: var(--fg);
 }
 #content { flex: 1; min-height: 0; display: flex; }
-/* Editor und Vorschau nebeneinander oder untereinander. */
+/* Editor and preview side by side or one above the other. */
 main { flex: 1; min-width: 0; display: flex; }
 main[data-preview="below"] { flex-direction: column; }
 #editor-group { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 #editor { flex: 1; min-height: 0; position: relative; }
 #terminal { position: absolute; inset: 0; }
-/* Vim zeichnet nur ganze Zeilen und Spalten. Der Rest daneben bekommt Vims
-   Hintergrundfarbe. Die Zeichenfläche selbst bleibt schwarz, damit z. B. die
-   weisse Ausgabe von :!dir lesbar bleibt. */
+/* Vim draws whole lines and columns only. The rest beside them gets Vim's
+   background color. The drawing area itself stays black, so that for example
+   the white output of :!dir stays readable. */
 #editor, #terminal .xterm-viewport, #terminal .xterm-scrollable-element {
   background-color: var(--vim-background, #000) !important;
 }
 #terminal .xterm-screen { background-color: #000; }
+/* Error messages of vimframe. */
 #message { flex: none; padding: 4px 8px; background: var(--error-bg); color: var(--error); overflow-wrap: anywhere; }
 #message:empty { display: none; }
 
-/* Explorer. Die Breite setzt sash.js. */
+/* Explorer. sash.js sets the width. */
 #sidebar {
   flex: none; min-width: 120px; max-width: calc(100% - 200px); box-sizing: border-box;
   display: flex; flex-direction: column;
@@ -48,17 +57,19 @@ main[data-preview="below"] { flex-direction: column; }
   padding: 8px 8px 4px 20px; font-size: 11px; color: var(--fg-soft); text-transform: uppercase;
   overflow: hidden; white-space: nowrap;
 }
-/* Schmaler Streifen am linken Rand, blendet den Explorer ein und aus. */
+/* Narrow strip at the left edge, shows and hides the explorer. */
 #explorer-toggle {
   order: -1; flex: none; display: flex; align-items: flex-start; justify-content: center;
   width: 16px; padding: 6px 0 0; border: 0; border-right: 1px solid var(--line);
   background: var(--bar); color: var(--fg-soft); font: 15px/1 "Segoe UI", system-ui, sans-serif;
 }
 #explorer-toggle:hover { background: var(--hover); color: var(--fg); }
-/* Trennlinie zum Ziehen, liegt über der Grenze zwischen Explorer und Vim. */
+/* Divider to drag, lies over the border between explorer and Vim.
+   Class "zieht" (German: dragging) is set while dragging. */
 #sash { flex: none; width: 5px; margin: 0 -2px 0 -3px; position: relative; z-index: 20; cursor: col-resize; }
 #sash:hover, #sash.zieht { background: var(--accent); transition: background-color 0s 0.3s; }
 #sash.zieht { transition: none; }
+/* Folder name and file tree (tree.js). */
 #folder-name { padding: 6px 8px 4px; font-weight: 600; }
 #folder-name.empty { font-weight: normal; color: var(--fg-dim); white-space: normal; cursor: pointer; }
 #folder-name, .row { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -75,8 +86,8 @@ main[data-preview="below"] { flex-direction: column; }
 .row:hover { background: var(--hover); }
 .row.active { background: var(--selected); }
 
-/* Tabs: die in Vim offenen Dateien. Die Höhe ist fest, damit Vim beim
-   ersten Tab nicht die Grösse ändert. */
+/* Tabs: the files open in Vim, and those of the preview. The height is fixed,
+   so that Vim does not change its size with the first tab. */
 #tabs, #preview-tabs {
   flex: none; height: 35px; display: flex; overflow-x: auto; overflow-y: hidden;
   background: var(--bar); user-select: none; cursor: default; scrollbar-width: none;
@@ -93,14 +104,14 @@ main[data-preview="below"] { flex-direction: column; }
   background: none; color: inherit; font: 16px/1 "Segoe UI", system-ui, sans-serif;
 }
 .tab-close:hover { background: var(--press); }
-/* × nur beim aktiven Tab und unter der Maus; ● heisst ungespeichert. */
+/* × only on the active tab and under the mouse; ● means not saved. */
 .tab-close::before { content: "×"; visibility: hidden; }
 .tab.active .tab-close::before, .tab:hover .tab-close::before { visibility: visible; }
 .tab.modified .tab-close::before { content: "●"; font-size: 12px; visibility: visible; }
 .tab.modified .tab-close:hover::before { content: "×"; font-size: 16px; }
 
-/* Markdown-Vorschau im Hauptfenster. Eine gezogene Grösse setzt
-   preview-pane.js, sonst gilt die Hälfte. */
+/* Markdown preview in the main window. preview-pane.js sets a dragged size,
+   otherwise it takes half. */
 #preview-pane {
   flex: none; display: flex; flex-direction: column; box-sizing: border-box;
   background: var(--active);
@@ -112,14 +123,14 @@ main[data-preview="right"] > #preview-pane {
 main[data-preview="below"] > #preview-pane {
   height: 50%; min-height: min(80px, 50%); max-height: calc(100% - 120px); border-top: 1px solid var(--line);
 }
-/* Trennlinie zum Ziehen, liegt über der Grenze zwischen Editor und Vorschau. */
+/* Divider to drag, lies over the border between editor and preview. */
 #preview-sash { flex: none; position: relative; z-index: 20; }
 main[data-preview="right"] > #preview-sash { width: 5px; margin: 0 -2px 0 -3px; cursor: col-resize; }
 main[data-preview="below"] > #preview-sash { height: 5px; margin: -3px 0 -2px; cursor: row-resize; }
 #preview-sash:hover, #preview-sash.zieht { background: var(--accent); transition: background-color 0s 0.3s; }
 #preview-sash.zieht { transition: none; }
 
-/* Markdown-Vorschau, auch im eigenen Fenster: oben die Tabs. */
+/* Markdown preview, also in its own window: tabs at the top. */
 body.preview-window { background: var(--active); }
 #preview-head { flex: none; display: flex; align-items: stretch; background: var(--bar); user-select: none; }
 #preview-tabs { flex: 1; min-width: 0; }
@@ -128,6 +139,7 @@ body.preview-window { background: var(--active); }
   background: var(--active); color: var(--fg); font-size: 14px; line-height: 1.55;
   overflow-wrap: break-word;
 }
+/* The formatted Markdown. md-... classes come from preview.js. */
 #preview h1, #preview h2 { padding-bottom: 4px; border-bottom: 1px solid var(--line-soft); }
 #preview h1 { font-size: 1.8em; }
 #preview h2 { font-size: 1.4em; }
@@ -143,7 +155,8 @@ body.preview-window { background: var(--active); }
 .md-link { color: var(--accent); text-decoration: underline; }
 .md-image { padding: 0 6px; border: 1px dashed var(--line); border-radius: 4px; color: var(--fg-faint); }
 .md-hint { color: var(--fg-dim); }
-/* Statusleiste. Feste Höhe, damit Vim beim ersten Wert nicht die Grösse ändert. */
+
+/* Status bar. Fixed height, so Vim does not change its size with the first value. */
 #statusbar {
   flex: none; height: 22px; display: flex; justify-content: flex-end; padding-right: 8px;
   background: var(--bar); border-top: 1px solid var(--line); font-size: 12px; color: var(--fg-soft);
@@ -153,12 +166,14 @@ body.preview-window { background: var(--active); }
 #statusbar span { padding: 0 8px; line-height: 22px; }
 #statusbar span:empty { display: none; }
 
-/* Titelleiste: Menü links, Titel in der Mitte, Fensterknöpfe rechts.
-   "app-region" zieht das Fenster über WebView2, "--wails-draggable" ist
-   der Ersatz für ältere WebView2-Versionen. */
+/* Title bar: menu left, title in the middle, window buttons right.
+   "app-region" drags the window through WebView2, "--wails-draggable" is the
+   replacement for older WebView2 versions.
+   Class names set by titlebar.js and menu.js: "maximiert" = maximised,
+   "inaktiv" = window not active, "menue-offen" = menu is open. */
 #titlebar {
   flex: none; display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; height: 32px;
-  position: relative; z-index: 100; /* Menülisten liegen über dem Terminal */
+  position: relative; z-index: 100; /* menu lists lie over the terminal */
   background: var(--bar); border-bottom: 1px solid var(--line); user-select: none; cursor: default;
   -webkit-app-region: drag; app-region: drag; --wails-draggable: drag;
 }
@@ -180,13 +195,20 @@ body.preview-window { background: var(--active); }
 .icon-restore, body.maximiert .icon-max { display: none; }
 body.maximiert .icon-restore { display: block; }
 body.inaktiv #title, body.inaktiv #window-buttons button:not(:hover) { color: var(--fg-off); }
-/* Streifen oben, an dem sich die Fenstergrösse ändern lässt. */
+/* Strip at the top where the window can be resized. */
 #top-edge { position: absolute; inset: 0 0 auto 0; height: 5px; pointer-events: none; }
 body.maximiert #top-edge { display: none; }
-/* Wails setzt am Fensterrand den Pfeil auf body: er soll überall gelten. */
+/* At the window border Wails sets the arrow on body: it shall apply everywhere. */
 body[style*="resize"] * { cursor: inherit !important; }
 
-/* Menüleiste (aus dem HTML-Editor) */
+/* Menu bar (menu.js, taken over from the HTML editor). The class names are
+   German:
+     menue-haupt    main menu           menue-punkt    entry
+     menue-knopf    its button          menue-spalte   column for the check mark
+     menue-liste    drop-down list      menue-text     text of the entry
+     menue-trenner  separator line      menue-pfeil    arrow of a submenu
+     offen = open, aktiv = marked, gesperrt = disabled,
+     mit-alt = after Alt, letters are underlined */
 #menubar { justify-self: start; display: flex; align-items: stretch; padding-left: 4px; font-size: 14px; }
 .menue-haupt { position: relative; display: flex; }
 .menue-knopf {
@@ -202,7 +224,7 @@ body[style*="resize"] * { cursor: inherit !important; }
   border: 1px solid var(--menu-line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
 }
 .menue-liste.offen { display: block; }
-/* Untermenüs rollen, wenn sie höher als das Fenster sind (nur eine Ebene). */
+/* Submenus scroll if they are higher than the window (one level only). */
 .menue-liste .menue-liste { top: -5px; overflow-y: auto; }
 .menue-punkt {
   position: relative; display: flex; align-items: center; height: 32px;
@@ -215,7 +237,7 @@ body[style*="resize"] * { cursor: inherit !important; }
 .menue-pfeil { margin-left: 12px; width: 10px; text-align: center; color: var(--fg-soft); font-size: 16px; }
 .menue-trenner { height: 1px; margin: 4px 6px; background: var(--menu-line); }
 
-/* Dialog "Über vimframe" */
+/* "About vimframe" dialog */
 dialog {
   border: 1px solid var(--line); border-radius: 8px; padding: 16px 24px; font-size: 14px;
   background: var(--menu); color: var(--fg);
