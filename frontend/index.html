@@ -50,10 +50,10 @@
     <main>
       <!-- One tab per file open in Vim (tabs.js); below them the terminal in
            which Vim runs (xterm.js, set up in app.js). Over the terminal lies
-           the reading view of a Markdown, HTML or image file, hidden at first
-           (reading.js). The frame shows HTML pages; without "allow-scripts"
-           nothing in it runs (page.js). The last block shows images
-           (picture.js). -->
+           the reading view of a Markdown, HTML, image or binary file, hidden
+           at first (reading.js). The frame shows HTML pages; without
+           "allow-scripts" nothing in it runs (page.js). The last two blocks
+           show images (picture.js) and binary files (hex.js). -->
       <div id="editor-group">
         <div id="tabs" role="tablist" data-i18n-label="openFiles"></div>
         <div id="editor">
@@ -64,6 +64,19 @@
             <div id="reading-image" hidden>
               <div><img alt="" draggable="false"></div>
               <p></p>
+            </div>
+            <div id="reading-hex" hidden>
+              <div class="hex-bar">
+                <span class="hex-info"></span>
+                <span class="hex-nav" hidden>
+                  <button tabindex="-1" data-go="first" data-i18n-title="firstSection">«</button>
+                  <button tabindex="-1" data-go="previous" data-i18n-title="previousSection">‹</button>
+                  <span class="hex-position"></span>
+                  <button tabindex="-1" data-go="next" data-i18n-title="nextSection">›</button>
+                  <button tabindex="-1" data-go="last" data-i18n-title="lastSection">»</button>
+                </span>
+              </div>
+              <pre></pre>
             </div>
           </section>
         </div>

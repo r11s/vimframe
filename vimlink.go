@@ -48,6 +48,7 @@ type Buffer struct {
 	HTML     bool   `json:"html"`     // and for these
 	Image    bool   `json:"image"`    // an image file, shown from the file
 	SVG      bool   `json:"svg"`      // a drawing, shown from Vim's text
+	Binary   bool   `json:"binary"`   // not text, shown as hex from the file
 }
 
 // Buffers are all open files, the tabs are made from them.

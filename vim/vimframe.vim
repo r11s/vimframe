@@ -76,6 +76,7 @@ function! s:Connect(addr, token) abort
     autocmd ColorScheme * call s:AdjustCursorLine()
     autocmd OptionSet background,termguicolors call s:AdjustCursorLine()
     autocmd BufWinEnter * call s:Jump(str2nr(expand('<abuf>')))
+    autocmd BufReadPost * call s:Reread(str2nr(expand('<abuf>')))
     autocmd BufEnter * call s:ViewShown(str2nr(expand('<abuf>')))
     autocmd WinNew * call s:ViewSplit()
     " The shape of the cursor follows the mode at once.
@@ -272,6 +273,28 @@ function! s:IsImage(nr) abort
         \ && filereadable(bufname(a:nr))
 endfunction
 
+" Is buffer nr a binary file? Then its text has NUL bytes, which getbufline()
+" gives as "\n". The answer is found once after reading the file, so that editing,
+" for example with :%!xxd, does not change it. vimframe shows the file itself,
+" so it must exist.
+let s:binary = {}
+function! s:IsBinary(nr) abort
+  if !s:IsFile(a:nr) || !bufloaded(a:nr) || !filereadable(bufname(a:nr))
+    return 0
+  endif
+  if !has_key(s:binary, a:nr)
+    let s:binary[a:nr] = match(getbufline(a:nr, 1, 1000), "\n") >= 0
+  endif
+  return s:binary[a:nr]
+endfunction
+
+" The file of buffer nr has been read (again): look anew.
+function! s:Reread(nr) abort
+  if has_key(s:binary, a:nr)
+    call remove(s:binary, a:nr)
+  endif
+endfunction
+
 " Is buffer nr an SVG drawing? That is text, shown as a picture on demand.
 function! s:IsSVG(nr) abort
   return s:IsFile(a:nr) && (getbufvar(a:nr, '&filetype') ==# 'svg'
@@ -309,7 +332,8 @@ function! s:Buffers() abort
         \ 'markdown': s:IsMarkdown(b.bufnr) ? v:true : v:false,
         \ 'html': s:IsHTML(b.bufnr) ? v:true : v:false,
         \ 'image': s:IsImage(b.bufnr) ? v:true : v:false,
-        \ 'svg': s:IsSVG(b.bufnr) ? v:true : v:false}})
+        \ 'svg': s:IsSVG(b.bufnr) ? v:true : v:false,
+        \ 'binary': s:IsBinary(b.bufnr) ? v:true : v:false}})
   return {'event': 'buffers', 'list': list, 'current': bufnr('%')}
 endfunction
 

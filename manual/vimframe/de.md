@@ -21,7 +21,7 @@ es nicht, dafür gibt es in Vim `:help`.
 
 vimframe zeigt dein installiertes Vim in einem eigenen Fenster und ergänzt, was
 rundherum nützlich ist: einen Dateibaum, Tabs, ein Menü, eine Statusleiste und
-eine Leseansicht für Markdown, HTML und Bilder.
+eine Leseansicht für Markdown, HTML, Bilder und Binärdateien.
 
 Im Fenster läuft ganz normales Vim, in der Konsolen-Version. Deine vimrc und
 deine Plugins gelten wie gewohnt, vimframe ändert sie nicht. Alles, was du in
@@ -114,7 +114,7 @@ nicht Vims Tab-Seiten. Auch Dateien, die du mit `:e` öffnest, erscheinen hier.
 |---|---|
 | Klick auf den Tab | Datei zeigen |
 | Klick auf `×` oder mittlere Maustaste | Datei schliessen |
-| Klick auf das Seitenzeichen (Markdown, HTML, Bilder) | [Leseansicht](#leseansicht) ein und aus |
+| Klick auf das Seitenzeichen (Markdown, HTML, Bilder, Binärdateien) | [Leseansicht](#leseansicht) ein und aus |
 | `●` im Tab | nicht gespeichert |
 
 Haben zwei Dateien denselben Namen, steht der Ordner dabei.
@@ -183,12 +183,13 @@ bleibt alles offen.
 
 Die Leseansicht zeigt eine Markdown- oder HTML-Datei formatiert, und zwar dort,
 wo sonst Vim ist, auch mit noch nicht gespeicherten Änderungen. Auch
-[Bilder](#bilder) zeigt sie. Sie ist nur zum Lesen, geschrieben wird in Vim.
+[Bilder](#bilder) und [Binärdateien](#binärdateien) zeigt sie. Sie ist nur zum
+Lesen, geschrieben wird in Vim.
 
 ### Ein und aus
 
-Der Tab einer Markdown-, HTML- oder Bilddatei hat hinter dem Namen ein kleines
-Seitenzeichen.
+Der Tab einer Markdown-, HTML-, Bild- oder Binärdatei hat hinter dem Namen ein
+kleines Seitenzeichen.
 Ein Klick darauf zeigt die Leseansicht. Zurück zu Vim kommst du mit:
 
 - `Esc`,
@@ -197,7 +198,7 @@ Ein Klick darauf zeigt die Leseansicht. Zurück zu Vim kommst du mit:
   einen anderen Block. Vim steht dann mit dem Cursor an dieser Stelle.
 
 Jeder Tab merkt sich seine Ansicht. Beim nächsten Start beginnen alle wieder
-mit Vim, ausser den Bildern.
+mit Vim, ausser den Bildern und Binärdateien.
 
 ### Lesen und kopieren
 
@@ -244,6 +245,31 @@ Zeichnung, auch mit noch nicht gespeicherten Änderungen.
 - Es ist eine reine Ansicht. **Speichern unter** schreibt, was Vim gelesen hat,
   und das kann vom ursprünglichen Bild abweichen. Zum Kopieren nimm lieber den
   Dateimanager.
+
+### Binärdateien
+
+Öffnest du eine andere Binärdatei, zum Beispiel ein Programm oder ein PDF,
+erscheint sofort ihr Inhalt als Hex und ASCII:
+
+```
+00000000  25 50 44 46 2d 31 2e 37  0a 25 e2 e3 cf d3 0a 31  |%PDF-1.7.%.....1|
+```
+
+Links steht die Position in der Datei, in der Mitte stehen 16 Bytes, rechts
+dieselben als Zeichen. Ein Punkt steht für ein Byte, das kein lesbares Zeichen
+ist.
+
+- Gezeigt wird die gespeicherte Datei in Abschnitten von 64 KB. Mit `«`, `‹`,
+  `›` und `»` blätterst du.
+- Mit `Esc` oder dem Zeichen im Tab kommst du zu Vim.
+- `Ctrl+A` markiert den gezeigten Abschnitt, `Ctrl+C` kopiert.
+- Als binär gilt eine Datei, die in Vim Null-Bytes enthält. Texte in UTF-16
+  bleiben darum Text. Bei ZIP-Archiven (auch `.docx`) zeigt Vim wie gewohnt die
+  Liste der Dateien darin.
+
+Bytes ändern kannst du in Vim: `:e ++bin` liest die Datei unverändert ein,
+`:%!xxd` wandelt sie in die Hex-Darstellung, `:%!xxd -r` wieder zurück, dann
+speicherst du.
 
 ## Zeilennummern und Cursor
 
@@ -376,7 +402,7 @@ verlässt (`127.0.0.1`, mit einem einmaligen Schlüssel).
 | Problem | Was tun |
 |---|---|
 | Vim wird nicht gefunden | Vim installieren oder `VIMFRAME_VIM` setzen |
-| Im Tab fehlt das Seitenzeichen | Es gibt es nur für Markdown, HTML und Bilder (zum Beispiel Endung `.md`, `.html`, `.png`, `.svg` oder der passende Dateityp) |
+| Im Tab fehlt das Seitenzeichen | Es gibt es nur für Markdown, HTML, Bilder und Binärdateien (zum Beispiel Endung `.md`, `.html`, `.png`, `.svg` oder der passende Dateityp) |
 | Die Maus stört | `set mouse=` in die vimrc |
 | Die Farben sehen falsch aus | **Farben wie in der vimrc** wählen oder `set notermguicolors` |
 | Der Baum zeigt eine neue Datei nicht | **Ansicht → Aktualisieren** |

@@ -127,6 +127,12 @@ because Vim's text of them is useless. `picture.js` shows them; Go reads the fil
 asked for, and its text comes from Vim like the others. It is shown in an
 `<img>`, where no script runs and nothing is loaded.
 
+Other binary files (flag "binary") work like images: `hex.js` shows them, and Go
+reads one section at a time (`hex.go`, `FileSection`). A file counts as binary
+if its text in Vim has NUL bytes, so that files Vim decodes (UTF-16, `.gz`) stay
+text. `vimframe.vim` decides this once after reading, so that editing the bytes
+in Vim does not switch the view back on.
+
 An HTML file goes into a frame (`page.js`). It may come from anywhere, so
 nothing in it must run, load or call anything:
 
@@ -158,6 +164,7 @@ nothing in it must run, load or call anything:
 | `reading.go` | reading view: ask for the text, jump to a line |
 | `page.go` | HTML view: files beside the page, guard for calls |
 | `image.go` | read an image file |
+| `hex.go` | read a section of a binary file |
 | `colors.go` | color scheme and settings file |
 | `view.go` | line numbers, cursor line, cursor shape and color, contrast from the menu |
 | `language.go` | German and English |
@@ -180,7 +187,7 @@ nothing in it must run, load or call anything:
 | `menu.js`, `titlebar.js` | menu and own title bar |
 | `tree.js`, `sash.js` | file tree and the divider next to it |
 | `tabs.js`, `statusbar.js` | tabs and status bar |
-| `reading.js`, `markdown.js`, `page.js`, `picture.js` | reading view in place of Vim |
+| `reading.js`, `markdown.js`, `page.js`, `picture.js`, `hex.js` | reading view in place of Vim |
 | `i18n.js` | texts of the interface |
 | `vendor/` | third party libraries, among them xterm.js |
 

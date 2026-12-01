@@ -212,10 +212,12 @@ function drawTabs(always) {
   drawn = state;
   tabs.update({ list, current: buffers.current });
 }
-// A Markdown or HTML file formatted, or an image, in place of Vim (reading.js).
+// A formatted Markdown or HTML file, an image or a hex table in place of Vim
+// (reading.js).
 const reading = createReading({
   panel: $("reading"), body: $("reading-body"), frame: $("reading-page"),
   box: $("reading-image"), image: backend.imageFile,
+  table: $("reading-hex"), section: backend.fileSection,
   resource: backend.pageResource,
   copy: text => backend.copy(text).catch(showError),
   read: nr => backend.read(nr).catch(showError),

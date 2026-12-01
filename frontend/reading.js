@@ -1,11 +1,12 @@
-// reading.js: the reading view. It shows a Markdown or HTML file formatted, or
-// an image, in place of Vim, read only. While it is visible it has the
-// keyboard, so no key reaches Vim. Vim keeps running underneath, at the same
-// size. Markdown is displayed by markdown.js, HTML by page.js, images by
-// picture.js.
+// reading.js: the reading view. It shows a Markdown or HTML file formatted, an
+// image, or a binary file as hex, in place of Vim, read only. While it is
+// visible it has the keyboard, so no key reaches Vim. Vim keeps running
+// underneath, at the same size. Markdown is displayed by markdown.js, HTML by
+// page.js, images by picture.js, binary files by hex.js.
 //
-// An image file is switched to the view as soon as it is open, because Vim's
-// text of it is useless. SVG is text and stays in Vim until asked for.
+// Image and other binary files are switched to the view as soon as they are
+// open, because Vim's text of them is hardly of use. SVG is text and stays in
+// Vim until asked for.
 //
 // Which files are switched to the reading view is remembered per file, so every
 // tab keeps its view. What is shown always follows Vim: the view belongs to the
@@ -17,6 +18,7 @@
 import { createMarkdown } from "./markdown.js";
 import { createPage } from "./page.js";
 import { createPicture, svgSize } from "./picture.js";
+import { createHex } from "./hex.js";
 import { t } from "./i18n.js";
 
 // So many milliseconds Vim may be busy before the view uncovers it.
@@ -28,22 +30,27 @@ const scrolling = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
   "PageUp", "PageDown", "Home", "End", " "];
 
 // What the view shows for a file from Vim's list, null: there is no view for it.
-const kindOf = b => !b ? null : b.image ? "image" : b.svg ? "svg"
-  : b.html ? "html" : b.markdown ? "markdown" : null;
+const kindOf = b => !b ? null : b.image ? "image" : b.binary ? "hex"
+  : b.svg ? "svg" : b.html ? "html" : b.markdown ? "markdown" : null;
+// These show the file itself, not Vim's text, and appear at once.
+const fromFile = kind => kind === "image" || kind === "hex";
 
 // panel scrolls, body in it holds the Markdown text, frame an HTML page, box an
-// image. read(nr) asks Vim for the text, image(path) reads an image file,
-// resource reads a file an HTML page refers to,
+// image, table a binary file. read(nr) asks Vim for the text, image(path) reads
+// an image file, section(path, offset) a part of any file, resource reads a file
+// an HTML page refers to,
 // copy puts text on the clipboard, jump(nr, line) puts Vim's cursor there,
 // focusTerminal gives the keyboard to Vim, onChange is called when a tab may
 // have to be drawn differently.
-export function createReading({ panel, body, frame, box, read, image, resource, copy, jump, focusTerminal, onChange }) {
+export function createReading({ panel, body, frame, box, table, read, image, section, resource, copy, jump, focusTerminal, onChange }) {
   const view = createMarkdown(panel, body);
   const page = createPage(frame, { resource });
   const picture = createPicture(box);
-  // Image files that have been switched to the view once. After Esc they stay
-  // in Vim.
+  const hex = createHex(table, { go: offset => showSection(offset) });
+  // Files that have been switched to the view by themselves. After Esc they
+  // stay in Vim.
   const seen = new Set();
+  const key = b => `${b.nr}\n${b.name}`;
   // Vim's buffer number of every file switched to the reading view. scroll: the
   // position in the text, null: go to Vim's cursor line.
   const modes = new Map();
@@ -52,7 +59,7 @@ export function createReading({ panel, body, frame, box, read, image, resource, 
   let shown = 0;     // buffer that belongs to the content of the panel
   let doc = null;    // its content, null: not there yet
   let kind = null;   // its kind (kindOf)
-  let loads = 0;     // latest reading of an image file
+  let loads = 0;     // latest reading of a file
   let seq = 0;       // latest text from Vim
   let busy = 0;      // timer, while Vim is busy for a moment
   let waiting = false; // Vim is busy for longer: probably it asks something
@@ -80,6 +87,8 @@ export function createReading({ panel, body, frame, box, read, image, resource, 
     body.hidden = next !== "markdown";
     frame.hidden = next !== "html";
     box.hidden = !drawing;
+    table.hidden = next !== "hex";
+    panel.classList.toggle("hex", next === "hex");
     panel.classList.toggle("markdown", next === "markdown");
     panel.classList.toggle("page", next === "html");
     panel.classList.toggle("picture", drawing);
@@ -91,6 +100,7 @@ export function createReading({ panel, body, frame, box, read, image, resource, 
     body.replaceChildren();
     page.clear();
     picture.clear();
+    hex.clear();
     arrange(kind);
   }
 
@@ -99,8 +109,9 @@ export function createReading({ panel, body, frame, box, read, image, resource, 
     if (body.hidden) {
       frame.hidden = true;
       box.hidden = true;
+      table.hidden = true;
       body.hidden = false;
-      panel.classList.remove("page", "picture");
+      panel.classList.remove("page", "picture", "hex");
     }
     const p = document.createElement("p");
     p.className = "md-hint";
@@ -117,31 +128,62 @@ export function createReading({ panel, body, frame, box, read, image, resource, 
     if (!await picture.show(src, name, drawing) && doc === shownDoc) hint(t("imageFailed"));
   }
 
-  // Reads an image file and shows it, if it has changed.
-  async function loadImage(nr) {
+  // Reads an image file, or a section of a binary one, and shows it if it has
+  // changed.
+  async function loadFile(nr) {
     const path = buffer(nr)?.name || "";
+    const wantImage = kind === "image";
     const load = ++loads;
     const outdated = () => load !== loads || shown !== nr || panel.hidden;
     let file;
     try {
-      file = await image(path);
+      file = await (wantImage ? image(path) : section(path, modes.get(nr)?.offset || 0));
     } catch (err) {
       if (outdated()) return;
       doc = { path, kind };
       picture.clear();
+      hex.clear();
       hint(String(err.message || err));
       return;
     }
     if (outdated()) return;
-    const src = `data:${file.type};base64,${file.data || ""}`;
+    if (wantImage) {
+      const src = `data:${file.type};base64,${file.data || ""}`;
+      if (doc?.src === src && doc.path === path) return;
+      doc = { path, kind, src };
+      draw(src);
+    } else {
+      showBytes(path, file);
+    }
+  }
+
+  function showBytes(path, file) {
+    const src = `${file.offset} ${file.size} ${file.data || ""}`;
     if (doc?.src === src && doc.path === path) return;
-    doc = { path, kind, src };
-    draw(src);
+    const mode = modes.get(shown);
+    // Where to scroll: as before, but another section starts at its top.
+    const y = doc?.offset === undefined ? mode.scroll ?? 0
+      : doc.offset === file.offset ? panel.scrollTop : 0;
+    doc = { path, kind, src, offset: file.offset };
+    mode.offset = file.offset;
+    arrange(kind);
+    body.replaceChildren();
+    hex.show(file);
+    panel.scrollTop = y;
+  }
+
+  // A button for another section of a binary file.
+  function showSection(offset) {
+    const mode = modes.get(shown);
+    if (!mode) return;
+    mode.offset = offset;
+    focus();
+    loadFile(shown);
   }
 
   // Asks for the content of the file shown. The text comes later (setText).
   function refresh() {
-    if (kind === "image") loadImage(shown);
+    if (fromFile(kind)) loadFile(shown);
     else read(shown);
   }
 
@@ -214,6 +256,11 @@ export function createReading({ panel, body, frame, box, read, image, resource, 
       }
       return;
     }
+    if (command && name === "a" && !table.hidden) {
+      e.preventDefault();
+      hex.selectAll();
+      return;
+    }
     if (command && ["c", "a", "insert", "home", "end"].includes(name)) return;
     if (!command && scrolling.includes(e.key)) return;
     e.preventDefault();
@@ -255,13 +302,13 @@ export function createReading({ panel, body, frame, box, read, image, resource, 
       for (const nr of modes.keys()) {
         if (!kindOf(buffer(nr))) modes.delete(nr);
       }
-      for (const nr of seen) {
-        if (!buffer(nr)?.image) seen.delete(nr);
+      for (const old of seen) {
+        if (!state.list?.some(b => key(b) === old)) seen.delete(old);
       }
-      // A new image file goes to the view at once.
+      // A new image or binary file goes to the view at once.
       for (const b of state.list || []) {
-        if (b.image && !seen.has(b.nr)) {
-          seen.add(b.nr);
+        if (fromFile(kindOf(b)) && !seen.has(key(b))) {
+          seen.add(key(b));
           modes.set(b.nr, { scroll: null });
         }
       }
@@ -282,7 +329,7 @@ export function createReading({ panel, body, frame, box, read, image, resource, 
       if (panel.hidden || message.buffer !== shown || message.seq <= seq) return;
       seq = message.seq;
       const file = buffer(shown);
-      if (kind === "image") return;
+      if (fromFile(kind)) return;
       const next = {
         text: message.text || "", tooBig: !!message.tooBig,
         kind, path: file?.name || "",
@@ -345,6 +392,7 @@ export function createReading({ panel, body, frame, box, read, image, resource, 
     // Label anew after a change of language.
     redraw() {
       picture.redraw();
+      hex.redraw();
       if (!doc) return;
       if (doc.tooBig) return hint(t("tooBig"));
       if (doc.kind !== "markdown") return; // nothing else of vimframe's own
