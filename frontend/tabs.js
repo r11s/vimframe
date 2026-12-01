@@ -1,6 +1,7 @@
 // tabs.js: tabs above the editor as in VS Code, one per file open in Vim. The
 // bar remembers nothing itself: it shows what Vim reports.
-// Markdown and HTML files get a sign that switches the reading view on and off.
+// Markdown, HTML and image files get a sign that switches the reading view on
+// and off.
 import { t } from "./i18n.js";
 
 // The sign: a page with lines of text.
@@ -37,7 +38,7 @@ export function createTabs(bar, { show, close, view, onDone }) {
       if (list.some(other => other !== buffer && nameOf(other) === name)) {
         tab.append(element("span", "tab-hint", parts(buffer.name).at(-2) || ""));
       }
-      if (buffer.markdown || buffer.html) {
+      if (buffer.markdown || buffer.html || buffer.image || buffer.svg) {
         const sign = element("button", "tab-view");
         sign.innerHTML = article;
         sign.tabIndex = -1;

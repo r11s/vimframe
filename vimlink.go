@@ -46,6 +46,8 @@ type Buffer struct {
 	Modified bool   `json:"modified"`
 	Markdown bool   `json:"markdown"` // the reading view exists for these
 	HTML     bool   `json:"html"`     // and for these
+	Image    bool   `json:"image"`    // an image file, shown from the file
+	SVG      bool   `json:"svg"`      // a drawing, shown from Vim's text
 }
 
 // Buffers are all open files, the tabs are made from them.

@@ -21,6 +21,7 @@ German. This README uses the English names.
 - Line numbers, the cursor line, and shape and color of the cursor too.
 - Cursor and cursor line stay easy to see in every color scheme.
 - Reading view: shows a Markdown or HTML file formatted in place of Vim.
+- Image files are shown as images.
 - Status bar with Vim's mode, line, column, encoding, line ending and file type.
 - Window title and file tree show the active file.
 - User interface in English and German.
@@ -198,7 +199,7 @@ empty.
 
 ### Reading view
 
-The tab of a Markdown or HTML file has a small page sign behind the name. A
+The tab of a Markdown, HTML or image file has a small page sign behind the name. A
 click on it shows the file formatted, in place of Vim, including changes that
 are not saved yet. This is for reading only; you edit in Vim.
 
@@ -215,6 +216,12 @@ are not saved yet. This is for reading only; you edit in Vim.
 - Links cannot be clicked. Files over about 1 MB are not shown.
 
 In a **Markdown** file, HTML is shown as text and images are not shown yet.
+
+An **image** file (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF) is shown as soon as
+you open it, fitted into the window, with its size in pixels. `Esc` or the sign
+in the tab leads to Vim. The image is read from the file, up to 20 MB. An **SVG**
+file is text and opens in Vim; the sign shows the drawing. Viewing only: **Save
+As** writes what Vim has read, which may differ from the original image.
 
 An **HTML** page is shown with its style sheets, images and fonts, as far as
 they lie in the opened folder or in the folder of the file (and below). An

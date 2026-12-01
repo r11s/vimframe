@@ -1,7 +1,7 @@
-// reading.go: the reading view. It shows a Markdown or HTML file formatted in
-// place of Vim, read only. The user interface does that (frontend/reading.js);
-// Go only passes on the requests and Vim's answers. What an HTML page needs
-// besides is in page.go.
+// reading.go: the reading view. It shows a Markdown or HTML file formatted, or
+// an image, in place of Vim, read only. The user interface does that
+// (frontend/reading.js); Go only passes on the requests and Vim's answers. What
+// an HTML page needs besides is in page.go, image files are in image.go.
 
 package main
 

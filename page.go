@@ -10,10 +10,8 @@ package main
 
 import (
 	"errors"
-	"io"
 	"net/http"
 	"net/url"
-	"os"
 	"path"
 	"path/filepath"
 	"regexp"
@@ -53,23 +51,7 @@ func (f *FileService) PageResource(doc, base, ref string) (Resource, error) {
 		return Resource{}, err
 	}
 	kind := resourceTypes[strings.ToLower(filepath.Ext(file))]
-	info, err := os.Stat(file)
-	if err != nil {
-		return Resource{}, err
-	}
-	if !info.Mode().IsRegular() || info.Size() > maxResource {
-		return Resource{}, errors.New(tr("notRegular"))
-	}
-	handle, err := os.Open(file)
-	if err != nil {
-		return Resource{}, err
-	}
-	defer handle.Close()
-	data, err := io.ReadAll(io.LimitReader(handle, maxResource))
-	if err != nil {
-		return Resource{}, err
-	}
-	return Resource{Path: file, Type: kind, Data: data}, nil
+	return readResource(file, kind, maxResource, "resourceTooBig")
 }
 
 // resourcePath turns a reference like a browser would, into a path. An address

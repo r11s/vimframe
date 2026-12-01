@@ -95,6 +95,8 @@ export const closeBuffer = nr => Call.ByName(files + "CloseBuffer", nr);
 
 // --- Reading view (reading.go) ---
 //
+// An image file that is open in Vim (image.go).
+export const imageFile = path => Call.ByName(files + "ImageFile", path);
 // A file an HTML page refers to (page.go).
 export const pageResource = (doc, base, ref) => Call.ByName(files + "PageResource", doc, base, ref);
 // Asks Vim for the text of a file.

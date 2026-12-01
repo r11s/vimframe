@@ -1,7 +1,11 @@
-// reading.js: the reading view. It shows a Markdown or HTML file formatted in
-// place of Vim, read only. While it is visible it has the keyboard, so no key
-// reaches Vim. Vim keeps running underneath, at the same size.
-// Markdown is displayed by markdown.js, HTML by page.js.
+// reading.js: the reading view. It shows a Markdown or HTML file formatted, or
+// an image, in place of Vim, read only. While it is visible it has the
+// keyboard, so no key reaches Vim. Vim keeps running underneath, at the same
+// size. Markdown is displayed by markdown.js, HTML by page.js, images by
+// picture.js.
+//
+// An image file is switched to the view as soon as it is open, because Vim's
+// text of it is useless. SVG is text and stays in Vim until asked for.
 //
 // Which files are switched to the reading view is remembered per file, so every
 // tab keeps its view. What is shown always follows Vim: the view belongs to the
@@ -12,6 +16,7 @@
 // when Vim is done.
 import { createMarkdown } from "./markdown.js";
 import { createPage } from "./page.js";
+import { createPicture, svgSize } from "./picture.js";
 import { t } from "./i18n.js";
 
 // So many milliseconds Vim may be busy before the view uncovers it.
@@ -22,21 +27,32 @@ const patience = 250;
 const scrolling = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
   "PageUp", "PageDown", "Home", "End", " "];
 
-// panel scrolls, body in it holds the Markdown text, frame an HTML page.
-// read(nr) asks Vim for the text, resource reads a file an HTML page refers to,
+// What the view shows for a file from Vim's list, null: there is no view for it.
+const kindOf = b => !b ? null : b.image ? "image" : b.svg ? "svg"
+  : b.html ? "html" : b.markdown ? "markdown" : null;
+
+// panel scrolls, body in it holds the Markdown text, frame an HTML page, box an
+// image. read(nr) asks Vim for the text, image(path) reads an image file,
+// resource reads a file an HTML page refers to,
 // copy puts text on the clipboard, jump(nr, line) puts Vim's cursor there,
 // focusTerminal gives the keyboard to Vim, onChange is called when a tab may
 // have to be drawn differently.
-export function createReading({ panel, body, frame, read, resource, copy, jump, focusTerminal, onChange }) {
+export function createReading({ panel, body, frame, box, read, image, resource, copy, jump, focusTerminal, onChange }) {
   const view = createMarkdown(panel, body);
   const page = createPage(frame, { resource });
+  const picture = createPicture(box);
+  // Image files that have been switched to the view once. After Esc they stay
+  // in Vim.
+  const seen = new Set();
   // Vim's buffer number of every file switched to the reading view. scroll: the
   // position in the text, null: go to Vim's cursor line.
   const modes = new Map();
   let buffers = { list: [], current: 0 };
   let line = 0;      // Vim's cursor line
   let shown = 0;     // buffer that belongs to the content of the panel
-  let doc = null;    // its text, null: not there yet
+  let doc = null;    // its content, null: not there yet
+  let kind = null;   // its kind (kindOf)
+  let loads = 0;     // latest reading of an image file
   let seq = 0;       // latest text from Vim
   let busy = 0;      // timer, while Vim is busy for a moment
   let waiting = false; // Vim is busy for longer: probably it asks something
@@ -44,6 +60,7 @@ export function createReading({ panel, body, frame, read, resource, copy, jump, 
   const wanted = () => !waiting && modes.has(buffers.current);
   const buffer = nr => buffers.list?.find(b => b.nr === nr);
   const isPage = () => !frame.hidden;
+  const isPicture = () => !box.hidden;
 
   const position = () => isPage() ? page.scroll() : panel.scrollTop;
   function scrollTo(y) {
@@ -57,28 +74,75 @@ export function createReading({ panel, body, frame, read, resource, copy, jump, 
     if (mode && !panel.hidden && doc) mode.scroll = position();
   }
 
+  // Shows the part of the panel for a kind of file.
+  function arrange(next) {
+    const drawing = next === "image" || next === "svg";
+    body.hidden = next !== "markdown";
+    frame.hidden = next !== "html";
+    box.hidden = !drawing;
+    panel.classList.toggle("markdown", next === "markdown");
+    panel.classList.toggle("page", next === "html");
+    panel.classList.toggle("picture", drawing);
+  }
+
   // Empties the panel and makes it ready for the file shown.
   function prepareFor(nr) {
-    const html = !!buffer(nr)?.html;
+    kind = kindOf(buffer(nr));
     body.replaceChildren();
-    body.hidden = html;
-    frame.hidden = !html;
     page.clear();
-    panel.classList.toggle("page", html);
-    panel.classList.toggle("markdown", !html);
+    picture.clear();
+    arrange(kind);
   }
 
   // A message instead of the file.
   function hint(text) {
-    if (isPage()) {
+    if (body.hidden) {
       frame.hidden = true;
+      box.hidden = true;
       body.hidden = false;
-      panel.classList.remove("page");
+      panel.classList.remove("page", "picture");
     }
     const p = document.createElement("p");
     p.className = "md-hint";
     p.textContent = text;
     body.replaceChildren(p);
+  }
+
+  // Shows an image from its address, see picture.show.
+  async function draw(src, drawing) {
+    const shownDoc = doc;
+    arrange(kind);
+    body.replaceChildren();
+    const name = doc.path.split(/[\\/]/).pop();
+    if (!await picture.show(src, name, drawing) && doc === shownDoc) hint(t("imageFailed"));
+  }
+
+  // Reads an image file and shows it, if it has changed.
+  async function loadImage(nr) {
+    const path = buffer(nr)?.name || "";
+    const load = ++loads;
+    const outdated = () => load !== loads || shown !== nr || panel.hidden;
+    let file;
+    try {
+      file = await image(path);
+    } catch (err) {
+      if (outdated()) return;
+      doc = { path, kind };
+      picture.clear();
+      hint(String(err.message || err));
+      return;
+    }
+    if (outdated()) return;
+    const src = `data:${file.type};base64,${file.data || ""}`;
+    if (doc?.src === src && doc.path === path) return;
+    doc = { path, kind, src };
+    draw(src);
+  }
+
+  // Asks for the content of the file shown. The text comes later (setText).
+  function refresh() {
+    if (kind === "image") loadImage(shown);
+    else read(shown);
   }
 
   // Shows or hides the panel, whatever the state asks for.
@@ -100,7 +164,7 @@ export function createReading({ panel, body, frame, read, resource, copy, jump, 
         scrollTo(modes.get(shown).scroll ?? 0);
       }
       focus();
-      read(shown);
+      refresh();
     }
     onChange();
   }
@@ -134,6 +198,10 @@ export function createReading({ panel, body, frame, read, resource, copy, jump, 
     }
     const command = e.ctrlKey || e.metaKey;
     const name = e.key.toLowerCase();
+    if (isPicture()) {
+      e.preventDefault(); // nothing to scroll or to mark
+      return;
+    }
     if (isPage()) {
       // The page does not have the keyboard: do here what the key would do.
       e.preventDefault();
@@ -183,17 +251,26 @@ export function createReading({ panel, body, frame, read, resource, copy, jump, 
     // The open files, from Vim.
     setBuffers(state) {
       buffers = state;
-      // Closed files, and files that are no Markdown or HTML any more, are
-      // forgotten.
+      // Closed files, and files without a view any more, are forgotten.
       for (const nr of modes.keys()) {
-        if (!state.list?.some(b => b.nr === nr && (b.markdown || b.html))) modes.delete(nr);
+        if (!kindOf(buffer(nr))) modes.delete(nr);
+      }
+      for (const nr of seen) {
+        if (!buffer(nr)?.image) seen.delete(nr);
+      }
+      // A new image file goes to the view at once.
+      for (const b of state.list || []) {
+        if (b.image && !seen.has(b.nr)) {
+          seen.add(b.nr);
+          modes.set(b.nr, { scroll: null });
+        }
       }
       // The file shown has become another kind, for example by "Save As".
-      if (shown && doc && !!buffer(shown)?.html !== !!doc.html) shown = 0;
+      if (shown && buffer(shown) && kindOf(buffer(shown)) !== kind) shown = 0;
       if (!modes.has(shown)) shown = 0;
       const before = !panel.hidden && shown === state.current;
       update();
-      if (before && !panel.hidden) read(shown); // the text may have changed
+      if (before && !panel.hidden) refresh(); // the content may have changed
     },
 
     setLine(number) {
@@ -205,9 +282,10 @@ export function createReading({ panel, body, frame, read, resource, copy, jump, 
       if (panel.hidden || message.buffer !== shown || message.seq <= seq) return;
       seq = message.seq;
       const file = buffer(shown);
+      if (kind === "image") return;
       const next = {
         text: message.text || "", tooBig: !!message.tooBig,
-        html: !!file?.html, path: file?.name || "",
+        kind, path: file?.name || "",
       };
       if (doc && doc.text === next.text && doc.tooBig === next.tooBig
         && doc.path === next.path) return;
@@ -216,7 +294,12 @@ export function createReading({ panel, body, frame, read, resource, copy, jump, 
       doc = next;
       const mode = modes.get(shown);
       if (doc.tooBig) return hint(t("tooBig"));
-      if (doc.html) {
+      if (doc.kind === "svg") {
+        draw("data:image/svg+xml;charset=utf-8," + encodeURIComponent(doc.text),
+          { size: svgSize(doc.text) });
+        return;
+      }
+      if (doc.kind === "html") {
         // The page takes a moment. It cannot follow Vim's cursor line.
         frame.hidden = false;
         body.hidden = true;
@@ -261,9 +344,10 @@ export function createReading({ panel, body, frame, read, resource, copy, jump, 
 
     // Label anew after a change of language.
     redraw() {
+      picture.redraw();
       if (!doc) return;
       if (doc.tooBig) return hint(t("tooBig"));
-      if (doc.html) return; // nothing of vimframe's own in a page
+      if (doc.kind !== "markdown") return; // nothing else of vimframe's own
       const scroll = panel.scrollTop;
       view.show(doc);
       panel.scrollTop = scroll;

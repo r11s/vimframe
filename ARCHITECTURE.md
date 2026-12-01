@@ -121,6 +121,12 @@ wrong place until the next key.
    longer than a moment, the panel uncovers Vim and returns after "idle".
 4. Markdown is turned into HTML by `markdown.js`.
 
+Image files are switched to the view as soon as Vim reports them (flag "image"),
+because Vim's text of them is useless. `picture.js` shows them; Go reads the file
+(`image.go`, `ImageFile`), not Vim. An SVG file is text: it stays in Vim until
+asked for, and its text comes from Vim like the others. It is shown in an
+`<img>`, where no script runs and nothing is loaded.
+
 An HTML file goes into a frame (`page.js`). It may come from anywhere, so
 nothing in it must run, load or call anything:
 
@@ -151,6 +157,7 @@ nothing in it must run, load or call anything:
 | `windowstate.go` | position and size of the window |
 | `reading.go` | reading view: ask for the text, jump to a line |
 | `page.go` | HTML view: files beside the page, guard for calls |
+| `image.go` | read an image file |
 | `colors.go` | color scheme and settings file |
 | `view.go` | line numbers, cursor line, cursor shape and color, contrast from the menu |
 | `language.go` | German and English |
@@ -173,7 +180,7 @@ nothing in it must run, load or call anything:
 | `menu.js`, `titlebar.js` | menu and own title bar |
 | `tree.js`, `sash.js` | file tree and the divider next to it |
 | `tabs.js`, `statusbar.js` | tabs and status bar |
-| `reading.js`, `markdown.js`, `page.js` | reading view in place of Vim |
+| `reading.js`, `markdown.js`, `page.js`, `picture.js` | reading view in place of Vim |
 | `i18n.js` | texts of the interface |
 | `vendor/` | third party libraries, among them xterm.js |
 

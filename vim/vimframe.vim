@@ -266,10 +266,22 @@ function! s:IsHTML(nr) abort
         \ || bufname(a:nr) =~? '\.\(html\|htm\|xhtml\)$')
 endfunction
 
-" Sends the text of the Markdown or HTML file nr ("reading"), if Vim still shows that
-" file. Not for more than about 1 MB. Called by vimframe.
+" Is buffer nr an image file? vimframe shows the file itself, so it must exist.
+function! s:IsImage(nr) abort
+  return s:IsFile(a:nr) && bufname(a:nr) =~? '\.\(png\|jpe\?g\|gif\|webp\|bmp\|ico\|avif\)$'
+        \ && filereadable(bufname(a:nr))
+endfunction
+
+" Is buffer nr an SVG drawing? That is text, shown as a picture on demand.
+function! s:IsSVG(nr) abort
+  return s:IsFile(a:nr) && (getbufvar(a:nr, '&filetype') ==# 'svg'
+        \ || bufname(a:nr) =~? '\.svg$')
+endfunction
+
+" Sends the text of the Markdown, HTML or SVG file nr ("reading"), if Vim still
+" shows that file. Not for more than about 1 MB. Called by vimframe.
 function! VimframeRead(nr) abort
-  if a:nr != bufnr('%') || !(s:IsMarkdown(a:nr) || s:IsHTML(a:nr)) || ch_status(s:channel) !=# 'open'
+  if a:nr != bufnr('%') || !(s:IsMarkdown(a:nr) || s:IsHTML(a:nr) || s:IsSVG(a:nr)) || ch_status(s:channel) !=# 'open'
     return
   endif
   let message = {'event': 'reading', 'buffer': a:nr}
@@ -295,7 +307,9 @@ function! s:Buffers() abort
   let list = map(s:FileBuffers(), {_, b -> {'nr': b.bufnr, 'name': b.name,
         \ 'modified': b.changed ? v:true : v:false,
         \ 'markdown': s:IsMarkdown(b.bufnr) ? v:true : v:false,
-        \ 'html': s:IsHTML(b.bufnr) ? v:true : v:false}})
+        \ 'html': s:IsHTML(b.bufnr) ? v:true : v:false,
+        \ 'image': s:IsImage(b.bufnr) ? v:true : v:false,
+        \ 'svg': s:IsSVG(b.bufnr) ? v:true : v:false}})
   return {'event': 'buffers', 'list': list, 'current': bufnr('%')}
 endfunction
 

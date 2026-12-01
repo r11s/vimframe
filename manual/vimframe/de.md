@@ -21,7 +21,7 @@ es nicht, dafür gibt es in Vim `:help`.
 
 vimframe zeigt dein installiertes Vim in einem eigenen Fenster und ergänzt, was
 rundherum nützlich ist: einen Dateibaum, Tabs, ein Menü, eine Statusleiste und
-eine Leseansicht für Markdown und HTML.
+eine Leseansicht für Markdown, HTML und Bilder.
 
 Im Fenster läuft ganz normales Vim, in der Konsolen-Version. Deine vimrc und
 deine Plugins gelten wie gewohnt, vimframe ändert sie nicht. Alles, was du in
@@ -114,7 +114,7 @@ nicht Vims Tab-Seiten. Auch Dateien, die du mit `:e` öffnest, erscheinen hier.
 |---|---|
 | Klick auf den Tab | Datei zeigen |
 | Klick auf `×` oder mittlere Maustaste | Datei schliessen |
-| Klick auf das Seitenzeichen (Markdown und HTML) | [Leseansicht](#leseansicht) ein und aus |
+| Klick auf das Seitenzeichen (Markdown, HTML, Bilder) | [Leseansicht](#leseansicht) ein und aus |
 | `●` im Tab | nicht gespeichert |
 
 Haben zwei Dateien denselben Namen, steht der Ordner dabei.
@@ -182,12 +182,13 @@ bleibt alles offen.
 ## Leseansicht
 
 Die Leseansicht zeigt eine Markdown- oder HTML-Datei formatiert, und zwar dort,
-wo sonst Vim ist, auch mit noch nicht gespeicherten Änderungen. Sie ist nur zum
-Lesen, geschrieben wird in Vim.
+wo sonst Vim ist, auch mit noch nicht gespeicherten Änderungen. Auch
+[Bilder](#bilder) zeigt sie. Sie ist nur zum Lesen, geschrieben wird in Vim.
 
 ### Ein und aus
 
-Der Tab einer Markdown- oder HTML-Datei hat hinter dem Namen ein kleines Seitenzeichen.
+Der Tab einer Markdown-, HTML- oder Bilddatei hat hinter dem Namen ein kleines
+Seitenzeichen.
 Ein Klick darauf zeigt die Leseansicht. Zurück zu Vim kommst du mit:
 
 - `Esc`,
@@ -196,7 +197,7 @@ Ein Klick darauf zeigt die Leseansicht. Zurück zu Vim kommst du mit:
   einen anderen Block. Vim steht dann mit dem Cursor an dieser Stelle.
 
 Jeder Tab merkt sich seine Ansicht. Beim nächsten Start beginnen alle wieder
-mit Vim.
+mit Vim, ausser den Bildern.
 
 ### Lesen und kopieren
 
@@ -228,6 +229,21 @@ Zu deiner Sicherheit gilt, weil eine Seite von irgendwoher stammen kann:
 - Aus dem Internet wird nichts geladen. Eine Seite, die Stylesheets oder
   Schriften von dort holt, sieht darum anders aus.
 - Dateien über 5 MB werden weggelassen.
+
+### Bilder
+
+Öffnest du ein Bild (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF), erscheint sofort das
+Bild statt Vim. Es wird ins Fenster eingepasst, aber nie vergrössert, darunter
+steht die Grösse in Pixeln. Mit `Esc` oder dem Zeichen im Tab kommst du zu Vim,
+und der Tab bleibt dort, bis du wieder auf das Zeichen klickst.
+
+Eine SVG-Datei ist Text und öffnet in Vim. Das Zeichen im Tab zeigt die
+Zeichnung, auch mit noch nicht gespeicherten Änderungen.
+
+- Gezeigt wird die gespeicherte Datei, bis 20 MB.
+- Es ist eine reine Ansicht. **Speichern unter** schreibt, was Vim gelesen hat,
+  und das kann vom ursprünglichen Bild abweichen. Zum Kopieren nimm lieber den
+  Dateimanager.
 
 ## Zeilennummern und Cursor
 
@@ -360,7 +376,7 @@ verlässt (`127.0.0.1`, mit einem einmaligen Schlüssel).
 | Problem | Was tun |
 |---|---|
 | Vim wird nicht gefunden | Vim installieren oder `VIMFRAME_VIM` setzen |
-| Im Tab fehlt das Seitenzeichen | Es gibt es nur für Markdown und HTML (Endung `.md`, `.html`, `.htm` oder der passende Dateityp) |
+| Im Tab fehlt das Seitenzeichen | Es gibt es nur für Markdown, HTML und Bilder (zum Beispiel Endung `.md`, `.html`, `.png`, `.svg` oder der passende Dateityp) |
 | Die Maus stört | `set mouse=` in die vimrc |
 | Die Farben sehen falsch aus | **Farben wie in der vimrc** wählen oder `set notermguicolors` |
 | Der Baum zeigt eine neue Datei nicht | **Ansicht → Aktualisieren** |
