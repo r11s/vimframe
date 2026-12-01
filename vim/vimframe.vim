@@ -8,8 +8,8 @@
 "     with "Vimframe" through the channel.
 "
 " Parts of this file, from top to bottom:
-"   connecting, last session, reports, reading view, color schemes, commands
-"   (open, save, close, ...)
+"   connecting, last session, reports, reading view, color schemes, line
+"   numbers and cursor line, commands (open, save, close, ...)
 "
 " Without a connection address (a Vim started in the normal way) it does
 " nothing.
@@ -34,6 +34,10 @@ let s:german = $VIMFRAME_LANG ==# 'de'
 " dark (see s:FindThemes).
 let s:themes_script = $VIMFRAME_THEMES
 let s:themes = {}
+
+" Line numbers and cursor line chosen in the menu ({}: as in the vimrc), see
+" s:ApplyView().
+let s:view = $VIMFRAME_VIEW !=# '' ? json_decode($VIMFRAME_VIEW) : {}
 
 " The last session of vimframe: folder, files, cursor (JSON), "" without.
 let s:restore = $VIMFRAME_RESTORE
@@ -67,7 +71,14 @@ function! s:Connect(addr, token) abort
     " Only after the vimrc and the plugins; ++nested so their ColorScheme
     " autocommands run.
     autocmd VimEnter * ++nested call s:StartColors()
+    autocmd VimEnter * call s:StartView()
     autocmd BufWinEnter * call s:Jump(str2nr(expand('<abuf>')))
+    autocmd BufEnter * call s:ViewShown(str2nr(expand('<abuf>')))
+    autocmd WinNew * call s:ViewSplit()
+    " The shape of the cursor follows the mode at once.
+    if exists('##ModeChanged')
+      autocmd ModeChanged * call s:ReportMode()
+    endif
     autocmd BufLeave * let s:cursor[expand('<abuf>')] = [line('.'), col('.')]
     autocmd VimLeavePre * call s:ReportSession()
     autocmd VimEnter,BufEnter,BufFilePost,BufWritePost * call s:ReportFile()
@@ -211,6 +222,14 @@ function! s:ReportState() abort
   endif
 endfunction
 
+" Vim has changed the mode: report it, but nothing else. (s:ReportState would
+" also end a running command, see s:Busy.)
+function! s:ReportMode() abort
+  if ch_status(s:channel) ==# 'open'
+    call s:Report(s:Status())
+  endif
+endfunction
+
 " Tells vimframe that a command starts during which Vim may ask a question
 " ("busy"). "idle" follows when Vim waits for input again, which it does not
 " while a question is open. So vimframe knows when to uncover Vim, if the
@@ -276,7 +295,15 @@ function! s:Status() abort
   " Background color of the color scheme, "" if it has none.
   let background = &termguicolors ? synIDattr(hlID('Normal'), 'bg#', 'gui') : ''
   let status = {'event': 'status', 'line': 0, 'background': background,
-        \ 'scheme': get(g:, 'colors_name', ''), 'theme': s:Theme(background)}
+        \ 'scheme': get(g:, 'colors_name', ''), 'theme': s:Theme(background),
+        \ 'mode': mode()}
+  " For the menu: the options of the file. In help and the like those that new
+  " files get.
+  let file = s:IsFile(bufnr('%'))
+  let status.number = (file ? &l:number : &g:number) ? v:true : v:false
+  let status.relativeNumber = (file ? &l:relativenumber : &g:relativenumber)
+        \ ? v:true : v:false
+  let status.cursorLine = (file ? &l:cursorline : &g:cursorline) ? v:true : v:false
   if &buftype ==# 'terminal'
     return status
   endif
@@ -417,6 +444,110 @@ function! VimframeColors(name, theme) abort
   endif
   call s:ReportColors(v:true)
   redraw!
+  call s:ShowCursor()
+endfunction
+
+" After a redraw outside of typing Vim can leave the cursor hidden until the
+" next key. This shows it again.
+function! s:ShowCursor() abort
+  if exists('*echoraw')
+    call echoraw(&t_ve)
+  endif
+endfunction
+
+" --- Line numbers and cursor line ---
+"
+" The menu can set these options for all files. Without a choice the values of
+" the vimrc stay. :set in Vim still works and the menu shows the result.
+
+" Names in the messages and the options they stand for.
+let s:view_names = {'number': 'number', 'relativeNumber': 'relativenumber',
+      \ 'cursorLine': 'cursorline'}
+let s:vimrc_view = {}    " the values the vimrc has set
+let s:view_values = {}   " options set by vimframe: name -> 0 or 1
+let s:view_count = 0     " counts the changes of s:view_values
+" Vim remembers these options per window and buffer. So the buffers that existed
+" at the last change get the values once in every window that shows them
+" (w:vimframe_view: buffer -> s:view_count). Newer buffers get them from the
+" global values.
+let s:view_old = {}
+
+" At VimEnter: remember what the vimrc has set, then apply the saved choice.
+function! s:StartView() abort
+  for option in values(s:view_names)
+    let s:vimrc_view[option] = eval('&g:' . option)
+  endfor
+  call s:ApplyView()
+endfunction
+
+" Sets the chosen options for all files. An option whose choice is taken back
+" gets the value of the vimrc again.
+function! s:ApplyView() abort
+  for [name, option] in items(s:view_names)
+    if has_key(s:view, name)
+      let s:view_values[option] = s:view[name] ? 1 : 0
+    elseif has_key(s:view_values, option)
+      let s:view_values[option] = s:vimrc_view[option]
+    endif
+  endfor
+  if empty(s:view_values)
+    return
+  endif
+  let s:view_count += 1
+  " For files opened from now on.
+  for [option, value] in items(s:view_values)
+    execute 'let &g:' . option . ' = ' . value
+  endfor
+  let s:view_old = {}
+  for info in getbufinfo()
+    let s:view_old[info.bufnr] = 1
+  endfor
+  " The files in windows, in all tab pages. Help and the like stay.
+  for window in getwininfo()
+    if s:IsFile(window.bufnr)
+      for [option, value] in items(s:view_values)
+        call settabwinvar(window.tabnr, window.winnr, '&' . option, value)
+      endfor
+      let seen = gettabwinvar(window.tabnr, window.winnr, 'vimframe_view', {})
+      let seen[window.bufnr] = s:view_count
+      call settabwinvar(window.tabnr, window.winnr, 'vimframe_view', seen)
+    endif
+  endfor
+endfunction
+
+" A buffer is entered (autocommand BufEnter): gives it the values, if this
+" window has not had them since the last change. So a later :set stays.
+function! s:ViewShown(nr) abort
+  if !has_key(s:view_old, a:nr) || a:nr != bufnr('%') || !s:IsFile(a:nr)
+    return
+  endif
+  if !exists('w:vimframe_view')
+    let w:vimframe_view = {}
+  endif
+  if get(w:vimframe_view, a:nr) != s:view_count
+    let w:vimframe_view[a:nr] = s:view_count
+    for [option, value] in items(s:view_values)
+      execute 'let &l:' . option . ' = ' . value
+    endfor
+  endif
+endfunction
+
+" A new window takes over the options of the previous one (autocommand WinNew),
+" so also what that one has had.
+function! s:ViewSplit() abort
+  let w:vimframe_view = copy(getwinvar(winnr('#'), 'vimframe_view', {}))
+endfunction
+
+" A new choice from the menu. Called by vimframe.
+function! VimframeView(view) abort
+  let s:view = a:view
+  call s:ApplyView()
+  " Not while Vim is asking a question, the screen would lose it.
+  if mode(1)[0] !=# 'r'
+    redraw
+    call s:ShowCursor()
+    call s:Report(s:Status())
+  endif
 endfunction
 
 " --- Commands ---
@@ -709,6 +840,7 @@ call s:Connect($VIMFRAME_ADDR, $VIMFRAME_TOKEN)
 " Programs started from Vim shall not see the token.
 unlet $VIMFRAME_ADDR $VIMFRAME_TOKEN $VIMFRAME_SCRIPT
 unlet $VIMFRAME_COLORS $VIMFRAME_BACKGROUND $VIMFRAME_THEMES $VIMFRAME_LANG
+unlet $VIMFRAME_VIEW
 unlet! $VIMFRAME_RESTORE
 
 let &cpo = s:cpo_save

@@ -1,7 +1,8 @@
 // colors.go: color schemes and the settings file.
 //
 // Vim applies a color scheme, vimframe remembers the choice from the menu and
-// gives it to Vim at the next start. The same file also holds the language.
+// gives it to Vim at the next start. The same file also holds the language and
+// the choice for line numbers and cursor (view.go).
 
 package main
 
@@ -24,9 +25,10 @@ type Colors struct {
 
 // settings is what the settings file contains.
 type settings struct {
-	ColorScheme string `json:"colorScheme,omitempty"`
-	Background  string `json:"background,omitempty"`
-	Language    string `json:"language,omitempty"`
+	ColorScheme string     `json:"colorScheme,omitempty"`
+	Background  string     `json:"background,omitempty"`
+	Language    string     `json:"language,omitempty"`
+	View        ViewChoice `json:"view,omitzero"`
 }
 
 // settingsFile returns the path of the settings file, on Windows
@@ -78,11 +80,12 @@ func saveSettings(path string, s settings) error {
 	return os.WriteFile(path, append(data, '\n'), 0o600)
 }
 
-// env passes the saved color choice on to Vim.
+// env passes the saved choices on to Vim.
 func (s settings) env() []string {
 	return []string{
 		"VIMFRAME_COLORS=" + s.ColorScheme,
 		"VIMFRAME_BACKGROUND=" + s.Background,
+		s.View.env(),
 	}
 }
 

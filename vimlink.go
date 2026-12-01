@@ -65,6 +65,12 @@ type Status struct {
 	Background string `json:"background"`
 	Scheme     string `json:"scheme"` // active color scheme, "" without
 	Theme      string `json:"theme"`  // "light" or "dark", for the frame
+	// For the check marks in the menu: how Vim shows the active file.
+	Number         bool `json:"number"`
+	RelativeNumber bool `json:"relativeNumber"`
+	CursorLine     bool `json:"cursorLine"`
+	// mode() of Vim, for the shape of the cursor.
+	Mode string `json:"mode"`
 }
 
 // SaveRequest is Vim's request for the "Save As" dialog. The console version
@@ -360,6 +366,11 @@ func (l *vimLink) write(nr int, path string) error {
 // colors chooses a color scheme, "" means: as in the vimrc.
 func (l *vimLink) colors(name, theme string) error {
 	return l.send("call", "VimframeColors", []any{name, theme})
+}
+
+// view applies the choice for line numbers and cursor line.
+func (l *vimLink) view(view ViewChoice) error {
+	return l.send("call", "VimframeView", []any{view})
 }
 
 // read makes Vim send the text of the file nr for the reading view.

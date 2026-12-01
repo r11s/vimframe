@@ -27,6 +27,7 @@ useLanguage(systemLanguage());
 const term = new Terminal({
   fontFamily: '"Cascadia Mono", Consolas, monospace',
   fontSize: 15,
+  cursorWidth: 2, // for the bar in Insert mode
   // Vim scrolls by itself. Without own history there is also no space taken for
   // a scroll bar.
   scrollback: 0,
@@ -192,6 +193,66 @@ const schemeItems = look => (colors[look] || []).map(name => ({
   run: call(() => backend.setColors(name, look)),
 }));
 
+// --- Line numbers and cursor ---
+//
+// view is the own choice from the menu ({}: as in the vimrc), vimView is what
+// Vim reports. Numbers and cursor line are applied by Vim, the cursor here.
+let view = {};
+let vimView = { number: false, relativeNumber: false, cursorLine: false, mode: "n" };
+// applyCursor sets shape and blinking of the own choice. Without one the
+// defaults apply, and Vim may change them (escape sequence "CSI n SP q").
+function applyCursor() {
+  const mode = view.cursor === "mode" ? vimView.mode : "";
+  const style = mode.startsWith("i") ? "bar" : mode.startsWith("R") ? "underline" : "block";
+  const blink = !!view.cursor && !!view.cursorBlink;
+  if (term.options.cursorStyle !== style) term.options.cursorStyle = style;
+  if (term.options.cursorBlink !== blink) term.options.cursorBlink = blink;
+}
+// With an own choice, shapes sent by Vim are ignored. Only "0" passes: it takes
+// back what was set before.
+term.parser.registerCsiHandler({ intermediates: " ", final: "q" },
+  params => !!view.cursor && params[0] !== 0);
+// useView takes over a choice.
+function useView(choice) {
+  view = choice || {};
+  if (view.cursor) term.write("\x1b[0 q");
+  applyCursor();
+}
+// chooseView takes over a click in the menu and saves it. {} takes everything
+// back to the vimrc.
+function chooseView(choice) {
+  useView(choice);
+  return backend.setView(choice);
+}
+// viewItems: the menu entries.
+function viewItems() {
+  const option = (text, name) => ({
+    text: t(text), checked: vimView[name],
+    run: call(() => chooseView({ ...view, [name]: !vimView[name] })),
+  });
+  const cursor = (text, shape) => ({
+    text: t(text), checked: (view.cursor || "") === shape,
+    run: call(() => chooseView({ ...view, cursor: shape })),
+  });
+  return [
+    option("lineNumbers", "number"),
+    option("relativeNumbers", "relativeNumber"),
+    option("cursorLine", "cursorLine"),
+    { text: t("cursorShape"), items: [
+      cursor("cursorVimrc", ""),
+      cursor("cursorByMode", "mode"),
+      cursor("cursorBlock", "block"),
+      { separator: true },
+      { text: t("cursorBlink"), enabled: !!view.cursor, checked: !!view.cursor && !!view.cursorBlink,
+        run: call(() => chooseView({ ...view, cursorBlink: !view.cursorBlink })) },
+    ] },
+    // Check mark: vimframe has no choice of its own remembered.
+    { text: t("viewVimrc"), checked: ["number", "relativeNumber", "cursorLine"]
+        .every(name => view[name] === undefined) && !view.cursor,
+      run: call(() => chooseView({})) },
+  ];
+}
+
 // setTheme makes the frame around Vim light or dark, to match Vim. The last
 // value is remembered, so nothing flashes at the start.
 function setTheme(theme) {
@@ -207,6 +268,8 @@ backend.onStatus(status => {
   reading.setLine(status.line);
   scheme = status.scheme;
   theme = status.theme;
+  vimView = status;
+  applyCursor();
   setTheme(theme);
   // Color for the rest beside Vim's lines and columns (see style.css).
   const root = document.documentElement.style;
@@ -245,6 +308,8 @@ const menuBar = createMenuBar($("menubar"), () => [
     { separator: true },
     { text: t("refresh"), enabled: folderOpen,
       run: () => { showMessage(""); tree.refresh(); } },
+    { separator: true },
+    ...viewItems(),
     { separator: true },
     { text: t("lightSchemes"), enabled: !!colors.light?.length, items: schemeItems("light") },
     { text: t("darkSchemes"), enabled: !!colors.dark?.length, items: schemeItems("dark") },
@@ -295,6 +360,11 @@ async function startLanguage() {
   await backend.useLanguage(language());
 }
 
+// startView takes over the saved choice for the cursor and the menu.
+async function startView() {
+  useView(await backend.savedView());
+}
+
 // restoreLast runs before Vim starts: window, folder and what is visible as
 // last time.
 async function restoreLast() {
@@ -306,8 +376,10 @@ async function restoreLast() {
   fit.fit();
 }
 
-// The order matters: language, last session, then start Vim.
+// The order matters: language, view, last session, then start Vim.
 startLanguage()
+  .catch(showError)
+  .then(startView)
   .catch(showError)
   .then(restoreLast)
   .catch(showError)

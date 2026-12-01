@@ -11,6 +11,7 @@ es nicht, dafür gibt es in Vim `:help`.
 - [Das Fenster](#das-fenster)
 - [Dateien und Ordner](#dateien-und-ordner)
 - [Leseansicht](#leseansicht)
+- [Zeilennummern und Cursor](#zeilennummern-und-cursor)
 - [Farbschemas und Sprache](#farbschemas-und-sprache)
 - [Was beim nächsten Start wiederkommt](#was-beim-nächsten-start-wiederkommt)
 - [Einstellungen](#einstellungen)
@@ -199,6 +200,34 @@ Menübefehl einen Fehler, bleibst du bei Vim, damit du die Meldung siehst.
 - Bilder werden nicht angezeigt.
 - Sehr grosse Dateien (ab etwa 1 MB) zeigt sie nicht an.
 
+## Zeilennummern und Cursor
+
+Im Menü **Ansicht**:
+
+| Eintrag | Wirkung |
+|---|---|
+| Zeilennummern | schaltet `number` ein und aus |
+| Relative Nummern | schaltet `relativenumber` ein und aus |
+| Cursorzeile hervorheben | schaltet `cursorline` ein und aus |
+| Cursor | Form des Cursors und Blinken |
+| Nummern und Cursor wie in der vimrc | hebt deine Wahl wieder auf |
+
+- Die Häkchen zeigen, was Vim bei der aktiven Datei macht. `:set` geht wie
+  gewohnt.
+- vimframe merkt sich deine Wahl, deine vimrc bleibt unverändert. Sie gilt für
+  alle Dateien, nicht für Hilfefenster.
+
+Unter **Cursor** gibt es:
+
+- **Wie in der vimrc**: vimframe mischt sich nicht ein.
+- **Je nach Modus**: Block im Normalmodus, senkrechter Strich im Einfügemodus,
+  Unterstrich im Ersetzmodus.
+- **Immer Block**.
+- **Blinken**, zusammen mit einer der beiden eigenen Formen.
+
+Bei einer eigenen Form werden Cursorformen aus der vimrc (`t_SI`, `t_EI`) nicht
+beachtet.
+
 ## Farbschemas und Sprache
 
 ### Farbschemas
@@ -253,7 +282,7 @@ Dabei gilt:
 
 | Datei | Inhalt |
 |---|---|
-| `settings.json` | Farbschema und Sprache |
+| `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Sprache |
 | `session.json` | der letzte Stand |
 
 Willst du ganz leer starten, lösche `session.json`, während vimframe nicht

@@ -54,7 +54,7 @@ func terminalEnv() []string {
 //
 // Wails makes every public method (name starts with a capital letter) callable
 // from JavaScript, see frontend/backend.js. Some of these methods are in other
-// files: SetColors (colors.go), the language
+// files: SetColors (colors.go), SetView (view.go), the language
 // (language.go) and Version (version.go).
 //
 // The fields whose name starts with "on" are functions that main.go fills in.

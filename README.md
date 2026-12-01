@@ -18,6 +18,7 @@ German. This README uses the English names.
 - Tabs for the open files.
 - Menu with the usual file actions.
 - Color schemes can be picked from a menu.
+- Line numbers, the cursor line and the shape of the cursor too.
 - Reading view: shows a Markdown file formatted in place of Vim.
 - Status bar with line, column, encoding, line ending and file type.
 - Window title and file tree show the active file.
@@ -99,6 +100,11 @@ has the last word. To turn the mouse off, put `set mouse=` there.
 | Explorer | Show or hide the file tree |
 | Status Bar | Show or hide the status bar |
 | Refresh | Refresh the file tree |
+| Line Numbers | `number` on or off |
+| Relative Numbers | `relativenumber` on or off |
+| Highlight Cursor Line | `cursorline` on or off |
+| Cursor | Shape of the cursor: as in vimrc, by mode or always a block; blinking |
+| Numbers and Cursor as in vimrc | Takes your choices back |
 | Light Color Schemes | Pick a light color scheme |
 | Dark Color Schemes | Pick a dark color scheme |
 | Colors as in vimrc | Colors as set in your vimrc |
@@ -149,6 +155,17 @@ This is stored in `session.json`, next to `settings.json` (see
 [Where settings are stored](#where-settings-are-stored)). Delete it to start
 empty.
 
+### Line numbers and cursor
+
+- The check marks show what Vim does with the active file. `:set` works as
+  always.
+- vimframe remembers your choice in `settings.json`, your vimrc stays unchanged.
+  The choice applies to all files, not to help windows.
+- **By Mode** shows a block in Normal mode, a bar in Insert mode and an
+  underline in Replace mode.
+- With **By Mode** or **Always Block**, cursor shapes set in your vimrc
+  (`t_SI`, `t_EI`) are ignored.
+
 ### Color schemes
 
 - The two scheme menus list the schemes your Vim knows. Schemes with both a
@@ -196,7 +213,8 @@ in Vim.
 | Linux | `~/.config/vimframe` |
 | macOS | `~/Library/Application Support/vimframe` |
 
-`settings.json` holds the color scheme and the language, `session.json` the
+`settings.json` holds the menu choices (colors, numbers, cursor, language),
+`session.json` the
 last state.
 
 ## Known limitations

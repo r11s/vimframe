@@ -100,6 +100,13 @@ export const setColors = (name, theme) => Call.ByName(service + "SetColors", nam
 // The lists of schemes and the choice.
 export const onColors = fn => Events.On("vim:colors", event => fn(event.data));
 
+// --- Line numbers and cursor (view.go) ---
+//
+// The own choice, {} means: as in the vimrc.
+export const savedView = () => Call.ByName(service + "SavedView");
+// Saves the choice and applies it in Vim.
+export const setView = view => Call.ByName(service + "SetView", view);
+
 // --- Language (language.go) ---
 //
 // The saved language, "" without a choice.

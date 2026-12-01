@@ -48,7 +48,7 @@ An important rule: **Vim knows what is true.** Tabs and status bar only show
 what Vim reports. A click on a tab changes nothing directly. It asks Vim, and
 Vim then reports the new state.
 
-## Five sequences
+## Six sequences
 
 ### Start
 
@@ -89,6 +89,17 @@ vimframe does not interpret the keys. All of them go to Vim.
 4. `wait` (`terminal.go`) cleans up, `session.go` saves the state, the app
    quits.
 
+### Line numbers and cursor
+
+1. A menu entry in `app.js` sends the whole choice with `SetView` (`view.go`).
+   It is saved in the settings file.
+2. `vim/vimframe.vim` sets `number`, `relativenumber` and `cursorline` for all
+   files (`VimframeView`) and reports the result with "status". The check marks
+   show that report.
+3. The cursor is drawn by xterm.js, so `app.js` sets its shape, following the
+   mode that "status" reports. With an own choice, cursor shapes sent by Vim
+   are ignored.
+
 ### Reading view
 
 1. A click on the sign in a tab: `reading.js` remembers that this file shall be
@@ -115,6 +126,7 @@ vimframe does not interpret the keys. All of them go to Vim.
 | `windowstate.go` | position and size of the window |
 | `reading.go` | reading view: ask for the text, jump to a line |
 | `colors.go` | color scheme and settings file |
+| `view.go` | line numbers, cursor line and cursor shape from the menu |
 | `language.go` | German and English |
 | `version.go` | version number |
 
