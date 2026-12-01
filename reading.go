@@ -4,6 +4,14 @@
 
 package main
 
+// Reading is the text of a Markdown file for the reading view.
+type Reading struct {
+	Seq    int    `json:"seq"`    // order, so nothing old wins
+	Buffer int    `json:"buffer"` // Vim's number of the file
+	TooBig bool   `json:"tooBig"`
+	Text   string `json:"text"`
+}
+
 // Busy says whether Vim is carrying out a command of vimframe. While it does,
 // it may ask a question, and then the reading view has to uncover Vim.
 type Busy struct {

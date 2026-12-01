@@ -6,7 +6,7 @@
 // events from Go go through backend.js.
 //
 // Parts, from top to bottom: terminal, explorer and status bar, folder, tabs and
-// reading view, Markdown preview, color schemes, status, menu, language, start.
+// reading view, color schemes, status, menu, language, start.
 
 import * as backend from "./backend.js";
 import { createTree } from "./tree.js";
@@ -14,7 +14,6 @@ import { createMenuBar } from "./menu.js";
 import { createTitleBar } from "./titlebar.js";
 import { createSash } from "./sash.js";
 import { createTabs } from "./tabs.js";
-import { createPreviewPane } from "./preview-pane.js";
 import { createReading } from "./reading.js";
 import { createStatusBar } from "./statusbar.js";
 import { language, languages, systemLanguage, t, useLanguage } from "./i18n.js";
@@ -126,7 +125,7 @@ function showFolder(folder) {
   return tree.load();
 }
 // Vim has closed all files and changed to another folder.
-backend.onFolder(change => showFolder(change.folder).catch(showError));
+backend.onFolder(folder => showFolder(folder).catch(showError));
 
 // chooseFolder shows the folder dialog (menu and hint).
 async function chooseFolder() {
@@ -172,101 +171,13 @@ const reading = createReading({
 });
 backend.onReading(message => reading.setText(message));
 backend.onBusy(state => reading.setBusy(state));
-// --- Markdown preview ---
-//
-// On the right, below the editor or in its own window. The keys are the places,
-// the values the names of the menu texts.
-const previewPlaces = { right: "previewRight", below: "previewBelow", window: "previewOwnWindow" };
-let previewPlace = "right";
-let previewOpen = false;
-let previewPending = false; // was open last time, Vim is not there yet
-let isMarkdown = false; // active file: only then the preview can be opened
-// The preview inside the main window (preview-pane.js).
-const pane = createPreviewPane({
-  area: document.querySelector("main"), sash: $("preview-sash"), pane: $("preview-pane"),
-  focusEditor: () => focusEditor(),
-  onResize: () => reportPreview(),
-});
-// reportPreview: open or closed, place and size are remembered.
-function reportPreview() {
-  if (!restored) return;
-  const layout = { open: previewOpen, place: previewPlace, ...pane.sizes() };
-  backend.setPreviewLayout(layout).catch(showError);
-}
-// inPane: is the preview in the main window open?
-const inPane = () => previewOpen && previewPlace !== "window";
 
-// Vim reports the open files: update the tabs and the preview.
+// Vim reports the open files: update the reading view and the tabs.
 backend.onBuffers(state => {
   buffers = state;
   reading.setBuffers(state);
   drawTabs();
-  pane.view.setBuffers(state);
 });
-backend.onPreview(message => { if (inPane()) pane.view.update(message); });
-backend.onFolder(change => pane.view.reset(change));
-// The separate window was closed with its ×.
-backend.onPreviewClosed(() => {
-  if (previewPlace !== "window") return;
-  previewOpen = false;
-  reportPreview();
-});
-
-// restorePreview sets the preview as last time. The place in the main window is
-// there before Vim starts, so Vim gets the right size at once.
-function restorePreview(last) {
-  previewPlace = last.place;
-  pane.setSizes(last.width, last.height);
-  previewOpen = previewPending = last.open;
-  if (previewOpen && previewPlace !== "window") pane.show(previewPlace);
-}
-// startPreview: Vim is there now, it shall send the text.
-async function startPreview() {
-  previewPending = false;
-  await backend.setPreview(true);
-  if (previewOpen && previewPlace === "window") await backend.openPreviewWindow(true);
-}
-
-// togglePreview opens or closes the preview (menu).
-async function togglePreview() {
-  previewPending = false;
-  if (previewOpen) {
-    previewOpen = false;
-    reportPreview();
-    if (previewPlace === "window") {
-      await backend.closePreviewWindow();
-      return;
-    }
-    pane.hide();
-    await backend.setPreview(false);
-    return;
-  }
-  previewOpen = true;
-  reportPreview();
-  if (previewPlace !== "window") pane.show(previewPlace);
-  await backend.setPreview(true);
-  if (previewPlace === "window") await backend.openPreviewWindow();
-}
-
-// placePreview moves the preview to another place. If it moves between the main
-// window and the own window, Vim keeps sending and the new preview fetches the
-// text.
-async function placePreview(place) {
-  const before = previewPlace;
-  previewPlace = place;
-  reportPreview();
-  if (!previewOpen || place === before) return;
-  if (place === "window") {
-    pane.hide();
-    await backend.openPreviewWindow();
-    return;
-  }
-  pane.show(place);
-  if (before === "window") {
-    await backend.dockPreviewWindow();
-    await backend.previewReady();
-  }
-}
 
 // --- Color schemes ---
 //
@@ -292,12 +203,8 @@ try { setTheme(localStorage.getItem("thema") || "light"); } catch {}
 // --- Status from Vim ---
 const statusBar = createStatusBar($("statusbar"));
 backend.onStatus(status => {
-  // The first status means: Vim is connected.
-  if (previewPending) startPreview().catch(showError);
   statusBar.update(status);
   reading.setLine(status.line);
-  pane.view.setLine(status.line);
-  isMarkdown = !!status.isMarkdown;
   scheme = status.scheme;
   theme = status.theme;
   setTheme(theme);
@@ -335,12 +242,6 @@ const menuBar = createMenuBar($("menubar"), () => [
       run: () => showExplorer($("sidebar").hidden) },
     { text: t("statusBar"), checked: !$("statusbar").hidden,
       run: () => showStatusBar($("statusbar").hidden) },
-    // Opening anew only for a Markdown file.
-    { text: t("markdownPreview"), checked: previewOpen,
-      enabled: previewOpen || isMarkdown, run: call(togglePreview) },
-    { text: t("previewPosition"), items: Object.entries(previewPlaces).map(([place, key]) => ({
-      text: t(key), checked: place === previewPlace, run: call(() => placePreview(place)),
-    })) },
     { separator: true },
     { text: t("refresh"), enabled: folderOpen,
       run: () => { showMessage(""); tree.refresh(); } },
@@ -379,7 +280,6 @@ function applyLanguage(lang) {
   menuBar.rebuild();
   drawTabs(true);
   reading.redraw();
-  pane.view.redraw();
   statusBar.refresh();
   showVersion();
 }
@@ -402,7 +302,6 @@ async function restoreLast() {
   if (last.folder) await showFolder(last.folder);
   showExplorer(last.explorer);
   showStatusBar(last.statusBar);
-  restorePreview(last.preview);
   restored = true;
   fit.fit();
 }

@@ -61,7 +61,6 @@ type Status struct {
 	BOM      bool   `json:"bom"`
 	Format   string `json:"format"` // 'fileformat': unix, dos or mac
 	Filetype string `json:"filetype"`
-	Markdown bool   `json:"isMarkdown"` // the preview exists for these
 	// Background of the color scheme as "#rrggbb", "" without an own color.
 	Background string `json:"background"`
 	Scheme     string `json:"scheme"` // active color scheme, "" without
@@ -85,12 +84,9 @@ type vimHandlers struct {
 	saveAs  func(SaveRequest) // Vim needs a file name
 	written func()            // saved under a new name
 	colors  func(Colors)      // color schemes and the choice from the menu
-	preview func(Preview)     // text for the Markdown preview
-	reading func(Preview)     // text for the reading view
+	reading func(Reading)     // text for the reading view
 	busy    func(Busy)        // a command that may ask starts or has ended
-	// Another folder: all files are closed. previews counts the texts sent to the
-	// preview so far.
-	folder func(path string, previews int)
+	folder  func(path string) // another folder, all files are closed
 	// Vim is quitting and reports what is open.
 	session func(openFiles)
 }
@@ -193,7 +189,7 @@ func (l *vimLink) accept() {
 
 // serve checks a connection and then reads its messages until Vim closes it.
 // All messages from Vim come together here: to see what happens on the event
-// "status" or "preview", start at the switch at the end.
+// "status" or "reading", start at the switch at the end.
 func (l *vimLink) serve(conn net.Conn) {
 	defer conn.Close()
 
@@ -225,10 +221,8 @@ func (l *vimLink) serve(conn net.Conn) {
 	if l.send("call", "VimframeRestore", []any{}) != nil {
 		return
 	}
-	// previews counts the texts for the preview. So the user interface can tell
-	// what still comes from an old folder.
-	previews := 0
-	// The same for the reading view.
+	// reads numbers the texts for the reading view, so an old one cannot replace
+	// a newer one.
 	reads := 0
 	for {
 		ev, err := readEvent(dec)
@@ -249,20 +243,16 @@ func (l *vimLink) serve(conn net.Conn) {
 			l.on.written()
 		case "colors":
 			l.on.colors(ev.Colors)
-		case "preview":
-			previews++
-			ev.Preview.Seq = previews
-			l.on.preview(ev.Preview)
 		case "reading":
 			reads++
-			ev.Preview.Seq = reads
-			l.on.reading(ev.Preview)
+			ev.Reading.Seq = reads
+			l.on.reading(ev.Reading)
 		case "busy":
 			l.on.busy(Busy{Busy: true})
 		case "idle":
 			l.on.busy(Busy{Failed: ev.Failed})
 		case "folder":
-			l.on.folder(ev.Name, previews)
+			l.on.folder(ev.Name)
 		case "session":
 			if l.on.session != nil {
 				l.on.session(openFiles{Files: ev.Files, Active: ev.Active})
@@ -285,7 +275,7 @@ func (l *vimLink) adopt(conn net.Conn) bool {
 }
 
 // vimEvent is a message from Vim. Event names the kind, and depending on the
-// kind only some fields are filled. Status, Colors and Preview stand there
+// kind only some fields are filled. Status, Colors and Reading stand there
 // without a field name: their fields belong directly to the message
 // ("embedded" types).
 type vimEvent struct {
@@ -302,7 +292,7 @@ type vimEvent struct {
 	Failed  bool          `json:"failed"` // with "idle"
 	Status                // with "status"
 	Colors                // with "colors"
-	Preview               // with "preview" and "reading"
+	Reading               // with "reading"
 }
 
 // readEvent reads a message of the form [number, {...}]. This is how Vim sends
@@ -370,20 +360,6 @@ func (l *vimLink) write(nr int, path string) error {
 // colors chooses a color scheme, "" means: as in the vimrc.
 func (l *vimLink) colors(name, theme string) error {
 	return l.send("call", "VimframeColors", []any{name, theme})
-}
-
-// preview switches the Markdown preview on or off.
-func (l *vimLink) preview(on bool) error {
-	value := 0
-	if on {
-		value = 1
-	}
-	return l.send("call", "VimframePreview", []any{value})
-}
-
-// resendPreview makes Vim send the preview text again.
-func (l *vimLink) resendPreview() error {
-	return l.send("call", "VimframePreviewResend", []any{})
 }
 
 // read makes Vim send the text of the file nr for the reading view.

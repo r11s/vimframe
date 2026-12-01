@@ -8,8 +8,8 @@
 "     with "Vimframe" through the channel.
 "
 " Parts of this file, from top to bottom:
-"   connecting, last session, reports, Markdown preview, reading view, color
-"   schemes, commands (open, save, close, ...)
+"   connecting, last session, reports, reading view, color schemes, commands
+"   (open, save, close, ...)
 "
 " Without a connection address (a Vim started in the normal way) it does
 " nothing.
@@ -34,17 +34,6 @@ let s:german = $VIMFRAME_LANG ==# 'de'
 " dark (see s:FindThemes).
 let s:themes_script = $VIMFRAME_THEMES
 let s:themes = {}
-
-" Markdown preview: the user interface gets the text of the Markdown file that
-" Vim shows. s:preview is 1 while the preview is open.
-let s:preview = 0
-let s:preview_file = []    " file seen last
-let s:preview_visit = 0    " counts changes to a Markdown file
-let s:previewed = []       " state of the text sent last
-let s:preview_content = {}
-let s:preview_timer = 0
-" While changing the folder, nothing is sent to the preview.
-let s:switching = 0
 
 " The last session of vimframe: folder, files, cursor (JSON), "" without.
 let s:restore = $VIMFRAME_RESTORE
@@ -85,7 +74,6 @@ function! s:Connect(addr, token) abort
     " Every time Vim waits for input: so tabs and status bar miss no change, not
     " even of 'modified' (Vim has no event for that).
     autocmd SafeState,SafeStateAgain * call s:ReportState()
-    autocmd BufLeave * call s:FlushPreview()
     " Before :qall asks about changes.
     autocmd ExitPre * call s:Busy()
   augroup END
@@ -207,15 +195,14 @@ endfunction
 
 " What was reported last, per kind of message (see s:Report).
 let s:reported = {}
-" Reports open files and cursor, but only what has changed, and looks whether
-" the preview needs a new text. Runs whenever Vim waits for input.
+" Reports open files and cursor, but only what has changed. Runs whenever Vim
+" waits for input.
 function! s:ReportState() abort
   if ch_status(s:channel) !=# 'open'
     return
   endif
   call s:Report(s:Buffers())
   call s:Report(s:Status())
-  call s:WatchPreview()
   " Last, so that vimframe knows the new state by now.
   if s:busy
     let s:busy = 0
@@ -236,32 +223,10 @@ function! s:Busy() abort
   endif
 endfunction
 
-" --- Markdown preview ---
+" --- Reading view ---
 "
-" Switches the preview on or off. Called by vimframe.
-function! VimframePreview(on) abort
-  let s:preview = a:on
-  let s:preview_file = []
-  let s:previewed = []
-  let s:preview_content = {}
-  if s:preview
-    call s:SendPreview(0)
-  endif
-endfunction
-
-" Sends the text again, e.g. to the preview window that has just been opened.
-" Called by vimframe.
-function! VimframePreviewResend() abort
-  if !s:preview
-    return
-  endif
-  if s:IsMarkdown(bufnr('%'))
-    call s:SendPreview(0)
-  elseif !empty(s:preview_content)
-    call ch_sendexpr(s:channel, s:preview_content)
-  endif
-endfunction
-
+" The reading view shows a Markdown file formatted in place of Vim.
+"
 " Is buffer nr a file (not help, terminal, quickfix, ...)?
 function! s:IsFile(nr) abort
   return index(['', 'acwrite'], getbufvar(a:nr, '&buftype')) >= 0
@@ -273,87 +238,19 @@ function! s:IsMarkdown(nr) abort
         \ || bufname(a:nr) =~? '\.\(md\|markdown\|mdown\|mkd\|mkdn\)$')
 endfunction
 
-" Counts when Vim has changed to another file and that one is Markdown. Help,
-" terminal etc. do not count: coming back from there is not a change.
-function! s:Visit() abort
-  let here = bufnr('%')
-  if !s:IsFile(here)
-    return
-  endif
-  let file = [here, bufname(here), s:IsMarkdown(here)]
-  if file !=# s:preview_file
-    let s:preview_file = file
-    let s:preview_visit += file[2]
-  endif
-endfunction
-
-" Everything a preview text depends on. As long as the result equals
-" s:previewed (what was sent last), the preview needs no new text.
-function! s:PreviewKey() abort
-  return [s:preview_visit, bufnr('%'), b:changedtick, &filetype, bufname('%')]
-endfunction
-
-" If the text has changed, send it soon: while typing at most every 150
-" milliseconds.
-function! s:WatchPreview() abort
-  if !s:preview || s:switching
-    return
-  endif
-  call s:Visit()
-  if !s:preview_timer && s:IsMarkdown(bufnr('%')) && s:previewed !=# s:PreviewKey()
-    let s:preview_timer = timer_start(150, function('s:SendPreview'))
-  endif
-endfunction
-
-" Before leaving a file, send what was typed last without waiting for the
-" timer (autocommand BufLeave).
-function! s:FlushPreview() abort
-  if s:preview && !s:switching && s:IsMarkdown(bufnr('%')) && s:previewed !=# s:PreviewKey()
-    call timer_stop(s:preview_timer)
-    call s:SendPreview(0)
-  endif
-endfunction
-
-" Sends the text of the current Markdown file ("preview"). timer is the number
-" of the timer that called, or 0.
-function! s:SendPreview(timer) abort
-  let s:preview_timer = 0
-  if !s:preview || s:switching || ch_status(s:channel) !=# 'open'
-    return
-  endif
-  call s:Visit()
-  let nr = bufnr('%')
-  if !s:IsMarkdown(nr)
-    return
-  endif
-  let s:previewed = s:PreviewKey()
-  let message = {'event': 'preview', 'buffer': nr, 'visit': s:preview_visit,
-        \ 'path': bufname(nr) ==# '' ? '' : fnamemodify(bufname(nr), ':p')}
-  call extend(message, s:Text())
-  let s:preview_content = message
-  call ch_sendexpr(s:channel, message)
-endfunction
-
-" The text of the current file for a message, or that it is too big: not for
-" more than about 1 MB.
-function! s:Text() abort
-  if line2byte(line('$') + 1) > 1000000
-    return {'tooBig': v:true}
-  endif
-  return {'text': join(getline(1, '$'), "\n")}
-endfunction
-
-" --- Reading view ---
-"
-" The reading view shows a Markdown file formatted in place of Vim.
-"
 " Sends the text of the Markdown file nr ("reading"), if Vim still shows that
-" file. Called by vimframe.
+" file. Not for more than about 1 MB. Called by vimframe.
 function! VimframeRead(nr) abort
   if a:nr != bufnr('%') || !s:IsMarkdown(a:nr) || ch_status(s:channel) !=# 'open'
     return
   endif
-  call ch_sendexpr(s:channel, extend({'event': 'reading', 'buffer': a:nr}, s:Text()))
+  let message = {'event': 'reading', 'buffer': a:nr}
+  if line2byte(line('$') + 1) > 1000000
+    let message.tooBig = v:true
+  else
+    let message.text = join(getline(1, '$'), "\n")
+  endif
+  call ch_sendexpr(s:channel, message)
 endfunction
 
 " Sends message only if it differs from the last one of its kind.
@@ -385,7 +282,6 @@ function! s:Status() abort
   endif
   " Column as on the screen, so tabs count with their full width.
   return extend(status, {'line': line('.'),
-        \ 'isMarkdown': s:IsMarkdown(bufnr('%')) ? v:true : v:false,
         \ 'column': strdisplaywidth(strpart(getline('.'), 0, col('.') - 1)) + 1,
         \ 'encoding': &fileencoding ==# '' ? &encoding : &fileencoding,
         \ 'bom': &bomb ? v:true : v:false,
@@ -782,20 +678,11 @@ endfunction
 function! s:Folder() abort
   " During a question the next call may already arrive.
   let path = s:folder
-  let s:switching = 1
-  try
-    if !s:CloseAll()
-      return
-    endif
-    " Change to the folder, and let the preview start from scratch.
-    call VimframeCd(path)
-    let s:preview_file = []
-    let s:previewed = []
-    let s:preview_content = {}
-    call ch_sendexpr(s:channel, {'event': 'folder', 'name': path})
-  finally
-    let s:switching = 0
-  endtry
+  if !s:CloseAll()
+    return
+  endif
+  call VimframeCd(path)
+  call ch_sendexpr(s:channel, {'event': 'folder', 'name': path})
 endfunction
 
 " Closes all files, the modified ones first: if that is cancelled for one of

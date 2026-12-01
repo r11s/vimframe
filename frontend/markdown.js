@@ -1,11 +1,13 @@
-// preview.js: displays Markdown. Editing happens only in Vim.
+// markdown.js: displays Markdown, for the reading view. Editing happens only in
+// Vim.
 //
 // A file from elsewhere must not run or load anything here: HTML in the file is
 // shown as text, links have no target, images are only placeholders. The
-// Content-Security-Policy in preview.html applies in addition.
+// Content-Security-Policy in index.html applies in addition.
 import { t } from "./i18n.js";
 
-export function createPreview(panel, body) {
+// panel scrolls, body in it gets the text.
+export function createMarkdown(panel, body) {
   const md = window.markdownit({ html: false, linkify: false });
   const escape = md.utils.escapeHtml;
 
@@ -31,9 +33,8 @@ export function createPreview(panel, body) {
   }
 
   return {
-    // doc: { text, tooBig } or null
+    // doc: { text, tooBig }
     show(doc) {
-      if (!doc) return hint(t("noMarkdown"));
       if (doc.tooBig) return hint(t("tooBig"));
       body.innerHTML = md.render(doc.text);
     },

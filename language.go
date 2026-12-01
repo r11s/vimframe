@@ -11,7 +11,6 @@ import "sync/atomic"
 // comes here and into frontend/i18n.js.
 var texts = map[string]map[string]string{
 	"de": {
-		"previewTitle":   "Markdown-Vorschau - vimframe",
 		"openFolder":     "Ordner öffnen",
 		"openFile":       "Datei öffnen",
 		"untitled":       "[Kein Name]",
@@ -31,7 +30,6 @@ var texts = map[string]map[string]string{
 		"outsideFolder":  "Pfad liegt ausserhalb des Ordners",
 	},
 	"en": {
-		"previewTitle":   "Markdown Preview - vimframe",
 		"openFolder":     "Open Folder",
 		"openFile":       "Open File",
 		"untitled":       "[No Name]",

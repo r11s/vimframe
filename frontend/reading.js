@@ -9,7 +9,7 @@
 // While Vim carries out a command, it may ask a question (unsaved changes, swap
 // file). If it takes longer than a moment, the view uncovers Vim and comes back
 // when Vim is done.
-import { createPreview } from "./preview.js";
+import { createMarkdown } from "./markdown.js";
 
 // So many milliseconds Vim may be busy before the view uncovers it.
 const patience = 250;
@@ -23,7 +23,7 @@ const scrolling = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
 // jump(nr, line) puts Vim's cursor there, focusTerminal gives the keyboard to
 // Vim, onChange is called when a tab may have to be drawn differently.
 export function createReading({ panel, body, read, jump, focusTerminal, onChange }) {
-  const view = createPreview(panel, body);
+  const view = createMarkdown(panel, body);
   // Vim's buffer number of every file switched to the reading view. scroll: the
   // position in the text, null: go to Vim's cursor line.
   const modes = new Map();

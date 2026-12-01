@@ -9,8 +9,7 @@ it in [BUILD.md](BUILD.md).
 ```
 +------------------------------------------------------------+
 |  User interface (frontend/): HTML and JavaScript           |
-|  menu, file tree, tabs, status bar, preview, reading view, |
-|  xterm.js                                                  |
+|  menu, file tree, tabs, status bar, reading view, xterm.js |
 +------------------------------------------------------------+
           |  calls                        ^  events "vim:..."
           v  (through Wails)              |
@@ -114,9 +113,6 @@ vimframe does not interpret the keys. All of them go to Vim.
 | `findvim.go` | find the installed Vim |
 | `session.go` | save and restore the last state |
 | `windowstate.go` | position and size of the window |
-| `previewwindow.go` | the separate window of the Markdown preview |
-| `previewmemory.go` | its position and size |
-| `preview.go` | switch the preview on and off |
 | `reading.go` | reading view: ask for the text, jump to a line |
 | `colors.go` | color scheme and settings file |
 | `language.go` | German and English |
@@ -139,9 +135,7 @@ vimframe does not interpret the keys. All of them go to Vim.
 | `menu.js`, `titlebar.js` | menu and own title bar |
 | `tree.js`, `sash.js` | file tree and the divider next to it |
 | `tabs.js`, `statusbar.js` | tabs and status bar |
-| `preview-pane.js`, `preview-view.js`, `preview.js` | Markdown preview |
-| `reading.js` | reading view in place of Vim (uses `preview.js`) |
-| `preview.html`, `preview-window.js` | preview in its own window |
+| `reading.js`, `markdown.js` | reading view in place of Vim |
 | `i18n.js` | texts of the interface |
 | `vendor/` | third party libraries, among them xterm.js |
 

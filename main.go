@@ -1,5 +1,5 @@
-// vimframe is Vim in its own window with a file tree, tabs and a Markdown
-// preview, for Windows, Linux and macOS.
+// vimframe is Vim in its own window with a file tree, tabs and a reading view
+// for Markdown, for Windows, Linux and macOS.
 //
 // The program has three parts: the user interface (frontend/, HTML and
 // JavaScript), this Go program and the installed Vim. ARCHITECTURE.md describes
@@ -14,11 +14,8 @@ import (
 	"log"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"sync"
-	"sync/atomic"
-	"time"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 	"github.com/wailsapp/wails/v3/pkg/events"
@@ -37,20 +34,17 @@ var assets embed.FS
 //  2. Wails application and main window
 //  3. Remember and restore the window position
 //  4. What happens when Vim reports something
-//  5. The separate preview window
-//  6. File dialogs
-//  7. Closing, and the start of the event loop
+//  5. File dialogs
+//  6. Closing, and the start of the event loop
 //
 // Most assignments of the form "x.onSomething = func…" do not run anything yet.
 // They only define what happens later.
 func main() {
 	// --- 1. Create the services ---
 	//
-	// term runs Vim, files handles files, preview the preview, sessions the last
-	// state. Arguments (for example file names) are passed on to Vim unchanged.
+	// term runs Vim, files handles files, sessions the last state. Arguments (for example file names) are passed on to Vim unchanged.
 	term := &TerminalService{args: os.Args[1:]}
 	files := &FileService{term: term}
-	preview := &PreviewService{term: term}
 	// Without a settings folder everything works, nothing is remembered.
 	term.settings, _ = settingsFile()
 	sessions := newSessionService(files, sessionPath(term.settings), len(term.args) > 0)
@@ -71,7 +65,6 @@ func main() {
 		Services: []application.Service{
 			application.NewService(term),
 			application.NewService(files),
-			application.NewService(preview),
 			application.NewService(sessions),
 		},
 		Assets:     application.AssetOptions{Handler: application.AssetFileServerFS(assets)},
@@ -153,14 +146,8 @@ func main() {
 		title.setFile(path)
 		files.setActive(path)
 	}
-	term.onBuffers = func(list Buffers) {
-		preview.setBuffers(list)
-		app.Event.Emit("vim:buffers", list)
-	}
-	term.onStatus = func(status Status) {
-		preview.setStatus(status)
-		app.Event.Emit("vim:status", status)
-	}
+	term.onBuffers = func(list Buffers) { app.Event.Emit("vim:buffers", list) }
+	term.onStatus = func(status Status) { app.Event.Emit("vim:status", status) }
 
 	// Color scheme: a new choice from the menu is saved.
 	term.onColors = func(colors Colors) {
@@ -174,100 +161,23 @@ func main() {
 		}
 		app.Event.Emit("vim:colors", colors)
 	}
-	term.onPreview = func(text Preview) { app.Event.Emit("vim:preview", text) }
-	term.onReading = func(text Preview) { app.Event.Emit("vim:reading", text) }
+	term.onReading = func(text Reading) { app.Event.Emit("vim:reading", text) }
 	term.onBusy = func(state Busy) { app.Event.Emit("vim:busy", state) }
-	// --- 5. The separate preview window ---
-	//
-	// With the title bar of the system. The user decides where it is: vimframe only
-	// puts it back where it was last. On Wayland only the size is restored.
-	previewBounds := &previewMemory{state: sessions.last.PreviewWindow}
-	sessions.previewWindow = previewBounds.current
-	var previewWin atomic.Pointer[application.WebviewWindow] // for its title
-	// New language: change the titles and tell the windows.
+	// New language: change the title and tell the user interface.
 	term.onLanguage = func(lang string) {
 		title.refresh()
-		if w := previewWin.Load(); w != nil {
-			w.SetTitle(tr("previewTitle"))
-		}
 		app.Event.Emit("vim:language", lang)
 	}
-	// newWindow opens the window and returns the function that closes it.
-	// PreviewService (previewwindow.go) calls it.
-	preview.newWindow = func(restored bool, closed func()) func() {
-		options := application.WebviewWindowOptions{
-			Title:     tr("previewTitle"),
-			Width:     previewWidth,
-			Height:    previewHeight,
-			MinWidth:  previewMinWidth,
-			MinHeight: previewMinHeight,
-			URL:       "/preview.html",
-		}
-		saved, known := previewBounds.saved()
-		place := known && visible(saved)
-		if known {
-			options.Width, options.Height = saved.Width, saved.Height
-		}
-		if place {
-			options.InitialPosition = application.WindowXY
-			options.X, options.Y = saved.X, saved.Y
-		}
-		w := app.Window.NewWithOptions(options)
-		previewWin.Store(w)
-
-		bounds := &windowMemory{win: w, minW: previewMinWidth, minH: previewMinHeight}
-		if known {
-			bounds.load(saved)
-		}
-		// Once the page runs, the window is there: place it exactly, like the main
-		// window, and only then start reading its position.
-		var ready sync.Once
-		w.OnWindowEvent(events.Common.WindowRuntimeReady, func(*application.WindowEvent) {
-			ready.Do(func() {
-				if place {
-					want := application.Rect{X: saved.X, Y: saved.Y, Width: saved.Width, Height: saved.Height}
-					w.SetBounds(want)
-					if runtime.GOOS == "linux" {
-						time.Sleep(300 * time.Millisecond) // the window manager needs a moment
-						if shifted, ok := frameShift(want, w.Bounds()); ok {
-							w.SetBounds(shifted)
-							time.Sleep(300 * time.Millisecond)
-						}
-					}
-				}
-				if known && saved.Maximised {
-					w.Maximise()
-				}
-				previewBounds.watch(bounds)
-				if restored {
-					win.Focus()
-				}
-			})
-		})
-		for _, event := range []events.WindowEventType{events.Common.WindowDidMove,
-			events.Common.WindowDidResize, events.Common.WindowMaximise,
-			events.Common.WindowUnMaximise} {
-			w.OnWindowEvent(event, func(*application.WindowEvent) { previewBounds.read(bounds) })
-		}
-		w.RegisterHook(events.Common.WindowClosing, func(*application.WindowEvent) {
-			previewBounds.release(bounds)
-			previewWin.CompareAndSwap(w, nil)
-			closed()
-		})
-		return w.Close
-	}
-	preview.focusEditor = func() { win.Focus() }
-	preview.onClosed = func() { app.Event.Emit("vim:previewclosed") }
 	term.onSaveAs = files.saveAs
 	term.onWritten = func() { app.Event.Emit("vim:written") }
 
-	// --- 6. What files reports to the user interface, and the file dialogs ---
+	// --- 5. What files reports to the user interface, and the file dialogs ---
 	//
 	// Wails shows the dialogs of the operating system. An empty path means:
 	// cancelled.
 	files.showFile = func(rel string) { app.Event.Emit("vim:file", rel) }
 	files.showError = func(err error) { app.Event.Emit("vim:error", err.Error()) }
-	files.showFolder = func(change FolderChange) { app.Event.Emit("vim:folder", change) }
+	files.showFolder = func(folder Folder) { app.Event.Emit("vim:folder", folder) }
 	term.onFolder = files.folderSwitched
 	files.chooseDir = func() (string, error) {
 		return chosen(app.Dialog.OpenFile().
@@ -300,17 +210,14 @@ func main() {
 		return chosen(dialog.PromptForSingleSelection())
 	}
 
-	// --- 7. Closing and start ---
+	// --- 6. Closing and start ---
 	//
 	// Closing the window: ask Vim first, so nothing gets lost. A "hook" runs before
 	// the window closes and can stop it with Cancel.
 	win.RegisterHook(events.Common.WindowClosing, func(e *application.WindowEvent) {
 		if !term.requestClose() {
 			e.Cancel()
-			return
 		}
-		// Otherwise vimframe would keep running with only the preview window.
-		preview.CloseWindow()
 	})
 
 	// From here the application is running. Run returns only when it quits.

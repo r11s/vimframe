@@ -18,13 +18,11 @@ German. This README uses the English names.
 - Tabs for the open files.
 - Menu with the usual file actions.
 - Color schemes can be picked from a menu.
-- Markdown preview on the right, below the editor or in its own window, with
-  tabs.
 - Reading view: shows a Markdown file formatted in place of Vim.
 - Status bar with line, column, encoding, line ending and file type.
 - Window title and file tree show the active file.
 - User interface in English and German.
-- Folder, open files, window and preview come back on the next start.
+- Folder, open files and window come back on the next start.
 
 The connection between vimframe and Vim stays on your machine (`127.0.0.1`,
 with a one-time token).
@@ -100,8 +98,6 @@ has the last word. To turn the mouse off, put `set mouse=` there.
 |---|---|
 | Explorer | Show or hide the file tree |
 | Status Bar | Show or hide the status bar |
-| Markdown Preview | Open or close the Markdown preview |
-| Preview Position | Right, below the editor or in its own window |
 | Refresh | Refresh the file tree |
 | Light Color Schemes | Pick a light color scheme |
 | Dark Color Schemes | Pick a dark color scheme |
@@ -114,10 +110,9 @@ On first start, vimframe uses German if your system is set to German, otherwise
 English. A choice under **View → Language** applies at once and is remembered.
 Vim's own messages and questions follow Vim's language, not vimframe's.
 
-When you switch from one folder to another, all open files are closed first,
-and the preview loses its tabs. Vim asks about unsaved changes. If you cancel
-there, you stay in the old folder; files you have already answered for are
-closed.
+When you switch from one folder to another, all open files are closed first.
+Vim asks about unsaved changes. If you cancel there, you stay in the old
+folder; files you have already answered for are closed.
 
 ### Explorer and tabs
 
@@ -138,21 +133,17 @@ When you close vimframe, it remembers:
 - the cursor position in each file
 - size and position of the window, also when maximized
 - whether explorer and status bar are visible
-- whether the Markdown preview is open, its position and its size, separately
-  for Right and Below Editor
-- size and place of the preview's own window, also when maximized
 
 The next start restores all of this.
 
 - If you start vimframe with files (`vimframe.exe file.txt`), only these are
   opened. The remembered folder and tabs stay as they were, unless you open a
-  folder in that window. The preview settings apply and are remembered as
-  usual.
+  folder in that window.
 - Files that no longer exist are skipped.
 - Unsaved text is not kept. vimframe asks when you close it, as before.
 - With several vimframe windows, the one closed last wins.
-- Split windows in Vim, expanded subfolders and the tabs of the preview are not
-  restored. A restored preview shows the active file if it is a Markdown file.
+- Split windows in Vim, expanded subfolders and the reading view are not
+  restored.
 
 This is stored in `session.json`, next to `settings.json` (see
 [Where settings are stored](#where-settings-are-stored)). Delete it to start
@@ -170,32 +161,6 @@ empty.
 - vimframe starts Vim with `termguicolors`. To turn this off, put
   `set notermguicolors` in your vimrc.
 
-### Markdown preview
-
-- **View → Markdown Preview** opens or closes the preview. It can be opened
-  when the active file is a Markdown file.
-- **View → Preview Position** puts it on the **Right** (the default), **Below
-  Editor** or into its **Own Window**.
-- vimframe remembers all of this, see [Last session](#last-session).
-- On the right and below, drag the divider to change the size. Double-click it
-  to split in half again.
-- Its own window opens in front. Put it where you like, then click into
-  vimframe to go on typing; vimframe does not move or resize other windows for
-  it. It comes back where you left it; on Wayland only its size is restored.
-  When it opens with vimframe's start, the keyboard stays with Vim.
-- Switching between its own window and the other two positions starts with
-  fresh tabs.
-- The keyboard stays with Vim. When you select text in the preview to copy it,
-  copy with `Ctrl+C` (`Cmd+C` on macOS); the keyboard then returns to Vim.
-- The preview stays with the file it shows, also when you switch to another
-  file in Vim.
-- Every Markdown file you switch to gets a tab in the preview. Click a tab to
-  show that file; this changes only the preview, not Vim. A tab stays until
-  you close it there, even if the file is closed in Vim.
-- The shown file updates while you type in it and follows the cursor line.
-- HTML in the file is shown as text, links cannot be clicked, and images are
-  not shown yet.
-
 ### Reading view
 
 The tab of a Markdown file has a small page sign behind the name. A click on it
@@ -208,12 +173,12 @@ in Vim.
 - Scroll with the mouse, the arrow keys, `Page Up`, `Page Down`, `Home` and
   `End`. Select text and copy it with `Ctrl+C` (`Cmd+C`).
 - No key reaches Vim while the reading view is shown.
-- Every tab keeps its view. It is not remembered for the next start.
+- Every tab keeps its view.
 - When Vim has a question, for example about unsaved changes, the reading view
   makes way for it and returns once you have answered. It also makes way for an
   error message of a menu command.
-- It shows the same things as the preview: HTML as text, links that cannot be
-  clicked, no images.
+- HTML in the file is shown as text, links cannot be clicked, and images are
+  not shown yet. Files over about 1 MB are not shown.
 
 ### Window
 

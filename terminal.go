@@ -54,7 +54,7 @@ func terminalEnv() []string {
 //
 // Wails makes every public method (name starts with a capital letter) callable
 // from JavaScript, see frontend/backend.js. Some of these methods are in other
-// files: SetColors (colors.go), SetPreview (preview.go), the language
+// files: SetColors (colors.go), the language
 // (language.go) and Version (version.go).
 //
 // The fields whose name starts with "on" are functions that main.go fills in.
@@ -64,18 +64,17 @@ type TerminalService struct {
 	app       *application.App
 	args      []string
 	onStarted func(vim string)
-	onFile    func(path string)               // the active file in Vim has changed
-	onBuffers func(Buffers)                   // the open files in Vim have changed
-	onStatus  func(Status)                    // cursor or file type in Vim have changed
-	onSaveAs  func(SaveRequest)               // Vim needs a file name
-	onWritten func()                          // Vim has saved under a new name
-	onColors  func(Colors)                    // color schemes or the choice have changed
-	onPreview func(Preview)                   // text for the Markdown preview
-	onReading func(Preview)                   // text for the reading view
-	onBusy    func(Busy)                      // a command that may ask starts or ends
-	onFolder  func(path string, previews int) // Vim is in the new folder
-	onSession func(openFiles)                 // Vim is quitting: what is open
-	onExit    func()                          // Vim has quit
+	onFile    func(path string) // the active file in Vim has changed
+	onBuffers func(Buffers)     // the open files in Vim have changed
+	onStatus  func(Status)      // cursor or file type in Vim have changed
+	onSaveAs  func(SaveRequest) // Vim needs a file name
+	onWritten func()            // Vim has saved under a new name
+	onColors  func(Colors)      // color schemes or the choice have changed
+	onReading func(Reading)     // text for the reading view
+	onBusy    func(Busy)        // a command that may ask starts or ends
+	onFolder  func(path string) // Vim is in the new folder
+	onSession func(openFiles)   // Vim is quitting: what is open
+	onExit    func()            // Vim has quit
 	// restoreEnv tells Vim what to open again (session.go).
 	restoreEnv func() []string
 	// The language was set (language.go).
@@ -146,7 +145,6 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 		saveAs:  s.onSaveAs,
 		written: s.onWritten,
 		colors:  s.onColors,
-		preview: s.onPreview,
 		reading: s.onReading,
 		busy:    s.onBusy,
 		folder:  s.onFolder,

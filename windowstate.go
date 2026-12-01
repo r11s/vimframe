@@ -72,19 +72,6 @@ func (m *windowMemory) current() (windowState, bool) {
 	return m.state, m.known
 }
 
-// frameShift: on X11, Wails puts the frame of a window at the given position,
-// but reads the corner below it; without a correction the window would move down
-// by the title bar at every start. The result is where it has to be put instead,
-// false if there is nothing to do or the difference is not caused by the frame.
-func frameShift(want, got application.Rect) (application.Rect, bool) {
-	dx, dy := got.X-want.X, got.Y-want.Y
-	if (dx == 0 && dy == 0) || dx < 0 || dy < 0 || dx > 64 || dy > 64 {
-		return want, false
-	}
-	want.X, want.Y = want.X-dx, want.Y-dy
-	return want, true
-}
-
 // usable reports whether the size fits a window of vimframe.
 func usable(w *windowState) bool {
 	return w != nil && w.Width >= minWidth && w.Height >= minHeight

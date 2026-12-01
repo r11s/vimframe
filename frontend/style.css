@@ -1,8 +1,8 @@
-/* style.css: the look of both windows (index.html and preview.html). vimframe
+/* style.css: the look of the window (index.html). vimframe
    draws only the frame around Vim; the colors inside the terminal are Vim's own.
 
    Order: colors, page and editor (with the reading view), explorer, tabs,
-   preview, status bar, title bar, menu bar, "About" dialog. */
+   formatted Markdown, status bar, title bar, menu bar, "About" dialog. */
 
 /* Colors of the frame. Light or dark follows Vim (app.js). */
 :root {
@@ -29,9 +29,7 @@ body {
   font: 13px "Segoe UI", system-ui, sans-serif; color: var(--fg);
 }
 #content { flex: 1; min-height: 0; display: flex; }
-/* Editor and preview side by side or one above the other. */
 main { flex: 1; min-width: 0; display: flex; }
-main[data-preview="below"] { flex-direction: column; }
 #editor-group { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
 #editor { flex: 1; min-height: 0; position: relative; }
 #terminal { position: absolute; inset: 0; }
@@ -96,9 +94,9 @@ main[data-preview="below"] { flex-direction: column; }
 .row:hover { background: var(--hover); }
 .row.active { background: var(--selected); }
 
-/* Tabs: the files open in Vim, and those of the preview. The height is fixed,
-   so that Vim does not change its size with the first tab. */
-#tabs, #preview-tabs {
+/* Tabs: the files open in Vim. The height is fixed, so that Vim does not change
+   its size with the first tab. */
+#tabs {
   flex: none; height: 35px; display: flex; overflow-x: auto; overflow-y: hidden;
   background: var(--bar); user-select: none; cursor: default; scrollbar-width: none;
 }
@@ -128,37 +126,8 @@ main[data-preview="below"] { flex-direction: column; }
 .tab.modified .tab-close::before { content: "●"; font-size: 12px; visibility: visible; }
 .tab.modified .tab-close:hover::before { content: "×"; font-size: 16px; }
 
-/* Markdown preview in the main window. preview-pane.js sets a dragged size,
-   otherwise it takes half. */
-#preview-pane {
-  flex: none; display: flex; flex-direction: column; box-sizing: border-box;
-  background: var(--active);
-}
-#preview-pane[hidden], #preview-sash[hidden] { display: none; }
-main[data-preview="right"] > #preview-pane {
-  width: 50%; min-width: min(150px, 50%); max-width: calc(100% - 200px); border-left: 1px solid var(--line);
-}
-main[data-preview="below"] > #preview-pane {
-  height: 50%; min-height: min(80px, 50%); max-height: calc(100% - 120px); border-top: 1px solid var(--line);
-}
-/* Divider to drag, lies over the border between editor and preview. */
-#preview-sash { flex: none; position: relative; z-index: 20; }
-main[data-preview="right"] > #preview-sash { width: 5px; margin: 0 -2px 0 -3px; cursor: col-resize; }
-main[data-preview="below"] > #preview-sash { height: 5px; margin: -3px 0 -2px; cursor: row-resize; }
-#preview-sash:hover, #preview-sash.zieht { background: var(--accent); transition: background-color 0s 0.3s; }
-#preview-sash.zieht { transition: none; }
-
-/* Markdown preview, also in its own window: tabs at the top. */
-body.preview-window { background: var(--active); }
-#preview-head { flex: none; display: flex; align-items: stretch; background: var(--bar); user-select: none; }
-#preview-tabs { flex: 1; min-width: 0; }
-#preview {
-  flex: 1; min-height: 0; box-sizing: border-box; overflow: auto; padding: 4px 20px 40px;
-  background: var(--active); color: var(--fg); font-size: 14px; line-height: 1.55;
-  overflow-wrap: break-word;
-}
-/* The formatted Markdown, in the preview and in the reading view (class
-   "markdown"). md-... classes come from preview.js. */
+/* The formatted Markdown in the reading view (class "markdown"). md-...
+   classes come from markdown.js. */
 .markdown h1, .markdown h2 { padding-bottom: 4px; border-bottom: 1px solid var(--line-soft); }
 .markdown h1 { font-size: 1.8em; }
 .markdown h2 { font-size: 1.4em; }

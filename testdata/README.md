@@ -9,8 +9,8 @@ Files for trying out vimframe. Open this folder with **File → Open Folder**.
   file and its copy: the tabs then also show the folder name.
 - **Status bar:** shows the file type Vim detects for each file.
 - **Color schemes:** pick one under **View** and switch between files.
-- **Markdown preview:** open `104_markdown.md`, then **View →
-  Markdown Preview**.
+- **Reading view:** open `104_markdown.md` and click the page sign in its
+  tab.
 
 ## Contents
 

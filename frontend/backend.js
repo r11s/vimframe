@@ -100,27 +100,6 @@ export const setColors = (name, theme) => Call.ByName(service + "SetColors", nam
 // The lists of schemes and the choice.
 export const onColors = fn => Events.On("vim:colors", event => fn(event.data));
 
-// --- Markdown preview (preview.go, previewwindow.go) ---
-//
-// Tells Vim whether to send the text.
-export const setPreview = on => Call.ByName(service + "SetPreview", on);
-// The text from Vim.
-export const onPreview = fn => Events.On("vim:preview", event => fn(event.data));
-// The separate preview window.
-const preview = "main.PreviewService.";
-// restored: at the start, the keyboard stays with Vim.
-export const openPreviewWindow = (restored = false) => Call.ByName(preview + "OpenWindow", restored);
-// Closes the window and stops Vim sending.
-export const closePreviewWindow = () => Call.ByName(preview + "CloseWindow");
-// Closes the window, but Vim keeps sending: move into the main window.
-export const dockPreviewWindow = () => Call.ByName(preview + "Dock");
-// The user has closed the window.
-export const onPreviewClosed = fn => Events.On("vim:previewclosed", () => fn());
-// Whoever has just started to listen: Vim sends the text again.
-export const previewReady = () => Call.ByName(preview + "Ready");
-// Gives the keyboard back to Vim.
-export const focusEditor = () => Call.ByName(preview + "FocusEditor");
-
 // --- Language (language.go) ---
 //
 // The saved language, "" without a choice.
@@ -142,8 +121,6 @@ const session = "main.SessionService.";
 export const restore = () => Call.ByName(session + "Restore");
 // Explorer and status bar visible or not.
 export const setLayout = (explorer, statusBar) => Call.ByName(session + "SetLayout", explorer, statusBar);
-// layout: { open, place, width, height }
-export const setPreviewLayout = layout => Call.ByName(session + "SetPreviewLayout", layout);
 
 // --- Status bar ---
 //

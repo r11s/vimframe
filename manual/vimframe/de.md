@@ -10,7 +10,6 @@ es nicht, dafür gibt es in Vim `:help`.
 - [Vim hat Vorrang](#vim-hat-vorrang)
 - [Das Fenster](#das-fenster)
 - [Dateien und Ordner](#dateien-und-ordner)
-- [Markdown-Vorschau](#markdown-vorschau)
 - [Leseansicht](#leseansicht)
 - [Farbschemas und Sprache](#farbschemas-und-sprache)
 - [Was beim nächsten Start wiederkommt](#was-beim-nächsten-start-wiederkommt)
@@ -21,7 +20,7 @@ es nicht, dafür gibt es in Vim `:help`.
 
 vimframe zeigt dein installiertes Vim in einem eigenen Fenster und ergänzt, was
 rundherum nützlich ist: einen Dateibaum, Tabs, ein Menü, eine Statusleiste und
-für Markdown eine Vorschau und eine Leseansicht.
+eine Leseansicht für Markdown.
 
 Im Fenster läuft ganz normales Vim, in der Konsolen-Version. Deine vimrc und
 deine Plugins gelten wie gewohnt, vimframe ändert sie nicht. Alles, was du in
@@ -153,53 +152,15 @@ dorthin, statt sie neu zu laden.
 ### Ordner wechseln
 
 Wechselst du von einem Ordner in einen anderen, werden zuerst alle offenen
-Dateien geschlossen, und die Vorschau verliert ihre Tabs. Bei Änderungen fragt
-Vim. Brichst du dort ab, bleibst du im alten Ordner. Dateien, die du schon
-beantwortet hast, sind dann geschlossen.
+Dateien geschlossen. Bei Änderungen fragt Vim. Brichst du dort ab, bleibst du
+im alten Ordner. Dateien, die du schon beantwortet hast, sind dann
+geschlossen.
 
 ### Beenden
 
 Du beendest vimframe mit dem `×` oben rechts, mit **Datei → Beenden** oder in
 Vim selbst, zum Beispiel mit `:qa`. Bei Änderungen fragt Vim. Brichst du ab,
 bleibt alles offen.
-
-## Markdown-Vorschau
-
-Die Vorschau zeigt eine Markdown-Datei formatiert, während du in Vim schreibst.
-
-### Öffnen und Platz wählen
-
-- **Ansicht → Markdown-Vorschau** öffnet und schliesst sie. Öffnen geht nur,
-  wenn die aktive Datei eine Markdown-Datei ist.
-- **Ansicht → Position der Vorschau**: **Rechts**, **Unter dem Editor** oder
-  **Eigenes Fenster**.
-- Rechts und unten ziehst du die Trennlinie, um die Grösse zu ändern. Ein
-  Doppelklick teilt wieder halb und halb.
-
-Das eigene Fenster öffnet sich vorne. Schieb es dorthin, wo du es haben willst,
-und klick dann in vimframe, um weiterzuschreiben.
-
-### Tabs der Vorschau
-
-Jede Markdown-Datei, zu der du in Vim wechselst, bekommt einen Tab in der
-Vorschau. Die Vorschau bleibt bei der Datei, die sie gerade zeigt. Willst du
-eine andere sehen, klick auf ihren Tab; in Vim ändert sich dabei nichts. Ein
-Tab bleibt, bis du ihn dort schliesst, auch wenn die Datei in Vim schon zu ist.
-
-Ist die gezeigte Datei auch in Vim aktiv, aktualisiert sich die Vorschau beim
-Tippen und folgt der Cursorzeile.
-
-### Text kopieren
-
-Markiere den Text in der Vorschau und kopiere ihn mit `Ctrl+C` (macOS: `Cmd+C`).
-Danach ist die Tastatur wieder bei Vim.
-
-### Was sie nicht zeigt
-
-- HTML in der Datei erscheint als Text.
-- Links kann man nicht anklicken.
-- Bilder werden nicht angezeigt.
-- Sehr grosse Dateien (ab etwa 1 MB) zeigt sie nicht an.
 
 ## Leseansicht
 
@@ -231,8 +192,12 @@ Fragt Vim etwas, zum Beispiel nach nicht gespeicherten Änderungen, macht die
 Leseansicht Platz. Nach deiner Antwort ist sie wieder da. Meldet ein
 Menübefehl einen Fehler, bleibst du bei Vim, damit du die Meldung siehst.
 
-Für den Inhalt gilt dasselbe wie bei der Vorschau, siehe
-[Was sie nicht zeigt](#was-sie-nicht-zeigt).
+### Was sie nicht zeigt
+
+- HTML in der Datei erscheint als Text.
+- Links kann man nicht anklicken.
+- Bilder werden nicht angezeigt.
+- Sehr grosse Dateien (ab etwa 1 MB) zeigt sie nicht an.
 
 ## Farbschemas und Sprache
 
@@ -263,11 +228,9 @@ der Sprache von Vim, nicht der von vimframe.
 - die Cursorposition in jeder Datei
 - Grösse und Platz des Fensters, auch maximiert
 - ob Explorer und Statusleiste sichtbar sind
-- ob die Vorschau offen ist, ihr Platz und ihre Grösse
-- Grösse und Platz des eigenen Vorschaufensters
 
 Nicht wiederhergestellt werden geteilte Fenster in Vim, aufgeklappte
-Unterordner und die Tabs der Vorschau. Nicht gespeicherter Text wird nicht
+Unterordner und die Leseansicht. Nicht gespeicherter Text wird nicht
 aufbewahrt, darum fragt Vim beim Beenden.
 
 Dabei gilt:
@@ -318,7 +281,7 @@ verlässt (`127.0.0.1`, mit einem einmaligen Schlüssel).
 | Problem | Was tun |
 |---|---|
 | Vim wird nicht gefunden | Vim installieren oder `VIMFRAME_VIM` setzen |
-| **Markdown-Vorschau** ist grau | Zuerst eine Markdown-Datei aktivieren |
+| Im Tab fehlt das Seitenzeichen | Es gibt es nur für Markdown-Dateien (Endung `.md` oder Dateityp `markdown`) |
 | Die Maus stört | `set mouse=` in die vimrc |
 | Die Farben sehen falsch aus | **Farben wie in der vimrc** wählen oder `set notermguicolors` |
 | Der Baum zeigt eine neue Datei nicht | **Ansicht → Aktualisieren** |
@@ -328,6 +291,4 @@ verlässt (`127.0.0.1`, mit einem einmaligen Schlüssel).
 
 - `Ctrl+Shift+6` kommt nicht in Vim an, nimm `Ctrl+6`.
 - `Ctrl+Tab` kommt als `Tab` an.
-- Unter Linux mit Wayland wird beim eigenen Vorschaufenster nur die Grösse
-  wiederhergestellt. Auf manchen Linux-Desktops kommt auch die Position des
-  Hauptfensters nicht zurück.
+- Auf manchen Linux-Desktops kommt die Position des Fensters nicht zurück.

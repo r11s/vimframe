@@ -21,7 +21,7 @@ type FileService struct {
 	chooseDir func() (string, error) // "" if cancelled
 	showFile  func(rel string)       // mark the active file in the tree
 	// Vim has closed all files and is in the new folder.
-	showFolder func(FolderChange)
+	showFolder func(Folder)
 
 	// File dialogs, "" if cancelled.
 	chooseFile func(dir string) (string, error)
@@ -43,13 +43,6 @@ type Folder struct {
 	Name    string `json:"name"`
 	Path    string `json:"path"`
 	Warning string `json:"warning"`
-}
-
-// FolderChange reports the change to another folder.
-type FolderChange struct {
-	Folder Folder `json:"folder"`
-	// Preview texts up to this number are from the old folder.
-	PreviewSeq int `json:"previewSeq"`
 }
 
 // ChooseFolder shows the folder dialog. The result is null when cancelled, and
@@ -90,7 +83,7 @@ func (f *FileService) ChooseFolder() (*Folder, error) {
 
 // folderSwitched is called when Vim is in the new folder. It only accepts what
 // vimframe asked for.
-func (f *FileService) folderSwitched(path string, previews int) {
+func (f *FileService) folderSwitched(path string) {
 	f.mu.Lock()
 	if !f.asked[path] {
 		f.mu.Unlock()
@@ -100,10 +93,7 @@ func (f *FileService) folderSwitched(path string, previews int) {
 	f.root, f.opened = path, true
 	f.mu.Unlock()
 
-	f.showFolder(FolderChange{
-		Folder:     Folder{Name: filepath.Base(path), Path: path},
-		PreviewSeq: previews,
-	})
+	f.showFolder(Folder{Name: filepath.Base(path), Path: path})
 	f.report()
 }
 
