@@ -89,6 +89,7 @@ has the last word. To turn the mouse off, put `set mouse=` there.
 | New File | Creates an empty file |
 | Open File … | Opens a file |
 | Open Folder … | Shows the folder in the tree and changes to it in Vim (see below) |
+| Open Recent | The last 10 folders, newest first; **Clear List** empties it |
 | Save | Saves the active file; asks for a name if it has none |
 | Save As … | Saves under a new name |
 | Close File | Same as the `×` on its tab |
@@ -121,6 +122,9 @@ Vim's own messages and questions follow Vim's language, not vimframe's.
 When you switch from one folder to another, all open files are closed first.
 Vim asks about unsaved changes. If you cancel there, you stay in the old
 folder; files you have already answered for are closed.
+
+**Open Recent** works the same way. The open folder is not listed, and neither
+are folders that cannot be found at the moment.
 
 ### Explorer and tabs
 
@@ -226,7 +230,7 @@ in Vim.
 `settings.json` holds the menu choices (colors, numbers, cursor,
 contrast, language),
 `session.json` the
-last state.
+last state, `recent.json` the folders for **Open Recent**.
 
 ## Known limitations
 

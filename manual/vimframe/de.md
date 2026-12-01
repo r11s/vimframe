@@ -135,6 +135,7 @@ Zeichencodierung, das Zeilenende (LF, CRLF oder CR) und den Dateityp. Unter
 | Neue Datei | öffnet eine leere Datei, noch ohne Namen |
 | Datei öffnen … | öffnet eine Datei, auch ausserhalb des Ordners |
 | Ordner öffnen … | zeigt den Ordner im Baum, Vim wechselt dorthin |
+| Zuletzt geöffnet | die letzten 10 Ordner, der neuste zuoberst |
 | Speichern | speichert die aktive Datei; ohne Namen wird danach gefragt |
 | Speichern unter … | speichert unter einem neuen Namen |
 | Datei schliessen | wie `×` am Tab |
@@ -158,6 +159,11 @@ Wechselst du von einem Ordner in einen anderen, werden zuerst alle offenen
 Dateien geschlossen. Bei Änderungen fragt Vim. Brichst du dort ab, bleibst du
 im alten Ordner. Dateien, die du schon beantwortet hast, sind dann
 geschlossen.
+
+**Datei → Zuletzt geöffnet** wechselt genauso, ohne dass du den Ordner suchen
+musst. Der offene Ordner steht nicht in der Liste, ebenso wenig ein Ordner, der
+gerade nicht gefunden wird, zum Beispiel auf einem nicht angeschlossenen
+Laufwerk. **Liste leeren** setzt die Liste zurück.
 
 ### Beenden
 
@@ -306,6 +312,7 @@ Dabei gilt:
 |---|---|
 | `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Sprache |
 | `session.json` | der letzte Stand |
+| `recent.json` | die Ordner für **Datei → Zuletzt geöffnet** |
 
 Willst du ganz leer starten, lösche `session.json`, während vimframe nicht
 läuft.

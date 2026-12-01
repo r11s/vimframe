@@ -123,23 +123,47 @@ function showFolder(folder) {
   $("folder-name").textContent = folder.name;
   $("folder-name").title = folder.path;
   showMessage(folder.warning);
+  refreshRecent();
   return tree.load();
 }
 // Vim has closed all files and changed to another folder.
 backend.onFolder(folder => showFolder(folder).catch(showError));
 
-// chooseFolder shows the folder dialog (menu and hint).
-async function chooseFolder() {
+// openFolder opens the folder that ask() returns.
+async function openFolder(ask) {
   showMessage("");
   try {
     // null: cancelled, or Vim closes the files first (onFolder).
-    const folder = await backend.chooseFolder();
+    const folder = await ask();
     if (folder) await showFolder(folder);
   } catch (err) {
     showError(err);
+    refreshRecent(); // the folder may be gone
   }
   focusEditor();
 }
+// chooseFolder shows the folder dialog (menu and hint).
+const chooseFolder = () => openFolder(backend.chooseFolder);
+
+// --- Folders opened last ---
+//
+// The menu is built at once, so the list is fetched in advance: after a change
+// of folder, and when the window gets the focus (another window of vimframe may
+// have changed it).
+let recent = [];
+function refreshRecent() {
+  backend.recentFolders().then(list => { recent = list || []; }).catch(showError);
+}
+window.addEventListener("focus", refreshRecent);
+// recentMenu: the entry "Open Recent" of the File menu.
+const recentMenu = () => !recent.length ? { text: t("openRecent"), enabled: false } : {
+  text: t("openRecent"),
+  items: [
+    ...recent.map(path => ({ text: path, run: () => openFolder(() => backend.openRecent(path)) })),
+    { separator: true },
+    { text: t("clearRecent"), run: call(() => backend.clearRecent().then(refreshRecent)) },
+  ],
+};
 
 // --- Tabs and reading view ---
 //
@@ -310,6 +334,7 @@ const menuBar = createMenuBar($("menubar"), () => [
     { text: t("newFile"), run: call(backend.newFile) },
     { text: t("openFile"), run: call(backend.openDialog) },
     { text: t("openFolder"), run: chooseFolder },
+    recentMenu(),
     { separator: true },
     { text: t("save"), run: call(backend.save) },
     { text: t("saveAs"), run: call(backend.saveAs) },
@@ -393,6 +418,7 @@ async function startView() {
 async function restoreLast() {
   const last = await backend.restore();
   if (last.folder) await showFolder(last.folder);
+  else refreshRecent(); // showFolder does it too
   showExplorer(last.explorer);
   showStatusBar(last.statusBar);
   restored = true;

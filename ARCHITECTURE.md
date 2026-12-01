@@ -133,6 +133,7 @@ wrong place until the next key.
 | `filesystem.go` | read folders for the file tree |
 | `findvim.go` | find the installed Vim |
 | `session.go` | save and restore the last state |
+| `recent.go` | the folders opened last, for the File menu |
 | `windowstate.go` | position and size of the window |
 | `reading.go` | reading view: ask for the text, jump to a line |
 | `colors.go` | color scheme and settings file |

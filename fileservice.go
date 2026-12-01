@@ -28,6 +28,8 @@ type FileService struct {
 	chooseSave func(dir, name string) (string, error)
 	showError  func(error) // error without a waiting call from JavaScript
 
+	recent string // recent.json (recent.go), "": remember nothing
+
 	saving sync.Mutex // only one "Save As" dialog at a time
 
 	mu     sync.Mutex
@@ -53,6 +55,12 @@ func (f *FileService) ChooseFolder() (*Folder, error) {
 	if err != nil || path == "" {
 		return nil, err
 	}
+	return f.openFolder(path)
+}
+
+// openFolder opens a folder the user has chosen, with the dialog or from the
+// list (recent.go). The result is that of ChooseFolder.
+func (f *FileService) openFolder(path string) (*Folder, error) {
 	link, linkErr := f.term.connection()
 	if old := f.folder(); linkErr == nil && old != "" && !sameDir(old, path) {
 		f.mu.Lock()
@@ -68,6 +76,7 @@ func (f *FileService) ChooseFolder() (*Folder, error) {
 	f.mu.Lock()
 	f.root, f.opened = path, true
 	f.mu.Unlock()
+	f.remember(path)
 
 	folder := &Folder{Name: filepath.Base(path), Path: path}
 	// Vim then works in the same folder.
@@ -92,6 +101,7 @@ func (f *FileService) folderSwitched(path string) {
 	f.asked = nil
 	f.root, f.opened = path, true
 	f.mu.Unlock()
+	f.remember(path) // before the user interface asks for the list
 
 	f.showFolder(Folder{Name: filepath.Base(path), Path: path})
 	f.report()
@@ -220,8 +230,9 @@ func (f *FileService) CloseBuffer(nr int) error {
 // it starts.
 func (f *FileService) restoreFolder(path string) {
 	f.mu.Lock()
-	defer f.mu.Unlock()
 	f.root = path
+	f.mu.Unlock()
+	f.remember(path)
 }
 
 // openedFolder reports whether a folder was chosen in this window

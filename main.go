@@ -47,6 +47,7 @@ func main() {
 	files := &FileService{term: term}
 	// Without a settings folder everything works, nothing is remembered.
 	term.settings, _ = settingsFile()
+	files.recent = recentPath(term.settings)
 	sessions := newSessionService(files, sessionPath(term.settings), len(term.args) > 0)
 	term.restoreEnv = sessions.vimEnv
 	term.onSession = sessions.setOpen
