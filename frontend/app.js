@@ -240,6 +240,10 @@ function viewItems() {
     text: t(text), checked: (view.cursor || "") === shape,
     run: call(() => chooseView({ ...view, cursor: shape })),
   });
+  const color = (text, name) => ({
+    text: t(text), checked: (view.cursorColor || "") === name,
+    run: call(() => chooseView({ ...view, cursorColor: name })),
+  });
   return [
     option("lineNumbers", "number"),
     option("relativeNumbers", "relativeNumber"),
@@ -251,10 +255,19 @@ function viewItems() {
       { separator: true },
       { text: t("cursorBlink"), enabled: !!view.cursor, checked: !!view.cursor && !!view.cursorBlink,
         run: call(() => chooseView({ ...view, cursorBlink: !view.cursorBlink })) },
+      { separator: true },
+      // "": as "Adjust Contrast" has it.
+      color("colorDefault", ""),
+      color("colorRed", "red"),
+      color("colorOrange", "orange"),
+      color("colorYellow", "yellow"),
+      color("colorGreen", "green"),
+      color("colorBlue", "blue"),
+      color("colorViolet", "violet"),
     ] },
     // Check mark: vimframe has no choice of its own remembered.
     { text: t("viewVimrc"), checked: ["number", "relativeNumber", "cursorLine"]
-        .every(name => view[name] === undefined) && !view.cursor,
+        .every(name => view[name] === undefined) && !view.cursor && !view.cursorColor,
       // The contrast belongs to the color schemes and stays.
       run: call(() => chooseView(view.contrast === false ? { contrast: false } : {})) },
   ];

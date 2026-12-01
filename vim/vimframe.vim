@@ -473,9 +473,10 @@ endfunction
 " 'termguicolors' (vimframe sets it before the vimrc) and unless the menu has
 " switched it off.
 
-" Contrast of the cursor line against the background (WCAG ratio, 1: the same).
-let s:line_min = 1.4
-let s:line_max = 2.0
+" Contrast of the cursor line against the background (WCAG ratio, 1: the same),
+" [at least, at most]. On dark backgrounds it takes more to see the line.
+let s:line_light = [1.4, 2.0]
+let s:line_dark = [2.1, 2.4]
 " Contrast that text needs to stay readable.
 let s:text_min = 4.5
 
@@ -511,6 +512,11 @@ function! s:Hex(color) abort
   return printf('#%02x%02x%02x', a:color[0], a:color[1], a:color[2])
 endfunction
 
+" Black or white, whichever is easier to see on color.
+function! s:BlackOrWhite(color) abort
+  return s:Luminance(a:color) > 0.18 ? '#000000' : '#ffffff'
+endfunction
+
 " Relative luminance, 0.0 (black) to 1.0 (white).
 function! s:Luminance(color) abort
   let sum = 0.0
@@ -532,35 +538,56 @@ function! s:Mix(a, b, percent) abort
   return map(range(3), {_, i -> (a:a[i] * (100 - a:percent) + a:b[i] * a:percent) / 100})
 endfunction
 
-" The colors of the cursor: that of the text, and for the character under it
-" that of the background. ['', '']: the defaults of the terminal.
+" Cursor colors the menu offers, on a light and on a dark background:
+" [cursor, character under it]. All from one palette, the character in a color
+" that contrasts with the cursor. Violet is the dark one on light backgrounds and
+" the light one on dark backgrounds.
+let s:cursor_tones = {
+      \ 'red': [['#e00025', '#f7e400'], ['#e00025', '#f7e400']],
+      \ 'orange': [['#ef9c00', '#300a60'], ['#ef9c00', '#300a60']],
+      \ 'yellow': [['#f7e400', '#300a60'], ['#f7e400', '#300a60']],
+      \ 'green': [['#00953a', '#f7e400'], ['#00953a', '#f7e400']],
+      \ 'blue': [['#0869b2', '#f7e400'], ['#0869b2', '#f7e400']],
+      \ 'violet': [['#4e2291', '#f7e400'], ['#a690cc', '#300a60']]}
+
+" The colors of the cursor and of the character under it, ['', '']: the
+" defaults of the terminal. With a color from the menu its tone that suits the
+" background. Without one, and with contrast: the colors of text and
+" background.
 function! s:CursorColors() abort
+  let name = get(s:view, 'cursorColor', '')
+  if has_key(s:cursor_tones, name)
+    let dark = &termguicolors ? s:Luminance(s:NormalColors()[0]) < 0.18
+          \ : &background ==# 'dark'
+    return copy(s:cursor_tones[name][dark])
+  endif
   if !s:Contrasting()
     return ['', '']
   endif
   let [back, text] = s:NormalColors()
   if s:Ratio(text, back) < s:text_min
-    " Black or white, whichever is stronger on this background.
-    let text = s:Luminance(back) > 0.18 ? [0, 0, 0] : [255, 255, 255]
+    return [s:BlackOrWhite(back), s:Hex(back)]
   endif
   return [s:Hex(text), s:Hex(back)]
 endfunction
 
 " The color for the cursor line. line: that of the color scheme, [] if none.
 function! s:LineColor(back, text, line) abort
+  let dark = s:Luminance(a:back) < 0.18
+  let [low, high] = dark ? s:line_dark : s:line_light
   let color = empty(a:line) ? a:back : a:line
-  if s:Ratio(color, a:back) < s:line_min
+  if s:Ratio(color, a:back) < low
     " Too weak: further away from the background, lighter or darker as the
     " scheme has it. If that is not enough, the other way round.
     let lighter = s:Luminance(color) == s:Luminance(a:back)
-          \ ? s:Luminance(a:back) < 0.18 : s:Luminance(color) > s:Luminance(a:back)
+          \ ? dark : s:Luminance(color) > s:Luminance(a:back)
     let far = lighter ? [255, 255, 255] : [0, 0, 0]
-    if s:Ratio(far, a:back) < s:line_min
+    if s:Ratio(far, a:back) < low
       let far = lighter ? [0, 0, 0] : [255, 255, 255]
     endif
     for percent in range(2, 100, 2)
       let result = s:Mix(color, far, percent)
-      if s:Ratio(result, a:back) >= s:line_min
+      if s:Ratio(result, a:back) >= low
         return result
       endif
     endfor
@@ -570,11 +597,11 @@ function! s:LineColor(back, text, line) abort
   " not so close that it is too weak.
   let result = color
   for percent in range(2, 100, 2)
-    if s:Ratio(result, a:back) <= s:line_max && s:Ratio(a:text, result) >= s:text_min
+    if s:Ratio(result, a:back) <= high && s:Ratio(a:text, result) >= s:text_min
       break
     endif
     let next = s:Mix(color, a:back, percent)
-    if s:Ratio(next, a:back) < s:line_min
+    if s:Ratio(next, a:back) < low
       break
     endif
     let result = next

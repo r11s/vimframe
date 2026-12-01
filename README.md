@@ -18,7 +18,7 @@ German. This README uses the English names.
 - Tabs for the open files.
 - Menu with the usual file actions.
 - Color schemes can be picked from a menu.
-- Line numbers, the cursor line and the shape of the cursor too.
+- Line numbers, the cursor line, and shape and color of the cursor too.
 - Cursor and cursor line stay easy to see in every color scheme.
 - Reading view: shows a Markdown file formatted in place of Vim.
 - Status bar with line, column, encoding, line ending and file type.
@@ -104,7 +104,7 @@ has the last word. To turn the mouse off, put `set mouse=` there.
 | Line Numbers | `number` on or off |
 | Relative Numbers | `relativenumber` on or off |
 | Highlight Cursor Line | `cursorline` on or off |
-| Cursor | Shape of the cursor: as in vimrc, by mode or always a block; blinking |
+| Cursor | Shape of the cursor: as in vimrc, by mode or always a block; blinking; color |
 | Numbers and Cursor as in vimrc | Takes your choices back |
 | Light Color Schemes | Pick a light color scheme |
 | Dark Color Schemes | Pick a dark color scheme |
@@ -183,6 +183,10 @@ empty.
   color of the cursor line is changed if it is hard to see or too strong. This
   needs `termguicolors`; without the check mark the cursor is white and the
   cursor line is as in the scheme.
+- Under **Cursor** you can give the cursor a color of its own: red, orange,
+  yellow, green, blue or violet. The character under the cursor has a
+  contrasting color. Violet is dark on light schemes and light on dark ones.
+  Yellow is hard to see on light schemes. **Default Color** goes back.
 
 ### Reading view
 

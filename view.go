@@ -1,10 +1,11 @@
-// view.go: line numbers, cursor line, cursor shape and contrast, chosen in the
-// menu.
+// view.go: line numbers, cursor line, cursor shape and color, and contrast,
+// chosen in the menu.
 //
 // vimframe remembers the choice in the settings file, the vimrc stays unchanged.
 // Line numbers and cursor line are options of Vim, so Vim applies them. The
-// cursor is drawn by the user interface (app.js). For a good contrast Vim
-// adjusts the color of the cursor line and tells the colors for the cursor.
+// cursor is drawn by the user interface (app.js). Vim tells the colors for it,
+// since they depend on the color scheme, and for a good contrast adjusts the
+// color of the cursor line.
 
 package main
 
@@ -18,7 +19,9 @@ type ViewChoice struct {
 	CursorLine     *bool  `json:"cursorLine,omitempty"`
 	Cursor         string `json:"cursor,omitempty"`      // "", "mode" or "block"
 	CursorBlink    bool   `json:"cursorBlink,omitempty"` // only with an own cursor
-	Contrast       *bool  `json:"contrast,omitempty"`    // not set: on
+	// CursorColor is "" or "red", "orange", "yellow", "green", "blue", "violet".
+	CursorColor string `json:"cursorColor,omitempty"`
+	Contrast    *bool  `json:"contrast,omitempty"` // not set: on
 }
 
 // env passes the choice on to Vim at the start.

@@ -209,7 +209,7 @@ Im Menü **Ansicht**:
 | Zeilennummern | schaltet `number` ein und aus |
 | Relative Nummern | schaltet `relativenumber` ein und aus |
 | Cursorzeile hervorheben | schaltet `cursorline` ein und aus |
-| Cursor | Form des Cursors und Blinken |
+| Cursor | Form, Blinken und Farbe des Cursors |
 | Nummern und Cursor wie in der vimrc | hebt deine Wahl wieder auf |
 
 - Die Häkchen zeigen, was Vim bei der aktiven Datei macht. `:set` geht wie
@@ -227,6 +227,12 @@ Unter **Cursor** gibt es:
 
 Bei einer eigenen Form werden Cursorformen aus der vimrc (`t_SI`, `t_EI`) nicht
 beachtet.
+
+Ebenfalls unter **Cursor** wählst du die Farbe: **Rot**, **Orange**, **Gelb**,
+**Grün**, **Blau** oder **Violett**. Das Zeichen unter dem Cursor steht in einer
+kontrastierenden Farbe. Violett ist in hellen Farbschemas dunkel, in dunklen
+hell. Gelb ist in hellen Farbschemas schwer zu sehen. **Standardfarbe** hebt die
+Wahl auf. Die Farbe gilt für alle Schemas und jede Cursorform.
 
 Die Farben von Cursor und Cursorzeile stehen unter [Kontrast](#kontrast).
 
