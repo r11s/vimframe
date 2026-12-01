@@ -1,4 +1,15 @@
-// Verbindung zwischen Oberfläche und Vim-Prozess.
+// terminal.go: starts Vim and connects it with the user interface.
+//
+// Vim is the ordinary console version. It believes it runs in a terminal: the
+// program provides this "pseudo terminal", and in the user interface xterm.js
+// draws what Vim prints.
+//
+//	key      -> app.js -> Write -> pseudo terminal -> Vim
+//	Vim      -> pseudo terminal -> read -> event "vim:data" -> xterm.js
+//
+// For commands and messages ("open this file", "the cursor is here now") there
+// is a second connection, see vimlink.go.
+
 package main
 
 import (
@@ -15,66 +26,91 @@ import (
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
-// Klein genug, damit Wails die Ereignisse direkt und in Reihenfolge zustellt.
+// chunkSize: at most this many bytes of Vim's output go into one event.
+// Small enough for Wails to deliver the events directly and in order.
 const chunkSize = 4096
 
-// Wird vor der vimrc ausgeführt, die vimrc behält also das letzte Wort.
-// Die Maus ist nicht bei jedem Vim von sich aus an, z. B. nicht bei Ubuntu.
-// Ohne 24-Bit-Farben läuft Vim unter Windows mit 16 Farben und füllt den
-// Hintergrund mancher Farbschemas nicht vollständig.
+// vimSetup are commands Vim runs before the vimrc (option --cmd), so the vimrc
+// still has the last word.
+// The mouse is not on by default in every Vim, for example on Ubuntu.
+// Without 24 bit colors Vim on Windows runs with 16 colors and does not fill the
+// whole background of some color schemes.
 const vimSetup = "silent! set mouse=a | silent! set termguicolors"
 
-// terminalEnv ist die Umgebung für Vim. Sein Terminal ist immer xterm.js,
-// egal von wo vimframe gestartet wurde. Windows braucht TERM nicht.
+// terminalEnv returns the environment variables for Vim: those of vimframe,
+// on Linux and macOS plus TERM. Vim's terminal is always xterm.js, no matter
+// where vimframe was started from. Windows does not need TERM.
 func terminalEnv() []string {
 	env := os.Environ()
 	if runtime.GOOS != "windows" {
-		// Bei doppelten Namen zählt der letzte.
+		// With duplicate names the last one counts.
 		env = append(env, "TERM=xterm-256color")
 	}
 	return env
 }
 
-// TerminalService: Öffentliche Methoden sind aus JavaScript aufrufbar.
+// TerminalService is responsible for the running Vim. There is exactly one,
+// created in main.go.
+//
+// Wails makes every public method (name starts with a capital letter) callable
+// from JavaScript, see frontend/backend.js. Some of these methods are in other
+// files: SetColors (colors.go), SetPreview (preview.go), the language
+// (language.go) and Version (version.go).
+//
+// The fields whose name starts with "on" are functions that main.go fills in.
+// So this file needs to know nothing about windows, tabs or titles: it only
+// calls them, and main.go decides what happens then.
 type TerminalService struct {
 	app       *application.App
 	args      []string
 	onStarted func(vim string)
-	onFile    func(path string)               // aktive Datei in Vim hat gewechselt
-	onBuffers func(Buffers)                   // offene Dateien in Vim haben sich geändert
-	onStatus  func(Status)                    // Cursor oder Dateiart in Vim haben sich geändert
-	onSaveAs  func(SaveRequest)               // Vim braucht einen Dateinamen
-	onWritten func()                          // Vim hat unter neuem Namen gespeichert
-	onColors  func(Colors)                    // Farbschemas oder die Wahl haben sich geändert
-	onPreview func(Preview)                   // Text für die Markdown-Vorschau
-	onFolder  func(path string, previews int) // Vim ist im neuen Ordner
-	onSession func(openFiles)                 // Vim beendet sich: was offen ist
-	onExit    func()                          // Vim ist beendet
-	// restoreEnv sagt Vim, was es wieder öffnen soll (session.go).
+	onFile    func(path string)               // the active file in Vim has changed
+	onBuffers func(Buffers)                   // the open files in Vim have changed
+	onStatus  func(Status)                    // cursor or file type in Vim have changed
+	onSaveAs  func(SaveRequest)               // Vim needs a file name
+	onWritten func()                          // Vim has saved under a new name
+	onColors  func(Colors)                    // color schemes or the choice have changed
+	onPreview func(Preview)                   // text for the Markdown preview
+	onFolder  func(path string, previews int) // Vim is in the new folder
+	onSession func(openFiles)                 // Vim is quitting: what is open
+	onExit    func()                          // Vim has quit
+	// restoreEnv tells Vim what to open again (session.go).
 	restoreEnv func() []string
-	// Die Sprache wurde gesetzt (language.go).
+	// The language was set (language.go).
 	onLanguage func(lang string)
-	settings   string // Einstellungsdatei
+	settings   string // settings file
 
+	// Everything from here on changes at run time and is used by several
+	// goroutines. It is read and written only while mu is locked.
 	mu      sync.Mutex
 	pty     pty.Pty
 	cmd     *pty.Cmd
-	link    *vimLink // nil, wenn die Verbindung nicht eingerichtet werden konnte
+	link    *vimLink // nil if the connection could not be set up
 	running bool
-	closing bool // Schliessen angefragt, Vim wartet evtl. auf eine Antwort
+	closing bool // closing was requested, Vim may be waiting for an answer
 }
 
-// Start startet Vim in einem Pseudo-Terminal (unter Windows: ConPTY).
+// Start starts Vim in a pseudo terminal (on Windows: ConPTY). cols and rows
+// are width and height in characters.
+//
+// Called by the user interface once it is ready (app.js, at the very bottom).
 func (s *TerminalService) Start(cols, rows int) error {
 	path, err := s.start(cols, rows)
 	if err != nil {
 		return err
 	}
-	// Ausserhalb der Sperre: SetTitle läuft über den Fenster-Thread.
+	// Outside of the lock: SetTitle runs through the window thread.
 	s.onStarted(path)
 	return nil
 }
 
+// start does the actual work of Start and returns the path of the Vim it
+// started:
+//
+//  1. Find Vim (findvim.go) and create the pseudo terminal.
+//  2. Prepare the second connection (vimlink.go).
+//  3. Start Vim with arguments and environment.
+//  4. Start two goroutines: read reads the output, wait waits for the end.
 func (s *TerminalService) start(cols, rows int) (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -96,8 +132,11 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 			return "", fmt.Errorf("%s: %w", tr("terminalSize"), err)
 		}
 	}
+	// The arguments in this order: settings before the vimrc, loading the script
+	// of vimframe, then those of the user (file names).
 	args := []string{"--cmd", vimSetup}
-	// Ohne Verbindung läuft Vim trotzdem, nur ohne die Zusatzfunktionen.
+	// Without the connection Vim still runs, only without the extra functions.
+	// Vim's messages go to the functions from main.go.
 	link, linkErr := newVimLink(vimHandlers{
 		file:    s.onFile,
 		buffers: s.onBuffers,
@@ -113,6 +152,8 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 		args = append(args, link.args()...)
 	}
 	cmd := p.Command(path, append(args, s.args...)...)
+	// Through environment variables the Vim script learns where to connect to,
+	// which color scheme and language apply, and what to open again.
 	cmd.Env = terminalEnv()
 	if linkErr == nil {
 		cmd.Env = append(cmd.Env, link.env()...)
@@ -131,12 +172,15 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 	}
 	s.pty, s.cmd, s.link, s.running = p, cmd, link, true
 
+	// "go" lets the function run alongside, start returns right away.
 	go s.read(p)
 	go s.wait(p, cmd)
 	return path, nil
 }
 
-// connection liefert die Befehlsleitung zum laufenden Vim.
+// connection returns the command connection to the running Vim, or an error if
+// Vim is not running or the connection is missing. Whoever wants Vim to do
+// something (open a file, save, color scheme) gets it here.
 func (s *TerminalService) connection() (*vimLink, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -147,12 +191,13 @@ func (s *TerminalService) connection() (*vimLink, error) {
 	return s.link, nil
 }
 
-// Write reicht Tastatureingaben an Vim weiter.
+// Write passes keyboard input on to Vim. data comes from xterm.js and already
+// contains the character sequences a terminal sends for keys.
 func (s *TerminalService) Write(data string) error {
 	s.mu.Lock()
 	p, running := s.pty, s.running
-	// Automatische Meldungen des Terminals (z. B. Fokuswechsel) beginnen
-	// mit ESC [ und zählen nicht als Antwort auf eine Rückfrage von Vim.
+	// Automatic messages of the terminal (for example a focus change) start with
+	// ESC [ and do not count as an answer to a question from Vim.
 	if !strings.HasPrefix(data, "\x1b[") {
 		s.closing = false
 	}
@@ -165,7 +210,8 @@ func (s *TerminalService) Write(data string) error {
 	return err
 }
 
-// Resize meldet Vim die neue Grösse.
+// Resize tells Vim the new size when the window or the layout inside it
+// changes.
 func (s *TerminalService) Resize(cols, rows int) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -176,11 +222,13 @@ func (s *TerminalService) Resize(cols, rows int) error {
 	return s.pty.Resize(cols, rows)
 }
 
+// validSize rejects sizes that make no sense.
 func validSize(cols, rows int) bool {
 	return cols > 0 && rows > 0 && cols < 1000 && rows < 1000
 }
 
-// read schickt die Ausgabe von Vim an die Oberfläche.
+// read sends Vim's output to the user interface. The loop runs in its own
+// goroutine until the terminal is closed.
 func (s *TerminalService) read(p pty.Pty) {
 	buf := make([]byte, chunkSize)
 	for {
@@ -194,11 +242,19 @@ func (s *TerminalService) read(p pty.Pty) {
 	}
 }
 
+// send sends a piece of the output as event "vim:data". Base64, because the
+// bytes must arrive unchanged and a piece can end in the middle of a character.
 func (s *TerminalService) send(b []byte) {
 	s.app.Event.Emit("vim:data", base64.StdEncoding.EncodeToString(b))
 }
 
-// wait reagiert auf das Ende von Vim.
+// wait waits for Vim to end and cleans up. If Vim ends normally, vimframe ends
+// too. In this order:
+//
+//  1. Wait for Vim's last messages, close the connection.
+//  2. onExit: main.go saves the last state (session.go).
+//  3. Close the pseudo terminal.
+//  4. Quit the app, unless Vim ended with an error.
 func (s *TerminalService) wait(p pty.Pty, cmd *pty.Cmd) {
 	err := cmd.Wait()
 
@@ -208,7 +264,7 @@ func (s *TerminalService) wait(p pty.Pty, cmd *pty.Cmd) {
 	s.mu.Unlock()
 
 	if link != nil {
-		// Die letzte Meldung von Vim ist vielleicht noch unterwegs.
+		// Vim's last message may still be on its way.
 		link.drain(time.Second)
 		link.close()
 	}
@@ -216,20 +272,22 @@ func (s *TerminalService) wait(p pty.Pty, cmd *pty.Cmd) {
 		s.onExit()
 	}
 
-	// Restliche Ausgabe abholen, dann das Terminal schliessen.
+	// Collect the remaining output, then close the terminal.
 	time.Sleep(100 * time.Millisecond)
 	p.Close()
 
 	if err != nil {
-		// Fenster offen lassen, damit man die Meldung sieht.
+		// Keep the window open, so the message can be read.
 		s.send([]byte("\r\n[" + tr("vimFailed") + ": " + err.Error() + "]\r\n"))
 		return
 	}
 	s.app.Quit()
 }
 
-// requestClose liefert true, wenn das Fenster sofort schliessen darf.
-// Läuft Vim noch, bekommt es ":confirm qall"; endet Vim, endet die App.
+// requestClose is asked before the window closes and returns true if it may
+// close right away. If Vim is still running, it gets ":confirm qall": Vim then
+// asks about unsaved changes itself. When Vim ends, wait quits the app; if you
+// cancel in Vim, everything stays open.
 func (s *TerminalService) requestClose() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -237,24 +295,26 @@ func (s *TerminalService) requestClose() bool {
 	if !s.running {
 		return true
 	}
-	// Nicht doppelt senden, solange Vim auf eine Antwort wartet.
+	// Do not send twice while Vim is waiting for an answer.
 	if !s.closing {
 		s.closing = true
 		p := s.pty
-		// Ctrl-\ Ctrl-N führt aus jedem Modus in den Normalmodus.
+		// Ctrl-\ Ctrl-N goes to Normal mode from every mode.
+		// Writing runs alongside, so the lock does not wait for Vim.
 		go p.Write([]byte("\x1c\x0e:confirm qall\r"))
 	}
 	return false
 }
 
-// Quit beendet die App wie das Schliessen des Fensters: Vim fragt zuerst.
+// Quit is "Quit" in the menu: like closing the window, Vim asks first.
 func (s *TerminalService) Quit() {
 	if s.requestClose() {
 		s.app.Quit()
 	}
 }
 
-// shutdown verhindert, dass vim.exe verwaist zurückbleibt.
+// shutdown is called by Wails at the very end (OnShutdown in main.go). If Vim
+// is still running then, it is killed, so no vim.exe is left behind.
 func (s *TerminalService) shutdown() {
 	s.mu.Lock()
 	defer s.mu.Unlock()

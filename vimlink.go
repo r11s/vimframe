@@ -1,5 +1,15 @@
-// Zweite Leitung zu Vim: ein JSON-Channel für Befehle und Meldungen.
-// Siehe ":help channel.txt" in Vim.
+// vimlink.go: the second connection to Vim, for commands and messages.
+//
+// Vim can connect to another program by itself and exchange messages with it in
+// JSON format (a "channel", see ":help channel.txt" in Vim). vimframe listens on
+// 127.0.0.1, the script vim/vimframe.vim connects there.
+//
+//	command:  vimframe -> Vim   ["call", "VimframeOpen", ["C:\\a.txt"]]
+//	message:  Vim -> vimframe   [1, {"event": "file", "name": "C:\\a.txt"}]
+//
+// So that no other program can pretend to be Vim, the first message must contain
+// a secret random word (the token).
+
 package main
 
 import (
@@ -17,77 +27,88 @@ import (
 	"time"
 )
 
+// The two Vim scripts are built into the program (go:embed). At run time they
+// are written to temporary files, so Vim can load them.
+//
 //go:embed vim/vimframe.vim
 var vimScript []byte
 
 //go:embed vim/themes.vim
 var themesScript []byte
 
-// Buffer ist eine in Vim offene Datei.
+// Buffer is a file that is open in Vim.
+//
+// The `json:"…"` notes say under which name a field appears in the messages.
+// The same applies to the following types.
 type Buffer struct {
 	Nr       int    `json:"nr"`
-	Name     string `json:"name"` // voller Pfad, "" ohne Namen
+	Name     string `json:"name"` // full path, "" without a name
 	Modified bool   `json:"modified"`
 }
 
-// Buffers sind alle offenen Dateien, für die Tabs.
+// Buffers are all open files, the tabs are made from them.
 type Buffers struct {
 	List    []Buffer `json:"list"`
-	Current int      `json:"current"` // Nummer im aktiven Fenster
+	Current int      `json:"current"` // number in the active window
 }
 
-// Status beschreibt das aktive Fenster, für Statusleiste und Rand.
+// Status describes Vim's active window, for the status bar and the frame.
 type Status struct {
-	Line     int    `json:"line"` // 0: nichts anzeigen
+	Line     int    `json:"line"` // 0: show nothing
 	Column   int    `json:"column"`
 	Encoding string `json:"encoding"`
 	BOM      bool   `json:"bom"`
-	Format   string `json:"format"` // 'fileformat': unix, dos oder mac
+	Format   string `json:"format"` // 'fileformat': unix, dos or mac
 	Filetype string `json:"filetype"`
-	Markdown bool   `json:"isMarkdown"` // dafür gibt es die Vorschau
-	// Hintergrund des Farbschemas als "#rrggbb", "" ohne eigene Farbe.
+	Markdown bool   `json:"isMarkdown"` // the preview exists for these
+	// Background of the color scheme as "#rrggbb", "" without an own color.
 	Background string `json:"background"`
-	Scheme     string `json:"scheme"` // aktives Farbschema, "" ohne
-	Theme      string `json:"theme"`  // "light" oder "dark", für den Rahmen
+	Scheme     string `json:"scheme"` // active color scheme, "" without
+	Theme      string `json:"theme"`  // "light" or "dark", for the frame
 }
 
-// SaveRequest: Vim bittet um den Dialog "Speichern unter".
+// SaveRequest is Vim's request for the "Save As" dialog. The console version
+// of Vim has none of its own.
 type SaveRequest struct {
-	Nr   int    // Buffer, der gespeichert werden soll
-	Dir  string // Vorschlag für den Ordner
-	Name string // Vorschlag für den Namen, "" ohne Namen
+	Nr   int    // buffer to be saved
+	Dir  string // suggested folder
+	Name string // suggested name, "" without a name
 }
 
-// vimHandlers nimmt die Meldungen von Vim entgegen.
+// vimHandlers are the functions called for Vim's messages. terminal.go passes
+// on here what main.go has filled in.
 type vimHandlers struct {
-	file    func(path string) // aktive Datei hat gewechselt
-	buffers func(Buffers)     // offene Dateien haben sich geändert
-	status  func(Status)      // Cursor oder Dateiart haben sich geändert
-	saveAs  func(SaveRequest) // Vim braucht einen Dateinamen
-	written func()            // unter neuem Namen gespeichert
-	colors  func(Colors)      // Farbschemas und Wahl aus dem Menü
-	preview func(Preview)     // Text für die Markdown-Vorschau
-	// Anderer Ordner: alle Dateien sind zu. previews zählt die bisherigen
-	// Texte für die Vorschau.
+	file    func(path string) // the active file has changed
+	buffers func(Buffers)     // the open files have changed
+	status  func(Status)      // cursor or file type have changed
+	saveAs  func(SaveRequest) // Vim needs a file name
+	written func()            // saved under a new name
+	colors  func(Colors)      // color schemes and the choice from the menu
+	preview func(Preview)     // text for the Markdown preview
+	// Another folder: all files are closed. previews counts the texts sent to the
+	// preview so far.
 	folder func(path string, previews int)
-	// Vim beendet sich und meldet, was offen ist.
+	// Vim is quitting and reports what is open.
 	session func(openFiles)
 }
 
-// vimLink wartet auf genau ein Vim, das sich mit dem Token ausweist.
+// vimLink is the connection itself. It waits for exactly one Vim that proves
+// itself with the token. Every Vim that is started gets a new one.
 type vimLink struct {
 	listener net.Listener
 	token    string
-	script   string // temporäre Datei mit dem Vim-Skript
-	themes   string // ebenso, für das Einteilen der Farbschemas
+	script   string // temporary file with the Vim script
+	themes   string // the same, for sorting the color schemes
 	on       vimHandlers
-	done     chan struct{} // zu, wenn Vim nichts mehr meldet
+	done     chan struct{} // closed when Vim reports nothing more
 
 	mu     sync.Mutex
 	conn   net.Conn
 	closed bool
 }
 
+// newVimLink prepares everything before Vim starts: create the token, write
+// the scripts, listen on a free port. Nobody is connected yet.
 func newVimLink(on vimHandlers) (*vimLink, error) {
 	secret := make([]byte, 32)
 	if _, err := rand.Read(secret); err != nil {
@@ -102,7 +123,7 @@ func newVimLink(on vimHandlers) (*vimLink, error) {
 		os.Remove(script)
 		return nil, err
 	}
-	// Nur von diesem Rechner erreichbar; den Port wählt das System.
+	// Reachable only from this computer; the system chooses the port.
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		os.Remove(script)
@@ -117,10 +138,13 @@ func newVimLink(on vimHandlers) (*vimLink, error) {
 		on:       on,
 		done:     make(chan struct{}),
 	}
+	// Waiting for Vim runs alongside.
 	go l.accept()
 	return l, nil
 }
 
+// writeScript writes a script to a temporary file and returns its path. close
+// deletes it again.
 func writeScript(content []byte) (string, error) {
 	f, err := os.CreateTemp("", "vimframe-*.vim")
 	if err != nil {
@@ -134,14 +158,15 @@ func writeScript(content []byte) (string, error) {
 	return f.Name(), nil
 }
 
-// args lässt Vim das Skript laden. Der Pfad kommt über die Umgebung, damit
-// Leerzeichen und Sonderzeichen darin nicht stören.
+// args are the arguments that make Vim load the script. The path comes through
+// the environment, so spaces and special characters in it do not matter.
 func (l *vimLink) args() []string {
 	return []string{"-c", "execute 'source' fnameescape($VIMFRAME_SCRIPT)"}
 }
 
-// env enthält Adresse und Token. In der Befehlszeile stünden sie für andere
-// Programme sichtbar.
+// env are the environment variables with address, token and script paths. On
+// the command line other programs could see them. The Vim script removes them
+// as soon as it has read them.
 func (l *vimLink) env() []string {
 	return []string{
 		"VIMFRAME_ADDR=" + l.listener.Addr().String(),
@@ -151,29 +176,38 @@ func (l *vimLink) env() []string {
 	}
 }
 
+// accept takes connections until the listener is closed (adopt or close).
+// serve checks each one in its own goroutine.
 func (l *vimLink) accept() {
 	for {
 		conn, err := l.listener.Accept()
 		if err != nil {
-			return // Listener geschlossen
+			return // listener closed
 		}
 		go l.serve(conn)
 	}
 }
 
+// serve checks a connection and then reads its messages until Vim closes it.
+// All messages from Vim come together here: to see what happens on the event
+// "status" or "preview", start at the switch at the end.
 func (l *vimLink) serve(conn net.Conn) {
 	defer conn.Close()
 
-	// Bis zum gültigen Token: wenig Zeit und wenig Daten.
+	// Until the token is valid: little time and little data.
 	limited := &io.LimitedReader{R: conn, N: 4096}
 	dec := json.NewDecoder(limited)
 	_ = conn.SetReadDeadline(time.Now().Add(5 * time.Second))
 
+	// The first message must be "hello" with the right token. How long this
+	// comparison takes does not reveal how much of a wrong token is correct.
 	hello, err := readEvent(dec)
 	if err != nil || hello.Event != "hello" ||
 		subtle.ConstantTimeCompare([]byte(hello.Token), []byte(l.token)) != 1 {
 		return
 	}
+	// From now on it is "our" Vim. done is closed on leaving, drain waits for
+	// that. The limits for strangers are lifted.
 	if !l.adopt(conn) {
 		return
 	}
@@ -184,10 +218,12 @@ func (l *vimLink) serve(conn net.Conn) {
 	if l.send("ex", "echomsg '"+tr("connected")+"'") != nil || l.send("redraw", "") != nil {
 		return
 	}
-	// Erst jetzt öffnet Vim, was beim letzten Mal offen war (falls verlangt).
+	// Only now Vim opens what was open last time (if asked for).
 	if l.send("call", "VimframeRestore", []any{}) != nil {
 		return
 	}
+	// previews counts the texts for the preview. So the user interface can tell
+	// what still comes from an old folder.
 	previews := 0
 	for {
 		ev, err := readEvent(dec)
@@ -202,7 +238,7 @@ func (l *vimLink) serve(conn net.Conn) {
 		case "status":
 			l.on.status(ev.Status)
 		case "saveas":
-			// Der Dialog bleibt offen: das Lesen läuft weiter.
+			// The dialog stays open: reading goes on.
 			go l.on.saveAs(SaveRequest{Nr: ev.Nr, Dir: ev.Dir, Name: ev.Name})
 		case "written":
 			l.on.written()
@@ -222,8 +258,7 @@ func (l *vimLink) serve(conn net.Conn) {
 	}
 }
 
-// adopt übernimmt die erste angemeldete Verbindung und nimmt danach keine
-// weiteren mehr an.
+// adopt takes the first accepted connection and accepts no others after it.
 func (l *vimLink) adopt(conn net.Conn) bool {
 	l.mu.Lock()
 	defer l.mu.Unlock()
@@ -236,23 +271,28 @@ func (l *vimLink) adopt(conn net.Conn) bool {
 	return true
 }
 
+// vimEvent is a message from Vim. Event names the kind, and depending on the
+// kind only some fields are filled. Status, Colors and Preview stand there
+// without a field name: their fields belong directly to the message
+// ("embedded" types).
 type vimEvent struct {
 	Event   string   `json:"event"`
 	Token   string   `json:"token"`
 	Name    string   `json:"name"`
-	Nr      int      `json:"nr"`  // bei "saveas"
-	Dir     string   `json:"dir"` // bei "saveas"
+	Nr      int      `json:"nr"`  // with "saveas"
+	Dir     string   `json:"dir"` // with "saveas"
 	List    []Buffer `json:"list"`
 	Current int      `json:"current"`
-	// bei "session"
+	// with "session"
 	Files   []SessionFile `json:"files"`
 	Active  string        `json:"active"`
-	Status                // bei "status"
-	Colors                // bei "colors"
-	Preview               // bei "preview"
+	Status                // with "status"
+	Colors                // with "colors"
+	Preview               // with "preview"
 }
 
-// readEvent liest eine Nachricht der Form [nummer, {...}].
+// readEvent reads a message of the form [number, {...}]. This is how Vim sends
+// messages. Anything that does not fit gives an empty message and is ignored.
 func readEvent(dec *json.Decoder) (vimEvent, error) {
 	var msg []json.RawMessage
 	var ev vimEvent
@@ -260,7 +300,7 @@ func readEvent(dec *json.Decoder) (vimEvent, error) {
 		return ev, err
 	}
 	if len(msg) != 2 {
-		return ev, nil // unbekannte Nachricht ignorieren
+		return ev, nil // ignore unknown message
 	}
 	if err := json.Unmarshal(msg[1], &ev); err != nil {
 		return vimEvent{}, nil
@@ -268,7 +308,8 @@ func readEvent(dec *json.Decoder) (vimEvent, error) {
 	return ev, nil
 }
 
-// send schickt einen Channel-Befehl wie ["ex", "..."] an Vim.
+// send sends Vim a command of the channel, for example ["ex", "..."] for a
+// command line command or ["call", function, [arguments]].
 func (l *vimLink) send(command ...any) error {
 	data, err := json.Marshal(command)
 	if err != nil {
@@ -284,37 +325,40 @@ func (l *vimLink) send(command ...any) error {
 	return err
 }
 
-// open lässt Vim eine Datei öffnen (Funktion in vim/vimframe.vim).
+// open makes Vim open a file.
+//
+// This and the following methods each call a function in vim/vimframe.vim
+// (VimframeOpen, VimframeSave, …). What happens in Vim then is described there.
 func (l *vimLink) open(path string) error {
 	return l.send("call", "VimframeOpen", []any{path})
 }
 
-// save lässt Vim die aktive Datei speichern.
+// save makes Vim save the active file.
 func (l *vimLink) save() error {
 	return l.send("call", "VimframeSave", []any{})
 }
 
-// newFile lässt Vim eine neue, leere Datei anlegen.
+// newFile makes Vim create a new, empty file.
 func (l *vimLink) newFile() error {
 	return l.send("call", "VimframeNew", []any{})
 }
 
-// saveAs lässt Vim um den Dialog "Speichern unter" bitten.
+// saveAs makes Vim ask for the "Save As" dialog.
 func (l *vimLink) saveAs() error {
 	return l.send("call", "VimframeSaveAs", []any{})
 }
 
-// write lässt Vim den Buffer nr unter path speichern.
+// write makes Vim save the buffer nr as path.
 func (l *vimLink) write(nr int, path string) error {
 	return l.send("call", "VimframeWrite", []any{nr, path})
 }
 
-// colors wählt ein Farbschema, "" heisst: wie in der vimrc.
+// colors chooses a color scheme, "" means: as in the vimrc.
 func (l *vimLink) colors(name, theme string) error {
 	return l.send("call", "VimframeColors", []any{name, theme})
 }
 
-// preview schaltet die Markdown-Vorschau ein oder aus.
+// preview switches the Markdown preview on or off.
 func (l *vimLink) preview(on bool) error {
 	value := 0
 	if on {
@@ -323,33 +367,34 @@ func (l *vimLink) preview(on bool) error {
 	return l.send("call", "VimframePreview", []any{value})
 }
 
-// resendPreview lässt Vim den Text der Vorschau noch einmal schicken.
+// resendPreview makes Vim send the preview text again.
 func (l *vimLink) resendPreview() error {
 	return l.send("call", "VimframePreviewResend", []any{})
 }
 
-// show lässt Vim eine offene Datei anzeigen.
+// show makes Vim display an open file.
 func (l *vimLink) show(nr int) error {
 	return l.send("call", "VimframeShow", []any{nr})
 }
 
-// closeBuffer lässt Vim eine offene Datei schliessen.
+// closeBuffer makes Vim close an open file.
 func (l *vimLink) closeBuffer(nr int) error {
 	return l.send("call", "VimframeClose", []any{nr})
 }
 
-// changeDir setzt den Arbeitsordner von Vim.
+// changeDir sets Vim's working folder.
 func (l *vimLink) changeDir(path string) error {
 	return l.send("call", "VimframeCd", []any{path})
 }
 
-// switchFolder lässt Vim alle Dateien schliessen und in den Ordner wechseln.
-// Danach meldet es "folder", bei Abbruch einer Rückfrage nichts.
+// switchFolder makes Vim close all files and change to the folder. It then
+// reports "folder", or nothing if a question is cancelled.
 func (l *vimLink) switchFolder(path string) error {
 	return l.send("call", "VimframeFolder", []any{path})
 }
 
-// drain wartet, bis alles gelesen ist, was das beendete Vim geschickt hat.
+// drain waits until everything the ended Vim has sent is read, but at most
+// timeout. Important for the last message "session" with the open files.
 func (l *vimLink) drain(timeout time.Duration) {
 	l.mu.Lock()
 	connected := l.conn != nil
@@ -363,7 +408,8 @@ func (l *vimLink) drain(timeout time.Duration) {
 	}
 }
 
-// close darf mehrfach aufgerufen werden.
+// close ends the connection and deletes the temporary scripts. Calling it more
+// than once does no harm.
 func (l *vimLink) close() {
 	l.mu.Lock()
 	defer l.mu.Unlock()

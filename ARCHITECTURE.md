@@ -1,0 +1,164 @@
+# How vimframe is built
+
+This file explains how the parts of vimframe work together, so you can read the
+code. How to use vimframe is described in [README.md](README.md), how to build
+it in [BUILD.md](BUILD.md).
+
+## The three parts
+
+```
++------------------------------------------------------------+
+|  User interface (frontend/): HTML and JavaScript           |
+|  menu, file tree, tabs, status bar, preview, xterm.js      |
++------------------------------------------------------------+
+          |  calls                        ^  events "vim:..."
+          v  (through Wails)              |
++------------------------------------------------------------+
+|  Go program (the .go files)                                |
+|  main.go connects everything                               |
++------------------------------------------------------------+
+       |  connection 1: terminal        |  connection 2: channel (JSON)
+       |  keys in, screen out           |  commands in, messages out
++------------------------------------------------------------+
+|  Vim, the installed console version                        |
+|  additionally loaded: vim/vimframe.vim                     |
++------------------------------------------------------------+
+```
+
+- **Vim** is an unchanged, installed Vim. It runs as if it were in a terminal.
+  The vimrc stays as it is.
+- **The Go program** starts Vim, opens the window, reads folders, shows dialogs
+  and remembers settings.
+- **The user interface** runs in the window like a web page. xterm.js draws the
+  terminal in it. Only `frontend/backend.js` knows Wails.
+
+Wails is the framework that brings Go and the web page together: public methods
+of the Go services can be called from JavaScript, and Go can send events to the
+page.
+
+## Two connections to Vim
+
+| | Connection 1: terminal | Connection 2: channel |
+|---|---|---|
+| What goes through it | keys, mouse and Vim's screen | commands ("open this file") and messages ("another file is active") |
+| In Go | `terminal.go` | `vimlink.go` |
+| In Vim | as in every terminal | `vim/vimframe.vim` |
+
+An important rule: **Vim knows what is true.** Tabs and status bar only show
+what Vim reports. A click on a tab changes nothing directly. It asks Vim, and
+Vim then reports the new state.
+
+## Four sequences
+
+### Start
+
+1. `main()` in `main.go` creates the services and opens the window.
+2. The user interface (`app.js`, at the very bottom) sets the language, gets the
+   last state and calls `Start`.
+3. `terminal.go` finds Vim and starts it in a pseudo terminal.
+4. `vim/vimframe.vim` connects back (`vimlink.go`) and proves itself with a
+   secret word.
+5. vimframe makes Vim open what was open last time (unless vimframe was started
+   with file names).
+
+### Pressing a key
+
+```
+xterm.js -> app.js -> backend.js -> Write (terminal.go) -> Vim
+Vim -> read (terminal.go) -> event "vim:data" -> app.js -> xterm.js
+```
+
+vimframe does not interpret the keys. All of them go to Vim.
+
+### Clicking a file in the tree
+
+1. `tree.js` calls the method `Open` in `fileservice.go` through `backend.js`.
+2. `Open` checks the path (`filesystem.go`).
+3. `vimlink.go` sends `["call", "VimframeOpen", [path]]`.
+4. `vim/vimframe.vim` opens the file.
+5. Vim reports "file" and "buffers".
+6. `vimlink.go` calls the functions that `main.go` has filled in.
+7. Events "vim:file" and "vim:buffers": tree and tabs show the new state.
+
+### Closing the window
+
+1. Before closing, `main.go` asks `requestClose` (`terminal.go`).
+2. If Vim is still running, it gets `:confirm qall` and the window stays open.
+   Vim asks about unsaved changes itself.
+3. When quitting, Vim reports the open files ("session").
+4. `wait` (`terminal.go`) cleans up, `session.go` saves the state, the app
+   quits.
+
+## The files
+
+### Go
+
+| File | Purpose |
+|---|---|
+| `main.go` | program start, window, connects all parts |
+| `terminal.go` | start Vim, connection 1 |
+| `vimlink.go` | connection 2: commands and messages |
+| `fileservice.go` | commands for files and the opened folder |
+| `filesystem.go` | read folders for the file tree |
+| `findvim.go` | find the installed Vim |
+| `session.go` | save and restore the last state |
+| `windowstate.go` | position and size of the window |
+| `previewwindow.go` | the separate window of the Markdown preview |
+| `previewmemory.go` | its position and size |
+| `preview.go` | switch the preview on and off |
+| `colors.go` | color scheme and settings file |
+| `language.go` | German and English |
+| `version.go` | version number |
+
+### Vim scripts
+
+| File | Purpose |
+|---|---|
+| `vim/vimframe.vim` | carries out commands and reports what changes |
+| `vim/themes.vim` | finds out which color schemes are light or dark |
+
+### User interface
+
+| File in `frontend/` | Purpose |
+|---|---|
+| `index.html`, `style.css` | structure and looks |
+| `app.js` | connects all parts of the interface, terminal, menu entries |
+| `backend.js` | all calls to and events from the Go program |
+| `menu.js`, `titlebar.js` | menu and own title bar |
+| `tree.js`, `sash.js` | file tree and the divider next to it |
+| `tabs.js`, `statusbar.js` | tabs and status bar |
+| `preview-pane.js`, `preview-view.js`, `preview.js` | Markdown preview |
+| `preview.html`, `preview-window.js` | preview in its own window |
+| `i18n.js` | texts of the interface |
+| `vendor/` | third party libraries, among them xterm.js |
+
+## Reading order
+
+1. this file
+2. `main.go`: first the list of sections above `main`
+3. `terminal.go`
+4. `vimlink.go`: especially `serve`, all messages arrive there
+5. `vim/vimframe.vim`
+6. everything else as needed
+
+The explanations in the code can also be shown in the terminal, in the project
+folder, for example:
+
+```
+go doc -cmd -u TerminalService
+go doc -cmd -u TerminalService.wait
+go doc -cmd -u vimLink.serve
+```
+
+(`-cmd` because vimframe is a program and not a library, `-u` so internal names
+are shown too.)
+
+## A few Go terms
+
+| Term | In short | More |
+|---|---|---|
+| goroutine | A function that runs alongside. Started with `go`, for example `go s.read(p)`. | [Tour: Goroutines](https://go.dev/tour/concurrency/1) |
+| mutex | A lock. Only one goroutine at a time is between `Lock` and `Unlock`. So two do not get in each other's way when they use the same data. | [sync.Mutex](https://pkg.go.dev/sync#Mutex) |
+| channel | A way for goroutines to tell each other something. Not the same as the "channel" of Vim. | [Tour: Channels](https://go.dev/tour/concurrency/2) |
+| defer | A call that runs only when the function is left, for example `defer s.mu.Unlock()`. | [Effective Go: Defer](https://go.dev/doc/effective_go#defer) |
+| embed | Files are built into the program, here the user interface and the Vim scripts. | [Package embed](https://pkg.go.dev/embed) |
