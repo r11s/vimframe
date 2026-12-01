@@ -195,6 +195,13 @@ nothing in it must run, load or call anything:
 | `i18n.js` | texts of the interface |
 | `vendor/` | third party libraries, among them xterm.js |
 
+### Website
+
+The website is in `docs/` (GitHub Pages). `docs/readme.html` is not written by
+hand: `node tools/readme-page.mjs` makes it from `README.md`, with markdown-it
+from `frontend/vendor/`. Run it after every change of `README.md` and commit the
+result.
+
 ## Reading order
 
 1. this file

@@ -129,3 +129,8 @@ th, td {
   cursor: pointer;
 }
 .copy:hover { border-color: var(--gold); color: var(--gold); }
+/* The README page (made by tools/readme-page.mjs). */
+.contents { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 18px; font-size: 0.95rem; }
+.readme h3 { margin: 30px 0 8px; font-size: 1.1rem; color: var(--text); }
+.readme table { margin: 1em 0; }
+.readme h2, .readme h3 { scroll-margin-top: 16px; }

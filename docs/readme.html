@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vimframe README</title>
+<meta name="description" content="How to use vimframe: menus, reading view, color schemes, settings and known limitations.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<button id="theme" type="button" hidden></button>
+<main>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="windows.html">Windows</a>
+    <a href="linux.html">Linux</a>
+    <a href="macos.html">macOS</a>
+    <a href="readme.html" aria-current="page">README</a>
+  </nav>
+
+  <h1 class="page">README</h1>
+  <p class="lead">Everything about using vimframe. This page is made from the
+    <a href="https://github.com/r11s/vimframe/blob/main/README.md">README on GitHub</a>.</p>
+  <p class="contents">
+    <a href="#features">Features</a>
+    <a href="#requirements">Requirements</a>
+    <a href="#installation">Installation</a>
+    <a href="#usage">Usage</a>
+    <a href="#known-limitations">Known limitations</a>
+    <a href="#how-it-was-made">How it was made</a>
+    <a href="#license">License</a>
+  </p>
+
+  <div class="readme">
+<p>Vim in its own window, with a file tree. For Windows, Linux and macOS.</p>
+<p>vimframe is an early version. The user interface is available in English and
+German. This README uses the English names.</p>
+<h2 id="features">Features</h2>
+<ul>
+<li>Runs your installed Vim (the console version) in its own window.
+Vim is not included.</li>
+<li>Your vimrc stays unchanged.</li>
+<li>File tree: open a folder, expand and collapse folders, click a file.</li>
+<li>Tabs for the open files.</li>
+<li>Menu with the usual file actions.</li>
+<li>Color schemes can be picked from a menu.</li>
+<li>Line numbers, the cursor line, and shape and color of the cursor too.</li>
+<li>Cursor and cursor line stay easy to see in every color scheme.</li>
+<li>Reading view: shows a Markdown or HTML file formatted in place of Vim.</li>
+<li>Image files are shown as images, other binary files as hex and ASCII.</li>
+<li>Status bar with Vim's mode, line, column, encoding, line ending and file type.</li>
+<li>Window title and file tree show the active file.</li>
+<li>User interface in English and German.</li>
+<li>Folder, open files and window come back on the next start.</li>
+</ul>
+<p>The connection between vimframe and Vim stays on your machine (<code>127.0.0.1</code>,
+with a one-time token).</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li><strong>Windows</strong> 10 or 11,
+<a href="https://www.vim.org/download.php">Vim for Windows</a> (tested with 9.2) and
+Microsoft Edge WebView2 (already part of Windows 11)</li>
+<li><strong>Linux</strong>, described for Ubuntu 24.04 or newer, with GTK 4, WebKitGTK 6.0
+and Vim</li>
+<li><strong>macOS</strong> 13 or newer, with the built-in Vim or the one from Homebrew</li>
+</ul>
+<p>vimframe is used most on Windows. Linux and macOS are less tested.</p>
+<h2 id="installation">Installation</h2>
+<p>Build it yourself. Step by step for each system:
+<a href="windows.html">Windows</a>,
+<a href="linux.html">Linux</a>,
+<a href="macos.html">macOS</a>, or in short in
+<a href="https://github.com/r11s/vimframe/blob/main/BUILD.md">BUILD.md</a>. There is a build script for each system:
+<code>build-windows.sh</code> (Git Bash), <code>build-linux.sh</code> and <code>build-macos.sh</code>.
+A ready-made <code>vimframe.exe</code> for Windows will be under
+&quot;Releases&quot; once there is one.</p>
+<h3 id="the-exe-is-not-signed">The exe is not signed</h3>
+<p>Windows (SmartScreen) may therefore warn you on first start, and virus
+scanners occasionally raise false alarms for programs like this. If you want to
+be sure, build it yourself.</p>
+<p>You can compare a downloaded file with the SHA-256 checksum that GitHub shows
+for the release (PowerShell):</p>
+<pre><code>Get-FileHash vimframe.exe
+</code></pre>
+<h2 id="usage">Usage</h2>
+<pre><code>./vimframe.exe [files]     # Windows
+./vimframe [files]         # Linux, macOS
+</code></pre>
+<p>Arguments are passed on to Vim.</p>
+<h3 id="vim-comes-first">Vim comes first</h3>
+<ul>
+<li>vimframe adds no keyboard shortcuts of its own. <code>Alt</code> plus a letter goes to
+Vim.</li>
+<li>Open the menu with the mouse, or press and release <code>Alt</code> alone, then use <code>F</code>,
+<code>V</code>, <code>H</code> (German: <code>D</code>, <code>A</code>, <code>H</code>) or the arrow keys.</li>
+</ul>
+<h3 id="mouse">Mouse</h3>
+<p>vimframe turns Vim's mouse support on (<code>mouse=a</code>) before your vimrc is read:
+click to place the cursor, drag to select, use the wheel to scroll. Your vimrc
+has the last word. To turn the mouse off, put <code>set mouse=</code> there.</p>
+<h3 id="file">File</h3>
+<table>
+<thead>
+<tr>
+<th>Menu entry</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New File</td>
+<td>Creates an empty file</td>
+</tr>
+<tr>
+<td>Open File …</td>
+<td>Opens a file</td>
+</tr>
+<tr>
+<td>Open Folder …</td>
+<td>Shows the folder in the tree and changes to it in Vim (see below)</td>
+</tr>
+<tr>
+<td>Open Recent</td>
+<td>The last 10 folders, newest first; <strong>Clear List</strong> empties it</td>
+</tr>
+<tr>
+<td>Save</td>
+<td>Saves the active file; asks for a name if it has none</td>
+</tr>
+<tr>
+<td>Save As …</td>
+<td>Saves under a new name</td>
+</tr>
+<tr>
+<td>Close File</td>
+<td>Same as the <code>×</code> on its tab</td>
+</tr>
+<tr>
+<td>Close Folder</td>
+<td>Closes all files and the folder (see below)</td>
+</tr>
+<tr>
+<td>Exit</td>
+<td>Quits vimframe</td>
+</tr>
+</tbody>
+</table>
+<h3 id="view">View</h3>
+<table>
+<thead>
+<tr>
+<th>Menu entry</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Explorer</td>
+<td>Show or hide the file tree</td>
+</tr>
+<tr>
+<td>Status Bar</td>
+<td>Show or hide the status bar</td>
+</tr>
+<tr>
+<td>Refresh</td>
+<td>Refresh the file tree</td>
+</tr>
+<tr>
+<td>Line Numbers</td>
+<td><code>number</code> on or off</td>
+</tr>
+<tr>
+<td>Relative Numbers</td>
+<td><code>relativenumber</code> on or off</td>
+</tr>
+<tr>
+<td>Highlight Cursor Line</td>
+<td><code>cursorline</code> on or off</td>
+</tr>
+<tr>
+<td>Cursor</td>
+<td>Shape of the cursor: as in vimrc, by mode or always a block; blinking; color</td>
+</tr>
+<tr>
+<td>Numbers and Cursor as in vimrc</td>
+<td>Takes your choices back</td>
+</tr>
+<tr>
+<td>Light Color Schemes</td>
+<td>Pick a light color scheme</td>
+</tr>
+<tr>
+<td>Dark Color Schemes</td>
+<td>Pick a dark color scheme</td>
+</tr>
+<tr>
+<td>Colors as in vimrc</td>
+<td>Colors as set in your vimrc</td>
+</tr>
+<tr>
+<td>Adjust Contrast</td>
+<td>Cursor and cursor line easy to see, on by default</td>
+</tr>
+<tr>
+<td>Language</td>
+<td>English or German</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Help</strong> has one entry, <strong>About vimframe</strong>, which also shows the version number.</p>
+<p>On first start, vimframe uses German if your system is set to German, otherwise
+English. A choice under <strong>View → Language</strong> applies at once and is remembered.
+Vim's own messages and questions follow Vim's language, not vimframe's.</p>
+<p>When you switch from one folder to another, all open files are closed first.
+Vim asks about unsaved changes. If you cancel there, you stay in the old
+folder; files you have already answered for are closed.</p>
+<p><strong>Close Folder</strong> asks the same questions. Then no folder is open, Vim is in your
+home folder, and the next start opens no folder either.</p>
+<p><strong>Open Recent</strong> works the same way. The open folder is not listed, and neither
+are folders that cannot be found at the moment.</p>
+<h3 id="explorer-and-tabs">Explorer and tabs</h3>
+<ul>
+<li>The narrow strip at the left edge hides (<code>&lt;</code>) and shows (<code>&gt;</code>) the explorer.</li>
+<li>Drag the divider to change the width of the explorer. Double-click it to
+reset the width.</li>
+<li><code>.git</code> as well as swap, backup and undo files are hidden.</li>
+<li>The tabs show the files open in Vim (buffers, not Vim's tab pages). Click a
+tab to show the file. <code>×</code> or the middle mouse button closes it, <code>●</code> means
+unsaved. Without <code>set hidden</code>, Vim asks as usual when you switch.</li>
+</ul>
+<h3 id="last-session">Last session</h3>
+<p>When you close vimframe, it remembers:</p>
+<ul>
+<li>the open folder</li>
+<li>the open files in the order of their tabs, and the active file</li>
+<li>the cursor position in each file</li>
+<li>size and position of the window, also when maximized</li>
+<li>whether explorer and status bar are visible</li>
+</ul>
+<p>The next start restores all of this.</p>
+<ul>
+<li>If you start vimframe with files (<code>vimframe.exe file.txt</code>), only these are
+opened. The remembered folder and tabs stay as they were, unless you open a
+folder in that window.</li>
+<li>Files that no longer exist are skipped.</li>
+<li>Unsaved text is not kept. vimframe asks when you close it, as before.</li>
+<li>With several vimframe windows, the one closed last wins.</li>
+<li>Split windows in Vim, expanded subfolders and the reading view are not
+restored.</li>
+</ul>
+<p>This is stored in <code>session.json</code>, next to <code>settings.json</code> (see
+<a href="#where-settings-are-stored">Where settings are stored</a>). Delete it to start
+empty.</p>
+<h3 id="line-numbers-and-cursor">Line numbers and cursor</h3>
+<ul>
+<li>The check marks show what Vim does with the active file. <code>:set</code> works as
+always.</li>
+<li>vimframe remembers your choice in <code>settings.json</code>, your vimrc stays unchanged.
+The choice applies to all files, not to help windows.</li>
+<li><strong>By Mode</strong> shows a block in Normal mode, a bar in Insert mode and an
+underline in Replace mode.</li>
+<li>With <strong>By Mode</strong> or <strong>Always Block</strong>, cursor shapes set in your vimrc
+(<code>t_SI</code>, <code>t_EI</code>) are ignored.</li>
+</ul>
+<h3 id="color-schemes">Color schemes</h3>
+<ul>
+<li>The two scheme menus list the schemes your Vim knows. Schemes with both a
+light and a dark variant appear in both lists. To sort them, a second,
+invisible Vim runs for a moment.</li>
+<li>vimframe remembers your choice in <code>settings.json</code>. It then takes precedence
+over the scheme from your vimrc. <strong>Colors as in vimrc</strong> undoes this.</li>
+<li>Title bar, explorer, tabs and status bar turn light or dark to match Vim's
+background.</li>
+<li>vimframe starts Vim with <code>termguicolors</code>. To turn this off, put
+<code>set notermguicolors</code> in your vimrc.</li>
+<li>With <strong>Adjust Contrast</strong> the cursor has the text color of the scheme. The
+color of the cursor line is changed if it is hard to see or too strong. This
+needs <code>termguicolors</code>; without the check mark the cursor is white and the
+cursor line is as in the scheme.</li>
+<li>Under <strong>Cursor</strong> you can give the cursor a color of its own: red, orange,
+yellow, green, blue or violet. The character under the cursor has a
+contrasting color. Violet is dark on light schemes and light on dark ones.
+Yellow is hard to see on light schemes. <strong>Default Color</strong> goes back.</li>
+</ul>
+<h3 id="reading-view">Reading view</h3>
+<p>The tab of a Markdown, HTML, image or binary file has a small page sign behind the name. A
+click on it shows the file formatted, in place of Vim, including changes that
+are not saved yet. This is for reading only; you edit in Vim.</p>
+<ul>
+<li>Back to Vim: <code>Esc</code>, or the sign again.</li>
+<li>Markdown: double-click a paragraph, heading or other block to go back to Vim
+with the cursor there.</li>
+<li>Scroll with the mouse, the arrow keys, <code>Page Up</code>, <code>Page Down</code>, <code>Home</code> and
+<code>End</code>. Select text and copy it with <code>Ctrl+C</code> (<code>Cmd+C</code>).</li>
+<li>No key reaches Vim while the reading view is shown.</li>
+<li>Every tab keeps its view.</li>
+<li>When Vim has a question, for example about unsaved changes, the reading view
+makes way for it and returns once you have answered. It also makes way for an
+error message of a menu command.</li>
+<li>Links cannot be clicked. Files over about 1 MB are not shown.</li>
+</ul>
+<p>In a <strong>Markdown</strong> file, HTML is shown as text and images are not shown yet.</p>
+<p>An <strong>image</strong> file (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF) is shown as soon as
+you open it, fitted into the window, with its size in pixels. <code>Esc</code> or the sign
+in the tab leads to Vim. The image is read from the file, up to 20 MB. An <strong>SVG</strong>
+file is text and opens in Vim; the sign shows the drawing. Viewing only: <strong>Save
+As</strong> writes what Vim has read, which may differ from the original image.</p>
+<p>Another <strong>binary</strong> file (one with NUL bytes) is shown as hex and ASCII as soon as
+you open it. This is the saved file, in sections of 64 KB with buttons to move
+between them. <code>Esc</code> or the sign leads to Vim, where you can edit bytes with
+<code>:e ++bin</code>, then <code>:%!xxd</code>, and <code>:%!xxd -r</code> before writing. Files that Vim itself
+shows as text, such as the list of a ZIP archive, stay as they are.</p>
+<p><strong>View → Hex View</strong> shows any file this way, for example to find hidden characters.
+Bytes that are no plain ASCII character are colored: control characters in red,
+bytes from <code>80</code> on (umlauts, byte order mark, no-break space, zero-width space) in
+orange. The font is the one of the terminal. A file that is not saved yet is
+shown as it is on disk, with a note.</p>
+<p>An <strong>HTML</strong> page is shown with its style sheets, images and fonts, as far as
+they lie in the opened folder or in the folder of the file (and below). An
+address beginning with <code>/</code> counts from the opened folder. For safety:</p>
+<ul>
+<li>No script runs, and forms cannot be sent.</li>
+<li>Nothing is loaded from the internet, so a page using style sheets or fonts
+from there looks different.</li>
+<li>Files over 5 MB are left out.</li>
+</ul>
+<h3 id="window">Window</h3>
+<ul>
+<li>vimframe draws its own title bar: drag it to move the window, double-click it
+to maximize.</li>
+<li>To use a different Vim, set the environment variable <code>VIMFRAME_VIM</code> to its
+full path. The window title shows which Vim is used.</li>
+<li>On some Linux desktops the window position may not be restored.</li>
+</ul>
+<h3 id="where-settings-are-stored">Where settings are stored</h3>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Windows</td>
+<td><code>%AppData%\vimframe</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>~/.config/vimframe</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>~/Library/Application Support/vimframe</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>settings.json</code> holds the menu choices (colors, numbers, cursor,
+contrast, language),
+<code>session.json</code> the
+last state, <code>recent.json</code> the folders for <strong>Open Recent</strong>.</p>
+<h2 id="known-limitations">Known limitations</h2>
+<ul>
+<li><code>Ctrl+Shift+6</code> does not arrive in Vim, use <code>Ctrl+6</code>.</li>
+<li><code>Ctrl+Tab</code> arrives as <code>Tab</code>.</li>
+</ul>
+<h2 id="how-it-was-made">How it was made</h2>
+<p>Code written with the help of AI (Claude), images and icons with the help of AI
+(OpenAI or Copilot).
+Ideas, decisions and testing on Windows: Rainer Strauss.</p>
+<h2 id="license">License</h2>
+<p>MIT, see <a href="https://github.com/r11s/vimframe/blob/main/LICENSE">LICENSE</a>.</p>
+<p>The libraries used have their own licenses, among them:</p>
+<ul>
+<li><a href="https://github.com/wailsapp/wails">Wails</a></li>
+<li><a href="https://github.com/aymanbagabas/go-pty">go-pty</a></li>
+<li><a href="https://github.com/xtermjs/xterm.js">xterm.js</a>
+(<a href="https://github.com/r11s/vimframe/blob/main/frontend/vendor/LICENSE.xterm.txt">license</a>)</li>
+<li><a href="https://github.com/markdown-it/markdown-it">markdown-it</a>
+(<a href="https://github.com/r11s/vimframe/blob/main/frontend/vendor/LICENSE.markdown-it.txt">license</a>)</li>
+</ul>
+
+  </div>
+
+  <footer>
+    MIT license, Copyright (c) 2026 Rainer Strauss
+  </footer>
+</main>
+</body>
+</html>
