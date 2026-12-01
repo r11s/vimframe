@@ -40,11 +40,13 @@ export const onOutput = fn => Events.On("vim:data", event => fn(event.data));
 const files = "main.FileService.";
 // Shows the folder dialog.
 export const chooseFolder = () => Call.ByName(files + "ChooseFolder");
+// Closes the folder.
+export const closeFolder = () => Call.ByName(files + "CloseFolder");
 // The folders opened last (recent.go), and opening one of them.
 export const recentFolders = () => Call.ByName(files + "Recent");
 export const openRecent = path => Call.ByName(files + "OpenRecent", path);
 export const clearRecent = () => Call.ByName(files + "ClearRecent");
-// Change to another folder, after Vim has closed all files.
+// Change to another folder or to none, after Vim has closed all files.
 export const onFolder = fn => Events.On("vim:folder", event => fn(event.data));
 // The entries of a folder, for the tree.
 export const listFolder = dir => Call.ByName(files + "List", dir);

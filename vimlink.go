@@ -408,6 +408,12 @@ func (l *vimLink) switchFolder(path string) error {
 	return l.send("call", "VimframeFolder", []any{path})
 }
 
+// closeFolder is like switchFolder: Vim changes to home, and "folder" then
+// comes without a name.
+func (l *vimLink) closeFolder(home string) error {
+	return l.send("call", "VimframeCloseFolder", []any{home})
+}
+
 // drain waits until everything the ended Vim has sent is read, but at most
 // timeout. Important for the last message "session" with the open files.
 func (l *vimLink) drain(timeout time.Duration) {

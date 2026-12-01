@@ -126,8 +126,34 @@ function showFolder(folder) {
   refreshRecent();
   return tree.load();
 }
-// Vim has closed all files and changed to another folder.
-backend.onFolder(folder => showFolder(folder).catch(showError));
+// showNoFolder shows the hint again, as before a folder was opened.
+function showNoFolder() {
+  folderOpen = false;
+  $("folder-name").className = "empty";
+  $("folder-name").dataset.i18n = "openFolderHint";
+  $("folder-name").textContent = t("openFolderHint");
+  $("folder-name").removeAttribute("title");
+  tree.clear();
+  refreshRecent();
+}
+// Vim has closed all files and changed to another folder, or the folder is
+// closed (no path).
+backend.onFolder(folder => {
+  if (folder.path) showFolder(folder).catch(showError);
+  else showNoFolder();
+});
+
+// closeFolder closes the folder (menu).
+async function closeFolder() {
+  showMessage("");
+  try {
+    // false: Vim closes the files first (onFolder).
+    if (await backend.closeFolder()) showNoFolder();
+  } catch (err) {
+    showError(err);
+  }
+  focusEditor();
+}
 
 // openFolder opens the folder that ask() returns.
 async function openFolder(ask) {
@@ -342,6 +368,7 @@ const menuBar = createMenuBar($("menubar"), () => [
     // Like the × in the active tab. Help and terminal have none.
     { text: t("closeFile"), enabled: !!buffers.list?.some(b => b.nr === buffers.current),
       run: call(() => backend.closeBuffer(buffers.current)) },
+    { text: t("closeFolder"), enabled: folderOpen, run: closeFolder },
     { separator: true },
     { text: t("quit"), run: call(backend.quit) },
   ] },

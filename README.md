@@ -93,6 +93,7 @@ has the last word. To turn the mouse off, put `set mouse=` there.
 | Save | Saves the active file; asks for a name if it has none |
 | Save As … | Saves under a new name |
 | Close File | Same as the `×` on its tab |
+| Close Folder | Closes all files and the folder (see below) |
 | Exit | Quits vimframe |
 
 ### View
@@ -122,6 +123,9 @@ Vim's own messages and questions follow Vim's language, not vimframe's.
 When you switch from one folder to another, all open files are closed first.
 Vim asks about unsaved changes. If you cancel there, you stay in the old
 folder; files you have already answered for are closed.
+
+**Close Folder** asks the same questions. Then no folder is open, Vim is in your
+home folder, and the next start opens no folder either.
 
 **Open Recent** works the same way. The open folder is not listed, and neither
 are folders that cannot be found at the moment.

@@ -139,6 +139,7 @@ Zeichencodierung, das Zeilenende (LF, CRLF oder CR) und den Dateityp. Unter
 | Speichern | speichert die aktive Datei; ohne Namen wird danach gefragt |
 | Speichern unter … | speichert unter einem neuen Namen |
 | Datei schliessen | wie `×` am Tab |
+| Ordner schliessen | schliesst alle Dateien und den Ordner |
 | Beenden | beendet vimframe |
 
 Die Befehle führt Vim aus. Du kannst darum jederzeit auch `:w`, `:e` oder `:bd`
@@ -164,6 +165,13 @@ geschlossen.
 musst. Der offene Ordner steht nicht in der Liste, ebenso wenig ein Ordner, der
 gerade nicht gefunden wird, zum Beispiel auf einem nicht angeschlossenen
 Laufwerk. **Liste leeren** setzt die Liste zurück.
+
+### Ordner schliessen
+
+**Datei → Ordner schliessen** schliesst zuerst alle Dateien, mit denselben
+Rückfragen wie beim Wechseln. Danach ist kein Ordner mehr offen, Vim ist in
+deinem Benutzerverzeichnis, und auch beim nächsten Start wird kein Ordner
+geöffnet.
 
 ### Beenden
 

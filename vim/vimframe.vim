@@ -809,10 +809,22 @@ endfunction
 
 " Another folder: close all files, then change there. Called by vimframe.
 function! VimframeFolder(path) abort
+  call s:LeaveFolder(a:path, a:path)
+endfunction
+
+" Close the folder: close all files, then change to the home folder, so nothing
+" stays in the old one. Called by vimframe.
+function! VimframeCloseFolder(home) abort
+  call s:LeaveFolder(a:home, '')
+endfunction
+
+" dir is where Vim shall go ("": stay), name what is reported then ("": no
+" folder is open).
+function! s:LeaveFolder(dir, name) abort
   if mode(1)[0] ==# 'r'
     return
   endif
-  let s:folder = a:path
+  let s:folder = {'dir': a:dir, 'name': a:name}
   call s:FromNormalMode("\<Plug>(vimframe-folder)")
 endfunction
 
@@ -995,16 +1007,18 @@ function! s:Close() abort
   endif
 endfunction
 
-" The work of VimframeFolder. If a question is cancelled, everything stays in
-" the old folder.
+" The work of VimframeFolder and VimframeCloseFolder. If a question is cancelled,
+" everything stays in the old folder.
 function! s:Folder() abort
   " During a question the next call may already arrive.
-  let path = s:folder
+  let folder = s:folder
   if !s:CloseAll()
     return
   endif
-  call VimframeCd(path)
-  call ch_sendexpr(s:channel, {'event': 'folder', 'name': path})
+  if folder.dir !=# ''
+    call VimframeCd(folder.dir)
+  endif
+  call ch_sendexpr(s:channel, {'event': 'folder', 'name': folder.name})
 endfunction
 
 " Closes all files, the modified ones first: if that is cancelled for one of

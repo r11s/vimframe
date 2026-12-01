@@ -65,7 +65,7 @@ func withRecent(list []string, folder string) []string {
 // remember notes a folder that has been opened. Failing is not worth a message
 // to the user.
 func (f *FileService) remember(folder string) {
-	if f.recent == "" {
+	if f.recent == "" || folder == "" { // "": the folder was closed
 		return
 	}
 	recentMu.Lock()

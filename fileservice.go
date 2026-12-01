@@ -63,12 +63,7 @@ func (f *FileService) ChooseFolder() (*Folder, error) {
 func (f *FileService) openFolder(path string) (*Folder, error) {
 	link, linkErr := f.term.connection()
 	if old := f.folder(); linkErr == nil && old != "" && !sameDir(old, path) {
-		f.mu.Lock()
-		if f.asked == nil {
-			f.asked = map[string]bool{}
-		}
-		f.asked[path] = true
-		f.mu.Unlock()
+		f.ask(path)
 		if linkErr = link.switchFolder(path); linkErr == nil {
 			return nil, nil
 		}
@@ -90,8 +85,42 @@ func (f *FileService) openFolder(path string) (*Folder, error) {
 	return folder, nil
 }
 
-// folderSwitched is called when Vim is in the new folder. It only accepts what
-// vimframe asked for.
+// CloseFolder closes the opened folder. As when changing the folder, Vim first
+// closes all files. The result is true if the folder is closed already (without
+// a connection to Vim); otherwise folderSwitched follows with an empty path.
+func (f *FileService) CloseFolder() (bool, error) {
+	if f.folder() == "" {
+		return false, nil
+	}
+	if link, err := f.term.connection(); err == nil {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			home = "" // Vim stays where it is
+		}
+		f.ask("")
+		if link.closeFolder(home) == nil {
+			return false, nil
+		}
+	}
+	f.mu.Lock()
+	f.root, f.opened = "", true
+	f.mu.Unlock()
+	f.report()
+	return true, nil
+}
+
+// ask notes a change of folder that Vim shall confirm ("": no folder).
+func (f *FileService) ask(path string) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.asked == nil {
+		f.asked = map[string]bool{}
+	}
+	f.asked[path] = true
+}
+
+// folderSwitched is called when Vim is in the new folder, with an empty path
+// when the folder is closed. It only accepts what vimframe asked for.
 func (f *FileService) folderSwitched(path string) {
 	f.mu.Lock()
 	if !f.asked[path] {
@@ -103,7 +132,11 @@ func (f *FileService) folderSwitched(path string) {
 	f.mu.Unlock()
 	f.remember(path) // before the user interface asks for the list
 
-	f.showFolder(Folder{Name: filepath.Base(path), Path: path})
+	folder := Folder{}
+	if path != "" {
+		folder = Folder{Name: filepath.Base(path), Path: path}
+	}
+	f.showFolder(folder)
 	f.report()
 }
 

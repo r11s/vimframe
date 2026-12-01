@@ -65,6 +65,12 @@ export function createTree(root, { list, open, onError }) {
   }
 
   return {
+    // No folder: empty.
+    clear() {
+      generation++;
+      expanded.clear();
+      root.replaceChildren();
+    },
     // New folder: everything collapsed.
     load() {
       generation++;
