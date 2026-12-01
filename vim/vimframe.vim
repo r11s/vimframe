@@ -8,8 +8,8 @@
 "     with "Vimframe" through the channel.
 "
 " Parts of this file, from top to bottom:
-"   connecting, last session, reports, reading view, color schemes, line
-"   numbers and cursor line, commands (open, save, close, ...)
+"   connecting, last session, reports, reading view, color schemes, contrast,
+"   line numbers and cursor line, commands (open, save, close, ...)
 "
 " Without a connection address (a Vim started in the normal way) it does
 " nothing.
@@ -72,6 +72,9 @@ function! s:Connect(addr, token) abort
     " autocommands run.
     autocmd VimEnter * ++nested call s:StartColors()
     autocmd VimEnter * call s:StartView()
+    autocmd VimEnter * call s:AdjustCursorLine()
+    autocmd ColorScheme * call s:AdjustCursorLine()
+    autocmd OptionSet background,termguicolors call s:AdjustCursorLine()
     autocmd BufWinEnter * call s:Jump(str2nr(expand('<abuf>')))
     autocmd BufEnter * call s:ViewShown(str2nr(expand('<abuf>')))
     autocmd WinNew * call s:ViewSplit()
@@ -304,6 +307,7 @@ function! s:Status() abort
   let status.relativeNumber = (file ? &l:relativenumber : &g:relativenumber)
         \ ? v:true : v:false
   let status.cursorLine = (file ? &l:cursorline : &g:cursorline) ? v:true : v:false
+  let [status.cursorColor, status.cursorText] = s:CursorColors()
   if &buftype ==# 'terminal'
     return status
   endif
@@ -443,16 +447,177 @@ function! VimframeColors(name, theme) abort
     let [s:choice, s:choice_background] = [a:name, background]
   endif
   call s:ReportColors(v:true)
-  redraw!
-  call s:ShowCursor()
+  " Without a scheme in the vimrc no ColorScheme event comes.
+  call s:AdjustCursorLine()
+  call s:Redraw(v:true)
 endfunction
 
-" After a redraw outside of typing Vim can leave the cursor hidden until the
-" next key. This shows it again.
-function! s:ShowCursor() abort
-  if exists('*echoraw')
-    call echoraw(&t_ve)
+" Redraws after a choice in the menu. A :redraw directly in the function called
+" through the channel would leave the cursor where drawing ended until the next
+" key. After a timer Vim puts it back to its place. force: redraw everything.
+function! s:Redraw(force) abort
+  call timer_start(0, {-> s:RedrawNow(a:force)})
+endfunction
+
+function! s:RedrawNow(force) abort
+  " Not while Vim is asking a question, the screen would lose it.
+  if mode(1)[0] !=# 'r'
+    execute a:force ? 'redraw!' : 'redraw'
   endif
+endfunction
+
+" --- Contrast ---
+"
+" The cursor is drawn by vimframe, which gets its colors from here. The color of
+" CursorLine is changed if it is hard to see or too strong. Both only with
+" 'termguicolors' (vimframe sets it before the vimrc) and unless the menu has
+" switched it off.
+
+" Contrast of the cursor line against the background (WCAG ratio, 1: the same).
+let s:line_min = 1.4
+let s:line_max = 2.0
+" Contrast that text needs to stay readable.
+let s:text_min = 4.5
+
+let s:line_orig = []  " CursorLine as the color scheme defines it
+let s:line_set = []   " CursorLine as set here, [] if unchanged
+
+function! s:Contrasting() abort
+  return get(s:view, 'contrast', v:true) && &termguicolors
+endfunction
+
+" A color of a highlight group ("fg" or "bg") as [r, g, b], [] if it has none.
+function! s:Color(group, what) abort
+  let color = synIDattr(synIDtrans(hlID(a:group)), a:what . '#', 'gui')
+  " Some schemes give the color by name.
+  if color !~# '^#'
+    let color = get(get(v:, 'colornames', {}), tolower(color), '')
+  endif
+  if color !~# '^#\x\{6}$'
+    return []
+  endif
+  return map([1, 3, 5], {_, i -> str2nr(strpart(color, i, 2), 16)})
+endfunction
+
+" Background and text color of Normal. Without own colors the terminal draws
+" white on black.
+function! s:NormalColors() abort
+  let back = s:Color('Normal', 'bg')
+  let text = s:Color('Normal', 'fg')
+  return [empty(back) ? [0, 0, 0] : back, empty(text) ? [255, 255, 255] : text]
+endfunction
+
+function! s:Hex(color) abort
+  return printf('#%02x%02x%02x', a:color[0], a:color[1], a:color[2])
+endfunction
+
+" Relative luminance, 0.0 (black) to 1.0 (white).
+function! s:Luminance(color) abort
+  let sum = 0.0
+  for [value, weight] in [[a:color[0], 0.2126], [a:color[1], 0.7152], [a:color[2], 0.0722]]
+    let part = value / 255.0
+    let sum += weight * (part <= 0.04045 ? part / 12.92 : pow((part + 0.055) / 1.055, 2.4))
+  endfor
+  return sum
+endfunction
+
+" Contrast of two colors, 1.0 to 21.0.
+function! s:Ratio(a, b) abort
+  let [x, y] = [s:Luminance(a:a), s:Luminance(a:b)]
+  return x > y ? (x + 0.05) / (y + 0.05) : (y + 0.05) / (x + 0.05)
+endfunction
+
+" The color percent of the way from color a to color b.
+function! s:Mix(a, b, percent) abort
+  return map(range(3), {_, i -> (a:a[i] * (100 - a:percent) + a:b[i] * a:percent) / 100})
+endfunction
+
+" The colors of the cursor: that of the text, and for the character under it
+" that of the background. ['', '']: the defaults of the terminal.
+function! s:CursorColors() abort
+  if !s:Contrasting()
+    return ['', '']
+  endif
+  let [back, text] = s:NormalColors()
+  if s:Ratio(text, back) < s:text_min
+    " Black or white, whichever is stronger on this background.
+    let text = s:Luminance(back) > 0.18 ? [0, 0, 0] : [255, 255, 255]
+  endif
+  return [s:Hex(text), s:Hex(back)]
+endfunction
+
+" The color for the cursor line. line: that of the color scheme, [] if none.
+function! s:LineColor(back, text, line) abort
+  let color = empty(a:line) ? a:back : a:line
+  if s:Ratio(color, a:back) < s:line_min
+    " Too weak: further away from the background, lighter or darker as the
+    " scheme has it. If that is not enough, the other way round.
+    let lighter = s:Luminance(color) == s:Luminance(a:back)
+          \ ? s:Luminance(a:back) < 0.18 : s:Luminance(color) > s:Luminance(a:back)
+    let far = lighter ? [255, 255, 255] : [0, 0, 0]
+    if s:Ratio(far, a:back) < s:line_min
+      let far = lighter ? [0, 0, 0] : [255, 255, 255]
+    endif
+    for percent in range(2, 100, 2)
+      let result = s:Mix(color, far, percent)
+      if s:Ratio(result, a:back) >= s:line_min
+        return result
+      endif
+    endfor
+    return far
+  endif
+  " Too strong, or the text is hard to read on it: closer to the background, but
+  " not so close that it is too weak.
+  let result = color
+  for percent in range(2, 100, 2)
+    if s:Ratio(result, a:back) <= s:line_max && s:Ratio(a:text, result) >= s:text_min
+      break
+    endif
+    let next = s:Mix(color, a:back, percent)
+    if s:Ratio(next, a:back) < s:line_min
+      break
+    endif
+    let result = next
+  endfor
+  return result
+endfunction
+
+" Adjusts CursorLine, or takes the adjustment back. Called whenever the colors
+" may have changed.
+function! s:AdjustCursorLine() abort
+  if !exists('*hlset')
+    return
+  endif
+  " First back to what the color scheme defines, unless it has defined
+  " CursorLine anew in the meantime.
+  if !empty(s:line_set) && hlget('CursorLine') == s:line_set
+    call hlset([{'name': 'CursorLine', 'cleared': v:true}])
+    call hlset(s:line_orig)
+  endif
+  let s:line_set = []
+  if !s:Contrasting()
+    return
+  endif
+  let [back, text] = s:NormalColors()
+  " With "reverse" the colors are swapped; then a color of its own replaces it.
+  let reverse = synIDattr(synIDtrans(hlID('CursorLine')), 'reverse', 'gui') ==# '1'
+  let line = reverse ? [] : s:Color('CursorLine', 'bg')
+  let color = s:LineColor(back, text, line)
+  if color == line
+    return
+  endif
+  let s:line_orig = hlget('CursorLine')
+  let command = 'highlight CursorLine guibg=' . s:Hex(color)
+  if reverse
+    let command .= ' gui=NONE'
+  endif
+  " A linked group loses the link, so keep its text color.
+  let front = s:Color('CursorLine', 'fg')
+  if has_key(get(s:line_orig, 0, {}), 'linksto') && !empty(front)
+    let command .= ' guifg=' . s:Hex(front)
+  endif
+  execute command
+  let s:line_set = hlget('CursorLine')
 endfunction
 
 " --- Line numbers and cursor line ---
@@ -542,10 +707,9 @@ endfunction
 function! VimframeView(view) abort
   let s:view = a:view
   call s:ApplyView()
-  " Not while Vim is asking a question, the screen would lose it.
+  call s:AdjustCursorLine()
+  call s:Redraw(v:false)
   if mode(1)[0] !=# 'r'
-    redraw
-    call s:ShowCursor()
     call s:Report(s:Status())
   endif
 endfunction

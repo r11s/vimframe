@@ -200,13 +200,20 @@ const schemeItems = look => (colors[look] || []).map(name => ({
 let view = {};
 let vimView = { number: false, relativeNumber: false, cursorLine: false, mode: "n" };
 // applyCursor sets shape and blinking of the own choice. Without one the
-// defaults apply, and Vim may change them (escape sequence "CSI n SP q").
+// defaults apply, and Vim may change them (escape sequence "CSI n SP q"). The
+// colors come from Vim, none means the defaults (a white cursor).
 function applyCursor() {
   const mode = view.cursor === "mode" ? vimView.mode : "";
   const style = mode.startsWith("i") ? "bar" : mode.startsWith("R") ? "underline" : "block";
   const blink = !!view.cursor && !!view.cursorBlink;
   if (term.options.cursorStyle !== style) term.options.cursorStyle = style;
   if (term.options.cursorBlink !== blink) term.options.cursorBlink = blink;
+  const colors = vimView.cursorColor
+    ? { cursor: vimView.cursorColor, cursorAccent: vimView.cursorText } : {};
+  const now = term.options.theme || {};
+  if (now.cursor !== colors.cursor || now.cursorAccent !== colors.cursorAccent) {
+    term.options.theme = colors;
+  }
 }
 // With an own choice, shapes sent by Vim are ignored. Only "0" passes: it takes
 // back what was set before.
@@ -218,8 +225,7 @@ function useView(choice) {
   if (view.cursor) term.write("\x1b[0 q");
   applyCursor();
 }
-// chooseView takes over a click in the menu and saves it. {} takes everything
-// back to the vimrc.
+// chooseView takes over a click in the menu and saves it.
 function chooseView(choice) {
   useView(choice);
   return backend.setView(choice);
@@ -249,7 +255,8 @@ function viewItems() {
     // Check mark: vimframe has no choice of its own remembered.
     { text: t("viewVimrc"), checked: ["number", "relativeNumber", "cursorLine"]
         .every(name => view[name] === undefined) && !view.cursor,
-      run: call(() => chooseView({})) },
+      // The contrast belongs to the color schemes and stays.
+      run: call(() => chooseView(view.contrast === false ? { contrast: false } : {})) },
   ];
 }
 
@@ -316,6 +323,9 @@ const menuBar = createMenuBar($("menubar"), () => [
     // Check mark: vimframe has no choice of its own remembered.
     { text: t("vimrcColors"), checked: !colors.choice,
       run: call(() => backend.setColors("", "")) },
+    // On unless switched off.
+    { text: t("contrast"), checked: view.contrast !== false,
+      run: call(() => chooseView({ ...view, contrast: view.contrast === false })) },
     { separator: true },
     // Every language is named as it calls itself.
     { text: t("language"), items: Object.entries(languages).map(([code, name]) => ({

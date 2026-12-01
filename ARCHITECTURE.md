@@ -99,6 +99,14 @@ vimframe does not interpret the keys. All of them go to Vim.
 3. The cursor is drawn by xterm.js, so `app.js` sets its shape, following the
    mode that "status" reports. With an own choice, cursor shapes sent by Vim
    are ignored.
+4. Contrast (on unless switched off): after a change of colors
+   `s:AdjustCursorLine` changes the color of `CursorLine` if it is hard to see
+   or too strong. "status" carries the colors for the cursor (text and
+   background of `Normal`), and `app.js` gives them to xterm.js.
+
+After a choice in the menu Vim redraws from a timer (`s:Redraw`). A `:redraw`
+directly in a function called through the channel would leave the cursor in the
+wrong place until the next key.
 
 ### Reading view
 
@@ -126,7 +134,7 @@ vimframe does not interpret the keys. All of them go to Vim.
 | `windowstate.go` | position and size of the window |
 | `reading.go` | reading view: ask for the text, jump to a line |
 | `colors.go` | color scheme and settings file |
-| `view.go` | line numbers, cursor line and cursor shape from the menu |
+| `view.go` | line numbers, cursor line, cursor shape and contrast from the menu |
 | `language.go` | German and English |
 | `version.go` | version number |
 

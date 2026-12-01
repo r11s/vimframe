@@ -228,6 +228,8 @@ Unter **Cursor** gibt es:
 Bei einer eigenen Form werden Cursorformen aus der vimrc (`t_SI`, `t_EI`) nicht
 beachtet.
 
+Die Farben von Cursor und Cursorzeile stehen unter [Kontrast](#kontrast).
+
 ## Farbschemas und Sprache
 
 ### Farbschemas
@@ -242,6 +244,18 @@ beachtet.
 
 vimframe startet Vim mit `termguicolors`. Willst du das nicht, schreib
 `set notermguicolors` in deine vimrc.
+
+### Kontrast
+
+**Ansicht → Kontrast anpassen** ist von Anfang an eingeschaltet:
+
+- Der Cursor hat die Textfarbe des Farbschemas. Auf hellem Grund ist er dunkel,
+  auf dunklem hell.
+- Die Cursorzeile behält die Farbe des Schemas, wenn sie gut passt. Ist sie zu
+  schwach oder zu stark, passt vimframe sie an.
+
+Ohne das Häkchen ist der Cursor weiss und die Cursorzeile wie im Schema. Deine
+vimrc bleibt unverändert. Ohne `termguicolors` wird nichts angepasst.
 
 ### Sprache
 
@@ -282,7 +296,7 @@ Dabei gilt:
 
 | Datei | Inhalt |
 |---|---|
-| `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Sprache |
+| `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Sprache |
 | `session.json` | der letzte Stand |
 
 Willst du ganz leer starten, lösche `session.json`, während vimframe nicht

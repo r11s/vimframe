@@ -19,6 +19,7 @@ German. This README uses the English names.
 - Menu with the usual file actions.
 - Color schemes can be picked from a menu.
 - Line numbers, the cursor line and the shape of the cursor too.
+- Cursor and cursor line stay easy to see in every color scheme.
 - Reading view: shows a Markdown file formatted in place of Vim.
 - Status bar with line, column, encoding, line ending and file type.
 - Window title and file tree show the active file.
@@ -108,6 +109,7 @@ has the last word. To turn the mouse off, put `set mouse=` there.
 | Light Color Schemes | Pick a light color scheme |
 | Dark Color Schemes | Pick a dark color scheme |
 | Colors as in vimrc | Colors as set in your vimrc |
+| Adjust Contrast | Cursor and cursor line easy to see, on by default |
 | Language | English or German |
 
 **Help** has one entry, **About vimframe**, which also shows the version number.
@@ -177,6 +179,10 @@ empty.
   background.
 - vimframe starts Vim with `termguicolors`. To turn this off, put
   `set notermguicolors` in your vimrc.
+- With **Adjust Contrast** the cursor has the text color of the scheme. The
+  color of the cursor line is changed if it is hard to see or too strong. This
+  needs `termguicolors`; without the check mark the cursor is white and the
+  cursor line is as in the scheme.
 
 ### Reading view
 
@@ -213,7 +219,8 @@ in Vim.
 | Linux | `~/.config/vimframe` |
 | macOS | `~/Library/Application Support/vimframe` |
 
-`settings.json` holds the menu choices (colors, numbers, cursor, language),
+`settings.json` holds the menu choices (colors, numbers, cursor,
+contrast, language),
 `session.json` the
 last state.
 

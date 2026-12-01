@@ -71,6 +71,10 @@ type Status struct {
 	CursorLine     bool `json:"cursorLine"`
 	// mode() of Vim, for the shape of the cursor.
 	Mode string `json:"mode"`
+	// Colors of the cursor and of the character under it as "#rrggbb", "" for
+	// the defaults of the terminal.
+	CursorColor string `json:"cursorColor"`
+	CursorText  string `json:"cursorText"`
 }
 
 // SaveRequest is Vim's request for the "Save As" dialog. The console version
