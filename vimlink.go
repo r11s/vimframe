@@ -44,6 +44,7 @@ type Buffer struct {
 	Nr       int    `json:"nr"`
 	Name     string `json:"name"` // full path, "" without a name
 	Modified bool   `json:"modified"`
+	Markdown bool   `json:"markdown"` // the reading view exists for these
 }
 
 // Buffers are all open files, the tabs are made from them.
@@ -85,6 +86,8 @@ type vimHandlers struct {
 	written func()            // saved under a new name
 	colors  func(Colors)      // color schemes and the choice from the menu
 	preview func(Preview)     // text for the Markdown preview
+	reading func(Preview)     // text for the reading view
+	busy    func(Busy)        // a command that may ask starts or has ended
 	// Another folder: all files are closed. previews counts the texts sent to the
 	// preview so far.
 	folder func(path string, previews int)
@@ -225,6 +228,8 @@ func (l *vimLink) serve(conn net.Conn) {
 	// previews counts the texts for the preview. So the user interface can tell
 	// what still comes from an old folder.
 	previews := 0
+	// The same for the reading view.
+	reads := 0
 	for {
 		ev, err := readEvent(dec)
 		if err != nil {
@@ -248,6 +253,14 @@ func (l *vimLink) serve(conn net.Conn) {
 			previews++
 			ev.Preview.Seq = previews
 			l.on.preview(ev.Preview)
+		case "reading":
+			reads++
+			ev.Preview.Seq = reads
+			l.on.reading(ev.Preview)
+		case "busy":
+			l.on.busy(Busy{Busy: true})
+		case "idle":
+			l.on.busy(Busy{Failed: ev.Failed})
 		case "folder":
 			l.on.folder(ev.Name, previews)
 		case "session":
@@ -286,9 +299,10 @@ type vimEvent struct {
 	// with "session"
 	Files   []SessionFile `json:"files"`
 	Active  string        `json:"active"`
+	Failed  bool          `json:"failed"` // with "idle"
 	Status                // with "status"
 	Colors                // with "colors"
-	Preview               // with "preview"
+	Preview               // with "preview" and "reading"
 }
 
 // readEvent reads a message of the form [number, {...}]. This is how Vim sends
@@ -370,6 +384,16 @@ func (l *vimLink) preview(on bool) error {
 // resendPreview makes Vim send the preview text again.
 func (l *vimLink) resendPreview() error {
 	return l.send("call", "VimframePreviewResend", []any{})
+}
+
+// read makes Vim send the text of the file nr for the reading view.
+func (l *vimLink) read(nr int) error {
+	return l.send("call", "VimframeRead", []any{nr})
+}
+
+// goTo puts Vim's cursor into a line of the file nr.
+func (l *vimLink) goTo(nr, line int) error {
+	return l.send("call", "VimframeGoTo", []any{nr, line})
 }
 
 // show makes Vim display an open file.

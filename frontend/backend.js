@@ -82,6 +82,17 @@ export const showBuffer = nr => Call.ByName(files + "ShowBuffer", nr);
 // The × on a tab.
 export const closeBuffer = nr => Call.ByName(files + "CloseBuffer", nr);
 
+// --- Reading view (reading.go) ---
+//
+// Asks Vim for the text of a file.
+export const read = nr => Call.ByName(files + "ReadBuffer", nr);
+// The text from Vim.
+export const onReading = fn => Events.On("vim:reading", event => fn(event.data));
+// Puts Vim's cursor into a line of a file.
+export const goToLine = (nr, line) => Call.ByName(files + "GoToLine", nr, line);
+// A command that may ask a question starts or has ended: { busy, failed }
+export const onBusy = fn => Events.On("vim:busy", event => fn(event.data));
+
 // --- Color schemes (colors.go) ---
 //
 // name "" means: as in the vimrc. theme: "light" or "dark".

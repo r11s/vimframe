@@ -20,6 +20,7 @@ German. This README uses the English names.
 - Color schemes can be picked from a menu.
 - Markdown preview on the right, below the editor or in its own window, with
   tabs.
+- Reading view: shows a Markdown file formatted in place of Vim.
 - Status bar with line, column, encoding, line ending and file type.
 - Window title and file tree show the active file.
 - User interface in English and German.
@@ -194,6 +195,25 @@ empty.
 - The shown file updates while you type in it and follows the cursor line.
 - HTML in the file is shown as text, links cannot be clicked, and images are
   not shown yet.
+
+### Reading view
+
+The tab of a Markdown file has a small page sign behind the name. A click on it
+shows the file formatted, in place of Vim. This is for reading only; you edit
+in Vim.
+
+- Back to Vim: `Esc`, or the sign again.
+- Double-click a paragraph, heading or other block to go back to Vim with the
+  cursor there.
+- Scroll with the mouse, the arrow keys, `Page Up`, `Page Down`, `Home` and
+  `End`. Select text and copy it with `Ctrl+C` (`Cmd+C`).
+- No key reaches Vim while the reading view is shown.
+- Every tab keeps its view. It is not remembered for the next start.
+- When Vim has a question, for example about unsaved changes, the reading view
+  makes way for it and returns once you have answered. It also makes way for an
+  error message of a menu command.
+- It shows the same things as the preview: HTML as text, links that cannot be
+  clicked, no images.
 
 ### Window
 

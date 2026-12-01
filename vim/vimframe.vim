@@ -8,8 +8,8 @@
 "     with "Vimframe" through the channel.
 "
 " Parts of this file, from top to bottom:
-"   connecting, last session, reports, Markdown preview, color schemes,
-"   commands (open, save, close, ...)
+"   connecting, last session, reports, Markdown preview, reading view, color
+"   schemes, commands (open, save, close, ...)
 "
 " Without a connection address (a Vim started in the normal way) it does
 " nothing.
@@ -54,6 +54,11 @@ let s:restoring = s:restore !=# ''
 let s:cursor = {}    " cursor per buffer, remembered when leaving it
 let s:jump = {}      " where to jump when first shown
 
+" s:busy is 1 from a command of vimframe until Vim waits for input again,
+" s:failed is 1 if that command ended with an error (see s:Busy).
+let s:busy = 0
+let s:failed = 0
+
 " --- Connecting ---
 "
 " Connects to vimframe, sends the token as first message ("hello") and sets up
@@ -81,6 +86,8 @@ function! s:Connect(addr, token) abort
     " even of 'modified' (Vim has no event for that).
     autocmd SafeState,SafeStateAgain * call s:ReportState()
     autocmd BufLeave * call s:FlushPreview()
+    " Before :qall asks about changes.
+    autocmd ExitPre * call s:Busy()
   augroup END
 endfunction
 
@@ -209,6 +216,24 @@ function! s:ReportState() abort
   call s:Report(s:Buffers())
   call s:Report(s:Status())
   call s:WatchPreview()
+  " Last, so that vimframe knows the new state by now.
+  if s:busy
+    let s:busy = 0
+    call ch_sendexpr(s:channel,
+          \ {'event': 'idle', 'failed': s:failed ? v:true : v:false})
+  endif
+endfunction
+
+" Tells vimframe that a command starts during which Vim may ask a question
+" ("busy"). "idle" follows when Vim waits for input again, which it does not
+" while a question is open. So vimframe knows when to uncover Vim, if the
+" reading view lies over it.
+function! s:Busy() abort
+  if !s:busy && ch_status(s:channel) ==# 'open'
+    let s:busy = 1
+    let s:failed = 0
+    call ch_sendexpr(s:channel, {'event': 'busy'})
+  endif
 endfunction
 
 " --- Markdown preview ---
@@ -304,14 +329,31 @@ function! s:SendPreview(timer) abort
   let s:previewed = s:PreviewKey()
   let message = {'event': 'preview', 'buffer': nr, 'visit': s:preview_visit,
         \ 'path': bufname(nr) ==# '' ? '' : fnamemodify(bufname(nr), ':p')}
-  " Not for more than about 1 MB.
-  if line2byte(line('$') + 1) > 1000000
-    let message.tooBig = v:true
-  else
-    let message.text = join(getline(1, '$'), "\n")
-  endif
+  call extend(message, s:Text())
   let s:preview_content = message
   call ch_sendexpr(s:channel, message)
+endfunction
+
+" The text of the current file for a message, or that it is too big: not for
+" more than about 1 MB.
+function! s:Text() abort
+  if line2byte(line('$') + 1) > 1000000
+    return {'tooBig': v:true}
+  endif
+  return {'text': join(getline(1, '$'), "\n")}
+endfunction
+
+" --- Reading view ---
+"
+" The reading view shows a Markdown file formatted in place of Vim.
+"
+" Sends the text of the Markdown file nr ("reading"), if Vim still shows that
+" file. Called by vimframe.
+function! VimframeRead(nr) abort
+  if a:nr != bufnr('%') || !s:IsMarkdown(a:nr) || ch_status(s:channel) !=# 'open'
+    return
+  endif
+  call ch_sendexpr(s:channel, extend({'event': 'reading', 'buffer': a:nr}, s:Text()))
 endfunction
 
 " Sends message only if it differs from the last one of its kind.
@@ -326,7 +368,8 @@ endfunction
 " The message "buffers": the open files, for the tabs.
 function! s:Buffers() abort
   let list = map(s:FileBuffers(), {_, b -> {'nr': b.bufnr, 'name': b.name,
-        \ 'modified': b.changed ? v:true : v:false}})
+        \ 'modified': b.changed ? v:true : v:false,
+        \ 'markdown': s:IsMarkdown(b.bufnr) ? v:true : v:false}})
   return {'event': 'buffers', 'list': list, 'current': bufnr('%')}
 endfunction
 
@@ -493,6 +536,7 @@ function! s:FromNormalMode(keys) abort
   if mode(1)[0] ==# 'r'
     return
   endif
+  call s:Busy()
   call feedkeys("\<C-\>\<C-N>", 'n')
   call feedkeys(a:keys, 'm')
 endfunction
@@ -537,6 +581,14 @@ function! VimframeClose(nr) abort
   call s:FromNormalMode("\<Plug>(vimframe-close)")
 endfunction
 
+" Puts the cursor into line lnum of the file nr, if Vim shows that file. Called
+" by vimframe (double click in the reading view).
+function! VimframeGoTo(nr, lnum) abort
+  let s:target = a:nr
+  let s:line = a:lnum
+  call s:FromNormalMode("\<Plug>(vimframe-goto)")
+endfunction
+
 " Another folder: close all files, then change there. Called by vimframe.
 function! VimframeFolder(path) abort
   if mode(1)[0] ==# 'r'
@@ -553,6 +605,7 @@ nnoremap <silent> <Plug>(vimframe-folder) :<C-U>call <SID>Folder()<CR>
 nnoremap <silent> <Plug>(vimframe-open) :<C-U>call <SID>Edit()<CR>
 nnoremap <silent> <Plug>(vimframe-show) :<C-U>call <SID>Show()<CR>
 nnoremap <silent> <Plug>(vimframe-close) :<C-U>call <SID>Close()<CR>
+nnoremap <silent> <Plug>(vimframe-goto) :<C-U>call <SID>GoTo()<CR>
 nnoremap <silent> <Plug>(vimframe-new) :<C-U>call <SID>New()<CR>
 nnoremap <silent> <Plug>(vimframe-save) :<C-U>call <SID>Save()<CR>
 nnoremap <silent> <Plug>(vimframe-save-as) :<C-U>call <SID>SaveAs()<CR>
@@ -636,6 +689,9 @@ function! s:Run(command) abort
   catch /:E\%(37\|516\):/
     redraw
   catch /^Vim/
+    " vimframe shall show the message, so it leaves the reading view. Not after
+    " "Abort" in a question, then nothing has happened.
+    let s:failed = v:exception !=# 'Vim:Interrupt'
     echohl ErrorMsg
     echomsg substitute(v:exception, '^Vim\%((\a\+)\)\=:', '', '')
     echohl None
@@ -670,6 +726,14 @@ function! s:Show() abort
   call s:UseNormalWindow()
   " Without 'hidden' Vim asks about changes here as usual.
   call s:Run('confirm buffer ' . s:target)
+endfunction
+
+" The work of VimframeGoTo. zv opens folds, zz puts the line in the middle.
+function! s:GoTo() abort
+  if bufnr('%') == s:target
+    call cursor(min([s:line, line('$')]), 1)
+    normal! zvzz
+  endif
 endfunction
 
 " The work of VimframeClose: like :bdelete, but the windows stay and show

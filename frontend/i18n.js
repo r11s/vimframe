@@ -54,6 +54,8 @@ export const texts = {
     noMarkdown: "Keine Markdown-Datei.",
     tooBig: "Die Datei ist für die Vorschau zu gross.",
     image: "Bild: {0}",
+    readingView: "Leseansicht",
+    backToVim: "Zurück zu Vim",
   },
   en: {
     menu: "Menu",
@@ -106,6 +108,8 @@ export const texts = {
     noMarkdown: "No Markdown file.",
     tooBig: "The file is too big for the preview.",
     image: "Image: {0}",
+    readingView: "Reading view",
+    backToVim: "Back to Vim",
   },
 };
 

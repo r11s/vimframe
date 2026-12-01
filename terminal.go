@@ -71,6 +71,8 @@ type TerminalService struct {
 	onWritten func()                          // Vim has saved under a new name
 	onColors  func(Colors)                    // color schemes or the choice have changed
 	onPreview func(Preview)                   // text for the Markdown preview
+	onReading func(Preview)                   // text for the reading view
+	onBusy    func(Busy)                      // a command that may ask starts or ends
 	onFolder  func(path string, previews int) // Vim is in the new folder
 	onSession func(openFiles)                 // Vim is quitting: what is open
 	onExit    func()                          // Vim has quit
@@ -145,6 +147,8 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 		written: s.onWritten,
 		colors:  s.onColors,
 		preview: s.onPreview,
+		reading: s.onReading,
+		busy:    s.onBusy,
 		folder:  s.onFolder,
 		session: s.onSession,
 	})

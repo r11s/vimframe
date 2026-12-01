@@ -49,10 +49,16 @@
     <button id="explorer-toggle" tabindex="-1">&lt;</button>
     <main>
       <!-- One tab per file open in Vim (tabs.js); below them the terminal in
-           which Vim runs (xterm.js, set up in app.js). -->
+           which Vim runs (xterm.js, set up in app.js). Over the terminal lies
+           the reading view of a Markdown file, hidden at first (reading.js). -->
       <div id="editor-group">
         <div id="tabs" role="tablist" data-i18n-label="openFiles"></div>
-        <div id="editor"><div id="terminal"></div></div>
+        <div id="editor">
+          <div id="terminal"></div>
+          <section id="reading" class="markdown" tabindex="0" hidden data-i18n-label="readingView">
+            <div id="reading-body"></div>
+          </section>
+        </div>
       </div>
       <!-- Markdown preview, right of the editor or below it (preview-pane.js). -->
       <div id="preview-sash" hidden></div>
@@ -60,7 +66,7 @@
         <header id="preview-head">
           <div id="preview-tabs" role="tablist" data-i18n-label="previewFiles"></div>
         </header>
-        <section id="preview" data-i18n-label="markdownPreview">
+        <section id="preview" class="markdown" data-i18n-label="markdownPreview">
           <div id="preview-body"></div>
         </section>
       </div>

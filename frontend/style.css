@@ -1,8 +1,8 @@
 /* style.css: the look of both windows (index.html and preview.html). vimframe
    draws only the frame around Vim; the colors inside the terminal are Vim's own.
 
-   Order: colors, page and editor, explorer, tabs, preview, status bar, title
-   bar, menu bar, "About" dialog. */
+   Order: colors, page and editor (with the reading view), explorer, tabs,
+   preview, status bar, title bar, menu bar, "About" dialog. */
 
 /* Colors of the frame. Light or dark follows Vim (app.js). */
 :root {
@@ -42,6 +42,16 @@ main[data-preview="below"] { flex-direction: column; }
   background-color: var(--vim-background, #000) !important;
 }
 #terminal .xterm-screen { background-color: #000; }
+/* Reading view: covers Vim, which keeps its size underneath. */
+#reading {
+  position: absolute; inset: 0; z-index: 15; box-sizing: border-box; overflow: auto;
+  padding: 4px 20px 40px; outline: none;
+  background: var(--active); color: var(--fg); font-size: 14px; line-height: 1.55;
+  overflow-wrap: break-word;
+}
+#reading[hidden] { display: none; }
+/* Short lines are easier to read. */
+#reading-body { max-width: 860px; margin: 0 auto; }
 /* Error messages of vimframe. */
 #message { flex: none; padding: 4px 8px; background: var(--error-bg); color: var(--error); overflow-wrap: anywhere; }
 #message:empty { display: none; }
@@ -99,6 +109,14 @@ main[data-preview="below"] { flex-direction: column; }
 .tab.active { background: var(--active); border-top-color: var(--accent); color: var(--fg); }
 .tab-name { white-space: nowrap; }
 .tab-hint { white-space: nowrap; font-size: 11px; color: var(--fg-faint); }
+/* Sign of the reading view, behind the name of a Markdown file. */
+.tab-view {
+  flex: none; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+  border: 0; padding: 0; border-radius: 4px; background: none; color: inherit; opacity: 0.7;
+}
+.tab-view svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-linecap: round; }
+.tab-view:hover { background: var(--press); opacity: 1; }
+.tab-view[aria-pressed="true"] { background: var(--selected); color: var(--fg); opacity: 1; }
 .tab-close {
   width: 20px; height: 20px; border: 0; padding: 0; border-radius: 4px;
   background: none; color: inherit; font: 16px/1 "Segoe UI", system-ui, sans-serif;
@@ -139,19 +157,20 @@ body.preview-window { background: var(--active); }
   background: var(--active); color: var(--fg); font-size: 14px; line-height: 1.55;
   overflow-wrap: break-word;
 }
-/* The formatted Markdown. md-... classes come from preview.js. */
-#preview h1, #preview h2 { padding-bottom: 4px; border-bottom: 1px solid var(--line-soft); }
-#preview h1 { font-size: 1.8em; }
-#preview h2 { font-size: 1.4em; }
-#preview code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 0.92em; }
-#preview :not(pre) > code { padding: 1px 4px; border-radius: 4px; background: var(--bar); }
-#preview pre { padding: 10px 12px; border-radius: 6px; background: var(--bar); overflow: auto; }
-#preview table { border-collapse: collapse; }
-#preview th, #preview td { padding: 4px 10px; border: 1px solid var(--line); }
-#preview blockquote {
+/* The formatted Markdown, in the preview and in the reading view (class
+   "markdown"). md-... classes come from preview.js. */
+.markdown h1, .markdown h2 { padding-bottom: 4px; border-bottom: 1px solid var(--line-soft); }
+.markdown h1 { font-size: 1.8em; }
+.markdown h2 { font-size: 1.4em; }
+.markdown code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 0.92em; }
+.markdown :not(pre) > code { padding: 1px 4px; border-radius: 4px; background: var(--bar); }
+.markdown pre { padding: 10px 12px; border-radius: 6px; background: var(--bar); overflow: auto; }
+.markdown table { border-collapse: collapse; }
+.markdown th, .markdown td { padding: 4px 10px; border: 1px solid var(--line); }
+.markdown blockquote {
   margin-left: 0; padding-left: 12px; border-left: 3px solid var(--line); color: var(--fg-dim);
 }
-#preview hr { border: 0; border-top: 1px solid var(--line); }
+.markdown hr { border: 0; border-top: 1px solid var(--line); }
 .md-link { color: var(--accent); text-decoration: underline; }
 .md-image { padding: 0 6px; border: 1px dashed var(--line); border-radius: 4px; color: var(--fg-faint); }
 .md-hint { color: var(--fg-dim); }

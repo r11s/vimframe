@@ -5,8 +5,8 @@
 // menu.js the menu, ...) and get what they need from here. Calls to Go and
 // events from Go go through backend.js.
 //
-// Parts, from top to bottom: terminal, explorer and status bar, folder, tabs,
-// Markdown preview, color schemes, status, menu, language, start.
+// Parts, from top to bottom: terminal, explorer and status bar, folder, tabs and
+// reading view, Markdown preview, color schemes, status, menu, language, start.
 
 import * as backend from "./backend.js";
 import { createTree } from "./tree.js";
@@ -15,6 +15,7 @@ import { createTitleBar } from "./titlebar.js";
 import { createSash } from "./sash.js";
 import { createTabs } from "./tabs.js";
 import { createPreviewPane } from "./preview-pane.js";
+import { createReading } from "./reading.js";
 import { createStatusBar } from "./statusbar.js";
 import { language, languages, systemLanguage, t, useLanguage } from "./i18n.js";
 
@@ -46,6 +47,9 @@ backend.onOutput(data => {
 term.onData(backend.write);
 term.onResize(size => backend.resize(size.cols, size.rows));
 new ResizeObserver(() => fit.fit()).observe(box);
+// The keyboard belongs to Vim, unless the reading view lies over it (see
+// below). Everything that hands the keyboard back calls this.
+const focusEditor = () => reading.visible() ? reading.focus() : term.focus();
 // Beside and below Vim's whole lines and columns a margin remains. A click
 // there shall not take the keyboard away from Vim.
 box.addEventListener("mousedown", e => {
@@ -73,8 +77,8 @@ backend.onActiveFile(tree.setActive);
 backend.onWritten(() => { if (folderOpen) tree.refresh(); });
 backend.onError(showError);
 
-// After every click on the left the keyboard shall be back with Vim.
-$("sidebar").addEventListener("click", () => term.focus());
+// After every click on the left the keyboard shall be back with the editor.
+$("sidebar").addEventListener("click", () => focusEditor());
 // The narrow strip on the left shows and hides the explorer.
 const toggle = $("explorer-toggle");
 // showExplorer shows or hides the file tree.
@@ -100,7 +104,7 @@ function reportLayout() {
 }
 showExplorer(true);
 toggle.addEventListener("mousedown", e => e.preventDefault());
-toggle.addEventListener("click", () => { showExplorer($("sidebar").hidden); term.focus(); });
+toggle.addEventListener("click", () => { showExplorer($("sidebar").hidden); focusEditor(); });
 createSash($("sash"), $("sidebar"));
 // As long as no folder is open, a click on the hint opens the dialog.
 $("folder-name").addEventListener("click", () => { if (!folderOpen) chooseFolder(); });
@@ -134,18 +138,40 @@ async function chooseFolder() {
   } catch (err) {
     showError(err);
   }
-  term.focus();
+  focusEditor();
 }
 
-// --- Tabs ---
+// --- Tabs and reading view ---
 //
-// What they show always comes from Vim.
+// What the tabs show always comes from Vim.
+const showBuffer = nr => { showMessage(""); backend.showBuffer(nr).catch(showError); };
 const tabs = createTabs($("tabs"), {
-  show: nr => { showMessage(""); backend.showBuffer(nr).catch(showError); },
+  show: showBuffer,
   close: nr => { showMessage(""); backend.closeBuffer(nr).catch(showError); },
-  onDone: () => term.focus(),
+  view: nr => reading.toggle(nr, showBuffer),
+  onDone: () => focusEditor(),
 });
 let buffers = { list: [] };
+// drawTabs adds to Vim's list which files are in the reading view. It draws
+// only if something has changed, so no click gets lost on a replaced tab.
+let drawn = "";
+function drawTabs(always) {
+  const list = (buffers.list || []).map(b => ({ ...b, reading: reading.isOn(b.nr) }));
+  const state = JSON.stringify([list, buffers.current]);
+  if (!always && state === drawn) return;
+  drawn = state;
+  tabs.update({ list, current: buffers.current });
+}
+// A Markdown file formatted in place of Vim (reading.js).
+const reading = createReading({
+  panel: $("reading"), body: $("reading-body"),
+  read: nr => backend.read(nr).catch(showError),
+  jump: (nr, line) => backend.goToLine(nr, line).catch(showError),
+  focusTerminal: () => term.focus(),
+  onChange: () => drawTabs(),
+});
+backend.onReading(message => reading.setText(message));
+backend.onBusy(state => reading.setBusy(state));
 // --- Markdown preview ---
 //
 // On the right, below the editor or in its own window. The keys are the places,
@@ -158,7 +184,7 @@ let isMarkdown = false; // active file: only then the preview can be opened
 // The preview inside the main window (preview-pane.js).
 const pane = createPreviewPane({
   area: document.querySelector("main"), sash: $("preview-sash"), pane: $("preview-pane"),
-  focusEditor: () => term.focus(),
+  focusEditor: () => focusEditor(),
   onResize: () => reportPreview(),
 });
 // reportPreview: open or closed, place and size are remembered.
@@ -173,7 +199,8 @@ const inPane = () => previewOpen && previewPlace !== "window";
 // Vim reports the open files: update the tabs and the preview.
 backend.onBuffers(state => {
   buffers = state;
-  tabs.update(state);
+  reading.setBuffers(state);
+  drawTabs();
   pane.view.setBuffers(state);
 });
 backend.onPreview(message => { if (inPane()) pane.view.update(message); });
@@ -268,6 +295,7 @@ backend.onStatus(status => {
   // The first status means: Vim is connected.
   if (previewPending) startPreview().catch(showError);
   statusBar.update(status);
+  reading.setLine(status.line);
   pane.view.setLine(status.line);
   isMarkdown = !!status.isMarkdown;
   scheme = status.scheme;
@@ -332,9 +360,9 @@ const menuBar = createMenuBar($("menubar"), () => [
   { text: t("menuHelp"), mnemonic: t("menuHelpKey"), items: [
     { text: t("about"), run: () => $("about").showModal() },
   ] },
-], { isBlocked: () => $("about").open, onDone: () => term.focus() });
-$("about").addEventListener("close", () => term.focus());
-createTitleBar(backend, () => term.focus());
+], { isBlocked: () => $("about").open, onDone: () => focusEditor() });
+$("about").addEventListener("close", () => focusEditor());
+createTitleBar(backend, () => focusEditor());
 
 // --- "About" dialog and language ---
 let version = "";
@@ -349,7 +377,8 @@ function applyLanguage(lang) {
   useLanguage(lang);
   showExplorer(!$("sidebar").hidden);
   menuBar.rebuild();
-  tabs.update(buffers);
+  drawTabs(true);
+  reading.redraw();
   pane.view.redraw();
   statusBar.refresh();
   showVersion();
@@ -388,4 +417,4 @@ startLanguage()
   .then(() => backend.resize(term.cols, term.rows))
   .catch(err => term.write(t("error", err.message || err) + "\r\n"));
 term.focus();
-window.addEventListener("focus", () => term.focus());
+window.addEventListener("focus", () => focusEditor());

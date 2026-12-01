@@ -175,6 +175,8 @@ func main() {
 		app.Event.Emit("vim:colors", colors)
 	}
 	term.onPreview = func(text Preview) { app.Event.Emit("vim:preview", text) }
+	term.onReading = func(text Preview) { app.Event.Emit("vim:reading", text) }
+	term.onBusy = func(state Busy) { app.Event.Emit("vim:busy", state) }
 	// --- 5. The separate preview window ---
 	//
 	// With the title bar of the system. The user decides where it is: vimframe only

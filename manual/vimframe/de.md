@@ -11,6 +11,7 @@ es nicht, dafür gibt es in Vim `:help`.
 - [Das Fenster](#das-fenster)
 - [Dateien und Ordner](#dateien-und-ordner)
 - [Markdown-Vorschau](#markdown-vorschau)
+- [Leseansicht](#leseansicht)
 - [Farbschemas und Sprache](#farbschemas-und-sprache)
 - [Was beim nächsten Start wiederkommt](#was-beim-nächsten-start-wiederkommt)
 - [Einstellungen](#einstellungen)
@@ -20,7 +21,7 @@ es nicht, dafür gibt es in Vim `:help`.
 
 vimframe zeigt dein installiertes Vim in einem eigenen Fenster und ergänzt, was
 rundherum nützlich ist: einen Dateibaum, Tabs, ein Menü, eine Statusleiste und
-eine Vorschau für Markdown.
+für Markdown eine Vorschau und eine Leseansicht.
 
 Im Fenster läuft ganz normales Vim, in der Konsolen-Version. Deine vimrc und
 deine Plugins gelten wie gewohnt, vimframe ändert sie nicht. Alles, was du in
@@ -57,7 +58,8 @@ Englisch. Ändern kannst du sie unter **Ansicht → Sprache**.
 
 vimframe hat keine eigenen Tastenkürzel. Alle Tasten gehen an Vim, auch `Alt`
 mit einem Buchstaben. Nach einem Klick auf den Explorer, einen Tab oder das
-Menü bleibt oder kommt die Tastatur wieder zu Vim.
+Menü bleibt oder kommt die Tastatur wieder zu Vim. Die einzige Ausnahme ist die
+[Leseansicht](#leseansicht): solange sie zu sehen ist, geht keine Taste an Vim.
 
 ### Menü mit der Tastatur
 
@@ -112,6 +114,7 @@ nicht Vims Tab-Seiten. Auch Dateien, die du mit `:e` öffnest, erscheinen hier.
 |---|---|
 | Klick auf den Tab | Datei zeigen |
 | Klick auf `×` oder mittlere Maustaste | Datei schliessen |
+| Klick auf das Seitenzeichen (nur Markdown) | [Leseansicht](#leseansicht) ein und aus |
 | `●` im Tab | nicht gespeichert |
 
 Haben zwei Dateien denselben Namen, steht der Ordner dabei.
@@ -197,6 +200,39 @@ Danach ist die Tastatur wieder bei Vim.
 - Links kann man nicht anklicken.
 - Bilder werden nicht angezeigt.
 - Sehr grosse Dateien (ab etwa 1 MB) zeigt sie nicht an.
+
+## Leseansicht
+
+Die Leseansicht zeigt eine Markdown-Datei formatiert, und zwar dort, wo sonst
+Vim ist. Sie ist nur zum Lesen, geschrieben wird in Vim.
+
+### Ein und aus
+
+Der Tab einer Markdown-Datei hat hinter dem Namen ein kleines Seitenzeichen.
+Ein Klick darauf zeigt die Leseansicht. Zurück zu Vim kommst du mit:
+
+- `Esc`,
+- noch einem Klick auf das Zeichen, oder
+- einem Doppelklick auf einen Absatz, eine Überschrift oder einen anderen
+  Block. Vim steht dann mit dem Cursor an dieser Stelle.
+
+Jeder Tab merkt sich seine Ansicht. Beim nächsten Start beginnen alle wieder
+mit Vim.
+
+### Lesen und kopieren
+
+Du rollst mit der Maus, den Pfeiltasten, `Bild auf`, `Bild ab`, `Pos1` und
+`Ende`. Markierten Text kopierst du mit `Ctrl+C` (macOS: `Cmd+C`). Andere
+Tasten bewirken nichts, an Vim geht keine.
+
+### Wenn Vim etwas fragt
+
+Fragt Vim etwas, zum Beispiel nach nicht gespeicherten Änderungen, macht die
+Leseansicht Platz. Nach deiner Antwort ist sie wieder da. Meldet ein
+Menübefehl einen Fehler, bleibst du bei Vim, damit du die Meldung siehst.
+
+Für den Inhalt gilt dasselbe wie bei der Vorschau, siehe
+[Was sie nicht zeigt](#was-sie-nicht-zeigt).
 
 ## Farbschemas und Sprache
 

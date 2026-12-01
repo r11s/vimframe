@@ -1,9 +1,16 @@
 // tabs.js: tabs above the editor as in VS Code, one per file open in Vim. The
 // bar remembers nothing itself: it shows what Vim reports.
 // The preview uses the same tabs (preview-view.js).
+// With a function view, Markdown files get a sign that switches the reading view
+// on and off.
 import { t } from "./i18n.js";
 
-export function createTabs(bar, { show, close, onDone }) {
+// The sign: a page with lines of text.
+const article = '<svg viewBox="0 0 16 16" aria-hidden="true">'
+  + '<rect x="2.5" y="1.5" width="11" height="13" rx="2"/>'
+  + '<path d="M5 5h6M5 8h6M5 11h4"/></svg>';
+
+export function createTabs(bar, { show, close, view, onDone }) {
   const parts = path => path.split(/[\\/]/);
   const nameOf = buffer => parts(buffer.name).pop() || t("untitled");
   let current = 0;
@@ -32,6 +39,15 @@ export function createTabs(bar, { show, close, onDone }) {
       if (list.some(other => other !== buffer && nameOf(other) === name)) {
         tab.append(element("span", "tab-hint", parts(buffer.name).at(-2) || ""));
       }
+      if (view && buffer.markdown) {
+        const sign = element("button", "tab-view");
+        sign.innerHTML = article;
+        sign.tabIndex = -1;
+        sign.title = t(buffer.reading ? "backToVim" : "readingView");
+        sign.setAttribute("aria-label", t("readingView") + ": " + name);
+        sign.setAttribute("aria-pressed", String(!!buffer.reading));
+        tab.append(sign);
+      }
       const button = element("button", "tab-close");
       button.tabIndex = -1;
       button.setAttribute("aria-label", t("closeTab", name));
@@ -59,7 +75,11 @@ export function createTabs(bar, { show, close, onDone }) {
 
   // Vim keeps the keyboard; the middle button shall not scroll.
   bar.addEventListener("mousedown", e => e.preventDefault());
-  bar.addEventListener("click", e => run(e.target.closest(".tab-close") ? close : show, numberOf(e)));
+  bar.addEventListener("click", e => {
+    const action = e.target.closest(".tab-close") ? close
+      : e.target.closest(".tab-view") ? view : show;
+    run(action, numberOf(e));
+  });
   bar.addEventListener("auxclick", e => { if (e.button === 1) run(close, numberOf(e)); });
   bar.addEventListener("wheel", e => { bar.scrollLeft += e.deltaY; }, { passive: true });
 

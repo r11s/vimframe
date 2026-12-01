@@ -9,7 +9,8 @@ it in [BUILD.md](BUILD.md).
 ```
 +------------------------------------------------------------+
 |  User interface (frontend/): HTML and JavaScript           |
-|  menu, file tree, tabs, status bar, preview, xterm.js      |
+|  menu, file tree, tabs, status bar, preview, reading view, |
+|  xterm.js                                                  |
 +------------------------------------------------------------+
           |  calls                        ^  events "vim:..."
           v  (through Wails)              |
@@ -48,7 +49,7 @@ An important rule: **Vim knows what is true.** Tabs and status bar only show
 what Vim reports. A click on a tab changes nothing directly. It asks Vim, and
 Vim then reports the new state.
 
-## Four sequences
+## Five sequences
 
 ### Start
 
@@ -89,6 +90,16 @@ vimframe does not interpret the keys. All of them go to Vim.
 4. `wait` (`terminal.go`) cleans up, `session.go` saves the state, the app
    quits.
 
+### Reading view
+
+1. A click on the sign in a tab: `reading.js` remembers that this file shall be
+   shown formatted, lays its panel over the terminal and takes the keyboard.
+2. It asks for the text (`ReadBuffer` in `reading.go`); `vim/vimframe.vim`
+   answers with "reading".
+3. Before a command of vimframe, Vim sends "busy", and "idle" once it waits for
+   input again. While Vim asks a question, "idle" does not come. If it takes
+   longer than a moment, the panel uncovers Vim and returns after "idle".
+
 ## The files
 
 ### Go
@@ -106,6 +117,7 @@ vimframe does not interpret the keys. All of them go to Vim.
 | `previewwindow.go` | the separate window of the Markdown preview |
 | `previewmemory.go` | its position and size |
 | `preview.go` | switch the preview on and off |
+| `reading.go` | reading view: ask for the text, jump to a line |
 | `colors.go` | color scheme and settings file |
 | `language.go` | German and English |
 | `version.go` | version number |
@@ -128,6 +140,7 @@ vimframe does not interpret the keys. All of them go to Vim.
 | `tree.js`, `sash.js` | file tree and the divider next to it |
 | `tabs.js`, `statusbar.js` | tabs and status bar |
 | `preview-pane.js`, `preview-view.js`, `preview.js` | Markdown preview |
+| `reading.js` | reading view in place of Vim (uses `preview.js`) |
 | `preview.html`, `preview-window.js` | preview in its own window |
 | `i18n.js` | texts of the interface |
 | `vendor/` | third party libraries, among them xterm.js |
