@@ -121,8 +121,10 @@ Haben zwei Dateien denselben Namen, steht der Ordner dabei.
 
 ### Statusleiste
 
-Sie zeigt Zeile und Spalte, die Zeichencodierung, das Zeilenende (LF, CRLF oder
-CR) und den Dateityp. Unter **Ansicht → Statusleiste** blendest du sie aus.
+Links zeigt sie den Modus von Vim, etwa Normal, Einfügen oder Visuell, auch wenn
+`showmode` ausgeschaltet ist. Rechts stehen Zeile und Spalte, die
+Zeichencodierung, das Zeilenende (LF, CRLF oder CR) und den Dateityp. Unter
+**Ansicht → Statusleiste** blendest du sie aus.
 
 ## Dateien und Ordner
 

@@ -21,7 +21,7 @@ German. This README uses the English names.
 - Line numbers, the cursor line, and shape and color of the cursor too.
 - Cursor and cursor line stay easy to see in every color scheme.
 - Reading view: shows a Markdown file formatted in place of Vim.
-- Status bar with line, column, encoding, line ending and file type.
+- Status bar with Vim's mode, line, column, encoding, line ending and file type.
 - Window title and file tree show the active file.
 - User interface in English and German.
 - Folder, open files and window come back on the next start.

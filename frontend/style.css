@@ -153,6 +153,8 @@ main { flex: 1; min-width: 0; display: flex; }
 #statusbar[hidden] { display: none; }
 #statusbar span { padding: 0 8px; line-height: 22px; }
 #statusbar span:empty { display: none; }
+/* The mode of Vim stands at the left, the rest at the right. */
+#status-mode { margin-right: auto; }
 
 /* Title bar: menu left, title in the middle, window buttons right.
    "app-region" drags the window through WebView2, "--wails-draggable" is the
