@@ -224,6 +224,22 @@ Du rollst mit der Maus, den Pfeiltasten, `Bild auf`, `Bild ab`, `Pos1` und
 `Ende`. Markierten Text kopierst du mit `Ctrl+C` (macOS: `Cmd+C`). Andere
 Tasten bewirken nichts, an Vim geht keine.
 
+### Links
+
+Ein Klick auf einen Link tut nichts, damit sich nichts aus Versehen öffnet. Mit
+`Ctrl+Klick` (macOS: `Cmd+Klick`) folgst du ihm, in Markdown und in HTML-Seiten.
+Solange du `Ctrl` hältst, wird der Mauszeiger über einem Link zur Hand.
+
+| Link | Wirkung |
+|---|---|
+| `#Name` | springt zu dieser Stelle in der Seite |
+| Adresse mit `http` oder `https` | öffnet im Browser deines Systems |
+| Datei im geöffneten Ordner oder im Ordner der Datei (und darunter) | öffnet als Tab, in der Leseansicht, wenn es Markdown oder HTML ist |
+| alles andere, zum Beispiel `mailto:` oder `file:` | nichts |
+
+Bei einer Datei gilt ein Teil nach `#` nicht, sie öffnet am Anfang. Gibt es die
+Datei nicht oder liegt sie ausserhalb, steht unten eine Meldung.
+
 ### Wenn Vim etwas fragt
 
 Fragt Vim etwas, zum Beispiel nach nicht gespeicherten Änderungen, macht die
@@ -232,7 +248,6 @@ Menübefehl einen Fehler, bleibst du bei Vim, damit du die Meldung siehst.
 
 ### Was sie nicht zeigt
 
-- Links kann man nicht anklicken.
 - Sehr grosse Dateien (ab etwa 1 MB) zeigt sie nicht an.
 - In Markdown erscheint HTML als Text, und Bilder werden nicht angezeigt.
 

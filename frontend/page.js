@@ -112,6 +112,8 @@ export async function prepare(text, path, resource) {
     if (target !== null) {
       if (!el.title) el.title = target;
       el.setAttribute("data-link", "");
+      // Kept for Ctrl+click (reading.js); the href itself is removed below.
+      el.setAttribute("data-href", target);
     }
     for (const name of el.getAttributeNames()) {
       if (name.startsWith("on") || leading.includes(name)) el.removeAttribute(name);
@@ -139,8 +141,31 @@ export async function prepare(text, path, resource) {
 // createPage shows pages in frame. resource reads files (see prepare). Nothing
 // in the frame hears events, because no script may run there; the keys are
 // handled outside (reading.js).
-export function createPage(frame, { resource }) {
+//
+// onLink(address) is called for a Ctrl+click on a link; without Ctrl a link does
+// nothing. The frame never hears the click (no script runs in it, and WebKit
+// does not call listeners of ours there either). So while Ctrl is held, a
+// transparent layer covers the frame; it takes the click and asks the page
+// which link lies under the mouse.
+export function createPage(frame, { resource, onLink }) {
   let generation = 0; // discards a page that took too long
+  const layer = document.createElement("div");
+  layer.className = "reading-layer";
+  layer.hidden = true;
+  frame.after(layer);
+
+  // The link of the page at the mouse position, null: there is none.
+  function linkAt(e) {
+    const box = frame.getBoundingClientRect();
+    const element = frame.contentDocument?.elementFromPoint(e.clientX - box.left, e.clientY - box.top);
+    return element?.closest("[data-href]") ?? null;
+  }
+  layer.addEventListener("mousemove", e => { layer.style.cursor = linkAt(e) ? "pointer" : "default"; });
+  layer.addEventListener("click", e => {
+    e.preventDefault();
+    const link = linkAt(e);
+    if (link) onLink(link.getAttribute("data-href"));
+  });
 
   const inner = () => frame.contentWindow;
   const root = () => frame.contentDocument?.documentElement;
@@ -158,9 +183,24 @@ export function createPage(frame, { resource }) {
       });
       return current === generation;
     },
+    // Ctrl is held or let go.
+    setCtrl(on) {
+      layer.hidden = !on || frame.hidden;
+    },
+    // Scrolls to the place a link "#name" points to. false: there is none.
+    scrollToAnchor(name) {
+      let wanted = name;
+      try { wanted = decodeURIComponent(name); } catch {}
+      const doc = frame.contentDocument;
+      const place = doc?.getElementById(wanted) || doc?.getElementsByName(wanted)[0];
+      if (!place) return false;
+      place.scrollIntoView({ block: "start" });
+      return true;
+    },
     clear() {
       generation++;
       frame.srcdoc = "";
+      layer.hidden = true;
     },
     scroll: () => inner()?.scrollY ?? 0,
     scrollTo: y => inner()?.scrollTo(inner().scrollX, y),

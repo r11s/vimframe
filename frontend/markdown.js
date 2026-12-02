@@ -2,8 +2,9 @@
 // Vim.
 //
 // A file from elsewhere must not run or load anything here: HTML in the file is
-// shown as text, links have no target, images are only placeholders. The
-// Content-Security-Policy in index.html applies in addition.
+// shown as text, links do not lead anywhere by themselves (the address is kept
+// in data-href for Ctrl+click, see reading.js), images are only placeholders.
+// The Content-Security-Policy in index.html applies in addition.
 import { t } from "./i18n.js";
 
 // panel scrolls, body in it gets the text.
@@ -21,11 +22,28 @@ export function createMarkdown(panel, body) {
     }
   });
   md.renderer.rules.link_open = (tokens, i) =>
-    `<a class="md-link" title="${escape(tokens[i].attrGet("href") || "")}">`;
+    `<a class="md-link" title="${escape(tokens[i].attrGet("href") || "")}" data-href="${escape(tokens[i].attrGet("href") || "")}">`;
   md.renderer.rules.image = (tokens, i) =>
     `<span class="md-image">${escape(t("image", tokens[i].content || tokens[i].attrGet("src") || ""))}</span>`;
 
+  // The name of a heading as a link to it, like on GitHub: lower case, without
+  // punctuation, spaces as "-".
+  const slug = text => text.trim().toLowerCase().replace(/[^\p{L}\p{N}_\- ]/gu, "").replace(/ /g, "-");
+
   return {
+    // Scrolls to the heading a link "#name" points to. false: there is none.
+    scrollToAnchor(name) {
+      let wanted = name;
+      try { wanted = decodeURIComponent(name); } catch {}
+      wanted = wanted.toLowerCase();
+      for (const heading of body.querySelectorAll("h1, h2, h3, h4, h5, h6")) {
+        if (slug(heading.textContent) === wanted) {
+          heading.scrollIntoView({ block: "start" });
+          return true;
+        }
+      }
+      return false;
+    },
     // doc: { text }
     show(doc) {
       body.innerHTML = md.render(doc.text);

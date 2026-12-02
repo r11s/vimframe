@@ -34,6 +34,7 @@ var texts = map[string]map[string]string{
 		"connected":      "vimframe verbunden",
 		"noFolder":       "kein Ordner geöffnet",
 		"outsideFolder":  "Pfad liegt ausserhalb des Ordners",
+		"linkRefused":    "Dieser Link wird nicht geöffnet",
 	},
 	"en": {
 		"openFolder":     "Open Folder",
@@ -59,6 +60,7 @@ var texts = map[string]map[string]string{
 		"connected":      "vimframe connected",
 		"noFolder":       "no folder open",
 		"outsideFolder":  "path is outside the folder",
+		"linkRefused":    "this link is not opened",
 	},
 }
 

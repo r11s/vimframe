@@ -101,6 +101,10 @@ export const imageFile = path => Call.ByName(files + "ImageFile", path);
 export const fileSection = (path, offset) => Call.ByName(files + "FileSection", path, offset);
 // A file an HTML page refers to (page.go).
 export const pageResource = (doc, base, ref) => Call.ByName(files + "PageResource", doc, base, ref);
+// Ctrl+click on a link (link.go): a file of the link's page as a tab, an address
+// on the web in the browser of the system.
+export const openLink = (doc, ref) => Call.ByName(files + "OpenLink", doc, ref);
+export const openExternal = address => Call.ByName(files + "OpenExternal", address);
 // Asks Vim for the text of a file.
 export const read = nr => Call.ByName(files + "ReadBuffer", nr);
 // The text from Vim.
