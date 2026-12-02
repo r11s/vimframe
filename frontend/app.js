@@ -55,18 +55,20 @@ new ResizeObserver(() => fit.fit()).observe(box);
 // below). Everything that hands the keyboard back calls this.
 const focusEditor = () => reading.visible() ? reading.focus() : term.focus();
 // Vim is worked with the keyboard. The middle and the right button are not
-// passed on to Vim, and the web view opens no menu of its own over the
-// terminal. The left button, dragging, double click and the wheel stay. The
-// capture phase (true) comes before xterm.js.
+// passed on to Vim (unless the menu View says so, view.mouseButtons), and the
+// web view opens no menu of its own over the terminal. The left button,
+// dragging, double click and the wheel stay. The capture phase (true) comes
+// before xterm.js.
 const stopOtherButton = e => {
-  if (e.button !== 1 && e.button !== 2) return;
+  if (view.mouseButtons || (e.button !== 1 && e.button !== 2)) return;
   e.preventDefault();
   e.stopPropagation();
 };
 for (const type of ["mousedown", "mouseup", "auxclick"]) {
   box.addEventListener(type, stopOtherButton, true);
 }
-// The menu can also come from the keyboard (menu key), so no button check.
+// Always, also when the buttons go to Vim: the menu would lie over Vim. It can
+// also come from the keyboard (menu key), so no button check.
 box.addEventListener("contextmenu", e => {
   e.preventDefault();
   e.stopPropagation();
@@ -344,8 +346,12 @@ function viewItems() {
     // Check mark: vimframe has no choice of its own remembered.
     { text: t("viewVimrc"), checked: ["number", "relativeNumber", "cursorLine"]
         .every(name => view[name] === undefined) && !view.cursor && !view.cursorColor,
-      // The contrast belongs to the color schemes and stays.
-      run: call(() => chooseView(view.contrast === false ? { contrast: false } : {})) },
+      // The contrast belongs to the color schemes and the mouse buttons to the
+      // mouse, both stay.
+      run: call(() => chooseView({
+        ...(view.contrast === false ? { contrast: false } : {}),
+        ...(view.mouseButtons ? { mouseButtons: true } : {}),
+      })) },
   ];
 }
 
@@ -419,6 +425,9 @@ const menuBar = createMenuBar($("menubar"), () => [
     // On unless switched off.
     { text: t("contrast"), checked: view.contrast !== false,
       run: call(() => chooseView({ ...view, contrast: view.contrast === false })) },
+    // On unless switched off. Then Vim gets the middle and the right button.
+    { text: t("blockButtons"), checked: !view.mouseButtons,
+      run: call(() => chooseView({ ...view, mouseButtons: !view.mouseButtons })) },
     { separator: true },
     // Every language is named as it calls itself.
     { text: t("language"), items: Object.entries(languages).map(([code, name]) => ({

@@ -74,7 +74,10 @@ The mouse goes the same way, with one exception: over the terminal `app.js`
 stops the middle and the right button (events `mousedown`, `mouseup`,
 `auxclick`) and the `contextmenu` event, in the capture phase, so xterm.js never
 sees them. Vim gets no click of these buttons, and the web view opens no menu of
-its own. Left button, dragging and wheel are not touched.
+its own. Left button, dragging and wheel are not touched. The menu entry
+View > Block Middle and Right Mouse Button switches the two buttons back to Vim
+(`mouseButtons` in the view choice, `view.go`; only `app.js` reads it, Vim does
+not). The `contextmenu` event stays stopped.
 
 ### Clicking a file in the tree
 

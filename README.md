@@ -89,6 +89,10 @@ web view does not open over the terminal: Vim is worked with the keyboard. The
 left button, dragging, double click and the wheel go to Vim as usual. On a tab,
 the middle button still closes the file.
 
+Under **View → Block Middle and Right Mouse Button** you can switch this off.
+Then Vim gets these two buttons as it would in any terminal. The menu of the web
+view stays hidden. vimframe remembers the choice in `settings.json`.
+
 ### File
 
 | Menu entry | Meaning |
@@ -119,6 +123,7 @@ the middle button still closes the file.
 | Dark Color Schemes | Pick a dark color scheme |
 | Colors as in vimrc | Colors as set in your vimrc |
 | Adjust Contrast | Cursor and cursor line easy to see, on by default |
+| Block Middle and Right Mouse Button | On by default: these buttons do not go to Vim (see [Mouse](#mouse)) |
 | Language | English or German |
 
 **Help** has two entries: **Vim Help** (see [Vim help](#vim-help)) and **About vimframe**,
@@ -293,7 +298,7 @@ topics.
 | macOS | `~/Library/Application Support/vimframe` |
 
 `settings.json` holds the menu choices (colors, numbers, cursor,
-contrast, language),
+contrast, mouse buttons, language),
 `session.json` the
 last state, `recent.json` the folders for **Open Recent**, `help.json` the
 settings of the help page.

@@ -86,6 +86,10 @@ Die mittlere und die rechte Taste gehen nicht an Vim, und das Menü des Webviews
 Taste, Ziehen, Doppelklick und das Rad gehen wie üblich an Vim. Auf einem Tab
 schliesst die mittlere Taste die Datei weiterhin.
 
+Mit **Ansicht → Mittlere und rechte Maustaste sperren** schaltest du das ab.
+Dann bekommt Vim diese zwei Tasten wie in jedem Terminal. Das Menü des Webviews
+bleibt unterdrückt. vimframe merkt sich die Wahl.
+
 ## Das Fenster
 
 Von oben nach unten: Titelleiste, darunter links der Explorer und rechts die
@@ -329,6 +333,7 @@ Im Menü **Ansicht**:
 | Cursorzeile hervorheben | schaltet `cursorline` ein und aus |
 | Cursor | Form, Blinken und Farbe des Cursors |
 | Nummern und Cursor wie in der vimrc | hebt deine Wahl wieder auf |
+| Mittlere und rechte Maustaste sperren | von Anfang an eingeschaltet: diese Tasten gehen nicht an Vim |
 
 - Die Häkchen zeigen, was Vim bei der aktiven Datei macht. `:set` geht wie
   gewohnt.
@@ -420,7 +425,7 @@ Dabei gilt:
 
 | Datei | Inhalt |
 |---|---|
-| `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Sprache |
+| `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Maustasten, Sprache |
 | `session.json` | der letzte Stand |
 | `recent.json` | die Ordner für **Datei → Zuletzt geöffnet** |
 | `help.json` | die Einstellungen der Hilfeseite (Hintergrund, Sprache der Seite, Sprache der Hilfe, Schriftgrösse, Zeilenabstand) |

@@ -105,6 +105,9 @@ has the last word. To turn the mouse off, put <code>set mouse=</code> there.</p>
 web view does not open over the terminal: Vim is worked with the keyboard. The
 left button, dragging, double click and the wheel go to Vim as usual. On a tab,
 the middle button still closes the file.</p>
+<p>Under <strong>View → Block Middle and Right Mouse Button</strong> you can switch this off.
+Then Vim gets these two buttons as it would in any terminal. The menu of the web
+view stays hidden. vimframe remembers the choice in <code>settings.json</code>.</p>
 <h3 id="file">File</h3>
 <table>
 <thead>
@@ -208,6 +211,10 @@ the middle button still closes the file.</p>
 <tr>
 <td>Adjust Contrast</td>
 <td>Cursor and cursor line easy to see, on by default</td>
+</tr>
+<tr>
+<td>Block Middle and Right Mouse Button</td>
+<td>On by default: these buttons do not go to Vim (see <a href="#mouse">Mouse</a>)</td>
 </tr>
 <tr>
 <td>Language</td>
@@ -389,7 +396,7 @@ full path. The window title shows which Vim is used.</li>
 </tbody>
 </table>
 <p><code>settings.json</code> holds the menu choices (colors, numbers, cursor,
-contrast, language),
+contrast, mouse buttons, language),
 <code>session.json</code> the
 last state, <code>recent.json</code> the folders for <strong>Open Recent</strong>, <code>help.json</code> the
 settings of the help page.</p>
