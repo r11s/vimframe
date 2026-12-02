@@ -12,6 +12,7 @@ es nicht, dafür gibt es in Vim `:help`.
 - [Dateien und Ordner](#dateien-und-ordner)
 - [Leseansicht](#leseansicht)
 - [Vim-Hilfe im Browser](#vim-hilfe-im-browser)
+- [Bearbeiten in Vim](#bearbeiten-in-vim)
 - [Zeilennummern und Cursor](#zeilennummern-und-cursor)
 - [Farbschemas und Sprache](#farbschemas-und-sprache)
 - [Was beim nächsten Start wiederkommt](#was-beim-nächsten-start-wiederkommt)
@@ -321,6 +322,84 @@ den Themen. `:help` in Vim bleibt unverändert.
 - Der Server startet, wenn du die Hilfe zum ersten Mal öffnest, und endet mit
   vimframe. Er hört nur auf `127.0.0.1`, meistens am Port 8467, damit
   Lesezeichen weiter gehen. Ist der Port besetzt, nimmt er einen freien.
+
+## Bearbeiten in Vim
+
+Die wichtigsten Befehle zum Bearbeiten, nur zum Nachschlagen: vimframe ändert
+daran nichts, es sind die Befehle von Vim. Du gibst sie im Normal-Modus ein. Mit
+`Esc` kommst du dorthin zurück.
+
+### Befehl und Bewegung
+
+Vim verbindet einen **Befehl** mit einer **Bewegung**. Du lernst wenige Teile
+und setzt sie zusammen.
+
+| Befehl | Wirkung |
+|---|---|
+| `d` | löschen |
+| `y` | kopieren |
+| `c` | ändern (löscht und wechselt in den Einfügen-Modus) |
+
+| Bewegung | Bedeutung |
+|---|---|
+| `w` | bis zum nächsten Wort |
+| `$` | bis zum Zeilenende |
+| `iw` | das Wort, in dem der Cursor steht |
+| `i"` | der Text in Anführungszeichen |
+| `i(` | der Text in Klammern |
+| `ap` | der Absatz mit der Leerzeile danach |
+
+Beispiele: `dw` löscht ein Wort, `y$` kopiert bis zum Zeilenende, `ciw` ändert
+das Wort, `ci"` ändert den Text in Anführungszeichen. Den Befehl zweimal, also
+`dd`, `yy` oder `cc`, brauchst du für die ganze Zeile. Eine Zahl davor
+wiederholt: `3dd` löscht drei Zeilen.
+
+### Einfügen und Rückgängig
+
+| Taste | Wirkung |
+|---|---|
+| `p`, `P` | Kopiertes oder Gelöschtes nach oder vor dem Cursor einfügen |
+| `x` | ein Zeichen löschen |
+| `D` | bis zum Zeilenende löschen |
+| `u` | rückgängig |
+| `Ctrl+R` | wiederholen (nach `u`) |
+| `.` | die letzte Änderung wiederholen |
+
+Zum Tippen wechselst du in den Einfügen-Modus: `i` vor dem Cursor, `a` danach,
+`o` eine neue Zeile darunter, `O` darüber, `I` am Zeilenanfang, `A` am
+Zeilenende. `Esc` beendet ihn.
+
+### Erst markieren
+
+Wenn du lieber zuerst markierst, nimmst du den Visual-Modus.
+
+| Taste | Markiert |
+|---|---|
+| `v` | Zeichen |
+| `V` | ganze Zeilen |
+| `Ctrl+V` | einen Block (Spalten) |
+| `viw` | das Wort unter dem Cursor |
+| `ggVG` | die ganze Datei |
+
+Mit den Bewegungstasten vergrösserst du die Markierung. Danach wirken `d`
+(löschen), `y` (kopieren) und `c` (ändern) auf sie, `p` ersetzt sie durch das
+Kopierte, `Esc` bricht ab. Unten in der [Statusleiste](#statusleiste) siehst du
+den Modus, zum Beispiel `-- VISUELL --`.
+
+Im Block geht auch das: `Ctrl+V`, mit den Pfeilen nach unten, dann `I`, Text
+tippen, `Esc`. Der Text steht in allen Zeilen des Blocks. `A` hängt ihn am Ende
+des Blocks an. Hast du in der vimrc `behave mswin` (unter Windows oft schon
+drin), ist `Ctrl+V` das Einfügen, und der Block heisst `Ctrl+Q`.
+
+### Speichern und beenden
+
+`:w` speichert, `:q` beendet, `:wq` beides, `:q!` beendet ohne Speichern.
+
+### Mehr lernen
+
+- `vimtutor` im Terminal ist eine Übung von etwa 30 Minuten.
+- `:help quickref` ist die Kurzreferenz, `:help usr_02.txt` die Einführung.
+  Beides öffnet auch **Hilfe → Vim-Hilfe** im Browser.
 
 ## Zeilennummern und Cursor
 
