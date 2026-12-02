@@ -103,6 +103,8 @@ type vimHandlers struct {
 	folder  func(path string) // another folder, all files are closed
 	// Vim is quitting and reports what is open.
 	session func(openFiles)
+	// The folder of Vim's runtime files, sent once after the greeting.
+	runtime func(dir string)
 }
 
 // vimLink is the connection itself. It waits for exactly one Vim that proves
@@ -267,6 +269,10 @@ func (l *vimLink) serve(conn net.Conn) {
 			l.on.busy(Busy{Failed: ev.Failed})
 		case "folder":
 			l.on.folder(ev.Name)
+		case "runtime":
+			if l.on.runtime != nil {
+				l.on.runtime(ev.Dir)
+			}
 		case "session":
 			if l.on.session != nil {
 				l.on.session(openFiles{Files: ev.Files, Active: ev.Active})
@@ -297,7 +303,7 @@ type vimEvent struct {
 	Token   string   `json:"token"`
 	Name    string   `json:"name"`
 	Nr      int      `json:"nr"`  // with "saveas"
-	Dir     string   `json:"dir"` // with "saveas"
+	Dir     string   `json:"dir"` // with "saveas" and "runtime"
 	List    []Buffer `json:"list"`
 	Current int      `json:"current"`
 	// with "session"

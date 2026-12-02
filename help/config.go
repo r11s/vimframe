@@ -13,24 +13,19 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 	"sync"
-	"unicode"
 )
 
 // settings is the content of help.json.
 type settings struct {
 	Background string  `json:"background"` // one of backgrounds
-	BackColor  string  `json:"backColor"`  // "#rrggbb", used with "custom"
-	TextColor  string  `json:"textColor"`
-	Font       string  `json:"font"` // name of the font, empty: standard
 	FontSize   int     `json:"fontSize"`
 	LineHeight float64 `json:"lineHeight"`
 }
 
 // The choices for the background, in the order of the settings page.
-var backgrounds = []string{"auto", "light", "dark", "sepia", "custom"}
+var backgrounds = []string{"auto", "light", "dark"}
 
 // Limits for font size (pixels) and line height.
 const (
@@ -40,20 +35,16 @@ const (
 
 // defaults returns the settings that apply if nothing is chosen.
 func defaults() settings {
-	return settings{Background: "auto", BackColor: "#ffffff", TextColor: "#222222", FontSize: 15, LineHeight: 1.45}
+	return settings{Background: "auto", FontSize: 15, LineHeight: 1.45}
 }
 
 // checked replaces every value that does not fit with the default. After that,
-// everything can go into a page or a stylesheet without further care.
+// everything can go into a page or a stylesheet without further care. Values of
+// older versions that are not known any more are dropped too.
 func (s settings) checked() settings {
 	d := defaults()
 	if !slices.Contains(backgrounds, s.Background) {
 		s.Background = d.Background
-	}
-	s.BackColor = color(s.BackColor, d.BackColor)
-	s.TextColor = color(s.TextColor, d.TextColor)
-	if len(s.Font) > 200 || strings.ContainsFunc(s.Font, unicode.IsControl) {
-		s.Font = ""
 	}
 	if s.FontSize < minSize || s.FontSize > maxSize {
 		s.FontSize = d.FontSize
@@ -62,39 +53,6 @@ func (s settings) checked() settings {
 		s.LineHeight = d.LineHeight
 	}
 	return s
-}
-
-// color returns value if it has the form "#rrggbb", otherwise fallback.
-func color(value, fallback string) string {
-	if len(value) == 7 && value[0] == '#' {
-		if _, err := strconv.ParseUint(value[1:], 16, 32); err == nil {
-			return strings.ToLower(value)
-		}
-	}
-	return fallback
-}
-
-// luminance is the brightness of a checked color, from 0 to 1 (WCAG).
-func luminance(value string) float64 {
-	n, _ := strconv.ParseUint(value[1:], 16, 32)
-	part := func(shift int) float64 {
-		c := float64(n>>shift&0xff) / 255
-		if c <= 0.04045 {
-			return c / 12.92
-		}
-		return math.Pow((c+0.055)/1.055, 2.4)
-	}
-	return 0.2126*part(16) + 0.7152*part(8) + 0.0722*part(0)
-}
-
-// tone says for own colors whether the links must suit a light or a dark
-// background.
-func (s settings) tone() string {
-	// From here on black stands out better than white.
-	if luminance(s.BackColor) > 0.18 {
-		return "light"
-	}
-	return "dark"
 }
 
 // version changes with every change of a setting. By it, open pages notice that

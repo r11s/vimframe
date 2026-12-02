@@ -27,12 +27,10 @@ type words struct {
 	Lang, Title, Search, Home, NoHelp, Similar string
 
 	// settings page
-	Settings, BackToHelp                         string
-	Background, Auto, Light, Dark, Sepia, Custom string
-	BackColor, TextColor, LowContrast            string
-	Font, Standard, NotFound, FontSize, Leading  string
-	Preview, Save, Reset, Saved, StoredIn        string
-	Expired, NotSaved, Unreadable                string
+	Settings, BackToHelp                             string
+	Background, Auto, Light, Dark, FontSize, Leading string
+	Preview, Save, Reset, Saved, StoredIn            string
+	Expired, NotSaved, Unreadable                    string
 }
 
 // The texts in English and German.
@@ -41,10 +39,8 @@ var languages = map[string]words{
 		Lang: "en", Title: "Vim help", Search: "Topic, as with :help", Home: "Start page",
 		NoHelp: "No help for", Similar: "Similar topics:",
 		Settings: "Settings", BackToHelp: "Back to the help",
-		Background: "Background", Auto: "Automatic", Light: "Light", Dark: "Dark", Sepia: "Sepia", Custom: "Own colours",
-		BackColor: "Background colour", TextColor: "Text colour",
-		LowContrast: "These colours are hard to read (low contrast).",
-		Font:        "Font", Standard: "Standard", NotFound: "(not found)", FontSize: "Font size", Leading: "Line height",
+		Background: "Background", Auto: "Automatic", Light: "Light", Dark: "Dark",
+		FontSize: "Font size", Leading: "Line height",
 		Preview: "Preview", Save: "Save", Reset: "Reset", Saved: "Saved.", StoredIn: "Stored in",
 		Expired:    "Not saved, the page was out of date. Please save again.",
 		NotSaved:   "Not saved:",
@@ -54,10 +50,8 @@ var languages = map[string]words{
 		Lang: "de", Title: "Vim-Hilfe", Search: "Thema wie bei :help", Home: "Startseite",
 		NoHelp: "Keine Hilfe zu", Similar: "Ähnliche Themen:",
 		Settings: "Einstellungen", BackToHelp: "Zurück zur Hilfe",
-		Background: "Hintergrund", Auto: "Automatisch", Light: "Hell", Dark: "Dunkel", Sepia: "Sepia", Custom: "Eigene Farben",
-		BackColor: "Hintergrundfarbe", TextColor: "Textfarbe",
-		LowContrast: "Diese Farben sind schlecht lesbar (wenig Kontrast).",
-		Font:        "Schriftart", Standard: "Standard", NotFound: "(nicht gefunden)", FontSize: "Schriftgrösse", Leading: "Zeilenabstand",
+		Background: "Hintergrund", Auto: "Automatisch", Light: "Hell", Dark: "Dunkel",
+		FontSize: "Schriftgrösse", Leading: "Zeilenabstand",
 		Preview: "Vorschau", Save: "Speichern", Reset: "Zurücksetzen", Saved: "Gespeichert.", StoredIn: "Gespeichert in",
 		Expired:    "Nicht gespeichert, die Seite war veraltet. Bitte nochmals speichern.",
 		NotSaved:   "Nicht gespeichert:",
@@ -87,7 +81,7 @@ type view struct {
 	From    string // this page, for the way back from the settings
 
 	// from the settings
-	Theme, Tone, Version string
+	Theme, Version string
 }
 
 // link is a topic with its file and address, used for suggestions.
@@ -101,15 +95,14 @@ type link struct {
 type server struct {
 	help   *docs
 	config *store
-	fonts  *fontList
 	token  string          // secret of the settings page
 	hosts  map[string]bool // accepted values of the Host header
 }
 
 // newServer puts the parts together; port is the port that is listened on.
-func newServer(h *docs, config *store, fonts *fontList, port int) http.Handler {
+func newServer(h *docs, config *store, port int) http.Handler {
 	p := strconv.Itoa(port)
-	return &server{help: h, config: config, fonts: fonts, token: newToken(),
+	return &server{help: h, config: config, token: newToken(),
 		hosts: map[string]bool{"127.0.0.1:" + p: true, "localhost:" + p: true}}
 }
 
@@ -152,8 +145,6 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.showSettings(w, r, http.StatusOK, "")
 	case "/user.css":
 		s.userCSS(w)
-	case "/font":
-		s.font(w, r)
 	default:
 		// All other pages need the topic index.
 		t, err := s.help.index()
@@ -259,7 +250,7 @@ func (s *server) suggest(w http.ResponseWriter, r *http.Request, t *topics) {
 // show fills in the settings and writes a help page.
 func (s *server) show(w http.ResponseWriter, status int, v view) {
 	config := s.current()
-	v.Theme, v.Tone, v.Version = config.Background, config.tone(), config.version()
+	v.Theme, v.Version = config.Background, config.version()
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	// Fetch it again also when going back, the settings may be different.
 	w.Header().Set("Cache-Control", "no-store")

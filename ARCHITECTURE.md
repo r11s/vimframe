@@ -153,13 +153,19 @@ nothing in it must run, load or call anything:
 ## Vim help in the browser
 
 `HelpService.Open` (`helpservice.go`) is called from the menu. At the first call
-`help.Server` asks Vim (the one found by `findVim`) for its runtime folder, takes
+`help.Server` asks for the help files of Vim, takes
 port 8467 (or any free port) on `127.0.0.1` and starts serving. `OnShutdown` in
 `main.go` closes it. This server is separate from the one of Wails, so the guard
 in `page.go` does not apply to it. It has its own protection: only pages of the
 help index are read, the `Host` header must be our own address (against DNS
 rebinding), saving the settings needs a token that changes at every start, and a
 strict content security policy is set.
+
+The place of the help files comes from the running Vim: right after the
+greeting, `vim/vimframe.vim` sends the message "runtime" with `$VIMRUNTIME`
+(`vimlink.go` passes it to `HelpService.setRuntime`). The help is in its
+subfolder `doc`. So it always fits the Vim that vimframe runs, and no second Vim
+has to be started.
 
 ## The files
 
@@ -192,12 +198,10 @@ Vim's help files as pages. It uses the standard library only.
 | File in `help/` | Purpose |
 |---|---|
 | `help.go` | `Server`: starts at the first call, port 8467 or a free one, ends with `Close` |
-| `docfolder.go` | asks Vim for `$VIMRUNTIME`, which holds the help files |
 | `docs.go`, `topic.go` | read the topic index (`tags`) and the help files, find a topic |
 | `render.go` | turn a help file into HTML |
 | `server.go`, `settings.go` | the pages, security headers, the settings page |
 | `config.go` | the settings in `help.json` |
-| `fonts.go` | find the fonts of the system and read their names |
 | `web/` | the page, scripts and style sheet of the help pages |
 
 ### Vim scripts

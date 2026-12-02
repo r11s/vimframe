@@ -2,7 +2,7 @@
 <!-- settings.html: template of the settings page (filled by settings.go, type
      settingsView). Saving is an ordinary form, it works without JavaScript;
      settings.js only updates the preview. -->
-<html lang="{{.Words.Lang}}" data-theme="{{.Theme}}" data-tone="{{.Tone}}" data-config="{{.Version}}">
+<html lang="{{.Words.Lang}}" data-theme="{{.Theme}}" data-config="{{.Version}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -38,25 +38,6 @@
           {{- end}}
         </select>
       </div>
-      <!-- Rows of class "own" belong to own colors. -->
-      <div class="row own">
-        <label for="backColor">{{.Words.BackColor}}</label>
-        <input type="color" id="backColor" name="backColor" value="{{.Config.BackColor}}">
-      </div>
-      <div class="row own">
-        <label for="textColor">{{.Words.TextColor}}</label>
-        <input type="color" id="textColor" name="textColor" value="{{.Config.TextColor}}">
-      </div>
-      <p class="warning" id="contrast" role="status" hidden>{{.Words.LowContrast}}</p>
-
-      <div class="row">
-        <label for="font">{{.Words.Font}}</label>
-        <select id="font" name="font">
-          {{- range .Fonts}}
-          <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
-          {{- end}}
-        </select>
-      </div>
       <div class="row">
         <label for="fontSize">{{.Words.FontSize}}</label>
         <input type="number" id="fontSize" name="fontSize" value="{{.Config.FontSize}}" min="{{.MinSize}}" max="{{.MaxSize}}" required>
@@ -73,7 +54,7 @@
       <h2>{{.Words.Preview}}</h2>
       <!-- A sample in the form of a help text. The elements b, i, s and strong
            get their colors in style.css. -->
-      <pre class="preview" id="preview" data-theme="{{.Theme}}" data-tone="{{.Tone}}"><strong>MOVING AROUND</strong>                   <s>*preview*</s>
+      <pre class="preview" id="preview" data-theme="{{.Theme}}"><strong>MOVING AROUND</strong>                   <s>*preview*</s>
 
 Left, down, up, right:   <b>h j k l</b>
 Next window:             <b>CTRL-W</b> w

@@ -254,9 +254,8 @@ topics.
 
 - The input field at the top works like `:help`. Suggestions appear while you
   type, and Enter jumps to the topic.
-- **Settings** (top right) change the background (light, dark, sepia, automatic
-  or your own colors), the font, the font size and the line height. They are
-  saved.
+- **Settings** (top right) change the background (automatic, light or dark),
+  the font size and the line height. They are saved.
 - The help comes from the Vim that vimframe runs, so it fits its version.
 - `:help` inside Vim stays as it is.
 - The server starts when you first open the help and ends with vimframe. It

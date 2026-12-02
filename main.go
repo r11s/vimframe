@@ -52,6 +52,7 @@ func main() {
 	sessions := newSessionService(files, sessionPath(term.settings), len(term.args) > 0)
 	term.restoreEnv = sessions.vimEnv
 	term.onSession = sessions.setOpen
+	term.onRuntime = helpService.setRuntime
 	term.onExit = func() {
 		if err := sessions.save(); err != nil {
 			log.Print(err)

@@ -294,9 +294,9 @@ den Themen. `:help` in Vim bleibt unverändert.
 
 - Das Eingabefeld oben funktioniert wie `:help`. Beim Tippen erscheinen
   Vorschläge, `Enter` springt zum Thema.
-- Unter **Einstellungen** (oben rechts) wählst du den Hintergrund (hell, dunkel,
-  sepia, automatisch oder eigene Farben), die Schrift, die Schriftgrösse und den
-  Zeilenabstand. Die Wahl wird gespeichert.
+- Unter **Einstellungen** (oben rechts) wählst du den Hintergrund (automatisch,
+  hell oder dunkel), die Schriftgrösse und den Zeilenabstand. Die Wahl wird
+  gespeichert.
 - Die Hilfe stammt aus dem Vim, das vimframe startet, sie passt also zu dessen
   Version.
 - Der Server startet, wenn du die Hilfe zum ersten Mal öffnest, und endet mit
@@ -408,7 +408,7 @@ Dabei gilt:
 | `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Sprache |
 | `session.json` | der letzte Stand |
 | `recent.json` | die Ordner für **Datei → Zuletzt geöffnet** |
-| `help.json` | die Einstellungen der Hilfeseite (Farben, Schrift) |
+| `help.json` | die Einstellungen der Hilfeseite (Hintergrund, Schriftgrösse, Zeilenabstand) |
 
 Willst du ganz leer starten, lösche `session.json`, während vimframe nicht
 läuft.
@@ -436,7 +436,7 @@ Vim-Hilfe hört nur auf `127.0.0.1`.
 | Problem | Was tun |
 |---|---|
 | Vim wird nicht gefunden | Vim installieren oder `VIMFRAME_VIM` setzen |
-| Die Vim-Hilfe öffnet sich nicht | Prüfen, ob dein Vim seine Hilfe mitbringt (`:help` in Vim). Ging nur der Browser nicht auf, steht die Adresse in der Meldung, öffne sie von Hand. |
+| Die Vim-Hilfe öffnet sich nicht | Prüfen, ob dein Vim seine Hilfe mitbringt (`:help` in Vim) und ob vimframe mit Vim verbunden ist. Ging nur der Browser nicht auf, steht die Adresse in der Meldung, öffne sie von Hand. |
 | Im Tab fehlt das Seitenzeichen | Es gibt es nur für Markdown, HTML, Bilder und Binärdateien (zum Beispiel Endung `.md`, `.html`, `.png`, `.svg` oder der passende Dateityp) |
 | Die Maus stört | `set mouse=` in die vimrc |
 | Die Farben sehen falsch aus | **Farben wie in der vimrc** wählen oder `set notermguicolors` |

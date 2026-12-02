@@ -74,6 +74,7 @@ type TerminalService struct {
 	onBusy    func(Busy)        // a command that may ask starts or ends
 	onFolder  func(path string) // Vim is in the new folder
 	onSession func(openFiles)   // Vim is quitting: what is open
+	onRuntime func(dir string)  // where Vim's runtime files are
 	onExit    func()            // Vim has quit
 	// restoreEnv tells Vim what to open again (session.go).
 	restoreEnv func() []string
@@ -149,6 +150,7 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 		busy:    s.onBusy,
 		folder:  s.onFolder,
 		session: s.onSession,
+		runtime: s.onRuntime,
 	})
 	if linkErr == nil {
 		args = append(args, link.args()...)

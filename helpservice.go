@@ -7,10 +7,12 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"sync"
 
 	"vimframe/help"
 )
@@ -19,6 +21,9 @@ import (
 // JavaScript (backend.js).
 type HelpService struct {
 	server *help.Server
+
+	mu      sync.Mutex
+	runtime string // $VIMRUNTIME of the running Vim, empty until Vim reports it
 }
 
 // newHelpService takes the path of settings.json; the settings of the help page
@@ -28,7 +33,26 @@ func newHelpService(settings string) *HelpService {
 	if settings != "" {
 		config = filepath.Join(filepath.Dir(settings), "help.json")
 	}
-	return &HelpService{server: help.New(findVim, config)}
+	s := &HelpService{}
+	s.server = help.New(s.docFolder, config)
+	return s
+}
+
+// setRuntime is called when Vim reports where its runtime files are.
+func (s *HelpService) setRuntime(dir string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.runtime = dir
+}
+
+// docFolder returns the help files of the Vim that vimframe runs.
+func (s *HelpService) docFolder() (string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.runtime == "" {
+		return "", errors.New(tr("noRuntime"))
+	}
+	return filepath.Join(s.runtime, "doc"), nil
 }
 
 // Open shows the help in the system's browser. The server starts at the first

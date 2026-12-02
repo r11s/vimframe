@@ -65,6 +65,8 @@ function! s:Connect(addr, token) abort
     return
   endif
   call ch_sendexpr(s:channel, {'event': 'hello', 'token': a:token})
+  " Where Vim's help files are: the Vim help in the browser shows these.
+  call ch_sendexpr(s:channel, {'event': 'runtime', 'dir': $VIMRUNTIME})
 
   augroup vimframe
     autocmd!

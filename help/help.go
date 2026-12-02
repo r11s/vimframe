@@ -7,8 +7,11 @@ package help
 
 import (
 	"errors"
+	"fmt"
 	"net"
 	"net/http"
+	"os"
+	"path/filepath"
 	"strconv"
 	"sync"
 	"time"
@@ -20,7 +23,7 @@ const preferredPort = 8467
 
 // Server is the web server of the help.
 type Server struct {
-	vim    func() (string, error) // returns the path of the Vim program
+	folder func() (string, error) // returns the folder with the help files of Vim
 	config string                 // path of help.json, empty: settings are not saved
 
 	mu      sync.Mutex
@@ -28,29 +31,28 @@ type Server struct {
 	http    *http.Server
 }
 
-// New prepares a server. Nothing runs and nothing is read yet. vim is asked for
-// the Vim program when the help is first wanted; config is the file for the
-// settings of the help page.
-func New(vim func() (string, error), config string) *Server {
-	return &Server{vim: vim, config: config}
+// New prepares a server. Nothing runs and nothing is read yet. folder is asked
+// for the help files of Vim when the help is first wanted; config is the file
+// for the settings of the help page.
+func New(folder func() (string, error), config string) *Server {
+	return &Server{folder: folder, config: config}
 }
 
 // Address returns the address of the help start page, like
-// "http://127.0.0.1:8467/". At the first call it asks Vim for the place of its
-// help and starts the server. If that fails, the next call tries again.
+// "http://127.0.0.1:8467/". At the first call it asks for the place of the help
+// files and starts the server. If that fails, the next call tries again.
 func (s *Server) Address() (string, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.address != "" {
 		return s.address, nil
 	}
-	program, err := s.vim()
+	dir, err := s.folder()
 	if err != nil {
 		return "", err
 	}
-	dir, err := docFolder(program)
-	if err != nil {
-		return "", err
+	if _, err := os.Stat(filepath.Join(dir, "tags")); err != nil {
+		return "", fmt.Errorf("no help in %s", dir)
 	}
 	listener, err := net.Listen("tcp", "127.0.0.1:"+strconv.Itoa(preferredPort))
 	if err != nil {
@@ -61,7 +63,7 @@ func (s *Server) Address() (string, error) {
 	}
 	port := listener.Addr().(*net.TCPAddr).Port
 	s.http = &http.Server{
-		Handler:           newServer(newDocs(dir), &store{path: s.config}, &fontList{dirs: fontDirs()}, port),
+		Handler:           newServer(newDocs(dir), &store{path: s.config}, port),
 		ReadHeaderTimeout: 5 * time.Second,
 		IdleTimeout:       time.Minute,
 	}
