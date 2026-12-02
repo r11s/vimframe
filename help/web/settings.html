@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!-- settings.html: template of the settings page (filled by settings.go, type
+     settingsView). Saving is an ordinary form, it works without JavaScript;
+     settings.js only updates the preview. -->
+<html lang="{{.Words.Lang}}" data-theme="{{.Theme}}" data-tone="{{.Tone}}" data-config="{{.Version}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Words.Settings}} – {{.Words.Title}}</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/user.css">
+  <script src="/assets/page.js" defer></script>
+  <script src="/assets/settings.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="home" href="/" title="{{.Words.Home}}">{{.Words.Title}}</a>
+    <a class="back" href="{{.From}}">{{.Words.BackToHelp}}</a>
+  </header>
+  <main class="options">
+    <h1>{{.Words.Settings}}</h1>
+    {{- if .Saved}}
+    <p class="notice" role="status">{{.Words.Saved}}</p>
+    {{- end}}
+    {{- if .Problem}}
+    <p class="warning" role="alert">{{.Problem}}</p>
+    {{- end}}
+    <form method="post" action="/settings">
+      <!-- token: without it the server saves nothing. from: the way back. -->
+      <input type="hidden" name="token" value="{{.Token}}">
+      <input type="hidden" name="from" value="{{.From}}">
+
+      <div class="row">
+        <label for="background">{{.Words.Background}}</label>
+        <select id="background" name="background">
+          {{- range .Backgrounds}}
+          <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+          {{- end}}
+        </select>
+      </div>
+      <!-- Rows of class "own" belong to own colors. -->
+      <div class="row own">
+        <label for="backColor">{{.Words.BackColor}}</label>
+        <input type="color" id="backColor" name="backColor" value="{{.Config.BackColor}}">
+      </div>
+      <div class="row own">
+        <label for="textColor">{{.Words.TextColor}}</label>
+        <input type="color" id="textColor" name="textColor" value="{{.Config.TextColor}}">
+      </div>
+      <p class="warning" id="contrast" role="status" hidden>{{.Words.LowContrast}}</p>
+
+      <div class="row">
+        <label for="font">{{.Words.Font}}</label>
+        <select id="font" name="font">
+          {{- range .Fonts}}
+          <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+          {{- end}}
+        </select>
+      </div>
+      <div class="row">
+        <label for="fontSize">{{.Words.FontSize}}</label>
+        <input type="number" id="fontSize" name="fontSize" value="{{.Config.FontSize}}" min="{{.MinSize}}" max="{{.MaxSize}}" required>
+      </div>
+      <div class="row">
+        <label for="lineHeight">{{.Words.Leading}}</label>
+        <select id="lineHeight" name="lineHeight">
+          {{- range .Leadings}}
+          <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+          {{- end}}
+        </select>
+      </div>
+
+      <h2>{{.Words.Preview}}</h2>
+      <!-- A sample in the form of a help text. The elements b, i, s and strong
+           get their colors in style.css. -->
+      <pre class="preview" id="preview" data-theme="{{.Theme}}" data-tone="{{.Tone}}"><strong>MOVING AROUND</strong>                   <s>*preview*</s>
+
+Left, down, up, right:   <b>h j k l</b>
+Next window:             <b>CTRL-W</b> w
+Options:                 <i>'number'</i>  <i>'wrap'</i>
+Similar signs:           0Oo  1lI|  {}[]()  `'"
+Columns:                 iiiiiiiiii|
+                         MMMMMMMMMM|</pre>
+
+      <div class="buttons">
+        <button class="primary" type="submit" name="action" value="save">{{.Words.Save}}</button>
+        <button type="submit" name="action" value="reset" formnovalidate>{{.Words.Reset}}</button>
+      </div>
+    </form>
+    {{- if .Path}}
+    <p class="stored">{{.Words.StoredIn}}: <code>{{.Path}}</code></p>
+    {{- end}}
+  </main>
+</body>
+</html>

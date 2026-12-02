@@ -11,6 +11,7 @@ es nicht, dafür gibt es in Vim `:help`.
 - [Das Fenster](#das-fenster)
 - [Dateien und Ordner](#dateien-und-ordner)
 - [Leseansicht](#leseansicht)
+- [Vim-Hilfe im Browser](#vim-hilfe-im-browser)
 - [Zeilennummern und Cursor](#zeilennummern-und-cursor)
 - [Farbschemas und Sprache](#farbschemas-und-sprache)
 - [Was beim nächsten Start wiederkommt](#was-beim-nächsten-start-wiederkommt)
@@ -285,6 +286,23 @@ Bytes ändern kannst du in Vim: `:e ++bin` liest die Datei unverändert ein,
 `:%!xxd` wandelt sie in die Hex-Darstellung, `:%!xxd -r` wieder zurück, dann
 speicherst du.
 
+## Vim-Hilfe im Browser
+
+**Hilfe → Vim-Hilfe** öffnet die Hilfe deines Vim im Browser deines Systems:
+dieselben Hilfedateien wie bei `:help`, als Webseiten mit Verweisen zwischen
+den Themen. `:help` in Vim bleibt unverändert.
+
+- Das Eingabefeld oben funktioniert wie `:help`. Beim Tippen erscheinen
+  Vorschläge, `Enter` springt zum Thema.
+- Unter **Einstellungen** (oben rechts) wählst du den Hintergrund (hell, dunkel,
+  sepia, automatisch oder eigene Farben), die Schrift, die Schriftgrösse und den
+  Zeilenabstand. Die Wahl wird gespeichert.
+- Die Hilfe stammt aus dem Vim, das vimframe startet, sie passt also zu dessen
+  Version.
+- Der Server startet, wenn du die Hilfe zum ersten Mal öffnest, und endet mit
+  vimframe. Er hört nur auf `127.0.0.1`, meistens am Port 8467, damit
+  Lesezeichen weiter gehen. Ist der Port besetzt, nimmt er einen freien.
+
 ## Zeilennummern und Cursor
 
 Im Menü **Ansicht**:
@@ -390,6 +408,7 @@ Dabei gilt:
 | `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Sprache |
 | `session.json` | der letzte Stand |
 | `recent.json` | die Ordner für **Datei → Zuletzt geöffnet** |
+| `help.json` | die Einstellungen der Hilfeseite (Farben, Schrift) |
 
 Willst du ganz leer starten, lösche `session.json`, während vimframe nicht
 läuft.
@@ -409,13 +428,15 @@ Welches Vim läuft, steht im Fenstertitel. Für ein anderes Vim setzt du
 ### Verbindung zu Vim
 
 vimframe und Vim sprechen über eine Verbindung, die deinen Rechner nicht
-verlässt (`127.0.0.1`, mit einem einmaligen Schlüssel).
+verlässt (`127.0.0.1`, mit einem einmaligen Schlüssel). Auch der Server der
+Vim-Hilfe hört nur auf `127.0.0.1`.
 
 ## Wenn etwas nicht geht
 
 | Problem | Was tun |
 |---|---|
 | Vim wird nicht gefunden | Vim installieren oder `VIMFRAME_VIM` setzen |
+| Die Vim-Hilfe öffnet sich nicht | Prüfen, ob dein Vim seine Hilfe mitbringt (`:help` in Vim). Ging nur der Browser nicht auf, steht die Adresse in der Meldung, öffne sie von Hand. |
 | Im Tab fehlt das Seitenzeichen | Es gibt es nur für Markdown, HTML, Bilder und Binärdateien (zum Beispiel Endung `.md`, `.html`, `.png`, `.svg` oder der passende Dateityp) |
 | Die Maus stört | `set mouse=` in die vimrc |
 | Die Farben sehen falsch aus | **Farben wie in der vimrc** wählen oder `set notermguicolors` |

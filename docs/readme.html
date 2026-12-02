@@ -50,13 +50,14 @@ Vim is not included.</li>
 <li>Cursor and cursor line stay easy to see in every color scheme.</li>
 <li>Reading view: shows a Markdown or HTML file formatted in place of Vim.</li>
 <li>Image files are shown as images, other binary files as hex and ASCII.</li>
+<li>Vim's own help in the browser, easy to read and to search.</li>
 <li>Status bar with Vim's mode, line, column, encoding, line ending and file type.</li>
 <li>Window title and file tree show the active file.</li>
 <li>User interface in English and German.</li>
 <li>Folder, open files and window come back on the next start.</li>
 </ul>
 <p>The connection between vimframe and Vim stays on your machine (<code>127.0.0.1</code>,
-with a one-time token).</p>
+with a one-time token). The help server (see below) listens there too.</p>
 <h2 id="requirements">Requirements</h2>
 <ul>
 <li><strong>Windows</strong> 10 or 11,
@@ -210,7 +211,8 @@ has the last word. To turn the mouse off, put <code>set mouse=</code> there.</p>
 </tr>
 </tbody>
 </table>
-<p><strong>Help</strong> has one entry, <strong>About vimframe</strong>, which also shows the version number.</p>
+<p><strong>Help</strong> has two entries: <strong>Vim Help</strong> (see <a href="#vim-help">Vim help</a>) and <strong>About vimframe</strong>,
+which also shows the version number.</p>
 <p>On first start, vimframe uses German if your system is set to German, otherwise
 English. A choice under <strong>View → Language</strong> applies at once and is remembered.
 Vim's own messages and questions follow Vim's language, not vimframe's.</p>
@@ -327,6 +329,23 @@ address beginning with <code>/</code> counts from the opened folder. For safety:
 from there looks different.</li>
 <li>Files over 5 MB are left out.</li>
 </ul>
+<h3 id="vim-help">Vim help</h3>
+<p><strong>Help → Vim Help</strong> opens the help of your Vim in the browser of your system:
+the same help files that <code>:help</code> shows, as web pages with links between the
+topics.</p>
+<ul>
+<li>The input field at the top works like <code>:help</code>. Suggestions appear while you
+type, and Enter jumps to the topic.</li>
+<li><strong>Settings</strong> (top right) change the background (light, dark, sepia, automatic
+or your own colors), the font, the font size and the line height. They are
+saved.</li>
+<li>The help comes from the Vim that vimframe runs, so it fits its version.</li>
+<li><code>:help</code> inside Vim stays as it is.</li>
+<li>The server starts when you first open the help and ends with vimframe. It
+listens on <code>127.0.0.1</code> only, usually on port 8467, so bookmarks keep working.
+If another program uses that port, a free one is taken.</li>
+<li>It reads the help files and writes only its settings, <code>help.json</code>.</li>
+</ul>
 <h3 id="window">Window</h3>
 <ul>
 <li>vimframe draws its own title bar: drag it to move the window, double-click it
@@ -361,7 +380,8 @@ full path. The window title shows which Vim is used.</li>
 <p><code>settings.json</code> holds the menu choices (colors, numbers, cursor,
 contrast, language),
 <code>session.json</code> the
-last state, <code>recent.json</code> the folders for <strong>Open Recent</strong>.</p>
+last state, <code>recent.json</code> the folders for <strong>Open Recent</strong>, <code>help.json</code> the
+settings of the help page.</p>
 <h2 id="known-limitations">Known limitations</h2>
 <ul>
 <li><code>Ctrl+Shift+6</code> does not arrive in Vim, use <code>Ctrl+6</code>.</li>

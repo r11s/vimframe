@@ -48,6 +48,7 @@ func main() {
 	// Without a settings folder everything works, nothing is remembered.
 	term.settings, _ = settingsFile()
 	files.recent = recentPath(term.settings)
+	helpService := newHelpService(term.settings)
 	sessions := newSessionService(files, sessionPath(term.settings), len(term.args) > 0)
 	term.restoreEnv = sessions.vimEnv
 	term.onSession = sessions.setOpen
@@ -66,13 +67,17 @@ func main() {
 		Services: []application.Service{
 			application.NewService(term),
 			application.NewService(files),
+			application.NewService(helpService),
 			application.NewService(sessions),
 		},
 		Assets: application.AssetOptions{
 			Handler:    application.AssetFileServerFS(assets),
 			Middleware: guardRuntime, // page.go
 		},
-		OnShutdown: term.shutdown,
+		OnShutdown: func() {
+			term.shutdown()
+			helpService.close()
+		},
 	})
 	term.app = app
 

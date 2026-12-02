@@ -410,6 +410,8 @@ const menuBar = createMenuBar($("menubar"), () => [
     })) },
   ] },
   { text: t("menuHelp"), mnemonic: t("menuHelpKey"), items: [
+    { text: t("vimHelp"), run: call(backend.openHelp) },
+    { separator: true },
     { text: t("about"), run: () => $("about").showModal() },
   ] },
 ], { isBlocked: () => $("about").open, onDone: () => focusEditor() });

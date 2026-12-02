@@ -146,6 +146,11 @@ export const restore = () => Call.ByName(session + "Restore");
 // Explorer and status bar visible or not.
 export const setLayout = (explorer, statusBar) => Call.ByName(session + "SetLayout", explorer, statusBar);
 
+// --- Vim help in the browser (helpservice.go) ---
+//
+// Starts the help server if needed and opens the help in the system browser.
+export const openHelp = () => Call.ByName("main.HelpService.Open");
+
 // --- Status bar ---
 //
 // Cursor, encoding, file type and colors of the active window.

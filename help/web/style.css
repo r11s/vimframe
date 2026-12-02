@@ -1,0 +1,168 @@
+/* style.css: the look of all pages. /user.css from the server follows and adds
+   font, size, line height and own colors.
+
+   Order: colors, print colors, header and suggestions, help text, "nothing
+   found", settings page, small windows, printing. */
+
+/* The background is in data-theme, it comes from the settings. The rules apply
+   to the preview on the settings page too. */
+:root, [data-theme="light"], [data-theme="auto"] {
+  color-scheme: light;
+  --bg: #fff; --fg: #222; --fg-faint: #6e6e6e; --bar: #f3f3f3; --line: #ccc;
+  --accent: #0067c0; --selected: #cfe3ff; --key: #8a4b00;
+}
+:root {
+  --font: ui-monospace, "Cascadia Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace;
+  --size: 15px; --leading: 1.45;
+}
+@media (prefers-color-scheme: dark) {
+  [data-theme="auto"] {
+    color-scheme: dark;
+    --bg: #1f1f1f; --fg: #ccc; --fg-faint: #8a8a8a; --bar: #181818; --line: #383838;
+    --accent: #3794ff; --selected: #04395e; --key: #e0b070;
+  }
+}
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1f1f1f; --fg: #ccc; --fg-faint: #8a8a8a; --bar: #181818; --line: #383838;
+  --accent: #3794ff; --selected: #04395e; --key: #e0b070;
+}
+[data-theme="sepia"] {
+  color-scheme: light;
+  --bg: #f4ecd8; --fg: #3b2f22; --fg-faint: #6b5c47; --bar: #eadfc4; --line: #cdbd98;
+  --accent: #1a5580; --selected: #dfcc9d; --key: #8c3b12;
+}
+/* Own colors: /user.css sets --bg and --fg, the rest follows from them. */
+[data-theme="custom"] {
+  --fg-faint: color-mix(in srgb, var(--fg) 72%, var(--bg));
+  --bar: color-mix(in srgb, var(--bg) 93%, var(--fg));
+  --line: color-mix(in srgb, var(--bg) 75%, var(--fg));
+  --selected: color-mix(in srgb, var(--bg) 80%, var(--accent));
+}
+[data-theme="custom"][data-tone="light"] { color-scheme: light; --accent: #0058a8; --key: #8a4b00; }
+[data-theme="custom"][data-tone="dark"] { color-scheme: dark; --accent: #6cb4ff; --key: #e0b070; }
+/* Printing is always on white. */
+@media print {
+  :root, :root[data-theme], :root[data-theme][data-tone] {
+    color-scheme: light;
+    --bg: #fff; --fg: #000; --fg-faint: #555; --bar: #f3f3f3; --line: #ccc;
+    --accent: #00457f; --selected: #fff; --key: #6b3a00;
+  }
+  header { display: none !important; }
+}
+
+/* Page, header with input field and suggestions. */
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, sans-serif; }
+
+header {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 16px;
+  padding: 10px 20px; background: var(--bar); border-bottom: 1px solid var(--line);
+}
+.home { color: var(--fg); font-weight: 600; text-decoration: none; white-space: nowrap; }
+form { position: relative; flex: 1; max-width: 520px; min-width: 0; }
+/* The settings link at the far right. */
+.settings, .back { margin-left: auto; font-size: 14px; color: var(--fg-faint); text-decoration: none; white-space: nowrap; }
+.settings:hover, .back:hover { color: var(--accent); }
+.settings .icon { font-size: 18px; vertical-align: -1px; }
+header input {
+  box-sizing: border-box; width: 100%; padding: 7px 10px; font: 15px/1.3 ui-monospace, Consolas, Menlo, monospace;
+  color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
+}
+header input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+#suggest {
+  position: absolute; top: calc(100% + 4px); left: 0; right: 0; max-height: 70vh; overflow: auto;
+  margin: 0; padding: 4px 0; list-style: none; background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.25);
+}
+#suggest[hidden] { display: none; }
+#suggest a {
+  display: flex; justify-content: space-between; gap: 16px; padding: 4px 10px;
+  color: var(--fg); text-decoration: none; font: 14px/1.4 ui-monospace, Consolas, Menlo, monospace;
+}
+#suggest a span { color: var(--fg-faint); white-space: nowrap; }
+#suggest a:hover, #suggest a[aria-selected="true"] { background: var(--selected); }
+
+main { padding: 12px 20px 60vh; }
+
+/* The help text. The class names come from render.go.
+   Fixed character width, so that columns and drawings are right. */
+.help-text {
+  width: 81ch; margin: 0 auto; /* help files are this wide */
+  font: var(--size)/var(--leading) var(--font);
+}
+/* A line stays one line. A translator of the browser makes lines longer; they
+   run on to the right instead of breaking in the wrong place. */
+.help-text .l { min-height: calc(var(--leading) * 1em); white-space: pre; }
+.help-text .meta { color: var(--fg-faint); font-size: 0.8em; width: auto; }
+.help-text h2 { margin: 0 0 0.8em; font: 600 1.35em/1.3 system-ui, sans-serif; }
+.help-text h2 .nr { margin-right: 1ch; color: var(--fg-faint); font-weight: normal; }
+.help-text hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0 1.2em; }
+.help-text hr.thin { margin: 0.7em 0; border-top-style: dashed; }
+.help-text a { color: var(--accent); text-decoration: none; }
+.help-text a:hover { text-decoration: underline; }
+/* <kbd> is only there for translators (render.go), it looks like the rest. */
+.help-text kbd { font: inherit; }
+.help-text .tag { color: var(--fg-faint); }
+.help-text .key, .help-text .example { color: var(--key); }
+.help-text .cmd { border-radius: 3px; background: var(--bar); }
+.help-text .sub { font-weight: bold; }
+/* The box of an example grows with its longest line. */
+.help-text .code { width: max-content; min-width: 100%; margin: 0.2em 0; background: var(--bar); border-radius: 4px; }
+/* Jump targets not under the header. (scroll-padding would move the page while
+   typing in the input field.) */
+.help-text .a { scroll-margin-top: 64px; }
+/* Highlight the target of a jump. */
+.help-text :has(> .a:target) { background: var(--selected); }
+
+/* Nothing found, similar topics. */
+.missing, .similar { max-width: 80ch; margin-left: auto; margin-right: auto; }
+.similar a { color: var(--accent); font-family: ui-monospace, Consolas, Menlo, monospace; }
+.similar span { color: var(--fg-faint); font-size: 0.85em; }
+
+/* The settings page */
+.options { max-width: 640px; margin: 0 auto; }
+.options h1 { margin: 12px 0 20px; font-size: 22px; }
+.options form { max-width: none; }
+.row { display: grid; grid-template-columns: 170px minmax(0, 1fr); align-items: center; gap: 12px; margin-bottom: 12px; }
+.row[hidden] { display: none; }
+.row select, .row input[type="number"], button {
+  box-sizing: border-box; padding: 6px 8px; font: inherit; color: var(--fg); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px;
+}
+.row select { width: 100%; max-width: 320px; cursor: pointer; }
+.row input[type="number"] { width: 90px; }
+.row input[type="color"] { width: 90px; height: 34px; padding: 2px; background: none; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+.options :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.options h2 { margin: 24px 0 8px; font-size: 15px; }
+.preview {
+  overflow: auto; padding: 12px 14px; margin: 0; background: var(--bg); color: var(--fg);
+  border: 1px solid var(--line); border-radius: 6px; font: var(--size)/var(--leading) var(--font);
+}
+.preview b { color: var(--key); font-weight: normal; }
+.preview strong { font-weight: bold; }
+.preview i { color: var(--accent); font-style: normal; }
+.preview s { color: var(--fg-faint); text-decoration: none; }
+.buttons { display: flex; gap: 12px; margin-top: 20px; }
+button { padding: 8px 18px; cursor: pointer; }
+button.primary { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+.notice, .warning { padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--bar); }
+.warning { color: var(--key); }
+.warning[hidden] { display: none; }
+.stored { margin-top: 24px; font-size: 13px; color: var(--fg-faint); overflow-wrap: anywhere; }
+
+/* Small windows */
+@media (max-width: 760px) {
+  header { gap: 10px; padding: 8px 10px; }
+  .settings .label { display: none; }
+  main { padding-left: 8px; padding-right: 8px; }
+  .help-text { font-size: calc(var(--size) * 0.8); margin: 0; }
+}
+@media (max-width: 480px) {
+  .row { grid-template-columns: 1fr; gap: 4px; }
+}
+/* On paper a help line only fits in small print. */
+@media print {
+  .help-text { font-size: 12px; margin: 0; }
+  .help-text .l { white-space: pre-wrap; overflow-wrap: anywhere; } /* paper has no more room */
+  .help-text .code { width: auto; }
+}

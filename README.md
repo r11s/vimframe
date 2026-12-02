@@ -22,13 +22,14 @@ German. This README uses the English names.
 - Cursor and cursor line stay easy to see in every color scheme.
 - Reading view: shows a Markdown or HTML file formatted in place of Vim.
 - Image files are shown as images, other binary files as hex and ASCII.
+- Vim's own help in the browser, easy to read and to search.
 - Status bar with Vim's mode, line, column, encoding, line ending and file type.
 - Window title and file tree show the active file.
 - User interface in English and German.
 - Folder, open files and window come back on the next start.
 
 The connection between vimframe and Vim stays on your machine (`127.0.0.1`,
-with a one-time token).
+with a one-time token). The help server (see below) listens there too.
 
 ## Requirements
 
@@ -115,7 +116,8 @@ has the last word. To turn the mouse off, put `set mouse=` there.
 | Adjust Contrast | Cursor and cursor line easy to see, on by default |
 | Language | English or German |
 
-**Help** has one entry, **About vimframe**, which also shows the version number.
+**Help** has two entries: **Vim Help** (see [Vim help](#vim-help)) and **About vimframe**,
+which also shows the version number.
 
 On first start, vimframe uses German if your system is set to German, otherwise
 English. A choice under **View → Language** applies at once and is remembered.
@@ -244,6 +246,24 @@ address beginning with `/` counts from the opened folder. For safety:
   from there looks different.
 - Files over 5 MB are left out.
 
+### Vim help
+
+**Help → Vim Help** opens the help of your Vim in the browser of your system:
+the same help files that `:help` shows, as web pages with links between the
+topics.
+
+- The input field at the top works like `:help`. Suggestions appear while you
+  type, and Enter jumps to the topic.
+- **Settings** (top right) change the background (light, dark, sepia, automatic
+  or your own colors), the font, the font size and the line height. They are
+  saved.
+- The help comes from the Vim that vimframe runs, so it fits its version.
+- `:help` inside Vim stays as it is.
+- The server starts when you first open the help and ends with vimframe. It
+  listens on `127.0.0.1` only, usually on port 8467, so bookmarks keep working.
+  If another program uses that port, a free one is taken.
+- It reads the help files and writes only its settings, `help.json`.
+
 ### Window
 
 - vimframe draws its own title bar: drag it to move the window, double-click it
@@ -263,7 +283,8 @@ address beginning with `/` counts from the opened folder. For safety:
 `settings.json` holds the menu choices (colors, numbers, cursor,
 contrast, language),
 `session.json` the
-last state, `recent.json` the folders for **Open Recent**.
+last state, `recent.json` the folders for **Open Recent**, `help.json` the
+settings of the help page.
 
 ## Known limitations
 
