@@ -54,7 +54,7 @@ const jobs = [
     source: "manual/vimframe/de.md", out: "handbuch.html", lang: "de", title: "vimframe Handbuch",
     heading: "Handbuch",
     description: "Das Handbuch von vimframe: Fenster, Dateien und Ordner, Leseansicht, Webserver, Code drucken, Einstellungen.",
-    lead: `So arbeitest du mit vimframe, Schritt für Schritt. Diese Seite entsteht aus
+    lead: `Die Arbeit mit vimframe, Schritt für Schritt. Diese Seite entsteht aus
     dem <a href="${github}/blob/main/manual/vimframe/de.md">Handbuch auf GitHub</a>.
     Dasselbe auf Englisch: <a href="manual.html">Manual</a>.`,
     drop: [/^# .*\n+/, /^## Inhalt\n+(- .*\n)+\n/m],

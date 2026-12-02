@@ -23,7 +23,7 @@
   </nav>
 
   <h1 class="page">Handbuch</h1>
-  <p class="lead">So arbeitest du mit vimframe, Schritt für Schritt. Diese Seite entsteht aus
+  <p class="lead">Die Arbeit mit vimframe, Schritt für Schritt. Diese Seite entsteht aus
     dem <a href="https://github.com/r11s/vimframe/blob/main/manual/vimframe/de.md">Handbuch auf GitHub</a>.
     Dasselbe auf Englisch: <a href="manual.html">Manual</a>.</p>
   <p class="contents">
@@ -44,41 +44,42 @@
   </p>
 
   <div class="readme">
-<p>Dieses Handbuch beschreibt, wie du mit vimframe arbeitest. Vim selbst erklärt
-es nicht, dafür gibt es in Vim <code>:help</code>.</p>
+<p>Dieses Handbuch beschreibt die Arbeit mit vimframe. Vim selbst wird darin nicht
+erklärt, dafür gibt es in Vim <code>:help</code>.</p>
 <h2 id="was-vimframe-ist">Was vimframe ist</h2>
-<p>vimframe zeigt dein installiertes Vim in einem eigenen Fenster und ergänzt, was
+<p>vimframe zeigt das installierte Vim in einem eigenen Fenster und ergänzt, was
 rundherum nützlich ist: einen Dateibaum, Tabs, ein Menü, eine Statusleiste und
 eine Leseansicht für Markdown, HTML, Bilder und Binärdateien. Dazu kommen ein
-Webserver für deine Seiten und ein Weg, Code zu drucken.</p>
-<p>Im Fenster läuft ganz normales Vim, in der Konsolen-Version. Deine vimrc und
-deine Plugins gelten wie gewohnt, vimframe ändert sie nicht. Alles, was du in
-Vim kannst, kannst du auch hier.</p>
+Webserver für eigene Seiten und ein Weg, Code zu drucken.</p>
+<p>Im Fenster läuft ganz normales Vim, in der Konsolen-Version. Die vimrc und die
+Plugins gelten wie gewohnt, vimframe ändert sie nicht. Alles, was in Vim möglich
+ist, ist auch hier möglich.</p>
 <p>vimframe läuft unter Windows, Linux und macOS. Am meisten wird es unter Windows
 benutzt, Linux und macOS sind weniger getestet.</p>
 <h2 id="der-erste-start">Der erste Start</h2>
-<p>Starte vimframe wie jedes Programm. Aus einem Terminal kannst du auch Dateien
-mitgeben:</p>
+<p>vimframe wird wie jedes Programm gestartet. Aus einem Terminal können auch
+Dateien mitgegeben werden:</p>
 <pre><code>vimframe.exe notizen.md        (Windows)
 ./vimframe notizen.md          (Linux, macOS)
 </code></pre>
-<p>Alles, was du hinter dem Programmnamen schreibst, bekommt Vim.</p>
-<p>Beim ersten Start ist noch kein Ordner offen. So öffnest du einen:</p>
+<p>Alles, was hinter dem Programmnamen steht, bekommt Vim.</p>
+<p>Beim ersten Start ist noch kein Ordner offen. Geöffnet wird er so:</p>
 <ul>
 <li><strong>Datei → Ordner öffnen …</strong>, oder</li>
 <li>ein Klick auf den Hinweis links im Explorer.</li>
 </ul>
-<p>Danach siehst du links die Dateien. Ein Klick öffnet eine Datei in Vim.</p>
-<p>Die Sprache ist Deutsch, wenn dein System auf Deutsch eingestellt ist, sonst
-Englisch. Ändern kannst du sie unter <strong>Ansicht → Sprache</strong>.</p>
+<p>Danach sind links die Dateien zu sehen. Ein Klick öffnet eine Datei in Vim.</p>
+<p>Die Sprache ist Deutsch, wenn das System auf Deutsch eingestellt ist, sonst
+Englisch. Geändert wird sie unter <strong>Ansicht → Sprache</strong>.</p>
 <h2 id="vim-hat-vorrang">Vim hat Vorrang</h2>
 <h3 id="tasten">Tasten</h3>
 <p>vimframe hat keine eigenen Tastenkürzel. Alle Tasten gehen an Vim, auch <code>Alt</code>
 mit einem Buchstaben. Nach einem Klick auf den Explorer, einen Tab oder das
-Menü bleibt oder kommt die Tastatur wieder zu Vim. Die einzige Ausnahme ist die
-<a href="#leseansicht">Leseansicht</a>: solange sie zu sehen ist, geht keine Taste an Vim.</p>
+Menü bleibt die Tastatur bei Vim oder kommt wieder zu ihm. Die einzige Ausnahme
+ist die <a href="#leseansicht">Leseansicht</a>: Solange sie zu sehen ist, geht keine Taste
+an Vim.</p>
 <h3 id="menü-mit-der-tastatur">Menü mit der Tastatur</h3>
-<p>Drücke <code>Alt</code> allein und lass die Taste wieder los. Dann wählst du:</p>
+<p><code>Alt</code> allein drücken und wieder loslassen. Dann wird gewählt:</p>
 <table>
 <thead>
 <tr>
@@ -109,17 +110,18 @@ Menü bleibt oder kommt die Tastatur wieder zu Vim. Die einzige Ausnahme ist die
 <h3 id="vim-befehle-im-menü">Vim-Befehle im Menü</h3>
 <p>Rechts neben vielen Einträgen steht grau der Vim-Befehl, der dasselbe bewirkt,
 zum Beispiel <code>:w</code> bei <strong>Speichern</strong> oder <code>:set number</code> bei <strong>Zeilennummern</strong>.
-So lernst du die Befehle beim Benutzen. Es ist nur ein Hinweis: Einträge, die
-es nur in vimframe gibt, wie <strong>Ordner öffnen</strong>, haben keinen.</p>
+So werden die Befehle beim Benutzen gelernt. Es ist nur ein Hinweis: Einträge,
+die es nur in vimframe gibt, wie <strong>Ordner öffnen</strong>, haben keinen.</p>
 <h3 id="maus">Maus</h3>
-<p>vimframe schaltet die Maus in Vim ein (<code>mouse=a</code>): klicken setzt den Cursor,
-ziehen markiert, das Rad rollt. Dies geschieht vor deiner vimrc, sie hat also
-das letzte Wort. Willst du die Maus nicht, schreib <code>set mouse=</code> in deine vimrc.</p>
+<p>vimframe schaltet die Maus in Vim ein (<code>mouse=a</code>): Klicken setzt den Cursor,
+Ziehen markiert, das Rad rollt. Das geschieht vor der vimrc, sie hat also das
+letzte Wort. Soll die Maus nicht benutzt werden, gehört <code>set mouse=</code> in die
+vimrc.</p>
 <p>Die mittlere und die rechte Taste gehen nicht an Vim, und das Menü des Webviews
-öffnet sich nicht über dem Terminal: Vim bedient man mit der Tastatur. Die linke
-Taste, Ziehen, Doppelklick und das Rad gehen wie üblich an Vim. Auf einem Tab
-schliesst die mittlere Taste die Datei weiterhin.</p>
-<p>Mit <strong>Ansicht → Mittlere und rechte Maustaste sperren</strong> schaltest du das ab.
+öffnet sich nicht über dem Terminal: Vim wird mit der Tastatur bedient. Die
+linke Taste, Ziehen, Doppelklick und das Rad gehen wie üblich an Vim. Auf einem
+Tab schliesst die mittlere Taste die Datei weiterhin.</p>
+<p>Mit <strong>Ansicht → Mittlere und rechte Maustaste sperren</strong> wird das abgeschaltet.
 Dann bekommt Vim diese zwei Tasten wie in jedem Terminal. Das Menü des Webviews
 bleibt unterdrückt. vimframe merkt sich die Wahl.</p>
 <h2 id="das-fenster">Das Fenster</h2>
@@ -134,8 +136,8 @@ läuft. Ziehen verschiebt das Fenster, ein Doppelklick vergrössert es.</p>
 markiert.</p>
 <ul>
 <li>Der schmale Streifen am linken Rand blendet ihn aus (<code>&lt;</code>) und ein (<code>&gt;</code>).
-Dasselbe macht <strong>Ansicht → Explorer</strong>.</li>
-<li>Die Trennlinie ziehen ändert die Breite, ein Doppelklick darauf setzt sie
+Dasselbe bewirkt <strong>Ansicht → Explorer</strong>.</li>
+<li>Ein Ziehen der Trennlinie ändert die Breite, ein Doppelklick darauf setzt sie
 zurück.</li>
 <li>Ausgeblendet sind der Ordner <code>.git</code> sowie Swap-, Sicherungs- und
 Undo-Dateien.</li>
@@ -144,7 +146,8 @@ neu. Nach <strong>Speichern unter …</strong> geschieht das von selbst.</li>
 </ul>
 <h3 id="tabs">Tabs</h3>
 <p>Die Tabs zeigen die in Vim offenen Dateien. Es sind die <strong>Buffer</strong> von Vim,
-nicht Vims Tab-Seiten. Auch Dateien, die du mit <code>:e</code> öffnest, erscheinen hier.</p>
+nicht Vims Tab-Seiten. Auch Dateien, die mit <code>:e</code> geöffnet werden, erscheinen
+hier.</p>
 <table>
 <thead>
 <tr>
@@ -175,8 +178,8 @@ nicht Vims Tab-Seiten. Auch Dateien, die du mit <code>:e</code> öffnest, ersche
 <h3 id="statusleiste">Statusleiste</h3>
 <p>Links zeigt sie den Modus von Vim, etwa Normal, <code>-- EINFÜGEN --</code> oder
 <code>-- VISUELL --</code>, auch wenn <code>showmode</code> ausgeschaltet ist. Rechts stehen Zeile und
-Spalte, die Zeichencodierung, das Zeilenende (LF, CRLF oder CR) und den Dateityp.
-Unter <strong>Ansicht → Statusleiste</strong> blendest du sie aus.</p>
+Spalte, die Zeichencodierung, das Zeilenende (LF, CRLF oder CR) und der
+Dateityp. Unter <strong>Ansicht → Statusleiste</strong> wird sie ausgeblendet.</p>
 <h2 id="dateien-und-ordner">Dateien und Ordner</h2>
 <h3 id="menü-datei">Menü Datei</h3>
 <table>
@@ -241,70 +244,70 @@ Unter <strong>Ansicht → Statusleiste</strong> blendest du sie aus.</p>
 </tr>
 </tbody>
 </table>
-<p>Die Befehle führt Vim aus. Du kannst darum jederzeit auch <code>:w</code>, <code>:e</code> oder <code>:bd</code>
-verwenden.</p>
+<p>Die Befehle führt Vim aus. Darum können jederzeit auch <code>:w</code>, <code>:e</code> oder <code>:bd</code>
+verwendet werden.</p>
 <h3 id="rückfragen">Rückfragen</h3>
 <p>Gibt es nicht gespeicherte Änderungen oder eine Swap-Datei, fragt Vim wie
-gewohnt. Die Frage erscheint im Vim-Bereich, beantworte sie dort mit der
-Tastatur.</p>
+gewohnt. Die Frage erscheint im Vim-Bereich und wird dort mit der Tastatur
+beantwortet.</p>
 <p>Ist eine Datei schon in einem geteilten Fenster sichtbar, springt vimframe
 dorthin, statt sie neu zu laden.</p>
 <h3 id="ordner-wechseln">Ordner wechseln</h3>
-<p>Wechselst du von einem Ordner in einen anderen, werden zuerst alle offenen
-Dateien geschlossen. Bei Änderungen fragt Vim. Brichst du dort ab, bleibst du
-im alten Ordner. Dateien, die du schon beantwortet hast, sind dann
+<p>Beim Wechsel von einem Ordner in einen anderen werden zuerst alle offenen
+Dateien geschlossen. Bei Änderungen fragt Vim. Wird dort abgebrochen, bleibt der
+alte Ordner offen. Dateien, die schon beantwortet wurden, sind dann
 geschlossen.</p>
-<p><strong>Datei → Zuletzt geöffnet</strong> wechselt genauso, ohne dass du den Ordner suchen
-musst. Der offene Ordner steht nicht in der Liste, ebenso wenig ein Ordner, der
-gerade nicht gefunden wird, zum Beispiel auf einem nicht angeschlossenen
-Laufwerk. <strong>Liste leeren</strong> setzt die Liste zurück.</p>
+<p><strong>Datei → Zuletzt geöffnet</strong> wechselt genauso, ohne dass der Ordner gesucht
+werden muss. Der offene Ordner steht nicht in der Liste, ebenso wenig ein
+Ordner, der gerade nicht gefunden wird, zum Beispiel auf einem nicht
+angeschlossenen Laufwerk. <strong>Liste leeren</strong> setzt die Liste zurück.</p>
 <h3 id="ordner-schliessen">Ordner schliessen</h3>
 <p><strong>Datei → Ordner schliessen</strong> schliesst zuerst alle Dateien, mit denselben
-Rückfragen wie beim Wechseln. Danach ist kein Ordner mehr offen, Vim ist in
-deinem Benutzerverzeichnis, und auch beim nächsten Start wird kein Ordner
+Rückfragen wie beim Wechseln. Danach ist kein Ordner mehr offen, Vim befindet
+sich im Benutzerverzeichnis, und auch beim nächsten Start wird kein Ordner
 geöffnet.</p>
 <h3 id="beenden">Beenden</h3>
-<p>Du beendest vimframe mit dem <code>×</code> oben rechts, mit <strong>Datei → Beenden</strong> oder in
-Vim selbst, zum Beispiel mit <code>:qa</code>. Bei Änderungen fragt Vim. Brichst du ab,
+<p>vimframe wird beendet mit dem <code>×</code> oben rechts, mit <strong>Datei → Beenden</strong> oder in
+Vim selbst, zum Beispiel mit <code>:qa</code>. Bei Änderungen fragt Vim. Wird abgebrochen,
 bleibt alles offen.</p>
 <h2 id="leseansicht">Leseansicht</h2>
 <p>Die Leseansicht zeigt eine Markdown- oder HTML-Datei formatiert, und zwar dort,
 wo sonst Vim ist, auch mit noch nicht gespeicherten Änderungen. Auch
-<a href="#bilder">Bilder</a> und <a href="#bin%C3%A4rdateien">Binärdateien</a> zeigt sie. Sie ist nur zum
-Lesen, geschrieben wird in Vim.</p>
+<a href="#bilder">Bilder</a> und <a href="#bin%C3%A4rdateien">Binärdateien</a> werden gezeigt. Sie dient
+nur zum Lesen, geschrieben wird in Vim.</p>
 <h3 id="ein-und-aus">Ein und aus</h3>
 <p>Der Tab einer Markdown-, HTML-, Bild- oder Binärdatei hat hinter dem Namen ein
 kleines Seitenzeichen.
-Ein Klick darauf zeigt die Leseansicht. Zurück zu Vim kommst du mit:</p>
+Ein Klick darauf zeigt die Leseansicht. Zurück zu Vim führt:</p>
 <ul>
 <li><code>Esc</code>,</li>
-<li>noch einem Klick auf das Zeichen, oder</li>
-<li>bei Markdown mit einem Doppelklick auf einen Absatz, eine Überschrift oder
-einen anderen Block. Vim steht dann mit dem Cursor an dieser Stelle.</li>
+<li>noch ein Klick auf das Zeichen, oder</li>
+<li>bei Markdown ein Doppelklick auf einen Absatz, eine Überschrift oder einen
+anderen Block. Vim steht dann mit dem Cursor an dieser Stelle.</li>
 </ul>
 <p>Jeder Tab merkt sich seine Ansicht. Beim nächsten Start beginnen alle wieder
 mit Vim, ausser den Bildern und Binärdateien.</p>
 <h3 id="lesen-und-kopieren">Lesen und kopieren</h3>
-<p>Du rollst mit der Maus, den Pfeiltasten, <code>Bild auf</code>, <code>Bild ab</code>, <code>Pos1</code> und
-<code>Ende</code>. Markierten Text kopierst du mit <code>Ctrl+C</code> (macOS: <code>Cmd+C</code>). Andere
+<p>Gerollt wird mit der Maus, den Pfeiltasten, <code>Bild auf</code>, <code>Bild ab</code>, <code>Pos1</code> und
+<code>Ende</code>. Markierter Text wird mit <code>Ctrl+C</code> (macOS: <code>Cmd+C</code>) kopiert. Andere
 Tasten bewirken nichts, an Vim geht keine.</p>
 <h3 id="wenn-vim-etwas-fragt">Wenn Vim etwas fragt</h3>
 <p>Fragt Vim etwas, zum Beispiel nach nicht gespeicherten Änderungen, macht die
-Leseansicht Platz. Nach deiner Antwort ist sie wieder da. Meldet ein
-Menübefehl einen Fehler, bleibst du bei Vim, damit du die Meldung siehst.</p>
+Leseansicht Platz. Nach der Antwort ist sie wieder da. Meldet ein Menübefehl
+einen Fehler, bleibt Vim im Vordergrund, damit die Meldung zu sehen ist.</p>
 <h3 id="was-sie-nicht-zeigt">Was sie nicht zeigt</h3>
 <ul>
-<li>Links kann man nicht anklicken.</li>
-<li>Sehr grosse Dateien (ab etwa 1 MB) zeigt sie nicht an.</li>
+<li>Links können nicht angeklickt werden.</li>
+<li>Sehr grosse Dateien (ab etwa 1 MB) werden nicht angezeigt.</li>
 <li>In Markdown erscheint HTML als Text, und Bilder werden nicht angezeigt. Beides
-zeigt dir der <a href="#webserver">Webserver</a>: Markdown kommt dort als fertige Seite mit
+zeigt der <a href="#webserver">Webserver</a>: Markdown kommt dort als fertige Seite mit
 Bildern und HTML.</li>
 </ul>
 <h3 id="html-seiten">HTML-Seiten</h3>
 <p>Eine HTML-Seite erscheint mit ihren Stylesheets, Bildern und Schriften, soweit
 diese im geöffneten Ordner oder im Ordner der Datei (und darunter) liegen. Eine
 Adresse, die mit <code>/</code> beginnt, zählt vom geöffneten Ordner aus.</p>
-<p>Zu deiner Sicherheit gilt, weil eine Seite von irgendwoher stammen kann:</p>
+<p>Zur Sicherheit gilt, weil eine Seite von irgendwoher stammen kann:</p>
 <ul>
 <li>Skripte laufen nicht, Formulare lassen sich nicht abschicken.</li>
 <li>Aus dem Internet wird nichts geladen. Eine Seite, die Stylesheets oder
@@ -312,20 +315,20 @@ Schriften von dort holt, sieht darum anders aus.</li>
 <li>Dateien über 5 MB werden weggelassen.</li>
 </ul>
 <h3 id="bilder">Bilder</h3>
-<p>Öffnest du ein Bild (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF), erscheint sofort das
-Bild statt Vim. Es wird ins Fenster eingepasst, aber nie vergrössert, darunter
-steht die Grösse in Pixeln. Mit <code>Esc</code> oder dem Zeichen im Tab kommst du zu Vim,
-und der Tab bleibt dort, bis du wieder auf das Zeichen klickst.</p>
+<p>Wird ein Bild geöffnet (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF), erscheint sofort
+das Bild statt Vim. Es wird ins Fenster eingepasst, aber nie vergrössert,
+darunter steht die Grösse in Pixeln. Mit <code>Esc</code> oder dem Zeichen im Tab geht es
+zu Vim, und der Tab bleibt dort, bis wieder auf das Zeichen geklickt wird.</p>
 <p>Eine SVG-Datei ist Text und öffnet in Vim. Das Zeichen im Tab zeigt die
 Zeichnung, auch mit noch nicht gespeicherten Änderungen.</p>
 <ul>
 <li>Gezeigt wird die gespeicherte Datei, bis 20 MB.</li>
 <li>Es ist eine reine Ansicht. <strong>Speichern unter</strong> schreibt, was Vim gelesen hat,
-und das kann vom ursprünglichen Bild abweichen. Zum Kopieren nimm lieber den
-Dateimanager.</li>
+und das kann vom ursprünglichen Bild abweichen. Zum Kopieren eignet sich
+besser der Dateimanager.</li>
 </ul>
 <h3 id="binärdateien">Binärdateien</h3>
-<p>Öffnest du eine andere Binärdatei, zum Beispiel ein Programm oder ein PDF,
+<p>Wird eine andere Binärdatei geöffnet, zum Beispiel ein Programm oder ein PDF,
 erscheint sofort ihr Inhalt als Hex und ASCII:</p>
 <pre><code>00000000  25 50 44 46 2d 31 2e 37  0a 25 e2 e3 cf d3 0a 31  |%PDF-1.7.%.....1|
 </code></pre>
@@ -334,16 +337,16 @@ dieselben als Zeichen. Ein Punkt steht für ein Byte, das kein lesbares Zeichen
 ist.</p>
 <ul>
 <li>Gezeigt wird die gespeicherte Datei in Abschnitten von 64 KB. Mit <code>«</code>, <code>‹</code>,
-<code>›</code> und <code>»</code> blätterst du.</li>
-<li>Mit <code>Esc</code> oder dem Zeichen im Tab kommst du zu Vim.</li>
+<code>›</code> und <code>»</code> wird geblättert.</li>
+<li>Mit <code>Esc</code> oder dem Zeichen im Tab geht es zu Vim.</li>
 <li><code>Ctrl+A</code> markiert den gezeigten Abschnitt, <code>Ctrl+C</code> kopiert.</li>
 <li>Als binär gilt eine Datei, die in Vim Null-Bytes enthält. Texte in UTF-16
 bleiben darum Text. Bei ZIP-Archiven (auch <code>.docx</code>) zeigt Vim wie gewohnt die
 Liste der Dateien darin.</li>
 </ul>
-<p>Mit <strong>Ansicht → Hex-Anzeige</strong> zeigst du jede Datei so, auch Text und Quellcode.
-Das hilft, versteckte Zeichen zu finden, die Probleme machen. Bytes, die kein
-gewöhnliches ASCII-Zeichen sind, sind farbig:</p>
+<p>Mit <strong>Ansicht → Hex-Anzeige</strong> wird jede Datei so gezeigt, auch Text und
+Quellcode. Das hilft, versteckte Zeichen zu finden, die Probleme machen. Bytes,
+die kein gewöhnliches ASCII-Zeichen sind, sind farbig:</p>
 <ul>
 <li><strong>rot:</strong> Steuerzeichen, zum Beispiel <code>0d</code> (Wagenrücklauf, CR) und <code>09</code>
 (Tabulator). Das normale Zeilenende <code>0a</code> bleibt ungefärbt.</li>
@@ -353,46 +356,47 @@ gewöhnliches ASCII-Zeichen sind, sind farbig:</p>
 </ul>
 <p>Die Schrift ist die des Terminals. Gezeigt wird die gespeicherte Datei. Hat Vim
 Änderungen, die noch nicht gespeichert sind, steht ein Hinweis dabei. Mit <code>Esc</code>
-oder dem Menüeintrag kommst du zurück zu Vim. Die Datei braucht einen Namen.</p>
-<p>Bytes ändern kannst du in Vim: <code>:e ++bin</code> liest die Datei unverändert ein,
-<code>:%!xxd</code> wandelt sie in die Hex-Darstellung, <code>:%!xxd -r</code> wieder zurück, dann
-speicherst du.</p>
+oder dem Menüeintrag geht es zurück zu Vim. Die Datei braucht einen Namen.</p>
+<p>Bytes lassen sich in Vim ändern: <code>:e ++bin</code> liest die Datei unverändert ein,
+<code>:%!xxd</code> wandelt sie in die Hex-Darstellung, <code>:%!xxd -r</code> wieder zurück, danach
+wird gespeichert.</p>
 <h2 id="vim-hilfe-im-browser">Vim-Hilfe im Browser</h2>
-<p><strong>Hilfe → Vim-Hilfe</strong> öffnet die Hilfe deines Vim im Browser deines Systems:
+<p><strong>Hilfe → Vim-Hilfe</strong> öffnet die Hilfe des benutzten Vim im Browser des Systems:
 dieselben Hilfedateien wie bei <code>:help</code>, als Webseiten mit Verweisen zwischen
 den Themen. <code>:help</code> in Vim bleibt unverändert.</p>
 <ul>
 <li>Das Eingabefeld oben funktioniert wie <code>:help</code>. Beim Tippen erscheinen
 Vorschläge, <code>Enter</code> springt zum Thema.</li>
-<li>Unter <strong>Einstellungen</strong> (oben rechts) wählst du den Hintergrund (automatisch,
+<li>Unter <strong>Einstellungen</strong> (oben rechts) werden der Hintergrund (automatisch,
 hell oder dunkel), die Sprache der Seite (automatisch, Deutsch oder English),
-die Sprache der Hilfetexte, die Schriftgrösse und den Zeilenabstand. Die Wahl
-wird gespeichert. Bei der Seite folgt «automatisch» der Sprache des Browsers.</li>
+die Sprache der Hilfetexte, die Schriftgrösse und der Zeilenabstand gewählt.
+Die Wahl wird gespeichert. Bei der Seite folgt «automatisch» der Sprache des
+Browsers.</li>
 <li>Die Hilfe stammt aus dem Vim, das vimframe startet, sie passt also zu dessen
 Version.</li>
-<li><strong>Sprache der Hilfe</strong> gibt es nur, wenn dein Vim eine Übersetzung hat, zum
+<li><strong>Sprache der Hilfe</strong> gibt es nur, wenn das Vim eine Übersetzung hat, zum
 Beispiel die deutsche Hilfe als Paket (<code>tags-de</code> in einem Ordner <code>doc</code> in
 <code>vimfiles</code> oder <code>~/.vim</code>). «Automatisch» macht, was <code>:help</code> macht, und folgt
-<code>'helplang'</code> in Vim. Du kannst auch Englisch oder die Übersetzung wählen. Ein
+<code>'helplang'</code> in Vim. Wählbar sind auch Englisch oder die Übersetzung. Ein
 Thema ohne Übersetzung bleibt englisch. Die Seiten der Übersetzung heissen
 zum Beispiel <code>usr_05.dex</code>.</li>
 <li>Die Hilfe liest nur: die Hilfedateien von Vim und die Ordner <code>doc</code> aus seinem
 Suchpfad (<code>runtimepath</code>), in denen eine Datei <code>tags-xx</code> liegt. Sie schreibt
 nur ihre Einstellungen in <code>help.json</code>.</li>
-<li>Der Server startet, wenn du die Hilfe zum ersten Mal öffnest, und endet mit
+<li>Der Server startet, wenn die Hilfe zum ersten Mal geöffnet wird, und endet mit
 vimframe. Er hört nur auf <code>127.0.0.1</code>, meistens am Port 8467, damit
 Lesezeichen weiter gehen. Ist der Port besetzt, nimmt er einen freien.</li>
 </ul>
 <h2 id="webserver">Webserver</h2>
-<p>Ein kleiner Webserver für deine eigenen Seiten, wie beim Hoster. Mit <strong>Datei →
-Webserver</strong> startest du ihn, derselbe Eintrag beendet ihn. Mit vimframe hört er
-auf.</p>
+<p>Ein kleiner Webserver für eigene Seiten, wie beim Hoster. Mit <strong>Datei →
+Webserver</strong> wird er gestartet, derselbe Eintrag beendet ihn. Mit vimframe hört
+er auf.</p>
 <h3 id="der-ordner">Der Ordner</h3>
 <ul>
-<li>Der Ordner heisst <code>htdocs</code> und liegt in deinem Benutzerordner. vimframe legt ihn
-beim ersten Start an. Mit <strong>Webserver-Ordner wählen …</strong> nimmst du einen
-anderen, das wird gemerkt.</li>
-<li>Du legst deine Dateien dort ab: HTML, JS, CSS, Bilder und so weiter, auch in
+<li>Der Ordner heisst <code>htdocs</code> und liegt im Benutzerordner. vimframe legt ihn
+beim ersten Start an. Mit <strong>Webserver-Ordner wählen …</strong> wird ein anderer
+genommen, das wird gemerkt.</li>
+<li>Die Dateien werden dort abgelegt: HTML, JS, CSS, Bilder und so weiter, auch in
 Unterordnern. Der Ordner im Explorer von vimframe ist davon unabhängig.</li>
 </ul>
 <h3 id="die-adressen">Die Adressen</h3>
@@ -433,39 +437,39 @@ in eine Adresse.</li>
 mit HTML darin, zum Beispiel <code>&lt;p align=&quot;center&quot;&gt;&lt;img …&gt;&lt;/p&gt;</code>. Ein Filter lässt
 Text, Bilder, Links, Tabellen und <code>&lt;details&gt;</code> durch und entfernt Skripte,
 Ereignis-Attribute, Stile, Formulare und Frames. Mit <code>?raw</code> am Ende der Adresse
-bekommst du den Text.</li>
-<li>Der Server liest von der Platte: Nicht gespeicherte Änderungen siehst du nicht.
-Er speichert nichts zwischen, eine gespeicherte Änderung siehst du nach dem
-Neuladen.</li>
+ist der Text zu bekommen.</li>
+<li>Der Server liest von der Platte: Nicht gespeicherte Änderungen sind nicht zu
+sehen. Er speichert nichts zwischen, eine gespeicherte Änderung ist nach dem
+Neuladen zu sehen.</li>
 </ul>
 <h3 id="code-drucken">Code drucken</h3>
 <p>Datei → <strong>Als HTML anzeigen</strong> lässt Vim die aktive Datei mit <code>:TOhtml</code> umwandeln.
-Die Seite hat die Farben und Zeilennummern, die du in vimframe siehst, und auch
-Änderungen, die noch nicht gespeichert sind. Sie öffnet sich im Browser, dort
-druckst du sie oder speicherst sie als PDF. Das geht für jede Datei, und den
-Webserver-Ordner braucht es dafür nicht. Lange Zeilen werden umgebrochen.</p>
+Die Seite hat die Farben und Zeilennummern, die in vimframe zu sehen sind, und
+auch Änderungen, die noch nicht gespeichert sind. Sie öffnet sich im Browser,
+dort wird sie gedruckt oder als PDF gespeichert. Das geht für jede Datei, und
+den Webserver-Ordner braucht es dafür nicht. Lange Zeilen werden umgebrochen.</p>
 <ul>
 <li>Für den Drucker ist der Text schwarz auf weiss. Bei einem dunklen Farbschema
 entfallen auch die Farben der Syntax, weil sie für einen dunklen Hintergrund
 gemacht sind. Ein helles Schema behält sie.</li>
-<li>Die Seite ist eine Kopie. Nach einer Änderung zeigst du sie neu an.</li>
+<li>Die Seite ist eine Kopie. Nach einer Änderung wird sie neu angezeigt.</li>
 <li>Die Seiten liegen in einem temporären Ordner, den vimframe beim Beenden
-entfernt. Dein Projekt bleibt sauber.</li>
+entfernt. Das Projekt bleibt sauber.</li>
 </ul>
 <h3 id="was-er-nicht-ist">Was er nicht ist</h3>
 <p>Kein PHP, kein <code>.htaccess</code>, kein HTTPS. Dateien und Ordner, deren Name mit einem
 Punkt beginnt (<code>.git</code>, <code>.env</code>), liefert er nie aus. Er hört nur auf <code>127.0.0.1</code>
 und antwortet nur auf die Namen <code>localhost</code>, <code>127.0.0.1</code> und <code>*.localhost</code>.</p>
 <p>Chrome, Edge und Firefox kennen <code>*.localhost</code> von sich aus. Bei anderen
-Browsern hängt es vom System ab. Geht es bei dir nicht, wähle den Ordner der Seite
-selbst als Webserver-Ordner, dann reicht <code>http://localhost:8080/</code>.</p>
+Browsern hängt es vom System ab. Geht es nicht, hilft es, den Ordner der Seite
+selbst als Webserver-Ordner zu wählen, dann reicht <code>http://localhost:8080/</code>.</p>
 <h2 id="bearbeiten-in-vim">Bearbeiten in Vim</h2>
 <p>Die wichtigsten Befehle zum Bearbeiten, nur zum Nachschlagen: vimframe ändert
-daran nichts, es sind die Befehle von Vim. Du gibst sie im Normal-Modus ein. Mit
-<code>Esc</code> kommst du dorthin zurück.</p>
+daran nichts, es sind die Befehle von Vim. Sie werden im Normal-Modus eingegeben.
+Mit <code>Esc</code> geht es dorthin zurück.</p>
 <h3 id="befehl-und-bewegung">Befehl und Bewegung</h3>
-<p>Vim verbindet einen <strong>Befehl</strong> mit einer <strong>Bewegung</strong>. Du lernst wenige Teile
-und setzt sie zusammen.</p>
+<p>Vim verbindet einen <strong>Befehl</strong> mit einer <strong>Bewegung</strong>. Es sind nur wenige Teile
+zu lernen, die dann zusammengesetzt werden.</p>
 <table>
 <thead>
 <tr>
@@ -524,7 +528,7 @@ und setzt sie zusammen.</p>
 </table>
 <p>Beispiele: <code>dw</code> löscht ein Wort, <code>y$</code> kopiert bis zum Zeilenende, <code>ciw</code> ändert
 das Wort, <code>ci&quot;</code> ändert den Text in Anführungszeichen. Den Befehl zweimal, also
-<code>dd</code>, <code>yy</code> oder <code>cc</code>, brauchst du für die ganze Zeile. Eine Zahl davor
+<code>dd</code>, <code>yy</code> oder <code>cc</code>, braucht es für die ganze Zeile. Eine Zahl davor
 wiederholt: <code>3dd</code> löscht drei Zeilen.</p>
 <h3 id="einfügen-und-rückgängig">Einfügen und Rückgängig</h3>
 <table>
@@ -561,11 +565,11 @@ wiederholt: <code>3dd</code> löscht drei Zeilen.</p>
 </tr>
 </tbody>
 </table>
-<p>Zum Tippen wechselst du in den Einfügen-Modus: <code>i</code> vor dem Cursor, <code>a</code> danach,
+<p>Zum Tippen wird in den Einfügen-Modus gewechselt: <code>i</code> vor dem Cursor, <code>a</code> danach,
 <code>o</code> eine neue Zeile darunter, <code>O</code> darüber, <code>I</code> am Zeilenanfang, <code>A</code> am
 Zeilenende. <code>Esc</code> beendet ihn.</p>
 <h3 id="erst-markieren">Erst markieren</h3>
-<p>Wenn du lieber zuerst markierst, nimmst du den Visual-Modus.</p>
+<p>Wird lieber zuerst markiert, dient der Visual-Modus.</p>
 <table>
 <thead>
 <tr>
@@ -596,13 +600,13 @@ Zeilenende. <code>Esc</code> beendet ihn.</p>
 </tr>
 </tbody>
 </table>
-<p>Mit den Bewegungstasten vergrösserst du die Markierung. Danach wirken <code>d</code>
+<p>Mit den Bewegungstasten wird die Markierung vergrössert. Danach wirken <code>d</code>
 (löschen), <code>y</code> (kopieren) und <code>c</code> (ändern) auf sie, <code>p</code> ersetzt sie durch das
-Kopierte, <code>Esc</code> bricht ab. Unten in der <a href="#statusleiste">Statusleiste</a> siehst du
-den Modus, zum Beispiel <code>-- VISUELL --</code>.</p>
+Kopierte, <code>Esc</code> bricht ab. Unten in der <a href="#statusleiste">Statusleiste</a> ist der
+Modus zu sehen, zum Beispiel <code>-- VISUELL --</code>.</p>
 <p>Im Block geht auch das: <code>Ctrl+V</code>, mit den Pfeilen nach unten, dann <code>I</code>, Text
 tippen, <code>Esc</code>. Der Text steht in allen Zeilen des Blocks. <code>A</code> hängt ihn am Ende
-des Blocks an. Hast du in der vimrc <code>behave mswin</code> (unter Windows oft schon
+des Blocks an. Steht in der vimrc <code>behave mswin</code> (unter Windows oft schon
 drin), ist <code>Ctrl+V</code> das Einfügen, und der Block heisst <code>Ctrl+Q</code>.</p>
 <h3 id="speichern-und-beenden">Speichern und beenden</h3>
 <p><code>:w</code> speichert, <code>:q</code> beendet, <code>:wq</code> beides, <code>:q!</code> beendet ohne Speichern.</p>
@@ -640,7 +644,7 @@ Beides öffnet auch <strong>Hilfe → Vim-Hilfe</strong> im Browser.</li>
 </tr>
 <tr>
 <td>Nummern und Cursor wie in der vimrc</td>
-<td>hebt deine Wahl wieder auf</td>
+<td>hebt die Wahl wieder auf</td>
 </tr>
 <tr>
 <td>Mittlere und rechte Maustaste sperren</td>
@@ -651,7 +655,7 @@ Beides öffnet auch <strong>Hilfe → Vim-Hilfe</strong> im Browser.</li>
 <ul>
 <li>Die Häkchen zeigen, was Vim bei der aktiven Datei macht. <code>:set</code> geht wie
 gewohnt.</li>
-<li>vimframe merkt sich deine Wahl, deine vimrc bleibt unverändert. Sie gilt für
+<li>vimframe merkt sich die Wahl, die vimrc bleibt unverändert. Sie gilt für
 alle Dateien, nicht für Hilfefenster.</li>
 </ul>
 <p>Unter <strong>Cursor</strong> gibt es:</p>
@@ -664,7 +668,7 @@ Unterstrich im Ersetzmodus.</li>
 </ul>
 <p>Bei einer eigenen Form werden Cursorformen aus der vimrc (<code>t_SI</code>, <code>t_EI</code>) nicht
 beachtet.</p>
-<p>Ebenfalls unter <strong>Cursor</strong> wählst du die Farbe: <strong>Rot</strong>, <strong>Orange</strong>, <strong>Gelb</strong>,
+<p>Ebenfalls unter <strong>Cursor</strong> wird die Farbe gewählt: <strong>Rot</strong>, <strong>Orange</strong>, <strong>Gelb</strong>,
 <strong>Grün</strong>, <strong>Blau</strong> oder <strong>Violett</strong>. Das Zeichen unter dem Cursor steht in einer
 kontrastierenden Farbe. Violett ist in hellen Farbschemas dunkel, in dunklen
 hell. Gelb ist in hellen Farbschemas schwer zu sehen. <strong>Standardfarbe</strong> hebt die
@@ -674,15 +678,15 @@ Wahl auf. Die Farbe gilt für alle Schemas und jede Cursorform.</p>
 <h3 id="farbschemas">Farbschemas</h3>
 <ul>
 <li><strong>Ansicht → Helle Farbschemas</strong> und <strong>Dunkle Farbschemas</strong> zeigen die
-Schemas, die dein Vim kennt. Schemas mit heller und dunkler Variante stehen in
+Schemas, die das Vim kennt. Schemas mit heller und dunkler Variante stehen in
 beiden Listen.</li>
-<li>vimframe merkt sich deine Wahl. Sie gilt dann vor dem Schema aus der vimrc.</li>
+<li>vimframe merkt sich die Wahl. Sie gilt dann vor dem Schema aus der vimrc.</li>
 <li><strong>Farben wie in der vimrc</strong> hebt die Wahl wieder auf.</li>
 <li>Titelleiste, Explorer, Tabs und Statusleiste richten sich nach dem
 Hintergrund von Vim und werden hell oder dunkel.</li>
 </ul>
-<p>vimframe startet Vim mit <code>termguicolors</code>. Willst du das nicht, schreib
-<code>set notermguicolors</code> in deine vimrc.</p>
+<p>vimframe startet Vim mit <code>termguicolors</code>. Soll das nicht sein, gehört
+<code>set notermguicolors</code> in die vimrc.</p>
 <h3 id="kontrast">Kontrast</h3>
 <p><strong>Ansicht → Kontrast anpassen</strong> ist von Anfang an eingeschaltet:</p>
 <ul>
@@ -691,7 +695,7 @@ auf dunklem hell.</li>
 <li>Die Cursorzeile behält die Farbe des Schemas, wenn sie gut passt. Ist sie zu
 schwach oder zu stark, passt vimframe sie an.</li>
 </ul>
-<p>Ohne das Häkchen ist der Cursor weiss und die Cursorzeile wie im Schema. Deine
+<p>Ohne das Häkchen ist der Cursor weiss und die Cursorzeile wie im Schema. Die
 vimrc bleibt unverändert. Ohne <code>termguicolors</code> wird nichts angepasst.</p>
 <h3 id="sprache">Sprache</h3>
 <p><strong>Ansicht → Sprache</strong> schaltet zwischen Deutsch und Englisch um. Die Wahl gilt
@@ -711,9 +715,9 @@ Unterordner und die Leseansicht. Nicht gespeicherter Text wird nicht
 aufbewahrt, darum fragt Vim beim Beenden.</p>
 <p>Dabei gilt:</p>
 <ul>
-<li>Startest du vimframe mit Dateien (<code>vimframe.exe datei.txt</code>), werden nur diese
-geöffnet. Der gemerkte Ordner und die Tabs bleiben, wie sie waren, ausser du
-öffnest in diesem Fenster einen Ordner.</li>
+<li>Wird vimframe mit Dateien gestartet (<code>vimframe.exe datei.txt</code>), werden nur
+diese geöffnet. Der gemerkte Ordner und die Tabs bleiben, wie sie waren,
+ausser in diesem Fenster wird ein Ordner geöffnet.</li>
 <li>Dateien, die es nicht mehr gibt, werden übersprungen.</li>
 <li>Bei mehreren Fenstern von vimframe gewinnt das zuletzt geschlossene.</li>
 </ul>
@@ -767,8 +771,8 @@ geöffnet. Der gemerkte Ordner und die Tabs bleiben, wie sie waren, ausser du
 </tr>
 </tbody>
 </table>
-<p>Willst du ganz leer starten, lösche <code>session.json</code>, während vimframe nicht
-läuft.</p>
+<p>Soll ganz leer gestartet werden, wird <code>session.json</code> gelöscht, während
+vimframe nicht läuft.</p>
 <h3 id="welches-vim-benutzt-wird">Welches Vim benutzt wird</h3>
 <p>vimframe sucht Vim in dieser Reihenfolge:</p>
 <ol>
@@ -777,10 +781,10 @@ läuft.</p>
 höchste Version</li>
 <li>den Suchpfad (<code>PATH</code>)</li>
 </ol>
-<p>Welches Vim läuft, steht im Fenstertitel. Für ein anderes Vim setzt du
-<code>VIMFRAME_VIM</code> und startest vimframe neu.</p>
+<p>Welches Vim läuft, steht im Fenstertitel. Für ein anderes Vim wird
+<code>VIMFRAME_VIM</code> gesetzt und vimframe neu gestartet.</p>
 <h3 id="verbindung-zu-vim">Verbindung zu Vim</h3>
-<p>vimframe und Vim sprechen über eine Verbindung, die deinen Rechner nicht
+<p>vimframe und Vim sprechen über eine Verbindung, die den Rechner nicht
 verlässt (<code>127.0.0.1</code>, mit einem einmaligen Schlüssel). Auch der Server der
 Vim-Hilfe hört nur auf <code>127.0.0.1</code>.</p>
 <h2 id="wenn-etwas-nicht-geht">Wenn etwas nicht geht</h2>
@@ -798,15 +802,15 @@ Vim-Hilfe hört nur auf <code>127.0.0.1</code>.</p>
 </tr>
 <tr>
 <td>Die Vim-Hilfe öffnet sich nicht</td>
-<td>Prüfen, ob dein Vim seine Hilfe mitbringt (<code>:help</code> in Vim) und ob vimframe mit Vim verbunden ist. Ging nur der Browser nicht auf, steht die Adresse in der Meldung, öffne sie von Hand.</td>
+<td>Prüfen, ob das Vim seine Hilfe mitbringt (<code>:help</code> in Vim) und ob vimframe mit Vim verbunden ist. Ging nur der Browser nicht auf, steht die Adresse in der Meldung und ist von Hand zu öffnen.</td>
 </tr>
 <tr>
 <td>«Als HTML anzeigen» meldet, <code>:TOhtml</code> fehle</td>
-<td>Dein Vim hat das Standard-Plugin nicht geladen (zum Beispiel mit <code>--noplugin</code> gestartet). Prüfe in Vim, ob <code>:TOhtml</code> geht.</td>
+<td>Das Vim hat das Standard-Plugin nicht geladen (zum Beispiel mit <code>--noplugin</code> gestartet). In Vim prüfen, ob <code>:TOhtml</code> geht.</td>
 </tr>
 <tr>
 <td>Der Browser zeigt nach «Als HTML anzeigen» nichts</td>
-<td>Steht in der Meldung eine Adresse, öffne sie von Hand. Sonst prüfe, ob der Browser des Systems startet.</td>
+<td>Steht in der Meldung eine Adresse, ist sie von Hand zu öffnen. Sonst prüfen, ob der Browser des Systems startet.</td>
 </tr>
 <tr>
 <td>Im Tab fehlt das Seitenzeichen</td>
@@ -826,13 +830,13 @@ Vim-Hilfe hört nur auf <code>127.0.0.1</code>.</p>
 </tr>
 <tr>
 <td>Vim endete mit einem Fehler</td>
-<td>Das Fenster bleibt offen, damit du die Meldung lesen kannst. Schliess es danach.</td>
+<td>Das Fenster bleibt offen, damit die Meldung gelesen werden kann. Danach ist es zu schliessen.</td>
 </tr>
 </tbody>
 </table>
 <h3 id="bekannte-einschränkungen">Bekannte Einschränkungen</h3>
 <ul>
-<li><code>Ctrl+Shift+6</code> kommt nicht in Vim an, nimm <code>Ctrl+6</code>.</li>
+<li><code>Ctrl+Shift+6</code> kommt nicht in Vim an, stattdessen <code>Ctrl+6</code> benutzen.</li>
 <li><code>Ctrl+Tab</code> kommt als <code>Tab</code> an.</li>
 <li>Auf manchen Linux-Desktops kommt die Position des Fensters nicht zurück.</li>
 </ul>
