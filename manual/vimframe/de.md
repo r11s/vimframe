@@ -76,6 +76,13 @@ Drücke `Alt` allein und lass die Taste wieder los. Dann wählst du:
 
 In der englischen Oberfläche sind die Buchstaben `F`, `V` und `H`.
 
+### Vim-Befehle im Menü
+
+Rechts neben vielen Einträgen steht grau der Vim-Befehl, der dasselbe bewirkt,
+zum Beispiel `:w` bei **Speichern** oder `:set number` bei **Zeilennummern**.
+So lernst du die Befehle beim Benutzen. Es ist nur ein Hinweis: Einträge, die
+es nur in vimframe gibt, wie **Ordner öffnen**, haben keinen.
+
 ### Maus
 
 vimframe schaltet die Maus in Vim ein (`mouse=a`): klicken setzt den Cursor,

@@ -267,6 +267,8 @@ body[style*="resize"] * { cursor: inherit !important; }
 .menue-punkt.gesperrt { color: var(--fg-off); }
 .menue-spalte { flex: none; width: 28px; display: flex; justify-content: center; }
 .menue-text { flex: 1; padding: 0 8px 0 6px; }
+.menue-hinweis { margin-left: 16px; padding-right: 4px; color: var(--fg-soft); font-size: 13px; }
+.gesperrt .menue-hinweis { color: inherit; }
 .menue-pfeil { margin-left: 12px; width: 10px; text-align: center; color: var(--fg-soft); font-size: 16px; }
 .menue-trenner { height: 1px; margin: 4px 6px; background: var(--menu-line); }
 

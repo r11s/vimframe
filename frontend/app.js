@@ -310,8 +310,8 @@ function chooseView(choice) {
 }
 // viewItems: the menu entries.
 function viewItems() {
-  const option = (text, name) => ({
-    text: t(text), checked: vimView[name],
+  const option = (text, name, hint) => ({
+    text: t(text), hint, checked: vimView[name],
     run: call(() => chooseView({ ...view, [name]: !vimView[name] })),
   });
   const cursor = (text, shape) => ({
@@ -323,9 +323,9 @@ function viewItems() {
     run: call(() => chooseView({ ...view, cursorColor: name })),
   });
   return [
-    option("lineNumbers", "number"),
-    option("relativeNumbers", "relativeNumber"),
-    option("cursorLine", "cursorLine"),
+    option("lineNumbers", "number", ":set number"),
+    option("relativeNumbers", "relativeNumber", ":set relativenumber"),
+    option("cursorLine", "cursorLine", ":set cursorline"),
     { text: t("cursorShape"), items: [
       cursor("cursorVimrc", ""),
       cursor("cursorByMode", "mode"),
@@ -389,20 +389,20 @@ const call = action => () => { showMessage(""); action().catch(showError); };
 // enabled entries show the current state.
 const menuBar = createMenuBar($("menubar"), () => [
   { text: t("menuFile"), mnemonic: t("menuFileKey"), items: [
-    { text: t("newFile"), run: call(backend.newFile) },
-    { text: t("openFile"), run: call(backend.openDialog) },
+    { text: t("newFile"), hint: ":enew", run: call(backend.newFile) },
+    { text: t("openFile"), hint: ":e", run: call(backend.openDialog) },
     { text: t("openFolder"), run: chooseFolder },
     recentMenu(),
     { separator: true },
-    { text: t("save"), run: call(backend.save) },
-    { text: t("saveAs"), run: call(backend.saveAs) },
+    { text: t("save"), hint: ":w", run: call(backend.save) },
+    { text: t("saveAs"), hint: ":sav", run: call(backend.saveAs) },
     { separator: true },
     // Like the × in the active tab. Help and terminal have none.
-    { text: t("closeFile"), enabled: !!buffers.list?.some(b => b.nr === buffers.current),
+    { text: t("closeFile"), hint: ":bd", enabled: !!buffers.list?.some(b => b.nr === buffers.current),
       run: call(() => backend.closeBuffer(buffers.current)) },
     { text: t("closeFolder"), enabled: folderOpen, run: closeFolder },
     { separator: true },
-    { text: t("quit"), run: call(backend.quit) },
+    { text: t("quit"), hint: ":qa", run: call(backend.quit) },
   ] },
   { text: t("menuView"), mnemonic: t("menuViewKey"), items: [
     { text: t("explorer"), checked: !$("sidebar").hidden,
@@ -417,8 +417,8 @@ const menuBar = createMenuBar($("menubar"), () => [
     { text: t("hexView"), enabled: reading.canHex(), checked: reading.isHex(),
       run: () => { showMessage(""); reading.toggleHex(); } },
     { separator: true },
-    { text: t("lightSchemes"), enabled: !!colors.light?.length, items: schemeItems("light") },
-    { text: t("darkSchemes"), enabled: !!colors.dark?.length, items: schemeItems("dark") },
+    { text: t("lightSchemes"), hint: ":colorscheme", enabled: !!colors.light?.length, items: schemeItems("light") },
+    { text: t("darkSchemes"), hint: ":colorscheme", enabled: !!colors.dark?.length, items: schemeItems("dark") },
     // Check mark: vimframe has no choice of its own remembered.
     { text: t("vimrcColors"), checked: !colors.choice,
       run: call(() => backend.setColors("", "")) },
@@ -436,7 +436,7 @@ const menuBar = createMenuBar($("menubar"), () => [
     })) },
   ] },
   { text: t("menuHelp"), mnemonic: t("menuHelpKey"), items: [
-    { text: t("vimHelp"), run: call(backend.openHelp) },
+    { text: t("vimHelp"), hint: ":help", run: call(backend.openHelp) },
     { separator: true },
     { text: t("about"), run: () => $("about").showModal() },
   ] },

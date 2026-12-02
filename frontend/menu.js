@@ -7,7 +7,7 @@
 //
 // describe() returns the main menus, anew every time the bar is opened:
 //   [{ text, mnemonic, items: [
-//        { text, run, enabled?, checked? } | { separator: true } | { text, items } ]}]
+//        { text, run, enabled?, checked?, hint? } | { separator: true } | { text, items } ]}]
 export function createMenuBar(bar, describe, { isBlocked, onDone }) {
   let menus = [];
   let openIndex = -1;       // opened main menu (-1 = none)
@@ -63,6 +63,8 @@ export function createMenuBar(bar, describe, { isBlocked, onDone }) {
       if (!enabled) el.setAttribute("aria-disabled", "true");
       el.item = item;
       el.append(element("menue-spalte", item.checked ? "✓" : ""), element("menue-text", item.text));
+      // hint: the Vim command that does the same, like in gvim. Only shown.
+      if (item.hint) el.append(element("menue-hinweis", item.hint));
       if (item.items) {
         el.setAttribute("aria-haspopup", "true");
         el.append(element("menue-pfeil", "›"), buildList(item.items));
