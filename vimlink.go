@@ -113,6 +113,8 @@ type vimHandlers struct {
 	session func(openFiles)
 	// Where Vim's help files are (VimframeHelpInfo).
 	runtime func(RuntimeInfo)
+	// Vim has written the HTML page of the active file (VimframeHtml).
+	html func(file string)
 }
 
 // vimLink is the connection itself. It waits for exactly one Vim that proves
@@ -281,6 +283,10 @@ func (l *vimLink) serve(conn net.Conn) {
 			if l.on.runtime != nil {
 				l.on.runtime(RuntimeInfo{Dir: ev.Dir, Tags: ev.Tags, Lang: ev.Lang})
 			}
+		case "html":
+			if l.on.html != nil {
+				l.on.html(ev.Name)
+			}
 		case "session":
 			if l.on.session != nil {
 				l.on.session(openFiles{Files: ev.Files, Active: ev.Active})
@@ -401,6 +407,12 @@ func (l *vimLink) view(view ViewChoice) error {
 // helpInfo makes Vim report where its help files are.
 func (l *vimLink) helpInfo() error {
 	return l.send("call", "VimframeHelpInfo", []any{})
+}
+
+// html makes Vim convert the active file to an HTML page in the folder dir. The
+// answer is the message "html" with the path of the page.
+func (l *vimLink) html(dir string) error {
+	return l.send("call", "VimframeHtml", []any{dir})
 }
 
 // read makes Vim send the text of the file nr for the reading view.

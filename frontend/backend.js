@@ -159,6 +159,8 @@ export const webToggle = () => Call.ByName("main.WebService.Toggle");
 export const webChooseFolder = () => Call.ByName("main.WebService.ChooseFolder");
 // Shows the file (full path) in the browser, at its address on the web server.
 export const openInBrowser = file => Call.ByName("main.WebService.OpenInBrowser", file);
+// Vim turns the active file into an HTML page (with its colors); it opens in the browser.
+export const showAsHtml = () => Call.ByName("main.WebService.ShowAsHtml");
 
 // --- Status bar ---
 //

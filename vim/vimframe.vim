@@ -849,6 +849,12 @@ function! VimframeWrite(nr, path) abort
   call s:FromNormalMode("\<Plug>(vimframe-write)")
 endfunction
 
+" Turns the active file into an HTML page in the folder dir. Called by vimframe.
+function! VimframeHtml(dir) abort
+  let s:pending = a:dir
+  call s:FromNormalMode("\<Plug>(vimframe-html)")
+endfunction
+
 " Shows an open file. Called by vimframe (click on a tab).
 function! VimframeShow(nr) abort
   let s:target = a:nr
@@ -902,6 +908,7 @@ nnoremap <silent> <Plug>(vimframe-new) :<C-U>call <SID>New()<CR>
 nnoremap <silent> <Plug>(vimframe-save) :<C-U>call <SID>Save()<CR>
 nnoremap <silent> <Plug>(vimframe-save-as) :<C-U>call <SID>SaveAs()<CR>
 nnoremap <silent> <Plug>(vimframe-write) :<C-U>call <SID>Write()<CR>
+nnoremap <silent> <Plug>(vimframe-html) :<C-U>call <SID>Html()<CR>
 
 " The work of VimframeOpen. The path is in s:pending.
 function! s:Edit() abort
@@ -968,6 +975,90 @@ function! s:Write() abort
   endif
   " For the file tree: a file may have been added.
   call ch_sendexpr(s:channel, {'event': 'written'})
+endfunction
+
+" The work of VimframeHtml. The folder is in s:pending.
+function! s:Html() abort
+  call s:UseNormalWindow()
+  call s:Run('call s:MakeHtml()')
+endfunction
+
+" Converts the active file with :TOhtml, as Vim shows it: the colors of the
+" window, line numbers if they are on, changes that are not saved. The page is
+" written to <folder>/<key>/<name>.html (the key keeps files of the same name
+" apart) and vimframe is told ("html"). The window stays as it was.
+function! s:MakeHtml() abort
+  if &buftype !=# ''
+    throw 'Vim:' . (s:german ? 'Diese Ansicht kann nicht als HTML gezeigt werden'
+          \ : 'This window cannot be shown as HTML')
+  endif
+  if !exists(':TOhtml')
+    runtime plugin/tohtml.vim
+  endif
+  if !exists(':TOhtml')
+    throw 'Vim:' . (s:german ? ':TOhtml fehlt in diesem Vim' : ':TOhtml is missing in this Vim')
+  endif
+  let path = expand('%:p') !=# '' ? expand('%:p') : 'untitled'
+  " Only characters that can be in an address and in a file name on every system.
+  let name = substitute(expand('%:t') !=# '' ? expand('%:t') : 'untitled',
+        \ '[\\/:*?"<>|#%[:cntrl:]]', '_', 'g')
+  let name = substitute(name, '^\.', '_', '')
+  let dir = s:pending . '/' . strpart(sha256(path), 0, 10)
+  let out = dir . '/' . name . '.html'
+  call mkdir(dir, 'p')
+
+  " No script (no line ids), no folds, long lines wrap, no progress bar.
+  let wanted = {'html_line_ids': 0, 'html_ignore_folding': 1,
+        \ 'html_pre_wrap': 1, 'html_no_progress': 1}
+  let saved = {}
+  let source = bufnr('%')
+  let window = win_getid()
+  let page = -1
+  try
+    for [key, value] in items(wanted)
+      let saved[key] = get(g:, key, v:null)
+      let g:[key] = value
+    endfor
+    TOhtml
+    let page = bufnr('%')
+    if page == source
+      throw 'Vim:TOhtml'
+    endif
+    let lines = getline(1, '$')
+    " The page is UTF-8 whatever Vim uses inside; the address bar and the
+    " title show the name of the file, not its folder.
+    if &encoding !=# 'utf-8'
+      call map(lines, {_, line -> iconv(line, &encoding, 'utf-8')})
+    endif
+    let dark = &termguicolors ? s:Luminance(s:NormalColors()[0]) < 0.18
+          \ : &background ==# 'dark'
+    let shown = substitute(substitute(substitute(name, '&', '\&amp;', 'g'), '<', '\&lt;', 'g'), '>', '\&gt;', 'g')
+    for i in range(min([len(lines), 40]))
+      let lines[i] = substitute(lines[i], '^<meta charset="[^"]*">', '<meta charset="UTF-8">', '')
+      let lines[i] = substitute(lines[i], '^<title>.*</title>$', '<title>' . escape(shown, '\&~') . '</title>', '')
+      " For the printer: black on white. Colors made for a dark background are
+      " hard to read on paper, so then the syntax goes black too (bold and
+      " underline stay); with a light scheme the colors stay.
+      if lines[i] ==# '</style>'
+        let lines[i] = '</style>' . "\n" . '<style>@media print { body, pre { color: #000000; background-color: #ffffff; }'
+              \ . (dark ? ' span { color: #000000 !important; }' : '') . ' }</style>'
+      endif
+    endfor
+    call writefile(split(join(lines, "\n"), "\n", 1), out)
+  finally
+    for [key, value] in items(saved)
+      if value is v:null
+        silent! unlet g:[key]
+      else
+        let g:[key] = value
+      endif
+    endfor
+    if page > 0 && page != source && bufexists(page)
+      execute 'silent! bwipeout!' page
+    endif
+    call win_gotoid(window)
+  endtry
+  call ch_sendexpr(s:channel, {'event': 'html', 'name': out})
 endfunction
 
 " Runs a command during which Vim may ask a question. Shows an error as Vim

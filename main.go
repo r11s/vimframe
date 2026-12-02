@@ -206,6 +206,9 @@ func main() {
 			SetTitle(tr("openFolder")).
 			PromptForSingleSelection())
 	}
+	webService.askHtml = term.askHtml
+	webService.showError = files.showError
+	term.onHtml = webService.htmlReady
 	webService.chooseDir = func(dir string) (string, error) {
 		dialog := app.Dialog.OpenFile().
 			CanChooseDirectories(true).

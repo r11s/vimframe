@@ -266,3 +266,67 @@ func TestStartStop(t *testing.T) {
 		t.Errorf("start again: %v", err)
 	}
 }
+
+func TestExport(t *testing.T) {
+	folder, s, port := site(t)
+	host := "localhost:" + strconv.Itoa(port)
+	if got := get(t, port, "GET", host, reserved+"export/ab/x.go.html"); got.status != 404 {
+		t.Errorf("without an export folder: %d", got.status)
+	}
+
+	exports := t.TempDir()
+	dir := filepath.Join(exports, "ab12")
+	for _, f := range []struct{ path, text string }{
+		{filepath.Join(dir, "my file.go.html"), "<pre>x</pre>"},
+		{filepath.Join(dir, ".hidden.html"), "hidden"},
+		{filepath.Join(dir, "note.txt"), "text"},
+	} {
+		if err := os.MkdirAll(filepath.Dir(f.path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(f.path, []byte(f.text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s.SetExports(exports)
+
+	addr, err := s.ExportAddress(filepath.Join(dir, "my file.go.html"))
+	want := "http://" + host + reserved + "export/ab12/my%20file.go.html"
+	if err != nil || addr != want {
+		t.Fatalf("address: %q, %v (want %q)", addr, err, want)
+	}
+	got := get(t, port, "GET", host, reserved+"export/ab12/my%20file.go.html")
+	if got.status != 200 || got.body != "<pre>x</pre>" || got.header.Get("Content-Type") != "text/html; charset=utf-8" {
+		t.Errorf("page: %d %q %q", got.status, got.header.Get("Content-Type"), got.body)
+	}
+	csp := got.header.Get("Content-Security-Policy")
+	if !strings.Contains(csp, "default-src 'none'") || strings.Contains(csp, "script-src") {
+		t.Errorf("policy: %q", csp)
+	}
+	// It is the same on a site of its own, and nothing but .html is sent.
+	if got := get(t, port, "GET", "a.localhost:"+strconv.Itoa(port), reserved+"export/ab12/my%20file.go.html"); got.status != 200 {
+		t.Errorf("on a site: %d", got.status)
+	}
+	for _, p := range []string{
+		"export/ab12/.hidden.html", "export/ab12/note.txt", "export/ab12/", "export/ab12",
+		"export/../index.html", "export/ab12/../../index.html", "export/ab12/%2e%2e/x.html",
+		"export/ab12/a%5Cb.html", "export/nothing.html",
+	} {
+		if got := get(t, port, "GET", host, reserved+p); got.status != 404 {
+			t.Errorf("%s: %d", p, got.status)
+		}
+	}
+	// A file outside the export folder has no address, not even through its name.
+	for _, f := range []string{filepath.Join(folder, "index.html"), filepath.Join(dir, "note.txt"), filepath.Join(exports, "..", "x.html")} {
+		if _, err := s.ExportAddress(f); err == nil {
+			t.Errorf("address for %s", f)
+		}
+	}
+	// A link in the export folder does not lead out.
+	link := filepath.Join(dir, "link.html")
+	if os.Symlink(filepath.Join(folder, "index.html"), link) == nil {
+		if got := get(t, port, "GET", host, reserved+"export/ab12/link.html"); got.status != 404 {
+			t.Errorf("link out: %d", got.status)
+		}
+	}
+}

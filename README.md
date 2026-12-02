@@ -111,6 +111,7 @@ view stays hidden. vimframe remembers the choice in `settings.json`.
 | Web Server | Starts or stops the web server (see below); a check mark shows that it runs |
 | Choose Web Server Folder … | Chooses the folder the web server shows |
 | Open in Browser | Shows the active file in the browser, at its address on the web server |
+| Show as HTML | Vim turns the active file into an HTML page with its colors (`:TOhtml`) and the browser shows it, to print or save as PDF (see below) |
 | Exit | Quits vimframe |
 
 ### View
@@ -311,6 +312,16 @@ Server** starts it, the same entry stops it. It ends with vimframe.
   the text.
 - The files are read from the disk, so unsaved changes do not show. Nothing is
   cached, so a saved change shows after a reload.
+
+**Print code:** File > **Show as HTML** has Vim convert the active file with
+`:TOhtml`, so the page has the colors and line numbers you see, and changes that
+are not saved yet. The page opens in the browser, where you print it or save it
+as PDF. It works for every file, and the web folder is not needed. Long lines
+wrap. For the printer the text is black on white; with a dark color scheme the
+syntax colors are left out too, because they are made for a dark background (a
+light scheme keeps them). The page is a copy: show it again after a change. The
+pages are kept in a temporary folder that vimframe removes when it quits, so
+your project stays clean.
 
 It is a file server: no PHP, no `.htaccess`, no HTTPS. Files and folders whose
 name begins with a dot (`.git`, `.env`) are never sent. It listens on `127.0.0.1`

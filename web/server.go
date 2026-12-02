@@ -44,9 +44,46 @@ type Server struct {
 	folder func() string // the folder that is the web root, read at every request
 	vendor fs.FS         // markdown-it.min.js, purify.min.js
 
-	mu   sync.Mutex
-	http *http.Server
-	port int
+	mu      sync.Mutex
+	http    *http.Server
+	port    int
+	exports string // folder with the HTML pages of code files, "" without
+}
+
+// exportPrefix is the part of the address in front of those pages.
+const exportPrefix = reserved + "export/"
+
+// SetExports sets the folder with the HTML pages that vimframe has made of code
+// files. They are served under /__vimframe/export/, on every site. Nothing else
+// of the folder is reachable.
+func (s *Server) SetExports(dir string) {
+	s.mu.Lock()
+	s.exports = dir
+	s.mu.Unlock()
+}
+
+// ExportAddress returns where a page of the export folder shows in the browser.
+// file is a full path. The server must run.
+func (s *Server) ExportAddress(file string) (string, error) {
+	port := s.Port()
+	if port == 0 {
+		return "", errors.New("the web server does not run")
+	}
+	s.mu.Lock()
+	dir := s.exports
+	s.mu.Unlock()
+	if dir == "" || !strings.EqualFold(filepath.Ext(file), ".html") {
+		return "", ErrOutside
+	}
+	rel, err := filepath.Rel(realPath(dir), realPath(file))
+	if err != nil || !filepath.IsLocal(rel) {
+		return "", ErrOutside
+	}
+	parts := strings.Split(filepath.ToSlash(rel), "/")
+	for i, p := range parts {
+		parts[i] = url.PathEscape(p)
+	}
+	return "http://localhost:" + strconv.Itoa(port) + exportPrefix + strings.Join(parts, "/"), nil
 }
 
 // New makes a server that is not running. vendor holds markdown-it.min.js and purify.min.js.
@@ -169,6 +206,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		h.Set("Allow", "GET, HEAD")
 		http.Error(w, "405 Method Not Allowed", http.StatusMethodNotAllowed)
+		return
+	}
+	if strings.HasPrefix(r.URL.Path, exportPrefix) {
+		s.export(w, r, strings.TrimPrefix(r.URL.Path, exportPrefix))
 		return
 	}
 	if strings.HasPrefix(r.URL.Path, reserved) {
@@ -420,6 +461,41 @@ func (s *Server) markdown(w http.ResponseWriter, r *http.Request, file string) {
 
 func htmlEscape(s string) string {
 	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;").Replace(s)
+}
+
+// export serves a page of the export folder. The rules of locate apply (no
+// names with a dot at the start, no way out), and only .html files are sent.
+// The page is made by Vim (:TOhtml) and holds only a style block; the policy
+// would stop a script, if one ever came into it.
+func (s *Server) export(w http.ResponseWriter, r *http.Request, rel string) {
+	s.mu.Lock()
+	dir := s.exports
+	s.mu.Unlock()
+	if dir == "" || !strings.EqualFold(path.Ext(rel), ".html") {
+		notFound(w)
+		return
+	}
+	file, isDir, ok := locate(dir, rel)
+	if !ok || isDir {
+		notFound(w)
+		return
+	}
+	f, err := os.Open(file)
+	if err != nil {
+		notFound(w)
+		return
+	}
+	defer f.Close()
+	info, err := f.Stat()
+	if err != nil {
+		notFound(w)
+		return
+	}
+	h := w.Header()
+	h.Set("Content-Type", "text/html; charset=utf-8")
+	h.Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; "+
+		"img-src data:; base-uri 'none'; form-action 'none'")
+	http.ServeContent(w, r, "", info.ModTime(), f)
 }
 
 // asset serves the files of the Markdown page.

@@ -23,9 +23,15 @@ type WebService struct {
 	settings string // path of settings.json, "" if none
 	// chooseDir shows the folder dialog, starting in dir. Nil in tests.
 	chooseDir func(dir string) (string, error)
+	// askHtml makes Vim write the HTML page of the active file into dir; the
+	// answer comes to htmlReady. showError shows an error that has no waiting
+	// call from JavaScript. Nil in tests.
+	askHtml   func(dir string) error
+	showError func(error)
 
-	mu     sync.Mutex
-	chosen string // the folder while nothing can be saved
+	mu      sync.Mutex
+	chosen  string // the folder while nothing can be saved
+	exports string // folder of the HTML pages of code files, "" until needed
 }
 
 // WebState is what the menu needs to know.
@@ -161,5 +167,69 @@ func (s *WebService) OpenInBrowser(file string) error {
 	return nil
 }
 
-// close ends the server, if it runs.
-func (s *WebService) close() { s.server.Stop() }
+// exportDir is the folder where Vim writes the HTML pages of code files. It is a
+// temporary folder of its own: the project and the web folder stay clean.
+func (s *WebService) exportDir() (string, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.exports != "" && isDir(s.exports) {
+		return s.exports, nil
+	}
+	dir, err := os.MkdirTemp("", "vimframe-html-")
+	if err != nil {
+		return "", err
+	}
+	s.exports = dir
+	s.server.SetExports(dir)
+	return dir, nil
+}
+
+// ShowAsHtml turns the active file of Vim into an HTML page, with the colors
+// Vim shows, and opens it in the browser (print or save as PDF there). Vim does
+// the conversion; the page comes back to htmlReady.
+func (s *WebService) ShowAsHtml() error {
+	if s.askHtml == nil {
+		return errors.New(tr("noConnection"))
+	}
+	dir, err := s.exportDir()
+	if err != nil {
+		return err
+	}
+	// The web folder is not needed for these pages, so it is not checked.
+	if _, err := s.server.Start(); err != nil {
+		return err
+	}
+	return s.askHtml(dir)
+}
+
+// htmlReady opens the page that Vim has written. It runs when Vim answers, so
+// an error cannot go back to the caller: it is shown.
+func (s *WebService) htmlReady(file string) {
+	err := s.openExport(file)
+	if err != nil && s.showError != nil {
+		s.showError(err)
+	}
+}
+
+func (s *WebService) openExport(file string) error {
+	address, err := s.server.ExportAddress(file)
+	if err != nil {
+		return err
+	}
+	if err := openBrowser(address); err != nil {
+		return fmt.Errorf("%s %s: %w", tr("browserFailed"), address, err)
+	}
+	return nil
+}
+
+// close ends the server, if it runs, and removes the HTML pages.
+func (s *WebService) close() {
+	s.server.Stop()
+	s.mu.Lock()
+	dir := s.exports
+	s.exports = ""
+	s.mu.Unlock()
+	if dir != "" {
+		os.RemoveAll(dir)
+	}
+}

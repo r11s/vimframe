@@ -162,6 +162,7 @@ Unter **Ansicht → Statusleiste** blendest du sie aus.
 | Webserver | startet oder beendet den Webserver ([siehe unten](#webserver)); das Häkchen zeigt, dass er läuft |
 | Webserver-Ordner wählen … | wählt den Ordner, den der Webserver zeigt |
 | Im Browser öffnen | zeigt die aktive Datei im Browser, an ihrer Adresse auf dem Webserver |
+| Als HTML anzeigen | Vim macht aus der aktiven Datei eine HTML-Seite mit ihren Farben (`:TOhtml`), der Browser zeigt sie, zum Drucken oder als PDF ([siehe unten](#webserver)) |
 | Beenden | beendet vimframe |
 
 Die Befehle führt Vim aus. Du kannst darum jederzeit auch `:w`, `:e` oder `:bd`
@@ -375,6 +376,21 @@ bis 8099, die Meldung unten zeigt die Adresse.
 - Der Server liest von der Platte: Nicht gespeicherte Änderungen siehst du nicht.
   Er speichert nichts zwischen, eine gespeicherte Änderung siehst du nach dem
   Neuladen.
+
+### Code drucken
+
+Datei → **Als HTML anzeigen** lässt Vim die aktive Datei mit `:TOhtml` umwandeln.
+Die Seite hat die Farben und Zeilennummern, die du in vimframe siehst, und auch
+Änderungen, die noch nicht gespeichert sind. Sie öffnet sich im Browser, dort
+druckst du sie oder speicherst sie als PDF. Das geht für jede Datei, und den
+Webserver-Ordner braucht es dafür nicht. Lange Zeilen werden umgebrochen.
+
+- Für den Drucker ist der Text schwarz auf weiss. Bei einem dunklen Farbschema
+  entfallen auch die Farben der Syntax, weil sie für einen dunklen Hintergrund
+  gemacht sind. Ein helles Schema behält sie.
+- Die Seite ist eine Kopie. Nach einer Änderung zeigst du sie neu an.
+- Die Seiten liegen in einem temporären Ordner, den vimframe beim Beenden
+  entfernt. Dein Projekt bleibt sauber.
 
 ### Was er nicht ist
 

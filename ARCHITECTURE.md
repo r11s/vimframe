@@ -207,7 +207,7 @@ for example `/usr_05.dex`.
 | `image.go` | read an image file |
 | `hex.go` | read a section of a binary file |
 | `helpservice.go` | menu Help > Vim Help: starts the help server, opens the browser |
-| `webservice.go` | menu File > Web Server: web folder, start and stop, open a file in the browser |
+| `webservice.go` | menu File > Web Server: web folder, start and stop, open a file in the browser, show a file as HTML |
 | `colors.go` | color scheme and settings file |
 | `view.go` | line numbers, cursor line, cursor shape and color, contrast from the menu |
 | `language.go` | German and English |
@@ -245,6 +245,17 @@ folder is `htdocs` in the home folder or the one in `settings.json`
   A strict Content-Security-Policy is the second wall: inline script and style
   never run. `?raw` sends the text. markdown-it and DOMPurify are the copies of
   the frontend (`fs.Sub(assets, "frontend/vendor")`).
+- Show as HTML (code files for printing): `webservice.go` makes a temporary folder
+  (`vimframe-html-…`, removed at the end) and asks Vim (`VimframeHtml` in
+  `vimframe.vim`, `vimlink.go`). Vim runs `:TOhtml` on the active window, so the
+  colors, the line numbers and unsaved changes are the ones on the screen, writes
+  `<folder>/<key>/<name>.html` and answers with the message `html`. The key is
+  the start of the hash of the path, so files of one name stay apart. The page is
+  made UTF-8, gets the file name as title and a print rule (black on white; with
+  a dark scheme the syntax colors go black too). `server.go` serves the folder
+  under `/__vimframe/export/` on every site, only `.html`, with the rules of
+  `locate` and a policy that allows a style block but no script. The web folder
+  is not needed for this.
 - Types come from our own table first: on Windows the system's one is read from
   the registry and can be wrong.
 - The server is separate from the one of Wails and the help server, so a page of

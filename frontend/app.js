@@ -426,6 +426,9 @@ const menuBar = createMenuBar($("menubar"), () => [
     { text: t("webFolder"), run: call(chooseWebFolder) },
     { text: t("openBrowser"), enabled: !!currentFile(),
       run: call(() => backend.openInBrowser(currentFile())) },
+    // Vim makes an HTML page of the active file, with its colors, for printing.
+    { text: t("showAsHtml"), hint: ":TOhtml", enabled: !!buffers.list?.some(b => b.nr === buffers.current),
+      run: call(backend.showAsHtml) },
     { separator: true },
     { text: t("quit"), hint: ":qa", run: call(backend.quit) },
   ] },

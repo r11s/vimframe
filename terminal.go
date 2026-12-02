@@ -75,6 +75,7 @@ type TerminalService struct {
 	onFolder  func(path string) // Vim is in the new folder
 	onSession func(openFiles)   // Vim is quitting: what is open
 	onRuntime func(RuntimeInfo) // where Vim's help files are
+	onHtml    func(file string) // Vim has written the HTML page of a file
 	onExit    func()            // Vim has quit
 	// restoreEnv tells Vim what to open again (session.go).
 	restoreEnv func() []string
@@ -151,6 +152,7 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 		folder:  s.onFolder,
 		session: s.onSession,
 		runtime: s.onRuntime,
+		html:    s.onHtml,
 	})
 	if linkErr == nil {
 		args = append(args, link.args()...)
@@ -203,6 +205,16 @@ func (s *TerminalService) askHelpInfo() error {
 		return err
 	}
 	return link.helpInfo()
+}
+
+// askHtml makes Vim write the HTML page of the active file into dir. The answer
+// comes as a message ("html", onHtml).
+func (s *TerminalService) askHtml(dir string) error {
+	link, err := s.connection()
+	if err != nil {
+		return err
+	}
+	return link.html(dir)
 }
 
 // Write passes keyboard input on to Vim. data comes from xterm.js and already
