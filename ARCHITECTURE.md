@@ -284,10 +284,14 @@ folder is `htdocs` in the home folder or the one in `settings.json`
 
 ### Website
 
-The website is in `docs/` (GitHub Pages). `docs/readme.html` is not written by
-hand: `node tools/readme-page.mjs` makes it from `README.md`, with markdown-it
-from `frontend/vendor/`. Run it after every change of `README.md` and commit the
-result.
+The website is in `docs/` (GitHub Pages). Three pages are not written by hand:
+`node tools/readme-page.mjs` makes `docs/readme.html` from `README.md`,
+`docs/manual.html` from `manual/vimframe/en.md` and `docs/handbuch.html` from
+`manual/vimframe/de.md`, with markdown-it from `frontend/vendor/`. Run it after
+every change of one of these files and commit the results. The menu of the
+website is the list `menu` in the script and is written by hand in `index.html`,
+`windows.html`, `linux.html` and `macos.html`: a new page needs a line in all of
+them. The two manuals are kept in step by hand (same headings, same tables).
 
 ## Reading order
 

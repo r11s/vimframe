@@ -1,10 +1,17 @@
-// readme-page.mjs: makes the web page docs/readme.html from README.md, in the
-// look of the other pages of the website. Run it from the project folder:
+// readme-page.mjs: makes the web pages of the website that come from Markdown
+// files, in the look of the other pages:
+//
+//   docs/readme.html    from README.md
+//   docs/manual.html    from manual/vimframe/en.md
+//   docs/handbuch.html  from manual/vimframe/de.md
+//
+// Run it from the project folder:
 //
 //   node tools/readme-page.mjs
 //
-// Run it again after every change of README.md, and commit docs/readme.html.
+// Run it again after every change of one of these files, and commit the pages.
 // It uses markdown-it from frontend/vendor/, so nothing has to be installed.
+// (The name is from the time when README.md was the only one.)
 
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -15,62 +22,100 @@ const markdownit = require("../frontend/vendor/markdown-it.min.js");
 const github = "https://github.com/r11s/vimframe";
 const site = "https://r11s.github.io/vimframe/";
 
-let text = readFileSync("README.md", "utf8").replace(/\r\n/g, "\n");
-// The title and the centered picture are already on the home page.
-text = text.replace(/^# .*\n+/, "").replace(/<p align="center">[\s\S]*?<\/p>\n+/, "");
+// The pages in the menu of the website, in this order.
+const menu = [
+  ["Home", "index.html"], ["Windows", "windows.html"], ["Linux", "linux.html"],
+  ["macOS", "macos.html"], ["README", "readme.html"], ["Manual", "manual.html"],
+  ["Handbuch", "handbuch.html"],
+];
 
-// The same ids as GitHub makes, so that links like #where-settings-are-stored work.
-const used = new Map();
-function slug(heading) {
-  const base = heading.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-");
-  const count = used.get(base) || 0;
-  used.set(base, count + 1);
-  return count ? `${base}-${count}` : base;
-}
+// What is made. "drop" is a part of the text that the page does not need: the
+// title and the centered picture are already on the home page (README), the
+// contents list is made again from the headings (manuals).
+const jobs = [
+  {
+    source: "README.md", out: "readme.html", lang: "en", title: "vimframe README",
+    heading: "README",
+    description: "How to use vimframe: menus, reading view, color schemes, settings and known limitations.",
+    lead: `Everything about using vimframe. This page is made from the
+    <a href="${github}/blob/main/README.md">README on GitHub</a>.`,
+    drop: [/^# .*\n+/, /<p align="center">[\s\S]*?<\/p>\n+/],
+  },
+  {
+    source: "manual/vimframe/en.md", out: "manual.html", lang: "en", title: "vimframe manual",
+    heading: "Manual",
+    description: "The vimframe manual: windows, files and folders, reading view, web server, printing code, settings.",
+    lead: `How you work with vimframe, step by step. This page is made from the
+    <a href="${github}/blob/main/manual/vimframe/en.md">manual on GitHub</a>.
+    The same in German: <a href="handbuch.html">Handbuch</a>.`,
+    drop: [/^# .*\n+/, /^## Contents\n+(- .*\n)+\n/m],
+  },
+  {
+    source: "manual/vimframe/de.md", out: "handbuch.html", lang: "de", title: "vimframe Handbuch",
+    heading: "Handbuch",
+    description: "Das Handbuch von vimframe: Fenster, Dateien und Ordner, Leseansicht, Webserver, Code drucken, Einstellungen.",
+    lead: `So arbeitest du mit vimframe, Schritt für Schritt. Diese Seite entsteht aus
+    dem <a href="${github}/blob/main/manual/vimframe/de.md">Handbuch auf GitHub</a>.
+    Dasselbe auf Englisch: <a href="manual.html">Manual</a>.`,
+    drop: [/^# .*\n+/, /^## Inhalt\n+(- .*\n)+\n/m],
+  },
+];
 
-const md = markdownit({ html: true });
-const headings = [];
-md.core.ruler.push("heading_ids", state => {
-  const tokens = state.tokens;
-  tokens.forEach((token, i) => {
-    if (token.type !== "heading_open") return;
-    const inline = tokens[i + 1];
-    const label = inline.children.map(c => c.content).join("");
-    token.attrSet("id", slug(label));
-    if (token.tag === "h2") headings.push({ id: token.attrGet("id"), label });
-  });
-  // Links: the website's own pages are relative, files of the project are on GitHub.
-  for (const token of tokens) {
-    for (const child of token.children || []) {
-      if (child.type !== "link_open") continue;
-      let href = child.attrGet("href");
-      if (href.startsWith(site)) href = href.slice(site.length);
-      else if (!/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(href)) href = `${github}/blob/main/${href}`;
-      child.attrSet("href", href);
+function build(job) {
+  let text = readFileSync(job.source, "utf8").replace(/\r\n/g, "\n");
+  for (const part of job.drop) text = text.replace(part, "");
+
+  // The same ids as GitHub makes, so that links like #where-settings-are-stored work.
+  const used = new Map();
+  const slug = heading => {
+    const base = heading.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, "").replace(/\s/g, "-");
+    const count = used.get(base) || 0;
+    used.set(base, count + 1);
+    return count ? `${base}-${count}` : base;
+  };
+
+  const md = markdownit({ html: true });
+  const headings = [];
+  md.core.ruler.push("heading_ids", state => {
+    const tokens = state.tokens;
+    tokens.forEach((token, i) => {
+      if (token.type !== "heading_open") return;
+      const inline = tokens[i + 1];
+      const label = inline.children.map(c => c.content).join("");
+      token.attrSet("id", slug(label));
+      if (token.tag === "h2") headings.push({ id: token.attrGet("id"), label });
+    });
+    // Links: the website's own pages are relative, files of the project are on GitHub.
+    for (const token of tokens) {
+      for (const child of token.children || []) {
+        if (child.type !== "link_open") continue;
+        let href = child.attrGet("href");
+        if (href.startsWith(site)) href = href.slice(site.length);
+        else if (!/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(href)) href = `${github}/blob/main/${href}`;
+        child.attrSet("href", href);
+      }
     }
+  });
+
+  const body = md.render(text);
+  const ids = new Set(headings.map(h => h.id));
+  // markdown-it writes non-ASCII characters in a link as %XX, the browser reads them back.
+  for (const [, raw] of body.matchAll(/href="#([^"]+)"/g)) {
+    const id = decodeURIComponent(raw);
+    if (!ids.has(id) && !body.includes(`id="${id}"`)) console.warn(`${job.out}: no heading for #${id}`);
   }
-});
 
-const body = md.render(text);
-const ids = new Set(headings.map(h => h.id));
-for (const [, id] of body.matchAll(/href="#([^"]+)"/g)) {
-  if (!ids.has(id) && !new RegExp(`id="${id}"`).test(body)) console.warn(`No heading for #${id}`);
-}
+  const contents = headings.map(h => `<a href="#${h.id}">${md.utils.escapeHtml(h.label)}</a>`).join("\n    ");
+  const nav = menu.map(([name, file]) =>
+    `    <a href="${file}"${file === job.out ? ' aria-current="page"' : ""}>${name}</a>`).join("\n");
 
-const contents = headings.map(h => `<a href="#${h.id}">${md.utils.escapeHtml(h.label)}</a>`).join("\n    ");
-const nav = ["Home|index.html", "Windows|windows.html", "Linux|linux.html", "macOS|macos.html", "README|readme.html"]
-  .map(item => {
-    const [name, file] = item.split("|");
-    return `    <a href="${file}"${file === "readme.html" ? ' aria-current="page"' : ""}>${name}</a>`;
-  }).join("\n");
-
-const page = `<!doctype html>
-<html lang="en" data-theme="light">
+  const page = `<!doctype html>
+<html lang="${job.lang}" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vimframe README</title>
-<meta name="description" content="How to use vimframe: menus, reading view, color schemes, settings and known limitations.">
+<title>${job.title}</title>
+<meta name="description" content="${job.description}">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
@@ -82,9 +127,8 @@ const page = `<!doctype html>
 ${nav}
   </nav>
 
-  <h1 class="page">README</h1>
-  <p class="lead">Everything about using vimframe. This page is made from the
-    <a href="${github}/blob/main/README.md">README on GitHub</a>.</p>
+  <h1 class="page">${job.heading}</h1>
+  <p class="lead">${job.lead}</p>
   <p class="contents">
     ${contents}
   </p>
@@ -100,5 +144,8 @@ ${body}
 </body>
 </html>
 `;
-writeFileSync("docs/readme.html", page);
-console.log(`docs/readme.html: ${headings.length} sections`);
+  writeFileSync(`docs/${job.out}`, page);
+  console.log(`docs/${job.out}: ${headings.length} sections`);
+}
+
+for (const job of jobs) build(job);
