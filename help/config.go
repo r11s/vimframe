@@ -19,13 +19,20 @@ import (
 
 // settings is the content of help.json.
 type settings struct {
-	Background string  `json:"background"` // one of backgrounds
-	FontSize   int     `json:"fontSize"`
-	LineHeight float64 `json:"lineHeight"`
+	Background string `json:"background"` // one of backgrounds
+	Language   string `json:"language"`   // one of languageChoices
+	// HelpLanguage is the language of the help texts: "auto" (the option
+	// 'helplang' of Vim), "en" or the code of a translation such as "de".
+	HelpLanguage string  `json:"helpLanguage"`
+	FontSize     int     `json:"fontSize"`
+	LineHeight   float64 `json:"lineHeight"`
 }
 
 // The choices for the background, in the order of the settings page.
 var backgrounds = []string{"auto", "light", "dark"}
+
+// The choices for the language of the pages: "auto" follows the browser.
+var languageChoices = []string{"auto", "de", "en"}
 
 // Limits for font size (pixels) and line height.
 const (
@@ -33,9 +40,17 @@ const (
 	minLeading, maxLeading = 1.0, 2.0
 )
 
+// validHelpLanguage accepts "auto" and codes of two small letters.
+func validHelpLanguage(code string) bool {
+	if code == "auto" {
+		return true
+	}
+	return len(code) == 2 && code[0] >= 'a' && code[0] <= 'z' && code[1] >= 'a' && code[1] <= 'z'
+}
+
 // defaults returns the settings that apply if nothing is chosen.
 func defaults() settings {
-	return settings{Background: "auto", FontSize: 15, LineHeight: 1.45}
+	return settings{Background: "auto", Language: "auto", HelpLanguage: "auto", FontSize: 15, LineHeight: 1.45}
 }
 
 // checked replaces every value that does not fit with the default. After that,
@@ -45,6 +60,12 @@ func (s settings) checked() settings {
 	d := defaults()
 	if !slices.Contains(backgrounds, s.Background) {
 		s.Background = d.Background
+	}
+	if !slices.Contains(languageChoices, s.Language) {
+		s.Language = d.Language
+	}
+	if !validHelpLanguage(s.HelpLanguage) {
+		s.HelpLanguage = d.HelpLanguage
 	}
 	if s.FontSize < minSize || s.FontSize > maxSize {
 		s.FontSize = d.FontSize

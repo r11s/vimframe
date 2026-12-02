@@ -53,6 +53,7 @@ func main() {
 	term.restoreEnv = sessions.vimEnv
 	term.onSession = sessions.setOpen
 	term.onRuntime = helpService.setRuntime
+	helpService.ask = term.askHelpInfo
 	term.onExit = func() {
 		if err := sessions.save(); err != nil {
 			log.Print(err)

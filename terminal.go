@@ -74,7 +74,7 @@ type TerminalService struct {
 	onBusy    func(Busy)        // a command that may ask starts or ends
 	onFolder  func(path string) // Vim is in the new folder
 	onSession func(openFiles)   // Vim is quitting: what is open
-	onRuntime func(dir string)  // where Vim's runtime files are
+	onRuntime func(RuntimeInfo) // where Vim's help files are
 	onExit    func()            // Vim has quit
 	// restoreEnv tells Vim what to open again (session.go).
 	restoreEnv func() []string
@@ -193,6 +193,16 @@ func (s *TerminalService) connection() (*vimLink, error) {
 		return nil, errors.New(tr("noConnection"))
 	}
 	return s.link, nil
+}
+
+// askHelpInfo makes Vim report where its help files are again. The answer comes
+// as a message ("runtime", onRuntime).
+func (s *TerminalService) askHelpInfo() error {
+	link, err := s.connection()
+	if err != nil {
+		return err
+	}
+	return link.helpInfo()
 }
 
 // Write passes keyboard input on to Vim. data comes from xterm.js and already

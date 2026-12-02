@@ -161,11 +161,22 @@ help index are read, the `Host` header must be our own address (against DNS
 rebinding), saving the settings needs a token that changes at every start, and a
 strict content security policy is set.
 
-The place of the help files comes from the running Vim: right after the
-greeting, `vim/vimframe.vim` sends the message "runtime" with `$VIMRUNTIME`
-(`vimlink.go` passes it to `HelpService.setRuntime`). The help is in its
-subfolder `doc`. So it always fits the Vim that vimframe runs, and no second Vim
-has to be started.
+The place of the help files comes from the running Vim. `VimframeHelpInfo` in
+`vim/vimframe.vim` sends the message "runtime": `$VIMRUNTIME`, the files
+`doc/tags-??` found in `runtimepath` (translations, for example in a package)
+and the option `'helplang'`. It runs at `VimEnter`, because the packages are in
+`runtimepath` only then, and again every time the help is opened
+(`HelpService.refresh` asks and waits up to one second), so a change in Vim
+counts at once. `vimlink.go` passes it to `HelpService.setRuntime`, which makes a
+`help.Info` of it. Only files called `tags-xx` count. So the help always fits the
+Vim that vimframe runs, and no second Vim has to be started.
+
+The topic index (`docs.go`, `index`) is built like Vim does it: the tags files in
+the order of the languages, the first language that has a topic wins, English
+comes last. The order is `'helplang'` or the choice in the settings. Every file
+is read from the folder of the tags file that names it, and only files that a
+tags file names are served. The pages of a translation are named by their file,
+for example `/usr_05.dex`.
 
 ## The files
 
@@ -197,8 +208,8 @@ Vim's help files as pages. It uses the standard library only.
 
 | File in `help/` | Purpose |
 |---|---|
-| `help.go` | `Server`: starts at the first call, port 8467 or a free one, ends with `Close` |
-| `docs.go`, `topic.go` | read the topic index (`tags`) and the help files, find a topic |
+| `help.go` | `Server`, `Info`: starts at the first call, port 8467 or a free one, ends with `Close` |
+| `docs.go`, `topic.go` | read the topic index (`tags` and `tags-xx`) and the help files, find a topic |
 | `render.go` | turn a help file into HTML |
 | `server.go`, `settings.go` | the pages, security headers, the settings page |
 | `config.go` | the settings in `help.json` |

@@ -89,6 +89,14 @@ type SaveRequest struct {
 	Name string // suggested name, "" without a name
 }
 
+// RuntimeInfo is what Vim reports about its help files: $VIMRUNTIME, the
+// tags-xx files of the translations found in 'runtimepath', and 'helplang'.
+type RuntimeInfo struct {
+	Dir  string
+	Tags []string
+	Lang string
+}
+
 // vimHandlers are the functions called for Vim's messages. terminal.go passes
 // on here what main.go has filled in.
 type vimHandlers struct {
@@ -103,8 +111,8 @@ type vimHandlers struct {
 	folder  func(path string) // another folder, all files are closed
 	// Vim is quitting and reports what is open.
 	session func(openFiles)
-	// The folder of Vim's runtime files, sent once after the greeting.
-	runtime func(dir string)
+	// Where Vim's help files are (VimframeHelpInfo).
+	runtime func(RuntimeInfo)
 }
 
 // vimLink is the connection itself. It waits for exactly one Vim that proves
@@ -271,7 +279,7 @@ func (l *vimLink) serve(conn net.Conn) {
 			l.on.folder(ev.Name)
 		case "runtime":
 			if l.on.runtime != nil {
-				l.on.runtime(ev.Dir)
+				l.on.runtime(RuntimeInfo{Dir: ev.Dir, Tags: ev.Tags, Lang: ev.Lang})
 			}
 		case "session":
 			if l.on.session != nil {
@@ -299,11 +307,14 @@ func (l *vimLink) adopt(conn net.Conn) bool {
 // without a field name: their fields belong directly to the message
 // ("embedded" types).
 type vimEvent struct {
-	Event   string   `json:"event"`
-	Token   string   `json:"token"`
-	Name    string   `json:"name"`
-	Nr      int      `json:"nr"`  // with "saveas"
-	Dir     string   `json:"dir"` // with "saveas" and "runtime"
+	Event string `json:"event"`
+	Token string `json:"token"`
+	Name  string `json:"name"`
+	Nr    int    `json:"nr"`  // with "saveas"
+	Dir   string `json:"dir"` // with "saveas" and "runtime"
+	// with "runtime"
+	Tags    []string `json:"tags"`
+	Lang    string   `json:"lang"`
 	List    []Buffer `json:"list"`
 	Current int      `json:"current"`
 	// with "session"
@@ -385,6 +396,11 @@ func (l *vimLink) colors(name, theme string) error {
 // view applies the choice for line numbers and cursor line.
 func (l *vimLink) view(view ViewChoice) error {
 	return l.send("call", "VimframeView", []any{view})
+}
+
+// helpInfo makes Vim report where its help files are.
+func (l *vimLink) helpInfo() error {
+	return l.send("call", "VimframeHelpInfo", []any{})
 }
 
 // read makes Vim send the text of the file nr for the reading view.

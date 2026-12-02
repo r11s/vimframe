@@ -11,8 +11,11 @@ import (
 	"fmt"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
+	"slices"
 	"sync"
+	"time"
 
 	"vimframe/help"
 )
@@ -21,9 +24,14 @@ import (
 // JavaScript (backend.js).
 type HelpService struct {
 	server *help.Server
+	// ask makes Vim report where its help files are (term.askHelpInfo). Nil in
+	// tests.
+	ask func() error
 
 	mu      sync.Mutex
-	runtime string // $VIMRUNTIME of the running Vim, empty until Vim reports it
+	info    help.Info
+	known   bool          // Vim has reported
+	updated chan struct{} // a new report has come in
 }
 
 // newHelpService takes the path of settings.json; the settings of the help page
@@ -33,31 +41,70 @@ func newHelpService(settings string) *HelpService {
 	if settings != "" {
 		config = filepath.Join(filepath.Dir(settings), "help.json")
 	}
-	s := &HelpService{}
-	s.server = help.New(s.docFolder, config)
+	s := &HelpService{updated: make(chan struct{}, 1)}
+	s.server = help.New(s.helpInfo, config)
 	return s
 }
 
-// setRuntime is called when Vim reports where its runtime files are.
-func (s *HelpService) setRuntime(dir string) {
+// languageTags matches the name of a translation's tags file, such as "tags-de".
+var languageTags = regexp.MustCompile(`^tags-([a-z]{2})$`)
+
+// setRuntime is called when Vim reports where its help files are. Only the
+// folders that Vim names count, and only for files called tags-xx.
+func (s *HelpService) setRuntime(r RuntimeInfo) {
+	info := help.Info{Dir: filepath.Join(r.Dir, "doc"), HelpLang: r.Lang, Translations: map[string][]string{}}
+	for _, path := range r.Tags {
+		m := languageTags.FindStringSubmatch(filepath.Base(path))
+		if m == nil {
+			continue
+		}
+		dir := filepath.Dir(path)
+		if !slices.Contains(info.Translations[m[1]], dir) {
+			info.Translations[m[1]] = append(info.Translations[m[1]], dir)
+		}
+	}
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	s.runtime = dir
+	s.info, s.known = info, r.Dir != ""
+	s.mu.Unlock()
+	select {
+	case s.updated <- struct{}{}:
+	default:
+	}
 }
 
-// docFolder returns the help files of the Vim that vimframe runs.
-func (s *HelpService) docFolder() (string, error) {
+// helpInfo returns what Vim has reported last.
+func (s *HelpService) helpInfo() (help.Info, error) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.runtime == "" {
-		return "", errors.New(tr("noRuntime"))
+	if !s.known {
+		return help.Info{}, errors.New(tr("noRuntime"))
 	}
-	return filepath.Join(s.runtime, "doc"), nil
+	return s.info, nil
+}
+
+// refresh asks Vim again, so that a changed 'helplang' or a new package counts.
+// It waits a moment for the answer; if Vim is busy, the last report stays.
+func (s *HelpService) refresh() {
+	if s.ask == nil {
+		return
+	}
+	select { // forget an old report that nobody has waited for
+	case <-s.updated:
+	default:
+	}
+	if s.ask() != nil {
+		return
+	}
+	select {
+	case <-s.updated:
+	case <-time.After(time.Second):
+	}
 }
 
 // Open shows the help in the system's browser. The server starts at the first
 // call.
 func (s *HelpService) Open() error {
+	s.refresh()
 	address, err := s.server.Address()
 	if err != nil {
 		return fmt.Errorf("%s: %w", tr("helpFailed"), err)

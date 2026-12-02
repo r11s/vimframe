@@ -21,21 +21,34 @@ import (
 // another program has it, any free port is used.
 const preferredPort = 8467
 
+// Info says where the help files of the running Vim are.
+type Info struct {
+	// Dir is the folder "doc" of Vim itself, with the file "tags" and the English
+	// help files.
+	Dir string
+	// Translations maps a language (such as "de") to the folders that hold
+	// "tags-de" and the translated help files, for example in a package.
+	Translations map[string][]string
+	// HelpLang is the option 'helplang' of Vim, such as "de,it".
+	HelpLang string
+}
+
 // Server is the web server of the help.
 type Server struct {
-	folder func() (string, error) // returns the folder with the help files of Vim
-	config string                 // path of help.json, empty: settings are not saved
+	info   func() (Info, error) // where the help files are, as Vim reports it
+	config string               // path of help.json, empty: settings are not saved
 
 	mu      sync.Mutex
 	address string // empty as long as the server is not running
 	http    *http.Server
 }
 
-// New prepares a server. Nothing runs and nothing is read yet. folder is asked
-// for the help files of Vim when the help is first wanted; config is the file
-// for the settings of the help page.
-func New(folder func() (string, error), config string) *Server {
-	return &Server{folder: folder, config: config}
+// New prepares a server. Nothing runs and nothing is read yet. info is asked for
+// the help files of Vim when the help is first wanted, and again for every page,
+// so that a new answer applies at once; config is the file for the settings of
+// the help page.
+func New(info func() (Info, error), config string) *Server {
+	return &Server{info: info, config: config}
 }
 
 // Address returns the address of the help start page, like
@@ -47,12 +60,12 @@ func (s *Server) Address() (string, error) {
 	if s.address != "" {
 		return s.address, nil
 	}
-	dir, err := s.folder()
+	info, err := s.info()
 	if err != nil {
 		return "", err
 	}
-	if _, err := os.Stat(filepath.Join(dir, "tags")); err != nil {
-		return "", fmt.Errorf("no help in %s", dir)
+	if _, err := os.Stat(filepath.Join(info.Dir, "tags")); err != nil {
+		return "", fmt.Errorf("no help in %s", info.Dir)
 	}
 	listener, err := net.Listen("tcp", "127.0.0.1:"+strconv.Itoa(preferredPort))
 	if err != nil {
@@ -63,7 +76,7 @@ func (s *Server) Address() (string, error) {
 	}
 	port := listener.Addr().(*net.TCPAddr).Port
 	s.http = &http.Server{
-		Handler:           newServer(newDocs(dir), &store{path: s.config}, port),
+		Handler:           newServer(s.info, &store{path: s.config}, port),
 		ReadHeaderTimeout: 5 * time.Second,
 		IdleTimeout:       time.Minute,
 	}

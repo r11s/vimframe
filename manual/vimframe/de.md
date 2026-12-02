@@ -295,10 +295,20 @@ den Themen. `:help` in Vim bleibt unverändert.
 - Das Eingabefeld oben funktioniert wie `:help`. Beim Tippen erscheinen
   Vorschläge, `Enter` springt zum Thema.
 - Unter **Einstellungen** (oben rechts) wählst du den Hintergrund (automatisch,
-  hell oder dunkel), die Schriftgrösse und den Zeilenabstand. Die Wahl wird
-  gespeichert.
+  hell oder dunkel), die Sprache der Seite (automatisch, Deutsch oder English),
+  die Sprache der Hilfetexte, die Schriftgrösse und den Zeilenabstand. Die Wahl
+  wird gespeichert. Bei der Seite folgt «automatisch» der Sprache des Browsers.
 - Die Hilfe stammt aus dem Vim, das vimframe startet, sie passt also zu dessen
   Version.
+- **Sprache der Hilfe** gibt es nur, wenn dein Vim eine Übersetzung hat, zum
+  Beispiel die deutsche Hilfe als Paket (`tags-de` in einem Ordner `doc` in
+  `vimfiles` oder `~/.vim`). «Automatisch» macht, was `:help` macht, und folgt
+  `'helplang'` in Vim. Du kannst auch Englisch oder die Übersetzung wählen. Ein
+  Thema ohne Übersetzung bleibt englisch. Die Seiten der Übersetzung heissen
+  zum Beispiel `usr_05.dex`.
+- Die Hilfe liest nur: die Hilfedateien von Vim und die Ordner `doc` aus seinem
+  Suchpfad (`runtimepath`), in denen eine Datei `tags-xx` liegt. Sie schreibt
+  nur ihre Einstellungen in `help.json`.
 - Der Server startet, wenn du die Hilfe zum ersten Mal öffnest, und endet mit
   vimframe. Er hört nur auf `127.0.0.1`, meistens am Port 8467, damit
   Lesezeichen weiter gehen. Ist der Port besetzt, nimmt er einen freien.
@@ -408,7 +418,7 @@ Dabei gilt:
 | `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Sprache |
 | `session.json` | der letzte Stand |
 | `recent.json` | die Ordner für **Datei → Zuletzt geöffnet** |
-| `help.json` | die Einstellungen der Hilfeseite (Hintergrund, Schriftgrösse, Zeilenabstand) |
+| `help.json` | die Einstellungen der Hilfeseite (Hintergrund, Sprache der Seite, Sprache der Hilfe, Schriftgrösse, Zeilenabstand) |
 
 Willst du ganz leer starten, lösche `session.json`, während vimframe nicht
 läuft.

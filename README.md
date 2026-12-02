@@ -255,13 +255,21 @@ topics.
 - The input field at the top works like `:help`. Suggestions appear while you
   type, and Enter jumps to the topic.
 - **Settings** (top right) change the background (automatic, light or dark),
-  the font size and the line height. They are saved.
+  the language of the page (automatic, German or English), the language of the
+  help texts, the font size and the line height. They are saved. For the page,
+  automatic follows the language of the browser.
 - The help comes from the Vim that vimframe runs, so it fits its version.
+- **Help language** appears if your Vim has a translation, for example the German
+  help as a package (`tags-de` in a folder `doc` of your `vimfiles` or `~/.vim`).
+  Automatic does what `:help` does and follows `'helplang'` in Vim. You can also
+  choose English or the translation. A topic that is not translated stays in
+  English.
 - `:help` inside Vim stays as it is.
 - The server starts when you first open the help and ends with vimframe. It
   listens on `127.0.0.1` only, usually on port 8467, so bookmarks keep working.
   If another program uses that port, a free one is taken.
-- It reads the help files and writes only its settings, `help.json`.
+- It only reads: the help files of Vim and the `doc` folders of its `runtimepath`
+  that have a `tags-xx` file. It writes only its settings, `help.json`.
 
 ### Window
 

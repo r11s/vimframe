@@ -40,7 +40,7 @@
     </ul>
     {{- end}}
 {{- else}}
-    <div class="help-text">
+    <div class="help-text"{{if .BodyLang}} lang="{{.BodyLang}}"{{end}}>
 {{.Body}}    </div>
 {{- end}}
   </main>

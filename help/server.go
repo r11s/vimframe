@@ -27,10 +27,11 @@ type words struct {
 	Lang, Title, Search, Home, NoHelp, Similar string
 
 	// settings page
-	Settings, BackToHelp                             string
-	Background, Auto, Light, Dark, FontSize, Leading string
-	Preview, Save, Reset, Saved, StoredIn            string
-	Expired, NotSaved, Unreadable                    string
+	Settings, BackToHelp                                       string
+	Background, Auto, Light, Dark, Language, FontSize, Leading string
+	HelpLanguage, AutoVim                                      string
+	Preview, Save, Reset, Saved, StoredIn                      string
+	Expired, NotSaved, Unreadable                              string
 }
 
 // The texts in English and German.
@@ -40,7 +41,8 @@ var languages = map[string]words{
 		NoHelp: "No help for", Similar: "Similar topics:",
 		Settings: "Settings", BackToHelp: "Back to the help",
 		Background: "Background", Auto: "Automatic", Light: "Light", Dark: "Dark",
-		FontSize: "Font size", Leading: "Line height",
+		Language: "Language", FontSize: "Font size", Leading: "Line height",
+		HelpLanguage: "Help language", AutoVim: "Automatic (as in Vim)",
 		Preview: "Preview", Save: "Save", Reset: "Reset", Saved: "Saved.", StoredIn: "Stored in",
 		Expired:    "Not saved, the page was out of date. Please save again.",
 		NotSaved:   "Not saved:",
@@ -51,7 +53,8 @@ var languages = map[string]words{
 		NoHelp: "Keine Hilfe zu", Similar: "Ähnliche Themen:",
 		Settings: "Einstellungen", BackToHelp: "Zurück zur Hilfe",
 		Background: "Hintergrund", Auto: "Automatisch", Light: "Hell", Dark: "Dunkel",
-		FontSize: "Schriftgrösse", Leading: "Zeilenabstand",
+		Language: "Sprache", FontSize: "Schriftgrösse", Leading: "Zeilenabstand",
+		HelpLanguage: "Sprache der Hilfe", AutoVim: "Automatisch (wie in Vim)",
 		Preview: "Vorschau", Save: "Speichern", Reset: "Zurücksetzen", Saved: "Gespeichert.", StoredIn: "Gespeichert in",
 		Expired:    "Nicht gespeichert, die Seite war veraltet. Bitte nochmals speichern.",
 		NotSaved:   "Nicht gespeichert:",
@@ -59,9 +62,12 @@ var languages = map[string]words{
 	},
 }
 
-// wordsFor chooses German if the browser's first language is German, otherwise
-// English.
-func wordsFor(r *http.Request) words {
+// words returns the texts in the language of the settings. With "automatic" it
+// is German if the browser's first language is German, otherwise English.
+func (s *server) words(r *http.Request) words {
+	if lang := s.current().Language; lang != "auto" {
+		return languages[lang]
+	}
 	first, _, _ := strings.Cut(r.Header.Get("Accept-Language"), ",")
 	if strings.HasPrefix(strings.ToLower(first), "de") {
 		return languages["de"]
@@ -71,14 +77,15 @@ func wordsFor(r *http.Request) words {
 
 // view is what the template web/page.html needs.
 type view struct {
-	Words   words
-	Name    string        // name of the page in the title
-	Body    template.HTML // the help
-	Query   string
-	Missing bool // there is nothing for the input
-	Similar []link
-	Focus   bool   // input field active right away
-	From    string // this page, for the way back from the settings
+	Words    words
+	Name     string        // name of the page in the title
+	Body     template.HTML // the help
+	Query    string
+	Missing  bool // there is nothing for the input
+	Similar  []link
+	Focus    bool   // input field active right away
+	BodyLang string // language of the help text if it is not English
+	From     string // this page, for the way back from the settings
 
 	// from the settings
 	Theme, Version string
@@ -93,16 +100,17 @@ type link struct {
 
 // server answers all requests.
 type server struct {
-	help   *docs
+	docs   *docs
+	info   func() (Info, error)
 	config *store
 	token  string          // secret of the settings page
 	hosts  map[string]bool // accepted values of the Host header
 }
 
 // newServer puts the parts together; port is the port that is listened on.
-func newServer(h *docs, config *store, port int) http.Handler {
+func newServer(info func() (Info, error), config *store, port int) http.Handler {
 	p := strconv.Itoa(port)
-	return &server{help: h, config: config, token: newToken(),
+	return &server{docs: &docs{}, info: info, config: config, token: newToken(),
 		hosts: map[string]bool{"127.0.0.1:" + p: true, "localhost:" + p: true}}
 }
 
@@ -147,14 +155,14 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.userCSS(w)
 	default:
 		// All other pages need the topic index.
-		t, err := s.help.index()
+		t, err := s.topics()
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
 		switch path {
 		case "/":
-			s.file(w, r, t, "help.txt", true)
+			s.file(w, r, t, t.file["help.txt"], true)
 		case "/go":
 			s.jump(w, r, t)
 		case "/suggest":
@@ -164,6 +172,36 @@ func (s *server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			s.file(w, r, t, strings.TrimPrefix(path, "/"), false)
 		}
 	}
+}
+
+// topics returns the topic index for the language of the help that is chosen in
+// the settings.
+func (s *server) topics() (*topics, error) {
+	info, err := s.info()
+	if err != nil {
+		return nil, err
+	}
+	return s.docs.index(info, helpLanguages(s.current().HelpLanguage, info))
+}
+
+// helpLanguages is the order of the languages for the help texts. "auto" takes
+// the option 'helplang' of Vim, as ":help" does; a language that Vim has no
+// translation of is left out. English always comes last, see sources.
+func helpLanguages(choice string, info Info) []string {
+	switch choice {
+	case "auto":
+		var langs []string
+		for _, lang := range strings.Split(info.HelpLang, ",") {
+			lang = strings.TrimSpace(lang)
+			if _, ok := info.Translations[lang]; ok || lang == "en" {
+				langs = append(langs, lang)
+			}
+		}
+		return langs
+	case "en":
+		return []string{"en"}
+	}
+	return []string{choice}
 }
 
 // asset serves a built-in file with the given content type.
@@ -192,7 +230,7 @@ func (s *server) file(w http.ResponseWriter, r *http.Request, t *topics, name st
 	if pageName(file) == "tags" {
 		body = renderTags(t)
 	} else {
-		text, err := s.help.text(file)
+		text, err := s.docs.text(t, file)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
@@ -200,11 +238,12 @@ func (s *server) file(w http.ResponseWriter, r *http.Request, t *topics, name st
 		body = render(parse(text), t, file)
 	}
 	s.show(w, http.StatusOK, view{
-		Words: wordsFor(r),
-		Name:  pageName(file),
-		From:  (&url.URL{Path: "/" + pageName(file)}).EscapedPath(),
-		Body:  template.HTML(body), // both functions above escape all text
-		Focus: start,
+		Words:    s.words(r),
+		Name:     pageName(file),
+		From:     (&url.URL{Path: "/" + pageName(file)}).EscapedPath(),
+		Body:     template.HTML(body), // both functions above escape all text
+		Focus:    start,
+		BodyLang: t.lang[file],
 	})
 }
 
@@ -227,7 +266,7 @@ func (s *server) jump(w http.ResponseWriter, r *http.Request, t *topics) {
 		similar = t.links(string(runes), 10)
 	}
 	s.show(w, http.StatusNotFound, view{
-		Words: wordsFor(r), From: "/", Name: query, Query: query, Missing: true, Similar: similar, Focus: true,
+		Words: s.words(r), From: "/", Name: query, Query: query, Missing: true, Similar: similar, Focus: true,
 	})
 }
 

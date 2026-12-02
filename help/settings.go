@@ -33,6 +33,8 @@ type settingsView struct {
 	Version          string
 	Backgrounds      []option
 	Leadings         []option
+	Languages        []option
+	HelpLanguages    []option // empty if Vim has no translation
 	MinSize, MaxSize int
 	Token            string // only this page knows it
 	From             string // way back to the help
@@ -60,7 +62,7 @@ func (s *server) back(from string) string {
 	if err != nil || u.Scheme != "" || u.Host != "" || u.RawQuery != "" || !strings.HasPrefix(u.Path, "/") {
 		return "/"
 	}
-	t, err := s.help.index()
+	t, err := s.topics()
 	if err != nil {
 		return "/"
 	}
@@ -77,7 +79,7 @@ func (s *server) back(from string) string {
 
 // showSettings writes the settings page; problem is a message to show, or "".
 func (s *server) showSettings(w http.ResponseWriter, r *http.Request, status int, problem string) {
-	words := wordsFor(r)
+	words := s.words(r)
 	config, err := s.config.load()
 	if err != nil && problem == "" {
 		problem = words.Unreadable + " " + err.Error()
@@ -92,6 +94,13 @@ func (s *server) showSettings(w http.ResponseWriter, r *http.Request, status int
 	for i, value := range backgrounds {
 		v.Backgrounds = append(v.Backgrounds, option{value, labels[i], value == config.Background})
 	}
+
+	for i, value := range languageChoices {
+		labels := []string{words.Auto, "Deutsch", "English"}
+		v.Languages = append(v.Languages, option{value, labels[i], value == config.Language})
+	}
+
+	v.HelpLanguages = s.helpLanguageOptions(words, config.HelpLanguage)
 
 	// The usual line heights, plus the one in help.json if it is another one.
 	heights := []float64{1.2, 1.3, 1.45, 1.6, 1.8}
@@ -112,6 +121,40 @@ func (s *server) showSettings(w http.ResponseWriter, r *http.Request, status int
 	}
 }
 
+// languageNames are the names of languages as they call themselves.
+var languageNames = map[string]string{
+	"en": "English", "de": "Deutsch", "fr": "Français", "it": "Italiano", "es": "Español",
+	"pt": "Português", "nl": "Nederlands", "sv": "Svenska", "da": "Dansk", "nb": "Norsk",
+	"fi": "Suomi", "pl": "Polski", "cs": "Čeština", "hu": "Magyar", "tr": "Türkçe",
+	"ru": "Русский", "uk": "Українська", "ja": "日本語", "ko": "한국어", "zh": "中文",
+}
+
+// helpLanguageOptions lists the choices for the language of the help texts. It
+// is empty if Vim has no translation, then the choice would change nothing.
+func (s *server) helpLanguageOptions(words words, chosen string) []option {
+	info, err := s.info()
+	if err != nil || len(info.Translations) == 0 {
+		return nil
+	}
+	codes := []string{"en"}
+	for code := range info.Translations {
+		codes = append(codes, code)
+	}
+	slices.Sort(codes[1:])
+	if chosen != "auto" && !slices.Contains(codes, chosen) {
+		codes = append(codes, chosen) // no longer found: stays chosen until changed
+	}
+	list := []option{{"auto", words.AutoVim, chosen == "auto"}}
+	for _, code := range codes {
+		label := languageNames[code]
+		if label == "" {
+			label = code
+		}
+		list = append(list, option{code, label, code == chosen})
+	}
+	return list
+}
+
 // saveSettings saves only what comes from our own page: a foreign website can
 // send to 127.0.0.1, but it does not know the token.
 func (s *server) saveSettings(w http.ResponseWriter, r *http.Request) {
@@ -124,7 +167,7 @@ func (s *server) saveSettings(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
-	words := wordsFor(r)
+	words := s.words(r)
 	if subtle.ConstantTimeCompare([]byte(r.PostForm.Get("token")), []byte(s.token)) != 1 {
 		// Mostly vimframe was restarted while the page was open.
 		s.showSettings(w, r, http.StatusForbidden, words.Expired)
@@ -133,6 +176,8 @@ func (s *server) saveSettings(w http.ResponseWriter, r *http.Request) {
 	v := defaults()
 	if r.PostForm.Get("action") != "reset" {
 		v.Background = r.PostForm.Get("background")
+		v.Language = r.PostForm.Get("language")
+		v.HelpLanguage = r.PostForm.Get("helpLanguage")
 		v.FontSize, _ = strconv.Atoi(r.PostForm.Get("fontSize"))
 		v.LineHeight, _ = strconv.ParseFloat(r.PostForm.Get("lineHeight"), 64)
 	}

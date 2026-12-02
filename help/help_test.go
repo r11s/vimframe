@@ -15,7 +15,7 @@ import (
 
 // helpFolder skips the test if there is no Vim with help on this computer. It
 // asks Vim for $VIMRUNTIME, as vim/vimframe.vim does.
-func helpFolder(t *testing.T) func() (string, error) {
+func helpFolder(t *testing.T) func() (Info, error) {
 	t.Helper()
 	program, err := exec.LookPath("vim")
 	if err != nil {
@@ -32,7 +32,7 @@ func helpFolder(t *testing.T) func() (string, error) {
 	if _, err := os.Stat(filepath.Join(dir, "tags")); err != nil {
 		t.Skip("no help in " + dir)
 	}
-	return func() (string, error) { return dir, nil }
+	return func() (Info, error) { return Info{Dir: dir}, nil }
 }
 
 // get fetches an address with the given Host header ("" keeps the real one).
@@ -137,11 +137,11 @@ func TestPortTakenAndClose(t *testing.T) {
 
 func TestNoHelp(t *testing.T) {
 	// Vim has not reported yet, or its folder has no help.
-	s := New(func() (string, error) { return "", errors.New("not reported") }, "")
+	s := New(func() (Info, error) { return Info{}, errors.New("not reported") }, "")
 	if _, err := s.Address(); err == nil {
 		t.Errorf("expected an error without a folder")
 	}
-	s = New(func() (string, error) { return t.TempDir(), nil }, "")
+	s = New(func() (Info, error) { return Info{Dir: t.TempDir()}, nil }, "")
 	if _, err := s.Address(); err == nil {
 		t.Errorf("expected an error without tags")
 	}
@@ -165,5 +165,167 @@ func TestOldConfig(t *testing.T) {
 	}
 	if v.Background != "auto" || v.FontSize != 18 || v.LineHeight != 1.6 {
 		t.Errorf("got %+v", v)
+	}
+}
+
+func TestLanguage(t *testing.T) {
+	config := filepath.Join(t.TempDir(), "help.json")
+	s := New(helpFolder(t), config)
+	defer s.Close()
+	address, err := s.Address()
+	if err != nil {
+		t.Fatal(err)
+	}
+	page := func(acceptLanguage string) string {
+		request, _ := http.NewRequest("GET", address, nil)
+		request.Header.Set("Accept-Language", acceptLanguage)
+		response, err := http.DefaultClient.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer response.Body.Close()
+		body, _ := io.ReadAll(response.Body)
+		return string(body)
+	}
+	// Automatic: the browser decides.
+	if body := page("de-CH,de;q=0.9"); !strings.Contains(body, `lang="de"`) {
+		t.Errorf("automatic with a German browser is not German")
+	}
+	if body := page("en-US"); !strings.Contains(body, `lang="en"`) {
+		t.Errorf("automatic with an English browser is not English")
+	}
+	// A saved choice wins over the browser.
+	if err := os.WriteFile(config, []byte(`{"language":"de"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if body := page("en-US"); !strings.Contains(body, `lang="de"`) {
+		t.Errorf("saved German is not used")
+	}
+	// An unknown value counts as automatic.
+	if err := os.WriteFile(config, []byte(`{"language":"fr"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if body := page("en-US"); !strings.Contains(body, `lang="en"`) {
+		t.Errorf("unknown language is not automatic")
+	}
+}
+
+// translation makes a small English help and a German one next to it.
+func translation(t *testing.T) Info {
+	t.Helper()
+	write := func(path, text string) {
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	root := t.TempDir()
+	en, de := filepath.Join(root, "doc"), filepath.Join(root, "pack", "de", "doc")
+	write(filepath.Join(en, "tags"), "dd\tchange.txt\t/*dd*\nhelp.txt\thelp.txt\t/*help.txt*\nonly-english\thelp.txt\t/*only-english*\n")
+	write(filepath.Join(en, "help.txt"), "*help.txt*\tENGLISHHELP *only-english*\n")
+	write(filepath.Join(en, "change.txt"), "*dd*\tdelete a line\n")
+	write(filepath.Join(de, "tags-de"), "!_TAG_FILE_ENCODING\tutf-8\t//\nhelp.txt\thelp.dex\t/*help.txt*\n")
+	write(filepath.Join(de, "help.dex"), "*help.txt*\tDEUTSCHEHILFE\n")
+	return Info{Dir: en, Translations: map[string][]string{"de": {de}}}
+}
+
+func TestTranslation(t *testing.T) {
+	info := translation(t)
+	config := filepath.Join(t.TempDir(), "help.json")
+	set := func(choice, helplang string) {
+		info.HelpLang = helplang
+		if err := os.WriteFile(config, []byte(`{"helpLanguage":"`+choice+`"}`), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s := New(func() (Info, error) { return info, nil }, config)
+	defer s.Close()
+	set("auto", "")
+	address, err := s.Address()
+	if err != nil {
+		t.Fatal(err)
+	}
+	has := func(path, want string) bool {
+		code, body := get(t, address+path, "")
+		return code == 200 && strings.Contains(body, want)
+	}
+
+	// Automatic with an empty 'helplang': English.
+	if !has("", "ENGLISHHELP") {
+		t.Errorf("auto without helplang is not English")
+	}
+	// Automatic follows 'helplang', and what is not translated stays English.
+	set("auto", "de")
+	if !has("", "DEUTSCHEHILFE") || has("", "ENGLISHHELP") {
+		t.Errorf("auto with helplang=de is not German")
+	}
+	if !has("change.txt", "delete a line") {
+		t.Errorf("untranslated page is not English")
+	}
+	if !has("help.dex", `lang="de"`) {
+		t.Errorf("German page has no language mark")
+	}
+	if has("change.txt", `lang="de"`) {
+		t.Errorf("English page is marked as German")
+	}
+	if !has("help.dex", "DEUTSCHEHILFE") {
+		t.Errorf("German page is not under its own name")
+	}
+	// The topic that only English has leads to the English page.
+	if code, loc := get(t, address+"go?q=only-english", ""); code != 303 || !strings.HasPrefix(loc, "/help.txt#") {
+		t.Errorf("English-only topic: %d %q", code, loc)
+	}
+	// Topics of German lead to the German page.
+	if code, loc := get(t, address+"go?q=help.txt", ""); code != 303 || !strings.HasPrefix(loc, "/help.dex") {
+		t.Errorf("German topic: %d %q", code, loc)
+	}
+	// The saved choice decides, not 'helplang'.
+	set("en", "de")
+	if !has("", "ENGLISHHELP") {
+		t.Errorf("choice English is not English")
+	}
+	set("de", "")
+	if !has("", "DEUTSCHEHILFE") {
+		t.Errorf("choice German is not German")
+	}
+	// 'helplang' with "en" first: English before German.
+	set("auto", "en,de")
+	if !has("", "ENGLISHHELP") {
+		t.Errorf("helplang=en,de is not English")
+	}
+	// A language without translation is English, not an error.
+	set("fr", "")
+	if !has("", "ENGLISHHELP") {
+		t.Errorf("missing translation is not English")
+	}
+	// The settings page offers the choice only with a translation.
+	if !has("settings", `name="helpLanguage"`) || !has("settings", "Deutsch") {
+		t.Errorf("settings page without the help language")
+	}
+	info.Translations = nil
+	if has("settings", `name="helpLanguage"`) {
+		t.Errorf("settings page offers a help language without translations")
+	}
+}
+
+func TestTranslationOutsideFiles(t *testing.T) {
+	// Only files that a tags file names are served, nothing else in the folder.
+	info := translation(t)
+	secret := filepath.Join(info.Translations["de"][0], "secret.txt")
+	if err := os.WriteFile(secret, []byte("SECRET"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s := New(func() (Info, error) { return info, nil }, "")
+	defer s.Close()
+	address, err := s.Address()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range []string{"secret.txt", "tags-de", "..%2fsecret.txt", "%2e%2e/doc/tags"} {
+		if code, body := get(t, address+path, ""); code == 200 && strings.Contains(body, "SECRET") {
+			t.Errorf("%s served", path)
+		}
 	}
 }

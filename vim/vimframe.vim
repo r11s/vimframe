@@ -65,8 +65,6 @@ function! s:Connect(addr, token) abort
     return
   endif
   call ch_sendexpr(s:channel, {'event': 'hello', 'token': a:token})
-  " Where Vim's help files are: the Vim help in the browser shows these.
-  call ch_sendexpr(s:channel, {'event': 'runtime', 'dir': $VIMRUNTIME})
 
   augroup vimframe
     autocmd!
@@ -75,6 +73,8 @@ function! s:Connect(addr, token) abort
     autocmd VimEnter * ++nested call s:StartColors()
     autocmd VimEnter * call s:StartView()
     autocmd VimEnter * call s:AdjustCursorLine()
+    " The packages are in 'runtimepath' only now.
+    autocmd VimEnter * call VimframeHelpInfo()
     autocmd ColorScheme * call s:AdjustCursorLine()
     autocmd OptionSet background,termguicolors call s:AdjustCursorLine()
     autocmd BufWinEnter * call s:Jump(str2nr(expand('<abuf>')))
@@ -94,6 +94,21 @@ function! s:Connect(addr, token) abort
     " Before :qall asks about changes.
     autocmd ExitPre * call s:Busy()
   augroup END
+endfunction
+
+" --- Where the help files are ---
+"
+" Sends where Vim's help files are ("runtime"), for the Vim help in the browser:
+" the folder of Vim itself, the translations (files tags-xx in 'runtimepath', for
+" example in a package) and the option 'helplang'. Called at VimEnter and by
+" vimframe each time the help is opened, so a later change applies too.
+function! VimframeHelpInfo() abort
+  if ch_status(s:channel) !=# 'open'
+    return
+  endif
+  call ch_sendexpr(s:channel, {'event': 'runtime', 'dir': $VIMRUNTIME,
+        \ 'tags': globpath(&runtimepath, 'doc/tags-??', 0, 1),
+        \ 'lang': exists('&helplang') ? &helplang : ''})
 endfunction
 
 " --- Last session ---
