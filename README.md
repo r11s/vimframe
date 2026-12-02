@@ -25,6 +25,8 @@ German. This README uses the English names.
 - Vim's own help in the browser, easy to read and to search.
 - A local web server for the files of one folder (`htdocs`): see your HTML and
   Markdown in the browser as on a real server.
+- Print code: File > Show as HTML makes a page of the active file with its colors
+  and line numbers, to print or save as PDF in the browser.
 - Status bar with Vim's mode, line, column, encoding, line ending and file type.
 - Window title and file tree show the active file.
 - User interface in English and German.

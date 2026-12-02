@@ -24,7 +24,8 @@ es nicht, dafür gibt es in Vim `:help`.
 
 vimframe zeigt dein installiertes Vim in einem eigenen Fenster und ergänzt, was
 rundherum nützlich ist: einen Dateibaum, Tabs, ein Menü, eine Statusleiste und
-eine Leseansicht für Markdown, HTML, Bilder und Binärdateien.
+eine Leseansicht für Markdown, HTML, Bilder und Binärdateien. Dazu kommen ein
+Webserver für deine Seiten und ein Weg, Code zu drucken.
 
 Im Fenster läuft ganz normales Vim, in der Konsolen-Version. Deine vimrc und
 deine Plugins gelten wie gewohnt, vimframe ändert sie nicht. Alles, was du in
@@ -239,7 +240,9 @@ Menübefehl einen Fehler, bleibst du bei Vim, damit du die Meldung siehst.
 
 - Links kann man nicht anklicken.
 - Sehr grosse Dateien (ab etwa 1 MB) zeigt sie nicht an.
-- In Markdown erscheint HTML als Text, und Bilder werden nicht angezeigt.
+- In Markdown erscheint HTML als Text, und Bilder werden nicht angezeigt. Beides
+  zeigt dir der [Webserver](#webserver): Markdown kommt dort als fertige Seite mit
+  Bildern und HTML.
 
 ### HTML-Seiten
 
@@ -615,6 +618,8 @@ Vim-Hilfe hört nur auf `127.0.0.1`.
 |---|---|
 | Vim wird nicht gefunden | Vim installieren oder `VIMFRAME_VIM` setzen |
 | Die Vim-Hilfe öffnet sich nicht | Prüfen, ob dein Vim seine Hilfe mitbringt (`:help` in Vim) und ob vimframe mit Vim verbunden ist. Ging nur der Browser nicht auf, steht die Adresse in der Meldung, öffne sie von Hand. |
+| «Als HTML anzeigen» meldet, `:TOhtml` fehle | Dein Vim hat das Standard-Plugin nicht geladen (zum Beispiel mit `--noplugin` gestartet). Prüfe in Vim, ob `:TOhtml` geht. |
+| Der Browser zeigt nach «Als HTML anzeigen» nichts | Steht in der Meldung eine Adresse, öffne sie von Hand. Sonst prüfe, ob der Browser des Systems startet. |
 | Im Tab fehlt das Seitenzeichen | Es gibt es nur für Markdown, HTML, Bilder und Binärdateien (zum Beispiel Endung `.md`, `.html`, `.png`, `.svg` oder der passende Dateityp) |
 | Die Maus stört | `set mouse=` in die vimrc |
 | Die Farben sehen falsch aus | **Farben wie in der vimrc** wählen oder `set notermguicolors` |
