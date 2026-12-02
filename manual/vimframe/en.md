@@ -1,0 +1,617 @@
+# vimframe: Manual
+
+This manual describes how you work with vimframe. It does not explain Vim
+itself; for that there is `:help` in Vim.
+
+## Contents
+
+- [What vimframe is](#what-vimframe-is)
+- [The first start](#the-first-start)
+- [Vim comes first](#vim-comes-first)
+- [The window](#the-window)
+- [Files and folders](#files-and-folders)
+- [Reading view](#reading-view)
+- [Vim help in the browser](#vim-help-in-the-browser)
+- [Web server](#web-server)
+- [Editing in Vim](#editing-in-vim)
+- [Line numbers and cursor](#line-numbers-and-cursor)
+- [Color schemes and language](#color-schemes-and-language)
+- [What comes back at the next start](#what-comes-back-at-the-next-start)
+- [Settings](#settings)
+- [When something does not work](#when-something-does-not-work)
+
+## What vimframe is
+
+vimframe shows your installed Vim in a window of its own and adds what is useful
+around it: a file tree, tabs, a menu, a status bar and a reading view for
+Markdown, HTML, images and binary files. There is also a web server for your
+pages and a way to print code.
+
+The window runs ordinary Vim, the console version. Your vimrc and your plugins
+apply as usual, and vimframe does not change them. Everything you can do in Vim
+you can do here.
+
+vimframe runs on Windows, Linux and macOS. It is used most on Windows; Linux and
+macOS are tested less.
+
+## The first start
+
+Start vimframe like any program. From a terminal you can also pass files:
+
+```
+vimframe.exe notes.md          (Windows)
+./vimframe notes.md            (Linux, macOS)
+```
+
+Whatever you write after the program name goes to Vim.
+
+At the first start no folder is open. To open one:
+
+- **File → Open Folder …**, or
+- click the hint on the left, in the explorer.
+
+Then you see the files on the left. A click opens a file in Vim.
+
+The language is German if your system is set to German, otherwise English. You
+can change it under **View → Language**.
+
+## Vim comes first
+
+### Keys
+
+vimframe has no keyboard shortcuts of its own. All keys go to Vim, also `Alt`
+with a letter. After a click on the explorer, a tab or the menu, the keyboard
+stays with Vim or goes back to it. The only exception is the
+[reading view](#reading-view): while it is shown, no key goes to Vim.
+
+### Menu with the keyboard
+
+Press `Alt` alone and let go. Then you choose:
+
+| Key | Effect |
+|---|---|
+| `F`, `V`, `H` | menu **File**, **View** or **Help** |
+| arrow keys | move in the menu |
+| `Enter` | choose an entry |
+| `Esc` | one level back, at the end leave the menu |
+
+In the German user interface the letters are `D`, `A` and `H`.
+
+### Vim commands in the menu
+
+To the right of many entries a gray Vim command shows what does the same, for
+example `:w` for **Save** or `:set number` for **Line Numbers**. This way you
+learn the commands while you work. It is only a hint: entries that exist only in
+vimframe, such as **Open Folder**, have none.
+
+### Mouse
+
+vimframe turns the mouse on in Vim (`mouse=a`): a click sets the cursor,
+dragging selects, the wheel scrolls. This happens before your vimrc, so your
+vimrc has the last word. If you do not want the mouse, write `set mouse=` in
+your vimrc.
+
+The middle and the right button do not go to Vim, and the menu of the web view
+does not open over the terminal: you operate Vim with the keyboard. The left
+button, dragging, double-click and the wheel go to Vim as usual. On a tab the
+middle button still closes the file.
+
+With **View → Block Middle and Right Mouse Button** you switch this off. Then
+Vim gets these two buttons as in any terminal. The menu of the web view stays
+suppressed. vimframe remembers the choice.
+
+## The window
+
+From top to bottom: the title bar, below it the explorer on the left and the tabs
+with Vim on the right, and at the very bottom the status bar.
+
+### Title bar
+
+On the left the menu, in the middle the title, on the right the buttons to
+minimize, maximize and close. The title shows the active file and which Vim is
+running. Dragging moves the window, a double-click maximizes it.
+
+### Explorer
+
+The explorer shows the open folder as a tree. The active file is marked.
+
+- The narrow strip at the left edge hides (`<`) and shows (`>`) it. **View →
+  Explorer** does the same.
+- Dragging the divider changes the width, a double-click on it resets it.
+- Hidden are the folder `.git` and swap, backup and undo files.
+- If something in the folder has changed, **View → Refresh** reloads the tree.
+  After **Save As …** this happens by itself.
+
+### Tabs
+
+The tabs show the files that are open in Vim. They are Vim's **buffers**, not
+Vim's tab pages. Files you open with `:e` appear here too.
+
+| Action | Effect |
+|---|---|
+| Click on the tab | show the file |
+| Click on `×` or middle mouse button | close the file |
+| Click on the page sign (Markdown, HTML, images, binary files) | [reading view](#reading-view) on and off |
+| `●` in the tab | not saved |
+
+If two files have the same name, the folder is shown with them.
+
+### Status bar
+
+On the left it shows Vim's mode, such as Normal, `-- INSERT --` or
+`-- VISUAL --`, even if `showmode` is off. On the right are line and column, the
+character encoding, the line ending (LF, CRLF or CR) and the file type. Under
+**View → Status Bar** you hide it.
+
+## Files and folders
+
+### File menu
+
+| Entry | Effect |
+|---|---|
+| New File | opens an empty file, still without a name |
+| Open File … | opens a file, also outside the folder |
+| Open Folder … | shows the folder in the tree, Vim changes to it |
+| Open Recent | the last 10 folders, the newest on top |
+| Save | saves the active file; without a name it asks for one |
+| Save As … | saves under a new name |
+| Close File | like `×` on the tab |
+| Close Folder | closes all files and the folder |
+| Web Server | starts or stops the web server ([see below](#web-server)); a check mark shows that it runs |
+| Choose Web Server Folder … | chooses the folder the web server shows |
+| Open in Browser | shows the active file in the browser, at its address on the web server |
+| Show as HTML | Vim turns the active file into an HTML page with its colors (`:TOhtml`), the browser shows it, to print or as PDF ([see below](#web-server)) |
+| Exit | quits vimframe |
+
+Vim carries out the commands. So you can always use `:w`, `:e` or `:bd` as well.
+
+### Questions
+
+If there are unsaved changes or a swap file, Vim asks as usual. The question
+appears in the Vim area; answer it there with the keyboard.
+
+If a file is already visible in a split window, vimframe jumps there instead of
+loading it again.
+
+### Changing folders
+
+If you change from one folder to another, all open files are closed first. If
+there are changes, Vim asks. If you cancel there, you stay in the old folder.
+Files you have already answered for are closed by then.
+
+**File → Open Recent** changes the same way, without you having to look for the
+folder. The open folder is not in the list, and neither is a folder that cannot
+be found at the moment, for example on a drive that is not connected. **Clear
+List** resets the list.
+
+### Closing the folder
+
+**File → Close Folder** first closes all files, with the same questions as when
+changing. After that no folder is open, Vim is in your home folder, and at the
+next start no folder is opened either.
+
+### Exit
+
+You quit vimframe with the `×` at the top right, with **File → Exit** or in Vim
+itself, for example with `:qa`. If there are changes, Vim asks. If you cancel,
+everything stays open.
+
+## Reading view
+
+The reading view shows a Markdown or HTML file formatted, in the place where Vim
+otherwise is, also with changes that are not saved yet. It also shows
+[images](#images) and [binary files](#binary-files). It is for reading only;
+you write in Vim.
+
+### On and off
+
+The tab of a Markdown, HTML, image or binary file has a small page sign behind
+the name. A click on it shows the reading view. You get back to Vim with:
+
+- `Esc`,
+- another click on the sign, or
+- in Markdown, a double-click on a paragraph, a heading or another block. Vim
+  then stands with the cursor at that place.
+
+Every tab remembers its view. At the next start all begin with Vim again, except
+images and binary files.
+
+### Reading and copying
+
+You scroll with the mouse, the arrow keys, `Page Up`, `Page Down`, `Home` and
+`End`. You copy selected text with `Ctrl+C` (macOS: `Cmd+C`). Other keys do
+nothing, and none goes to Vim.
+
+### When Vim asks something
+
+If Vim asks something, for example about unsaved changes, the reading view makes
+room. After your answer it is back. If a menu command reports an error, you stay
+with Vim so that you see the message.
+
+### What it does not show
+
+- Links cannot be clicked.
+- Very large files (from about 1 MB) are not shown.
+- In Markdown, HTML appears as text, and images are not shown. The
+  [web server](#web-server) shows both: there Markdown comes as a finished page
+  with images and HTML.
+
+### HTML pages
+
+An HTML page appears with its style sheets, images and fonts, as far as they lie
+in the open folder or in the folder of the file (and below). An address that
+begins with `/` counts from the open folder.
+
+For your safety, because a page can come from anywhere:
+
+- Scripts do not run, forms cannot be sent.
+- Nothing is loaded from the internet. A page that fetches style sheets or fonts
+  from there therefore looks different.
+- Files over 5 MB are left out.
+
+### Images
+
+If you open an image (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF), the image appears at
+once instead of Vim. It is fitted into the window but never enlarged, and below
+it is the size in pixels. With `Esc` or the sign in the tab you get to Vim, and
+the tab stays there until you click the sign again.
+
+An SVG file is text and opens in Vim. The sign in the tab shows the drawing, also
+with changes that are not saved yet.
+
+- The saved file is shown, up to 20 MB.
+- It is a pure view. **Save As** writes what Vim has read, and that can differ
+  from the original image. To copy an image, better use the file manager.
+
+### Binary files
+
+If you open another binary file, for example a program or a PDF, its content
+appears at once as hex and ASCII:
+
+```
+00000000  25 50 44 46 2d 31 2e 37  0a 25 e2 e3 cf d3 0a 31  |%PDF-1.7.%.....1|
+```
+
+On the left is the position in the file, in the middle 16 bytes, on the right the
+same as characters. A dot stands for a byte that is not a readable character.
+
+- The saved file is shown in sections of 64 KB. You page with `«`, `‹`, `›` and
+  `»`.
+- With `Esc` or the sign in the tab you get to Vim.
+- `Ctrl+A` selects the section shown, `Ctrl+C` copies.
+- A file counts as binary if Vim finds null bytes in it. So texts in UTF-16 stay
+  text. For ZIP archives (also `.docx`) Vim shows the list of files in them, as
+  usual.
+
+With **View → Hex View** you show any file this way, also text and source code.
+This helps to find hidden characters that cause problems. Bytes that are not a
+plain ASCII character are colored:
+
+- **red:** control characters, for example `0d` (carriage return, CR) and `09`
+  (tab). The normal line ending `0a` stays uncolored.
+- **orange:** bytes from `80` on, so umlauts and special characters such as the
+  byte order mark `ef bb bf`, the no-break space `c2 a0` and the zero-width
+  space `e2 80 8b`.
+
+The font is the one of the terminal. The saved file is shown. If Vim has changes
+that are not saved yet, a note is shown with it. With `Esc` or the menu entry you
+go back to Vim. The file needs a name.
+
+You can change bytes in Vim: `:e ++bin` reads the file unchanged, `:%!xxd`
+turns it into the hex form, `:%!xxd -r` back again, then you save.
+
+## Vim help in the browser
+
+**Help → Vim Help** opens the help of your Vim in the browser of your system: the
+same help files as with `:help`, as web pages with links between the topics.
+`:help` in Vim stays unchanged.
+
+- The input field at the top works like `:help`. Suggestions appear while you
+  type, `Enter` jumps to the topic.
+- Under **Settings** (top right) you choose the background (automatic, light or
+  dark), the language of the page (automatic, German or English), the language of
+  the help texts, the font size and the line height. The choice is saved. For the
+  page, "automatic" follows the language of the browser.
+- The help comes from the Vim that vimframe starts, so it fits that version.
+- **Help language** exists only if your Vim has a translation, for example the
+  German help as a package (`tags-de` in a folder `doc` in `vimfiles` or
+  `~/.vim`). "Automatic (as in Vim)" does what `:help` does and follows
+  `'helplang'` in Vim. You can also choose English or the translation. A topic
+  without a translation stays English. The pages of the translation are named,
+  for example, `usr_05.dex`.
+- The help only reads: the help files of Vim and the folders `doc` in its search
+  path (`runtimepath`) that contain a file `tags-xx`. It writes only its own
+  settings, in `help.json`.
+- The server starts when you open the help for the first time, and ends with
+  vimframe. It listens on `127.0.0.1` only, mostly on port 8467, so that
+  bookmarks keep working. If the port is taken, it uses a free one.
+
+## Web server
+
+A small web server for your own pages, like at a hoster. With **File → Web
+Server** you start it, the same entry stops it. It also stops when vimframe
+quits.
+
+### The folder
+
+- The folder is called `htdocs` and lies in your home folder. vimframe creates it
+  at the first start. With **Choose Web Server Folder …** you take another one,
+  and that is remembered.
+- You put your files there: HTML, JS, CSS, images and so on, also in
+  sub-folders. The folder in the explorer of vimframe is independent of it.
+
+### The addresses
+
+| Folder | Address |
+|---|---|
+| `htdocs/` | `http://localhost:8080/` |
+| `htdocs/shop/` | `http://shop.localhost:8080/` |
+| `htdocs/shop/css/style.css` | `http://shop.localhost:8080/css/style.css` |
+
+Every sub-folder is a site of its own. For the browser, `shop` is the root, so
+`/css/style.css` points to `htdocs/shop/css/style.css`, exactly as it will later
+at the hoster. If port 8080 is taken, vimframe uses the next free one up to 8099,
+and the message at the bottom shows the address.
+
+- A folder shows its `index.html` (or `index.htm`). There is no file list, and
+  what is missing gives 404.
+- **Open in Browser** shows the active file at its address and starts the server
+  if needed. The file must be in the web server folder. A folder name may
+  contain only letters, digits, `.`, `_` and `-`, otherwise it does not fit into
+  an address.
+- The browser shows a Markdown file as a finished page, with its images, also
+  with HTML in it, for example `<p align="center"><img …></p>`. A filter lets
+  text, images, links, tables and `<details>` through and removes scripts, event
+  attributes, styles, forms and frames. With `?raw` at the end of the address you
+  get the text.
+- The server reads from the disk: you do not see unsaved changes. It keeps
+  nothing in a cache, so you see a saved change after a reload.
+
+### Printing code
+
+**File → Show as HTML** makes Vim convert the active file with `:TOhtml`. The
+page has the colors and line numbers you see in vimframe, and also changes that
+are not saved yet. It opens in the browser, where you print it or save it as PDF.
+This works for every file, and the web server folder is not needed for it. Long
+lines are wrapped.
+
+- For the printer the text is black on white. With a dark color scheme the syntax
+  colors are left out too, because they are made for a dark background. A light
+  scheme keeps them.
+- The page is a copy. After a change you show it again.
+- The pages are in a temporary folder that vimframe removes when it quits. Your
+  project stays clean.
+
+### What it is not
+
+No PHP, no `.htaccess`, no HTTPS. Files and folders whose name begins with a dot
+(`.git`, `.env`) are never served. It listens on `127.0.0.1` only and answers
+only to the names `localhost`, `127.0.0.1` and `*.localhost`.
+
+Chrome, Edge and Firefox know `*.localhost` by themselves. With other browsers it
+depends on the system. If it does not work for you, choose the folder of the site
+itself as the web server folder, then `http://localhost:8080/` is enough.
+
+## Editing in Vim
+
+The most important commands for editing, only for looking up: vimframe changes
+nothing about them, they are Vim's commands. You enter them in Normal mode. With
+`Esc` you get back there.
+
+### Command and motion
+
+Vim joins a **command** with a **motion**. You learn a few parts and put them
+together.
+
+| Command | Effect |
+|---|---|
+| `d` | delete |
+| `y` | copy (yank) |
+| `c` | change (deletes and switches to Insert mode) |
+
+| Motion | Meaning |
+|---|---|
+| `w` | to the next word |
+| `$` | to the end of the line |
+| `iw` | the word the cursor is in |
+| `i"` | the text in quotation marks |
+| `i(` | the text in parentheses |
+| `ap` | the paragraph with the empty line after it |
+
+Examples: `dw` deletes a word, `y$` copies to the end of the line, `ciw` changes
+the word, `ci"` changes the text in quotation marks. Doubling the command, so
+`dd`, `yy` or `cc`, makes it work on the whole line. A number in front repeats:
+`3dd` deletes three lines.
+
+### Pasting and undo
+
+| Key | Effect |
+|---|---|
+| `p`, `P` | paste what was copied or deleted, after or before the cursor |
+| `x` | delete one character |
+| `D` | delete to the end of the line |
+| `u` | undo |
+| `Ctrl+R` | redo (after `u`) |
+| `.` | repeat the last change |
+
+To type, you switch to Insert mode: `i` before the cursor, `a` after it, `o` a
+new line below, `O` above, `I` at the start of the line, `A` at the end of the
+line. `Esc` ends it.
+
+### Selecting first
+
+If you prefer to select first, use Visual mode.
+
+| Key | Selects |
+|---|---|
+| `v` | characters |
+| `V` | whole lines |
+| `Ctrl+V` | a block (columns) |
+| `viw` | the word under the cursor |
+| `ggVG` | the whole file |
+
+With the motion keys you enlarge the selection. After that `d` (delete), `y`
+(copy) and `c` (change) act on it, `p` replaces it with what was copied, `Esc`
+cancels. At the bottom, in the [status bar](#status-bar), you see the mode, for
+example `-- VISUAL --`.
+
+This works in a block too: `Ctrl+V`, move down with the arrows, then `I`, type
+text, `Esc`. The text appears in all lines of the block. `A` appends it at the
+end of the block. If your vimrc has `behave mswin` (often already there on
+Windows), `Ctrl+V` is paste, and the block is `Ctrl+Q`.
+
+### Saving and quitting
+
+`:w` saves, `:q` quits, `:wq` does both, `:q!` quits without saving.
+
+### Learning more
+
+- `vimtutor` in the terminal is an exercise of about 30 minutes.
+- `:help quickref` is the quick reference, `:help usr_02.txt` the introduction.
+  **Help → Vim Help** opens both in the browser as well.
+
+## Line numbers and cursor
+
+In the menu **View**:
+
+| Entry | Effect |
+|---|---|
+| Line Numbers | turns `number` on and off |
+| Relative Numbers | turns `relativenumber` on and off |
+| Highlight Cursor Line | turns `cursorline` on and off |
+| Cursor | shape, blinking and color of the cursor |
+| Numbers and Cursor as in vimrc | cancels your choice |
+| Block Middle and Right Mouse Button | on from the start: these buttons do not go to Vim |
+
+- The check marks show what Vim does for the active file. `:set` works as usual.
+- vimframe remembers your choice, and your vimrc stays unchanged. It applies to
+  all files, not to help windows.
+
+Under **Cursor** there are:
+
+- **As in vimrc**: vimframe does not interfere.
+- **By Mode**: block in Normal mode, vertical bar in Insert mode, underline in
+  Replace mode.
+- **Always Block**.
+- **Blink**, together with one of the two own shapes.
+
+With an own shape, cursor shapes from the vimrc (`t_SI`, `t_EI`) are ignored.
+
+Also under **Cursor** you choose the color: **Red**, **Orange**, **Yellow**,
+**Green**, **Blue** or **Violet**. The character under the cursor is shown in a
+contrasting color. Violet is dark in light color schemes and light in dark ones.
+Yellow is hard to see in light color schemes. **Default Color** cancels the
+choice. The color applies to all schemes and every cursor shape.
+
+The colors of the cursor and of the cursor line are described under
+[Contrast](#contrast).
+
+## Color schemes and language
+
+### Color schemes
+
+- **View → Light Color Schemes** and **Dark Color Schemes** show the schemes your
+  Vim knows. Schemes with a light and a dark variant are in both lists.
+- vimframe remembers your choice. It then applies before the scheme from the
+  vimrc.
+- **Colors as in vimrc** cancels the choice.
+- Title bar, explorer, tabs and status bar follow the background of Vim and turn
+  light or dark.
+
+vimframe starts Vim with `termguicolors`. If you do not want that, write
+`set notermguicolors` in your vimrc.
+
+### Contrast
+
+**View → Adjust Contrast** is on from the start:
+
+- The cursor has the text color of the color scheme. On a light background it is
+  dark, on a dark one light.
+- The cursor line keeps the color of the scheme if it fits well. If it is too
+  weak or too strong, vimframe adjusts it.
+
+Without the check mark the cursor is white and the cursor line as in the scheme.
+Your vimrc stays unchanged. Without `termguicolors` nothing is adjusted.
+
+### Language
+
+**View → Language** switches between German and English. The choice applies at
+once and stays saved. The messages and questions of Vim itself follow the
+language of Vim, not that of vimframe.
+
+## What comes back at the next start
+
+- the open folder
+- the open files in the order of the tabs (at most 100) and the active file
+- the cursor position in every file
+- size and place of the window, also maximized
+- whether the explorer and the status bar are visible
+
+Not restored are split windows in Vim, expanded sub-folders and the reading view.
+Unsaved text is not kept, which is why Vim asks when quitting.
+
+Note:
+
+- If you start vimframe with files (`vimframe.exe file.txt`), only these are
+  opened. The remembered folder and the tabs stay as they were, unless you open a
+  folder in this window.
+- Files that no longer exist are skipped.
+- With several windows of vimframe, the one closed last wins.
+
+## Settings
+
+### Where they are saved
+
+| System | Folder |
+|---|---|
+| Windows | `%AppData%\vimframe` |
+| Linux | `~/.config/vimframe` |
+| macOS | `~/Library/Application Support/vimframe` |
+
+| File | Content |
+|---|---|
+| `settings.json` | your choices in the menu: colors, numbers, cursor, contrast, mouse buttons, language, web server folder |
+| `session.json` | the last state |
+| `recent.json` | the folders for **File → Open Recent** |
+| `help.json` | the settings of the help page (background, language of the page, help language, font size, line height) |
+
+If you want to start completely empty, delete `session.json` while vimframe is
+not running.
+
+### Which Vim is used
+
+vimframe looks for Vim in this order:
+
+1. the environment variable `VIMFRAME_VIM` (full path to Vim)
+2. Windows only: `Program Files\Vim`, then `Program Files (x86)\Vim`, each time
+   the highest version
+3. the search path (`PATH`)
+
+Which Vim is running is shown in the window title. For another Vim, set
+`VIMFRAME_VIM` and restart vimframe.
+
+### Connection to Vim
+
+vimframe and Vim talk over a connection that does not leave your computer
+(`127.0.0.1`, with a one-time key). The server of the Vim help also listens on
+`127.0.0.1` only.
+
+## When something does not work
+
+| Problem | What to do |
+|---|---|
+| Vim is not found | Install Vim or set `VIMFRAME_VIM` |
+| The Vim help does not open | Check that your Vim comes with its help (`:help` in Vim) and that vimframe is connected to Vim. If only the browser did not open, the address is in the message; open it by hand. |
+| "Show as HTML" says `:TOhtml` is missing | Your Vim has not loaded the standard plugin (for example it was started with `--noplugin`). Check in Vim whether `:TOhtml` works. |
+| The browser shows nothing after "Show as HTML" | If the message has an address, open it by hand. Otherwise check that the browser of the system starts. |
+| The page sign is missing in the tab | It exists only for Markdown, HTML, images and binary files (for example the ending `.md`, `.html`, `.png`, `.svg` or the matching file type) |
+| The mouse is in the way | `set mouse=` in the vimrc |
+| The colors look wrong | Choose **Colors as in vimrc** or `set notermguicolors` |
+| The tree does not show a new file | **View → Refresh** |
+| Vim ended with an error | The window stays open so that you can read the message. Close it afterwards. |
+
+### Known limitations
+
+- `Ctrl+Shift+6` does not reach Vim, use `Ctrl+6`.
+- `Ctrl+Tab` arrives as `Tab`.
+- On some Linux desktops the position of the window does not come back.
