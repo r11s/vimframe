@@ -239,9 +239,12 @@ folder is `htdocs` in the home folder or the one in `settings.json`
   start, no `\` or `:`, and links are resolved before the check, so none leads
   out. Redirects use the cleaned path, so `//host` never becomes another host.
 - A Markdown file is sent as a page (`markdown`): the text sits in a data block
-  with `<` escaped, `assets/md.js` renders it with markdown-it (HTML in the text
-  stays text) under a strict Content-Security-Policy. `?raw` sends the text.
-  markdown-it is the copy of the frontend (`fs.Sub(assets, "frontend/vendor")`).
+  with `<` escaped, `assets/md.js` renders it with markdown-it (`html: true`) and
+  filters the result with DOMPurify (a list of allowed tags and attributes: no
+  script, no `on...`, no `style`, no forms or frames, `javascript:` links gone).
+  A strict Content-Security-Policy is the second wall: inline script and style
+  never run. `?raw` sends the text. markdown-it and DOMPurify are the copies of
+  the frontend (`fs.Sub(assets, "frontend/vendor")`).
 - Types come from our own table first: on Windows the system's one is read from
   the registry and can be wrong.
 - The server is separate from the one of Wails and the help server, so a page of

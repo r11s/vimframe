@@ -42,14 +42,14 @@ const maxMarkdown = 5 << 20
 // Server serves the folder that folder returns. Create it with New.
 type Server struct {
 	folder func() string // the folder that is the web root, read at every request
-	vendor fs.FS         // markdown-it.min.js
+	vendor fs.FS         // markdown-it.min.js, purify.min.js
 
 	mu   sync.Mutex
 	http *http.Server
 	port int
 }
 
-// New makes a server that is not running. vendor holds markdown-it.min.js.
+// New makes a server that is not running. vendor holds markdown-it.min.js and purify.min.js.
 func New(folder func() string, vendor fs.FS) *Server {
 	return &Server{folder: folder, vendor: vendor}
 }
@@ -380,6 +380,7 @@ const page = `<!DOCTYPE html>
 <main id="out"></main>
 <script type="application/json" id="source">%s</script>
 <script src="` + reserved + `markdown-it.min.js"></script>
+<script src="` + reserved + `purify.min.js"></script>
 <script src="` + reserved + `md.js"></script>
 </body>
 </html>
@@ -406,8 +407,9 @@ func (s *Server) markdown(w http.ResponseWriter, r *http.Request, file string) {
 	source := strings.ReplaceAll(string(encoded), "<", `<`)
 	h := w.Header()
 	h.Set("Content-Type", "text/html; charset=utf-8")
-	// The page runs only its own two scripts; images from the files and from the
-	// web are allowed, nothing else is loaded.
+	// The page runs only its own scripts (md.js filters the HTML of the text with
+	// purify). Images from the files and from the web are allowed, nothing else
+	// is loaded. The policy is the second wall: inline script and style never run.
 	h.Set("Content-Security-Policy", "default-src 'none'; script-src 'self'; style-src 'self'; "+
 		"img-src 'self' data: http: https:; font-src 'self'; base-uri 'none'; form-action 'none'")
 	if r.Method == http.MethodHead {
@@ -427,7 +429,7 @@ func (s *Server) asset(w http.ResponseWriter, r *http.Request, name string) {
 	switch name {
 	case "md.js", "md.css":
 		data, err = assets.ReadFile("assets/" + name)
-	case "markdown-it.min.js":
+	case "markdown-it.min.js", "purify.min.js":
 		data, err = fs.ReadFile(s.vendor, name)
 	default:
 		notFound(w)

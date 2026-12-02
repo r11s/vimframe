@@ -395,7 +395,11 @@ file gives 404.</li>
 <li><strong>Open in Browser</strong> shows the active file at its address, and starts the server
 if needed. The file must be in the web folder, and the folder name may contain
 only letters, digits, <code>.</code>, <code>_</code> and <code>-</code>.</li>
-<li>A Markdown file is shown as a page. Add <code>?raw</code> to the address to get the text.</li>
+<li>A Markdown file is shown as a page, with its local images. HTML in the text
+(for example <code>&lt;p align=&quot;center&quot;&gt;&lt;img …&gt;&lt;/p&gt;</code>) works as far as it is safe: a
+filter keeps text, images, links, tables and <code>&lt;details&gt;</code>, and removes scripts,
+event attributes, styles, forms and frames. Add <code>?raw</code> to the address to get
+the text.</li>
 <li>The files are read from the disk, so unsaved changes do not show. Nothing is
 cached, so a saved change shows after a reload.</li>
 </ul>
@@ -459,6 +463,8 @@ Ideas, decisions and testing on Windows: Rainer Strauss.</p>
 (<a href="https://github.com/r11s/vimframe/blob/main/frontend/vendor/LICENSE.xterm.txt">license</a>)</li>
 <li><a href="https://github.com/markdown-it/markdown-it">markdown-it</a>
 (<a href="https://github.com/r11s/vimframe/blob/main/frontend/vendor/LICENSE.markdown-it.txt">license</a>)</li>
+<li><a href="https://github.com/cure53/DOMPurify">DOMPurify</a>
+(<a href="https://github.com/r11s/vimframe/blob/main/frontend/vendor/LICENSE.dompurify.txt">license</a>)</li>
 </ul>
 
   </div>

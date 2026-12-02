@@ -367,8 +367,11 @@ bis 8099, die Meldung unten zeigt die Adresse.
   Server, falls nötig. Die Datei muss im Webserver-Ordner liegen. Ein Ordnername
   darf nur Buchstaben, Ziffern, `.`, `_` und `-` enthalten, sonst passt er nicht
   in eine Adresse.
-- Eine Markdown-Datei zeigt der Browser als fertige Seite. Mit `?raw` am Ende der
-  Adresse bekommst du den Text.
+- Eine Markdown-Datei zeigt der Browser als fertige Seite, mit ihren Bildern, auch
+  mit HTML darin, zum Beispiel `<p align="center"><img …></p>`. Ein Filter lässt
+  Text, Bilder, Links, Tabellen und `<details>` durch und entfernt Skripte,
+  Ereignis-Attribute, Stile, Formulare und Frames. Mit `?raw` am Ende der Adresse
+  bekommst du den Text.
 - Der Server liest von der Platte: Nicht gespeicherte Änderungen siehst du nicht.
   Er speichert nichts zwischen, eine gespeicherte Änderung siehst du nach dem
   Neuladen.

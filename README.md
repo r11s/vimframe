@@ -304,7 +304,11 @@ Server** starts it, the same entry stops it. It ends with vimframe.
 - **Open in Browser** shows the active file at its address, and starts the server
   if needed. The file must be in the web folder, and the folder name may contain
   only letters, digits, `.`, `_` and `-`.
-- A Markdown file is shown as a page. Add `?raw` to the address to get the text.
+- A Markdown file is shown as a page, with its local images. HTML in the text
+  (for example `<p align="center"><img …></p>`) works as far as it is safe: a
+  filter keeps text, images, links, tables and `<details>`, and removes scripts,
+  event attributes, styles, forms and frames. Add `?raw` to the address to get
+  the text.
 - The files are read from the disk, so unsaved changes do not show. Nothing is
   cached, so a saved change shows after a reload.
 
@@ -359,3 +363,5 @@ The libraries used have their own licenses, among them:
   ([license](frontend/vendor/LICENSE.xterm.txt))
 - [markdown-it](https://github.com/markdown-it/markdown-it)
   ([license](frontend/vendor/LICENSE.markdown-it.txt))
+- [DOMPurify](https://github.com/cure53/DOMPurify)
+  ([license](frontend/vendor/LICENSE.dompurify.txt))

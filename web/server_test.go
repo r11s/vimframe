@@ -46,7 +46,10 @@ func site(t *testing.T) (folder string, s *Server, port int) {
 	if err := os.WriteFile(filepath.Join(dir, "secret.txt"), []byte("outside"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	vendor := fstest.MapFS{"markdown-it.min.js": {Data: []byte("// markdown-it")}}
+	vendor := fstest.MapFS{
+		"markdown-it.min.js": {Data: []byte("// markdown-it")},
+		"purify.min.js":      {Data: []byte("// purify")},
+	}
 	s = New(func() string { return folder }, vendor)
 	port, err := s.Start()
 	if err != nil {
@@ -197,7 +200,7 @@ func TestMarkdown(t *testing.T) {
 		t.Errorf("page lacks the text block or the script: %q", got.body)
 	}
 	// The text may not end the data block or start a script.
-	if strings.Contains(got.body, "</script><b>") || strings.Count(got.body, "</script>") != 3 {
+	if strings.Contains(got.body, "</script><b>") || strings.Count(got.body, "</script>") != 4 {
 		t.Errorf("text broke out of the data block: %q", got.body)
 	}
 	if !strings.Contains(got.header.Get("Content-Security-Policy"), "default-src 'none'") {
@@ -207,7 +210,7 @@ func TestMarkdown(t *testing.T) {
 	if raw.status != 200 || raw.body != "# Title\n\n</script><b>x</b>\n" || !strings.HasPrefix(raw.header.Get("Content-Type"), "text/markdown") {
 		t.Errorf("raw: %d %q %q", raw.status, raw.header.Get("Content-Type"), raw.body)
 	}
-	for _, name := range []string{"md.js", "md.css", "markdown-it.min.js"} {
+	for _, name := range []string{"md.js", "md.css", "markdown-it.min.js", "purify.min.js"} {
 		if a := get(t, port, "GET", host, reserved+name); a.status != 200 || a.body == "" {
 			t.Errorf("%s: %d", name, a.status)
 		}
