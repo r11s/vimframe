@@ -151,6 +151,15 @@ export const setLayout = (explorer, statusBar) => Call.ByName(session + "SetLayo
 // Starts the help server if needed and opens the help in the system browser.
 export const openHelp = () => Call.ByName("main.HelpService.Open");
 
+// --- Web server for the files of one folder (webservice.go) ---
+//
+// All of them return { running, address, folder } except openInBrowser.
+export const webState = () => Call.ByName("main.WebService.State");
+export const webToggle = () => Call.ByName("main.WebService.Toggle");
+export const webChooseFolder = () => Call.ByName("main.WebService.ChooseFolder");
+// Shows the file (full path) in the browser, at its address on the web server.
+export const openInBrowser = file => Call.ByName("main.WebService.OpenInBrowser", file);
+
 // --- Status bar ---
 //
 // Cursor, encoding, file type and colors of the active window.

@@ -12,6 +12,7 @@ es nicht, dafür gibt es in Vim `:help`.
 - [Dateien und Ordner](#dateien-und-ordner)
 - [Leseansicht](#leseansicht)
 - [Vim-Hilfe im Browser](#vim-hilfe-im-browser)
+- [Webserver](#webserver)
 - [Bearbeiten in Vim](#bearbeiten-in-vim)
 - [Zeilennummern und Cursor](#zeilennummern-und-cursor)
 - [Farbschemas und Sprache](#farbschemas-und-sprache)
@@ -158,6 +159,9 @@ Unter **Ansicht → Statusleiste** blendest du sie aus.
 | Speichern unter … | speichert unter einem neuen Namen |
 | Datei schliessen | wie `×` am Tab |
 | Ordner schliessen | schliesst alle Dateien und den Ordner |
+| Webserver | startet oder beendet den Webserver ([siehe unten](#webserver)); das Häkchen zeigt, dass er läuft |
+| Webserver-Ordner wählen … | wählt den Ordner, den der Webserver zeigt |
+| Im Browser öffnen | zeigt die aktive Datei im Browser, an ihrer Adresse auf dem Webserver |
 | Beenden | beendet vimframe |
 
 Die Befehle führt Vim aus. Du kannst darum jederzeit auch `:w`, `:e` oder `:bd`
@@ -329,6 +333,55 @@ den Themen. `:help` in Vim bleibt unverändert.
 - Der Server startet, wenn du die Hilfe zum ersten Mal öffnest, und endet mit
   vimframe. Er hört nur auf `127.0.0.1`, meistens am Port 8467, damit
   Lesezeichen weiter gehen. Ist der Port besetzt, nimmt er einen freien.
+
+## Webserver
+
+Ein kleiner Webserver für deine eigenen Seiten, wie beim Hoster. Mit **Datei →
+Webserver** startest du ihn, derselbe Eintrag beendet ihn. Mit vimframe hört er
+auf.
+
+### Der Ordner
+
+- Der Ordner heisst `htdocs` und liegt in deinem Benutzerordner. vimframe legt ihn
+  beim ersten Start an. Mit **Webserver-Ordner wählen …** nimmst du einen
+  anderen, das wird gemerkt.
+- Du legst deine Dateien dort ab: HTML, JS, CSS, Bilder und so weiter, auch in
+  Unterordnern. Der Ordner im Explorer von vimframe ist davon unabhängig.
+
+### Die Adressen
+
+| Ordner | Adresse |
+|---|---|
+| `htdocs/` | `http://localhost:8080/` |
+| `htdocs/shop/` | `http://shop.localhost:8080/` |
+| `htdocs/shop/css/style.css` | `http://shop.localhost:8080/css/style.css` |
+
+Jeder Unterordner ist eine Seite für sich. Für den Browser ist `shop` die
+Wurzel, darum zeigt `/css/style.css` auf `htdocs/shop/css/style.css`, genau wie
+später beim Hoster. Ist der Port 8080 besetzt, nimmt vimframe den nächsten freien
+bis 8099, die Meldung unten zeigt die Adresse.
+
+- Ein Ordner zeigt seine `index.html` (oder `index.htm`). Es gibt keine
+  Dateiliste, und was fehlt, gibt 404.
+- **Im Browser öffnen** zeigt die aktive Datei an ihrer Adresse und startet den
+  Server, falls nötig. Die Datei muss im Webserver-Ordner liegen. Ein Ordnername
+  darf nur Buchstaben, Ziffern, `.`, `_` und `-` enthalten, sonst passt er nicht
+  in eine Adresse.
+- Eine Markdown-Datei zeigt der Browser als fertige Seite. Mit `?raw` am Ende der
+  Adresse bekommst du den Text.
+- Der Server liest von der Platte: Nicht gespeicherte Änderungen siehst du nicht.
+  Er speichert nichts zwischen, eine gespeicherte Änderung siehst du nach dem
+  Neuladen.
+
+### Was er nicht ist
+
+Kein PHP, kein `.htaccess`, kein HTTPS. Dateien und Ordner, deren Name mit einem
+Punkt beginnt (`.git`, `.env`), liefert er nie aus. Er hört nur auf `127.0.0.1`
+und antwortet nur auf die Namen `localhost`, `127.0.0.1` und `*.localhost`.
+
+Chrome, Edge und Firefox kennen `*.localhost` von sich aus. Bei anderen
+Browsern hängt es vom System ab. Geht es bei dir nicht, wähle den Ordner der Seite
+selbst als Webserver-Ordner, dann reicht `http://localhost:8080/`.
 
 ## Bearbeiten in Vim
 
@@ -511,7 +564,7 @@ Dabei gilt:
 
 | Datei | Inhalt |
 |---|---|
-| `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Maustasten, Sprache |
+| `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Maustasten, Sprache, Webserver-Ordner |
 | `session.json` | der letzte Stand |
 | `recent.json` | die Ordner für **Datei → Zuletzt geöffnet** |
 | `help.json` | die Einstellungen der Hilfeseite (Hintergrund, Sprache der Seite, Sprache der Hilfe, Schriftgrösse, Zeilenabstand) |

@@ -23,13 +23,16 @@ German. This README uses the English names.
 - Reading view: shows a Markdown or HTML file formatted in place of Vim.
 - Image files are shown as images, other binary files as hex and ASCII.
 - Vim's own help in the browser, easy to read and to search.
+- A local web server for the files of one folder (`htdocs`): see your HTML and
+  Markdown in the browser as on a real server.
 - Status bar with Vim's mode, line, column, encoding, line ending and file type.
 - Window title and file tree show the active file.
 - User interface in English and German.
 - Folder, open files and window come back on the next start.
 
 The connection between vimframe and Vim stays on your machine (`127.0.0.1`,
-with a one-time token). The help server (see below) listens there too.
+with a one-time token). The help server and the web server (see below) listen
+there too; the web server only while you have started it.
 
 ## Requirements
 
@@ -105,6 +108,9 @@ view stays hidden. vimframe remembers the choice in `settings.json`.
 | Save As … | Saves under a new name |
 | Close File | Same as the `×` on its tab |
 | Close Folder | Closes all files and the folder (see below) |
+| Web Server | Starts or stops the web server (see below); a check mark shows that it runs |
+| Choose Web Server Folder … | Chooses the folder the web server shows |
+| Open in Browser | Shows the active file in the browser, at its address on the web server |
 | Exit | Quits vimframe |
 
 ### View
@@ -281,6 +287,33 @@ topics.
 - It only reads: the help files of Vim and the `doc` folders of its `runtimepath`
   that have a `tags-xx` file. It writes only its settings, `help.json`.
 
+### Web server
+
+A small web server for your own site, like the one at a hoster. **File → Web
+Server** starts it, the same entry stops it. It ends with vimframe.
+
+- The folder is `htdocs` in your home folder (vimframe creates it at the first
+  start). **Choose Web Server Folder …** picks another one and remembers it.
+- The folder itself is at `http://localhost:8080/`. If that port is taken, the
+  next free one up to 8099 is used; the message at the bottom says which.
+- Every sub-folder is a site of its own: `htdocs/shop/` is at
+  `http://shop.localhost:8080/`. For the browser the site is the root, so links
+  such as `/css/style.css` work as they will at the hoster.
+- A folder gets its `index.html` (or `index.htm`). Nothing is listed, a missing
+  file gives 404.
+- **Open in Browser** shows the active file at its address, and starts the server
+  if needed. The file must be in the web folder, and the folder name may contain
+  only letters, digits, `.`, `_` and `-`.
+- A Markdown file is shown as a page. Add `?raw` to the address to get the text.
+- The files are read from the disk, so unsaved changes do not show. Nothing is
+  cached, so a saved change shows after a reload.
+
+It is a file server: no PHP, no `.htaccess`, no HTTPS. Files and folders whose
+name begins with a dot (`.git`, `.env`) are never sent. It listens on `127.0.0.1`
+only and answers only to the names `localhost`, `127.0.0.1` and `*.localhost`.
+Chrome, Edge and Firefox know `*.localhost` themselves; other browsers depend on
+the system.
+
 ### Window
 
 - vimframe draws its own title bar: drag it to move the window, double-click it
@@ -298,7 +331,7 @@ topics.
 | macOS | `~/Library/Application Support/vimframe` |
 
 `settings.json` holds the menu choices (colors, numbers, cursor,
-contrast, mouse buttons, language),
+contrast, mouse buttons, language, web server folder),
 `session.json` the
 last state, `recent.json` the folders for **Open Recent**, `help.json` the
 settings of the help page.

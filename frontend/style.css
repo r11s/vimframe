@@ -95,6 +95,7 @@ main { flex: 1; min-width: 0; display: flex; }
 #reading-body { max-width: 860px; margin: 0 auto; }
 /* Error messages of vimframe. */
 #message { flex: none; padding: 4px 8px; background: var(--error-bg); color: var(--error); overflow-wrap: anywhere; }
+#message.info { background: var(--bar); color: var(--fg-soft); }
 #message:empty { display: none; }
 
 /* Explorer. sash.js sets the width. */

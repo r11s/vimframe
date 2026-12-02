@@ -86,7 +86,11 @@ box.addEventListener("mousedown", e => {
 // $ is short for document.getElementById.
 const $ = id => document.getElementById(id);
 // showMessage shows a line of text at the bottom, "" removes it.
-const showMessage = text => { $("message").textContent = text; };
+// info: a note, not an error (no red).
+const showMessage = (text, info = false) => {
+  $("message").textContent = text;
+  $("message").classList.toggle("info", info);
+};
 // showError shows an error there. Used as .catch(showError) for calls to Go.
 const showError = err => showMessage(String(err.message || err));
 
@@ -385,6 +389,21 @@ backend.onStatus(status => {
 //
 // call wraps a menu action: clear the message, run it, show an error.
 const call = action => () => { showMessage(""); action().catch(showError); };
+
+// The web server (Go keeps the truth, this is what the menu shows).
+let webState = { running: false };
+backend.webState().then(state => { webState = state; }).catch(() => {});
+const showWebState = state => {
+  webState = state;
+  showMessage(state.running ? `${t("webRunning")} ${state.address}  (${state.folder})` : t("webStopped"), true);
+};
+const toggleWebServer = () => backend.webToggle().then(showWebState);
+const chooseWebFolder = () => backend.webChooseFolder().then(state => {
+  webState = state;
+  showMessage(`${t("webFolderSet")} ${state.folder}`, true);
+});
+// The full path of the file in the current tab, "" if it has none.
+const currentFile = () => buffers.list?.find(b => b.nr === buffers.current)?.name || "";
 // The menus are built anew every time they open (menu.js), so check marks and
 // enabled entries show the current state.
 const menuBar = createMenuBar($("menubar"), () => [
@@ -401,6 +420,12 @@ const menuBar = createMenuBar($("menubar"), () => [
     { text: t("closeFile"), hint: ":bd", enabled: !!buffers.list?.some(b => b.nr === buffers.current),
       run: call(() => backend.closeBuffer(buffers.current)) },
     { text: t("closeFolder"), enabled: folderOpen, run: closeFolder },
+    { separator: true },
+    // The files of one folder as on a web server, see webservice.go.
+    { text: t("webServer"), checked: webState.running, run: call(toggleWebServer) },
+    { text: t("webFolder"), run: call(chooseWebFolder) },
+    { text: t("openBrowser"), enabled: !!currentFile(),
+      run: call(() => backend.openInBrowser(currentFile())) },
     { separator: true },
     { text: t("quit"), hint: ":qa", run: call(backend.quit) },
   ] },

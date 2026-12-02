@@ -29,6 +29,7 @@ type settings struct {
 	Background  string     `json:"background,omitempty"`
 	Language    string     `json:"language,omitempty"`
 	View        ViewChoice `json:"view,omitzero"`
+	WebFolder   string     `json:"webFolder,omitempty"` // web server (webservice.go)
 }
 
 // settingsFile returns the path of the settings file, on Windows

@@ -11,6 +11,7 @@ package main
 import (
 	"embed"
 	"fmt"
+	"io/fs"
 	"log"
 	"os"
 	"path/filepath"
@@ -49,6 +50,11 @@ func main() {
 	term.settings, _ = settingsFile()
 	files.recent = recentPath(term.settings)
 	helpService := newHelpService(term.settings)
+	vendor, err := fs.Sub(assets, "frontend/vendor")
+	if err != nil {
+		log.Fatal(err)
+	}
+	webService := newWebService(term.settings, vendor)
 	sessions := newSessionService(files, sessionPath(term.settings), len(term.args) > 0)
 	term.restoreEnv = sessions.vimEnv
 	term.onSession = sessions.setOpen
@@ -70,6 +76,7 @@ func main() {
 			application.NewService(term),
 			application.NewService(files),
 			application.NewService(helpService),
+			application.NewService(webService),
 			application.NewService(sessions),
 		},
 		Assets: application.AssetOptions{
@@ -79,6 +86,7 @@ func main() {
 		OnShutdown: func() {
 			term.shutdown()
 			helpService.close()
+			webService.close()
 		},
 	})
 	term.app = app
@@ -197,6 +205,17 @@ func main() {
 			AttachToWindow(win).
 			SetTitle(tr("openFolder")).
 			PromptForSingleSelection())
+	}
+	webService.chooseDir = func(dir string) (string, error) {
+		dialog := app.Dialog.OpenFile().
+			CanChooseDirectories(true).
+			CanChooseFiles(false).
+			AttachToWindow(win).
+			SetTitle(tr("webFolderTitle"))
+		if isDir(dir) {
+			dialog.SetDirectory(dir)
+		}
+		return chosen(dialog.PromptForSingleSelection())
 	}
 	files.chooseFile = func(dir string) (string, error) {
 		dialog := app.Dialog.OpenFile().

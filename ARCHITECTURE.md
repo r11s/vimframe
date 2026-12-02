@@ -207,6 +207,7 @@ for example `/usr_05.dex`.
 | `image.go` | read an image file |
 | `hex.go` | read a section of a binary file |
 | `helpservice.go` | menu Help > Vim Help: starts the help server, opens the browser |
+| `webservice.go` | menu File > Web Server: web folder, start and stop, open a file in the browser |
 | `colors.go` | color scheme and settings file |
 | `view.go` | line numbers, cursor line, cursor shape and color, contrast from the menu |
 | `language.go` | German and English |
@@ -223,6 +224,28 @@ Vim's help files as pages. It uses the standard library only.
 | `server.go`, `settings.go` | the pages, security headers, the settings page |
 | `config.go` | the settings in `help.json` |
 | `web/` | the page, scripts and style sheet of the help pages |
+
+The folder `web/` is a second Go package: a small file server for the web folder
+(`server.go`, standard library only), started and stopped by `webservice.go`. The
+folder is `htdocs` in the home folder or the one in `settings.json`
+(`webFolder`); it is read at every request. What to keep in mind:
+
+- Every sub-folder is a site under `<name>.localhost`, so that root-relative links
+  work as at a hoster. `siteRoot` finds it from the `Host` header; names are
+  matched without case, because host names have none. Only `localhost`,
+  `127.0.0.1` and `*.localhost` on our own port are answered (against DNS
+  rebinding); everything else gets 421.
+- `locate` turns a path into a file inside the site: no names with a dot at the
+  start, no `\` or `:`, and links are resolved before the check, so none leads
+  out. Redirects use the cleaned path, so `//host` never becomes another host.
+- A Markdown file is sent as a page (`markdown`): the text sits in a data block
+  with `<` escaped, `assets/md.js` renders it with markdown-it (HTML in the text
+  stays text) under a strict Content-Security-Policy. `?raw` sends the text.
+  markdown-it is the copy of the frontend (`fs.Sub(assets, "frontend/vendor")`).
+- Types come from our own table first: on Windows the system's one is read from
+  the registry and can be wrong.
+- The server is separate from the one of Wails and the help server, so a page of
+  a site cannot call vimframe.
 
 ### Vim scripts
 

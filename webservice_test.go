@@ -1,0 +1,83 @@
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+	"testing/fstest"
+)
+
+// newTestWeb makes a service with a home folder of its own and settings.json in it.
+func newTestWeb(t *testing.T) (*WebService, string) {
+	t.Helper()
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	settings := filepath.Join(home, "config", "settings.json")
+	s := newWebService(settings, fstest.MapFS{"markdown-it.min.js": {Data: []byte("x")}})
+	t.Cleanup(s.close)
+	return s, home
+}
+
+// The web folder is htdocs in the home folder, until one is chosen. Only htdocs
+// is created by the program.
+func TestWebFolder(t *testing.T) {
+	s, home := newTestWeb(t)
+	htdocs := filepath.Join(home, "htdocs")
+	if got := s.State(); got.Folder != htdocs || got.Running {
+		t.Fatalf("state at the start: %+v", got)
+	}
+	state, err := s.Toggle()
+	if err != nil || !state.Running || state.Address == "" {
+		t.Fatalf("start: %+v, %v", state, err)
+	}
+	if !isDir(htdocs) {
+		t.Error("htdocs was not created")
+	}
+	if state, err = s.Toggle(); err != nil || state.Running {
+		t.Errorf("stop: %+v, %v", state, err)
+	}
+
+	// A chosen folder is remembered, also by a new service.
+	other := filepath.Join(home, "site")
+	os.MkdirAll(other, 0o755)
+	s.chooseDir = func(string) (string, error) { return other, nil }
+	if state, err = s.ChooseFolder(); err != nil || state.Folder != other {
+		t.Fatalf("choose: %+v, %v", state, err)
+	}
+	again := newWebService(s.settings, nil)
+	if got := again.State().Folder; got != other {
+		t.Errorf("remembered folder: %q", got)
+	}
+
+	// Cancelling changes nothing.
+	s.chooseDir = func(string) (string, error) { return "", nil }
+	if state, err = s.ChooseFolder(); err != nil || state.Folder != other {
+		t.Errorf("cancel: %+v, %v", state, err)
+	}
+
+	// A chosen folder that is gone is not created.
+	os.RemoveAll(other)
+	if _, err := s.Toggle(); err == nil {
+		t.Error("started with a folder that is gone")
+	}
+	if isDir(other) {
+		t.Error("the chosen folder was created")
+	}
+}
+
+func TestWebOpenInBrowserRefuses(t *testing.T) {
+	s, home := newTestWeb(t)
+	htdocs := filepath.Join(home, "htdocs")
+	os.MkdirAll(filepath.Join(htdocs, "my site"), 0o755)
+	for name, file := range map[string]string{
+		"no name":  "",
+		"relative": "a.html",
+		"outside":  filepath.Join(home, "elsewhere.html"),
+		"bad name": filepath.Join(htdocs, "my site", "x.html"),
+	} {
+		if err := s.OpenInBrowser(file); err == nil {
+			t.Errorf("%s: accepted", name)
+		}
+	}
+}

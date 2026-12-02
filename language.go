@@ -34,6 +34,9 @@ var texts = map[string]map[string]string{
 		"connected":      "vimframe verbunden",
 		"noFolder":       "kein Ordner geöffnet",
 		"outsideFolder":  "Pfad liegt ausserhalb des Ordners",
+		"webFolderTitle": "Webserver-Ordner wählen",
+		"webOutside":     "Die Datei liegt nicht im Webserver-Ordner",
+		"webSiteName":    "Der Ordnername passt nicht in eine Adresse (erlaubt: Buchstaben, Ziffern, . _ -)",
 	},
 	"en": {
 		"openFolder":     "Open Folder",
@@ -59,6 +62,9 @@ var texts = map[string]map[string]string{
 		"connected":      "vimframe connected",
 		"noFolder":       "no folder open",
 		"outsideFolder":  "path is outside the folder",
+		"webFolderTitle": "Choose Web Server Folder",
+		"webOutside":     "The file is not in the web server folder",
+		"webSiteName":    "The folder name does not fit in an address (allowed: letters, digits, . _ -)",
 	},
 }
 
