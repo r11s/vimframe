@@ -245,7 +245,6 @@ const reading = createReading({
   copy: text => backend.copy(text).catch(showError),
   read: nr => backend.read(nr).catch(showError),
   jump: (nr, line) => backend.goToLine(nr, line).catch(showError),
-  openLink: backend.openLink, openExternal: backend.openExternal, onError: showError,
   focusTerminal: () => term.focus(),
   onChange: () => drawTabs(),
 });

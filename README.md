@@ -225,14 +225,7 @@ are not saved yet. This is for reading only; you edit in Vim.
 - When Vim has a question, for example about unsaved changes, the reading view
   makes way for it and returns once you have answered. It also makes way for an
   error message of a menu command.
-- `Ctrl+click` (`Cmd+click`) on a link follows it, in Markdown and in HTML. A
-  plain click does nothing, so nothing opens by accident.
-  - `#name` scrolls to that place in the page.
-  - An address with `http` or `https` opens in the browser of the system.
-  - A file in the open folder, or beside the shown file and below, opens as a
-    tab. A Markdown or HTML file then shows in the reading view too.
-  - Anything else (`mailto:`, `file:`) stays shut.
-- Files over about 1 MB are not shown.
+- Links cannot be clicked. Files over about 1 MB are not shown.
 
 In a **Markdown** file, HTML is shown as text and images are not shown yet.
 

@@ -40,13 +40,11 @@ const fromFile = kind => kind === "image" || kind === "hex";
 // an image file, section(path, offset) a part of any file, resource reads a file
 // an HTML page refers to,
 // copy puts text on the clipboard, jump(nr, line) puts Vim's cursor there,
-// openLink(doc, ref) opens a file a link points to, openExternal(address) an
-// address on the web, onError(error) shows a failure, focusTerminal gives the
-// keyboard to Vim, onChange is called when a tab may have to be drawn
-// differently.
-export function createReading({ panel, body, frame, box, table, read, image, section, resource, copy, jump, openLink, openExternal, onError, focusTerminal, onChange }) {
+// focusTerminal gives the keyboard to Vim, onChange is called when a tab may
+// have to be drawn differently.
+export function createReading({ panel, body, frame, box, table, read, image, section, resource, copy, jump, focusTerminal, onChange }) {
   const view = createMarkdown(panel, body);
-  const page = createPage(frame, { resource, onLink: href => follow(href) });
+  const page = createPage(frame, { resource });
   const picture = createPicture(box);
   const hex = createHex(table, { go: offset => showSection(offset) });
   // Files that have been switched to the view by themselves. After Esc they
@@ -65,7 +63,6 @@ export function createReading({ panel, body, frame, box, table, read, image, sec
   let seq = 0;       // latest text from Vim
   let busy = 0;      // timer, while Vim is busy for a moment
   let waiting = false; // Vim is busy for longer: probably it asks something
-  let linkUntil = 0;   // until then a file opened by a link shows in the view too
 
   const wanted = () => !waiting && modes.has(buffers.current);
   const buffer = nr => buffers.list?.find(b => b.nr === nr);
@@ -272,50 +269,6 @@ export function createReading({ panel, body, frame, box, table, read, image, sec
     e.preventDefault();
   });
 
-  // Ctrl+click on a link, with Cmd on macOS. Without it a link does nothing, so
-  // nothing opens by accident. The address is the link's own text:
-  //   #name           the heading or place in this page
-  //   http(s)://...   the browser of the system
-  //   a file          opens as a tab, shown in the view too when it can be
-  //   anything else   stays shut (javascript:, file:, mailto: ...)
-  function follow(href) {
-    const target = (href || "").trim();
-    if (!target) return;
-    if (target.startsWith("#")) {
-      (isPage() ? page : view).scrollToAnchor(target.slice(1));
-      return;
-    }
-    if (/^https?:\/\//i.test(target)) {
-      openExternal(target).catch(onError);
-      return;
-    }
-    if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(target) || !doc?.path) return;
-    linkUntil = Date.now() + 3000;
-    openLink(doc.path, target).catch(err => {
-      linkUntil = 0;
-      onError(err);
-    });
-  }
-
-  body.addEventListener("click", e => {
-    const link = e.target.closest("a[data-href]");
-    if (!link) return;
-    e.preventDefault();
-    if (e.ctrlKey || e.metaKey) follow(link.dataset.href);
-  });
-
-  // While Ctrl (Cmd) is held, links show a hand.
-  const showCtrl = on => {
-    panel.classList.toggle("ctrl", on);
-    page.setCtrl(on);
-  };
-  // Some web views (WebKit) report the key itself only on the next event, so
-  // the key is looked at as well.
-  const isCtrl = e => e.key === "Control" || e.key === "Meta";
-  window.addEventListener("keydown", e => showCtrl(isCtrl(e) || e.ctrlKey || e.metaKey));
-  window.addEventListener("keyup", e => showCtrl(!isCtrl(e) && (e.ctrlKey || e.metaKey)));
-  window.addEventListener("blur", () => showCtrl(false));
-
   // Double click on a block: Vim, with the cursor there.
   body.addEventListener("dblclick", e => {
     const block = e.target.closest("[data-line]");
@@ -364,7 +317,6 @@ export function createReading({ panel, body, frame, box, table, read, image, sec
 
     // The open files, from Vim.
     setBuffers(state) {
-      const previous = buffers.current;
       buffers = state;
       // Closed files, and files without a view any more, are forgotten.
       for (const nr of modes.keys()) {
@@ -372,14 +324,6 @@ export function createReading({ panel, body, frame, box, table, read, image, sec
       }
       for (const old of seen) {
         if (!state.list?.some(b => key(b) === old)) seen.delete(old);
-      }
-      // A Markdown or HTML file opened by a link goes to the view too.
-      if (Date.now() < linkUntil && state.current !== previous) {
-        const next = kindOf(buffer(state.current));
-        if (next === "markdown" || next === "html") {
-          if (!modes.has(state.current)) modes.set(state.current, { scroll: null });
-          linkUntil = 0;
-        }
       }
       // A new image or binary file goes to the view at once.
       for (const b of state.list || []) {

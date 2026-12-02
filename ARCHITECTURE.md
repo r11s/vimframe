@@ -159,17 +159,6 @@ nothing in it must run, load or call anything:
   Wails would also take them as a plain address, so the address of an image
   could call a method. Keep this guard.
 
-Links in both views work only with Ctrl (Cmd) held. Markdown links keep their
-address in `data-href`; `page.js` does the same for HTML and removes the real
-`href`. For Markdown `reading.js` listens to the click. The frame cannot be
-listened to: a sandboxed page without scripts does not call listeners of ours in
-WebKit. So while Ctrl is held, `page.js` puts a transparent layer over the frame
-(`.reading-layer`), takes the click there and asks the page for the link at that
-position (`elementFromPoint`). `reading.js` (`follow`) then scrolls to a `#name`,
-or calls Go: `OpenExternal` (only `http` and `https`, the browser of the system)
-or `OpenLink` (`link.go`, a file in the open folder or beside the file shown). A
-Markdown or HTML file opened this way is switched to the view too (`linkUntil`).
-
 ## Vim help in the browser
 
 `HelpService.Open` (`helpservice.go`) is called from the menu. At the first call
@@ -215,7 +204,6 @@ for example `/usr_05.dex`.
 | `windowstate.go` | position and size of the window |
 | `reading.go` | reading view: ask for the text, jump to a line |
 | `page.go` | HTML view: files beside the page, guard for calls |
-| `link.go` | Ctrl+click on a link: open a file or a web address |
 | `image.go` | read an image file |
 | `hex.go` | read a section of a binary file |
 | `helpservice.go` | menu Help > Vim Help: starts the help server, opens the browser |
