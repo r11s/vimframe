@@ -81,6 +81,11 @@ vimframe schaltet die Maus in Vim ein (`mouse=a`): klicken setzt den Cursor,
 ziehen markiert, das Rad rollt. Dies geschieht vor deiner vimrc, sie hat also
 das letzte Wort. Willst du die Maus nicht, schreib `set mouse=` in deine vimrc.
 
+Die mittlere und die rechte Taste gehen nicht an Vim, und das Menü des Webviews
+öffnet sich nicht über dem Terminal: Vim bedient man mit der Tastatur. Die linke
+Taste, Ziehen, Doppelklick und das Rad gehen wie üblich an Vim. Auf einem Tab
+schliesst die mittlere Taste die Datei weiterhin.
+
 ## Das Fenster
 
 Von oben nach unten: Titelleiste, darunter links der Explorer und rechts die

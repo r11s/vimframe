@@ -70,6 +70,12 @@ Vim -> read (terminal.go) -> event "vim:data" -> app.js -> xterm.js
 
 vimframe does not interpret the keys. All of them go to Vim.
 
+The mouse goes the same way, with one exception: over the terminal `app.js`
+stops the middle and the right button (events `mousedown`, `mouseup`,
+`auxclick`) and the `contextmenu` event, in the capture phase, so xterm.js never
+sees them. Vim gets no click of these buttons, and the web view opens no menu of
+its own. Left button, dragging and wheel are not touched.
+
 ### Clicking a file in the tree
 
 1. `tree.js` calls the method `Open` in `fileservice.go` through `backend.js`.

@@ -84,6 +84,11 @@ vimframe turns Vim's mouse support on (`mouse=a`) before your vimrc is read:
 click to place the cursor, drag to select, use the wheel to scroll. Your vimrc
 has the last word. To turn the mouse off, put `set mouse=` there.
 
+The middle and the right button are not passed on to Vim, and the menu of the
+web view does not open over the terminal: Vim is worked with the keyboard. The
+left button, dragging, double click and the wheel go to Vim as usual. On a tab,
+the middle button still closes the file.
+
 ### File
 
 | Menu entry | Meaning |

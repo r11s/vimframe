@@ -54,6 +54,23 @@ new ResizeObserver(() => fit.fit()).observe(box);
 // The keyboard belongs to Vim, unless the reading view lies over it (see
 // below). Everything that hands the keyboard back calls this.
 const focusEditor = () => reading.visible() ? reading.focus() : term.focus();
+// Vim is worked with the keyboard. The middle and the right button are not
+// passed on to Vim, and the web view opens no menu of its own over the
+// terminal. The left button, dragging, double click and the wheel stay. The
+// capture phase (true) comes before xterm.js.
+const stopOtherButton = e => {
+  if (e.button !== 1 && e.button !== 2) return;
+  e.preventDefault();
+  e.stopPropagation();
+};
+for (const type of ["mousedown", "mouseup", "auxclick"]) {
+  box.addEventListener(type, stopOtherButton, true);
+}
+// The menu can also come from the keyboard (menu key), so no button check.
+box.addEventListener("contextmenu", e => {
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
 // Beside and below Vim's whole lines and columns a margin remains. A click
 // there shall not take the keyboard away from Vim.
 box.addEventListener("mousedown", e => {
