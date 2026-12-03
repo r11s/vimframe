@@ -533,6 +533,9 @@ Die Farben von Cursor und Cursorzeile stehen unter [Kontrast](#kontrast).
 - **Ansicht → Helle Farbschemas** und **Dunkle Farbschemas** zeigen die
   Schemas, die das Vim kennt. Schemas mit heller und dunkler Variante stehen in
   beiden Listen.
+- Das Schema `default` gibt es hell und dunkel wie in gvim: schwarz auf weiss
+  oder weiss auf schwarz. Dasselbe gilt für jedes Schema, das keine Farben für
+  `Normal` setzt.
 - vimframe merkt sich die Wahl. Sie gilt dann vor dem Schema aus der vimrc.
 - **Farben wie in der vimrc** hebt die Wahl wieder auf.
 - Titelleiste, Explorer, Tabs und Statusleiste richten sich nach dem

@@ -274,6 +274,12 @@ in the home folder; it is read at every request. What to keep in mind:
 | `vim/vimframe.vim` | carries out commands and reports what changes |
 | `vim/themes.vim` | finds out which color schemes are light or dark |
 
+A scheme without colors for `Normal` (Vim's `default`) would draw white on black
+and count as dark. `FillNormal` in both scripts gives it the colors of gvim (black
+on white for a light `'background'`, the reverse for a dark one). `default` also
+starts with `set background&`, which undoes the choice, so `LoadDefault` does the
+same work without that line.
+
 ### User interface
 
 | File in `frontend/` | Purpose |

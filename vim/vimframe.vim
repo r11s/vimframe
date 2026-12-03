@@ -75,7 +75,7 @@ function! s:Connect(addr, token) abort
     autocmd VimEnter * call s:AdjustCursorLine()
     " The packages are in 'runtimepath' only now.
     autocmd VimEnter * call VimframeHelpInfo()
-    autocmd ColorScheme * call s:AdjustCursorLine()
+    autocmd ColorScheme * call s:FillNormal() | call s:AdjustCursorLine()
     autocmd OptionSet background,termguicolors call s:AdjustCursorLine()
     autocmd BufWinEnter * call s:Jump(str2nr(expand('<abuf>')))
     autocmd BufReadPost * call s:Reread(str2nr(expand('<abuf>')))
@@ -454,6 +454,36 @@ function! s:ReportColors(save) abort
   endif
 endfunction
 
+" A scheme that sets no colors at all for Normal (Vim's "default" is one) leaves
+" them to the terminal, which here draws white on black. gvim draws black on white
+" for a light 'background' and white on black for a dark one. So does this, and
+" the scheme gets a light and a dark look. themes.vim has the same function.
+function! s:FillNormal() abort
+  let id = hlID('Normal')
+  for [what, mode] in [['bg#', 'gui'], ['fg#', 'gui'], ['bg', 'cterm'], ['fg', 'cterm']]
+    if synIDattr(id, what, mode) !=# ''
+      return
+    endif
+  endfor
+  if &background ==# 'light'
+    highlight Normal guibg=#ffffff guifg=#000000
+  else
+    highlight Normal guibg=#000000 guifg=#ffffff
+  endif
+endfunction
+
+" Vim's scheme "default" starts with ":set background&", which gives back the
+" guessed value and so cancels a choice of light or dark. This does what that
+" scheme does, without that line. themes.vim has the same function.
+function! s:LoadDefault() abort
+  highlight clear
+  if exists('g:syntax_on')
+    syntax reset
+  endif
+  let g:colors_name = 'default'
+  doautocmd <nomodeline> ColorScheme default
+endfunction
+
 " Applies a color scheme if Vim knows it. background: "dark", "light" or ""
 " (unchanged). Returns 1 on success, 0 otherwise.
 function! s:Apply(name, background) abort
@@ -467,7 +497,11 @@ function! s:Apply(name, background) abort
       unlet! g:colors_name
       let &background = a:background
     endif
-    execute 'colorscheme' a:name
+    if a:name ==# 'default' && a:background !=# ''
+      call s:LoadDefault()
+    else
+      execute 'colorscheme' a:name
+    endif
   catch
     echohl ErrorMsg | echomsg 'vimframe: ' . v:exception | echohl None
     return 0

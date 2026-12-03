@@ -514,6 +514,9 @@ The colors of the cursor and of the cursor line are described under
 
 - **View → Light Color Schemes** and **Dark Color Schemes** show the schemes your
   Vim knows. Schemes with a light and a dark variant are in both lists.
+- The scheme `default` comes in a light and a dark look, as in gvim: black on
+  white or white on black. The same goes for any scheme that sets no colors for
+  `Normal`.
 - vimframe remembers your choice. It then applies before the scheme from the
   vimrc.
 - **Colors as in vimrc** cancels the choice.

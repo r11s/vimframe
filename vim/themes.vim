@@ -9,6 +9,36 @@ let &packpath = $VIMFRAME_PP
 silent! set t_Co=256
 silent! set termguicolors
 
+" A scheme that sets no colors at all for Normal (Vim's "default" is one) leaves
+" them to the terminal, which here draws white on black. gvim draws black on white
+" for a light 'background' and white on black for a dark one. So does this, and
+" the scheme gets a light and a dark look. vimframe.vim has the same function.
+function! s:FillNormal() abort
+  let id = hlID('Normal')
+  for [what, mode] in [['bg#', 'gui'], ['fg#', 'gui'], ['bg', 'cterm'], ['fg', 'cterm']]
+    if synIDattr(id, what, mode) !=# ''
+      return
+    endif
+  endfor
+  if &background ==# 'light'
+    highlight Normal guibg=#ffffff guifg=#000000
+  else
+    highlight Normal guibg=#000000 guifg=#ffffff
+  endif
+endfunction
+
+" Vim's scheme "default" starts with ":set background&", which gives back the
+" guessed value and so cancels a choice of light or dark. This does what that
+" scheme does, without that line. vimframe.vim has the same function.
+function! s:LoadDefault() abort
+  highlight clear
+  if exists('g:syntax_on')
+    syntax reset
+  endif
+  let g:colors_name = 'default'
+  doautocmd <nomodeline> ColorScheme default
+endfunction
+
 " "light" or "dark", by the background of the loaded scheme.
 function! s:Look() abort
   let color = synIDattr(hlID('Normal'), 'bg#', 'gui')
@@ -36,7 +66,12 @@ for s:name in getcompletion('', 'color')
       unlet! g:colors_name
       highlight clear
       let &background = s:background
-      execute 'colorscheme' s:name
+      if s:name ==# 'default'
+        call s:LoadDefault()
+      else
+        execute 'colorscheme' s:name
+      endif
+      call s:FillNormal()
       let s:look = s:Look()
       if !has_key(s:looks, s:look) || s:look ==# s:background
         let s:looks[s:look] = s:background

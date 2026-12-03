@@ -204,6 +204,9 @@ empty.
 - The two scheme menus list the schemes your Vim knows. Schemes with both a
   light and a dark variant appear in both lists. To sort them, a second,
   invisible Vim runs for a moment.
+- The scheme `default` has a light and a dark look, as in gvim: black on white
+  or white on black. (Vim's own file resets `'background'`, so vimframe loads
+  it itself.) The same goes for any scheme that sets no colors for `Normal`.
 - vimframe remembers your choice in `settings.json`. It then takes precedence
   over the scheme from your vimrc. **Colors as in vimrc** undoes this.
 - Title bar, explorer, tabs and status bar turn light or dark to match Vim's
