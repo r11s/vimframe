@@ -158,7 +158,8 @@ character encoding, the line ending (LF, CRLF or CR) and the file type. Under
 | Close File | like `×` on the tab |
 | Close Folder | closes all files and the folder |
 | Web Server | starts or stops the web server ([see below](#web-server)); a check mark shows that it runs |
-| Choose Web Server Folder … | chooses the folder the web server shows |
+| Choose Web Server Folder … | chooses a fixed folder for the web server |
+| Web Server Folder: Opened Folder | the web server shows the opened folder again (checked while it does) |
 | Open in Browser | shows the active file in the browser, at its address on the web server |
 | Show as HTML | Vim turns the active file into an HTML page with its colors (`:TOhtml`), the browser shows it, to print or as PDF ([see below](#web-server)) |
 | Exit | quits vimframe |
@@ -334,22 +335,26 @@ quits.
 
 ### The folder
 
-- The folder is called `htdocs` and lies in your home folder. vimframe creates it
-  at the first start. With **Choose Web Server Folder …** you take another one,
-  and that is remembered.
+- The web server shows the folder that is open in vimframe. If you open another
+  folder, a running web server shows that one at once. With no folder open it
+  uses `htdocs` in your home folder, which vimframe then creates at the first
+  start.
+- **Choose Web Server Folder …** picks a fixed folder instead, and that is
+  remembered. **Web Server Folder: Opened Folder** (checked while it applies)
+  takes that choice back.
 - You put your files there: HTML, JS, CSS, images and so on, also in
-  sub-folders. The folder in the explorer of vimframe is independent of it.
+  sub-folders.
 
 ### The addresses
 
 | Folder | Address |
 |---|---|
-| `htdocs/` | `http://localhost:8080/` |
-| `htdocs/shop/` | `http://shop.localhost:8080/` |
-| `htdocs/shop/css/style.css` | `http://shop.localhost:8080/css/style.css` |
+| `<folder>/` | `http://localhost:8080/` |
+| `<folder>/shop/` | `http://shop.localhost:8080/` |
+| `<folder>/shop/css/style.css` | `http://shop.localhost:8080/css/style.css` |
 
 Every sub-folder is a site of its own. For the browser, `shop` is the root, so
-`/css/style.css` points to `htdocs/shop/css/style.css`, exactly as it will later
+`/css/style.css` points to `<folder>/shop/css/style.css`, exactly as it will later
 at the hoster. If port 8080 is taken, vimframe uses the next free one up to 8099,
 and the message at the bottom shows the address.
 

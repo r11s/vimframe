@@ -402,6 +402,10 @@ const chooseWebFolder = () => backend.webChooseFolder().then(state => {
   webState = state;
   showMessage(`${t("webFolderSet")} ${state.folder}`, true);
 });
+const useOpenFolder = () => backend.webUseOpenFolder().then(state => {
+  webState = state;
+  showMessage(`${t("webFolderSet")} ${state.folder}`, true);
+});
 // The full path of the file in the current tab, "" if it has none.
 const currentFile = () => buffers.list?.find(b => b.nr === buffers.current)?.name || "";
 // The menus are built anew every time they open (menu.js), so check marks and
@@ -424,6 +428,8 @@ const menuBar = createMenuBar($("menubar"), () => [
     // The files of one folder as on a web server, see webservice.go.
     { text: t("webServer"), checked: webState.running, run: call(toggleWebServer) },
     { text: t("webFolder"), run: call(chooseWebFolder) },
+    // Checked while the web server follows the opened folder (no folder chosen).
+    { text: t("webFolderOpen"), checked: !webState.fixed, run: call(useOpenFolder) },
     { text: t("openBrowser"), enabled: !!currentFile(),
       run: call(() => backend.openInBrowser(currentFile())) },
     // Vim makes an HTML page of the active file, with its colors, for printing.

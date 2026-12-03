@@ -23,7 +23,7 @@ German. This README uses the English names.
 - Reading view: shows a Markdown or HTML file formatted in place of Vim.
 - Image files are shown as images, other binary files as hex and ASCII.
 - Vim's own help in the browser, easy to read and to search.
-- A local web server for the files of one folder (`htdocs`): see your HTML and
+- A local web server for the files of one folder (the open one): see your HTML and
   Markdown in the browser as on a real server.
 - Print code: File > Show as HTML makes a page of the active file with its colors
   and line numbers, to print or save as PDF in the browser.
@@ -113,7 +113,8 @@ view stays hidden. vimframe remembers the choice in `settings.json`.
 | Close File | Same as the `×` on its tab |
 | Close Folder | Closes all files and the folder (see below) |
 | Web Server | Starts or stops the web server (see below); a check mark shows that it runs |
-| Choose Web Server Folder … | Chooses the folder the web server shows |
+| Choose Web Server Folder … | Chooses a fixed folder for the web server |
+| Web Server Folder: Opened Folder | The web server shows the opened folder again (checked while it does) |
 | Open in Browser | Shows the active file in the browser, at its address on the web server |
 | Show as HTML | Vim turns the active file into an HTML page with its colors (`:TOhtml`) and the browser shows it, to print or save as PDF (see below) |
 | Exit | Quits vimframe |
@@ -297,11 +298,14 @@ topics.
 A small web server for your own site, like the one at a hoster. **File → Web
 Server** starts it, the same entry stops it. It ends with vimframe.
 
-- The folder is `htdocs` in your home folder (vimframe creates it at the first
-  start). **Choose Web Server Folder …** picks another one and remembers it.
+- The folder is the one you have open in vimframe. If you open another folder,
+  a running web server shows it at once. With no folder open it is `htdocs` in
+  your home folder (vimframe creates it at the first start). **Choose Web Server
+  Folder …** picks a fixed folder instead and remembers it; **Web Server Folder:
+  Opened Folder** takes that choice back.
 - The folder itself is at `http://localhost:8080/`. If that port is taken, the
   next free one up to 8099 is used; the message at the bottom says which.
-- Every sub-folder is a site of its own: `htdocs/shop/` is at
+- Every sub-folder is a site of its own: `shop/` in the folder is at
   `http://shop.localhost:8080/`. For the browser the site is the root, so links
   such as `/css/style.css` work as they will at the hoster.
 - A folder gets its `index.html` (or `index.htm`). Nothing is listed, a missing

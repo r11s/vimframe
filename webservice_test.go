@@ -66,6 +66,72 @@ func TestWebFolder(t *testing.T) {
 	}
 }
 
+// Without a chosen folder the web server shows the opened folder, and htdocs
+// when none is open. A chosen folder wins, until UseOpenFolder forgets it.
+func TestWebFolderOpenFolder(t *testing.T) {
+	s, home := newTestWeb(t)
+	htdocs := filepath.Join(home, "htdocs")
+	project := filepath.Join(home, "project")
+	os.MkdirAll(project, 0o755)
+	current := ""
+	s.openFolder = func() string { return current }
+	check := func(what, folder string, fixed bool) {
+		t.Helper()
+		if got := s.State(); got.Folder != folder || got.Fixed != fixed {
+			t.Errorf("%s: %+v, want folder %q, fixed %v", what, got, folder, fixed)
+		}
+	}
+	check("no folder open", htdocs, false)
+
+	// A running server follows the opened folder; htdocs is not created.
+	current = project
+	check("folder open", project, false)
+	if state, err := s.Toggle(); err != nil || !state.Running || state.Folder != project {
+		t.Fatalf("start: %+v, %v", state, err)
+	}
+	if isDir(htdocs) {
+		t.Error("htdocs was created although a folder is open")
+	}
+	other := filepath.Join(home, "other")
+	os.MkdirAll(other, 0o755)
+	current = other
+	check("other folder open", other, false)
+	s.Toggle()
+
+	// A chosen folder wins, also in a new service.
+	site := filepath.Join(home, "site")
+	os.MkdirAll(site, 0o755)
+	s.chooseDir = func(string) (string, error) { return site, nil }
+	if _, err := s.ChooseFolder(); err != nil {
+		t.Fatal(err)
+	}
+	check("chosen", site, true)
+	again := newWebService(s.settings, nil)
+	again.openFolder = s.openFolder
+	if got := again.State(); got.Folder != site || !got.Fixed {
+		t.Errorf("remembered: %+v", got)
+	}
+
+	// Forgetting it brings back the opened folder, also in a new service.
+	if state, err := s.UseOpenFolder(); err != nil || state.Folder != other || state.Fixed {
+		t.Errorf("use opened folder: %+v, %v", state, err)
+	}
+	again = newWebService(s.settings, nil)
+	again.openFolder = s.openFolder
+	if got := again.State(); got.Folder != other || got.Fixed {
+		t.Errorf("after forgetting: %+v", got)
+	}
+
+	// An opened folder that is gone is an error and is not created.
+	os.RemoveAll(other)
+	if _, err := s.Toggle(); err == nil {
+		t.Error("started with an opened folder that is gone")
+	}
+	if isDir(other) {
+		t.Error("the opened folder was created")
+	}
+}
+
 func TestWebOpenInBrowserRefuses(t *testing.T) {
 	s, home := newTestWeb(t)
 	htdocs := filepath.Join(home, "htdocs")

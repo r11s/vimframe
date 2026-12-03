@@ -228,7 +228,11 @@ Dateityp. Unter <strong>Ansicht → Statusleiste</strong> wird sie ausgeblendet.
 </tr>
 <tr>
 <td>Webserver-Ordner wählen …</td>
-<td>wählt den Ordner, den der Webserver zeigt</td>
+<td>wählt einen festen Ordner für den Webserver</td>
+</tr>
+<tr>
+<td>Webserver-Ordner: geöffneter Ordner</td>
+<td>der Webserver zeigt wieder den geöffneten Ordner (Häkchen, solange das gilt)</td>
 </tr>
 <tr>
 <td>Im Browser öffnen</td>
@@ -393,11 +397,15 @@ Webserver</strong> wird er gestartet, derselbe Eintrag beendet ihn. Mit vimframe
 er auf.</p>
 <h3 id="der-ordner">Der Ordner</h3>
 <ul>
-<li>Der Ordner heisst <code>htdocs</code> und liegt im Benutzerordner. vimframe legt ihn
-beim ersten Start an. Mit <strong>Webserver-Ordner wählen …</strong> wird ein anderer
-genommen, das wird gemerkt.</li>
-<li>Die Dateien werden dort abgelegt: HTML, JS, CSS, Bilder und so weiter, auch in
-Unterordnern. Der Ordner im Explorer von vimframe ist davon unabhängig.</li>
+<li>Der Webserver zeigt den Ordner, der in vimframe geöffnet ist. Wird ein anderer
+Ordner geöffnet, zeigt ein laufender Webserver sofort diesen. Ist kein Ordner
+geöffnet, dient <code>htdocs</code> im Benutzerordner; vimframe legt ihn dann beim ersten
+Start an.</li>
+<li>Mit <strong>Webserver-Ordner wählen …</strong> wird stattdessen ein fester Ordner gewählt,
+das wird gemerkt. <strong>Webserver-Ordner: geöffneter Ordner</strong> (mit Häkchen, solange
+er gilt) nimmt diese Wahl zurück.</li>
+<li>Die Dateien liegen dort: HTML, JS, CSS, Bilder und so weiter, auch in
+Unterordnern.</li>
 </ul>
 <h3 id="die-adressen">Die Adressen</h3>
 <table>
@@ -409,21 +417,21 @@ Unterordnern. Der Ordner im Explorer von vimframe ist davon unabhängig.</li>
 </thead>
 <tbody>
 <tr>
-<td><code>htdocs/</code></td>
+<td><code>&lt;Ordner&gt;/</code></td>
 <td><code>http://localhost:8080/</code></td>
 </tr>
 <tr>
-<td><code>htdocs/shop/</code></td>
+<td><code>&lt;Ordner&gt;/shop/</code></td>
 <td><code>http://shop.localhost:8080/</code></td>
 </tr>
 <tr>
-<td><code>htdocs/shop/css/style.css</code></td>
+<td><code>&lt;Ordner&gt;/shop/css/style.css</code></td>
 <td><code>http://shop.localhost:8080/css/style.css</code></td>
 </tr>
 </tbody>
 </table>
 <p>Jeder Unterordner ist eine Seite für sich. Für den Browser ist <code>shop</code> die
-Wurzel, darum zeigt <code>/css/style.css</code> auf <code>htdocs/shop/css/style.css</code>, genau wie
+Wurzel, darum zeigt <code>/css/style.css</code> auf <code>&lt;Ordner&gt;/shop/css/style.css</code>, genau wie
 später beim Hoster. Ist der Port 8080 besetzt, nimmt vimframe den nächsten freien
 bis 8099, die Meldung unten zeigt die Adresse.</p>
 <ul>

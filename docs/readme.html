@@ -53,7 +53,7 @@ Vim is not included.</li>
 <li>Reading view: shows a Markdown or HTML file formatted in place of Vim.</li>
 <li>Image files are shown as images, other binary files as hex and ASCII.</li>
 <li>Vim's own help in the browser, easy to read and to search.</li>
-<li>A local web server for the files of one folder (<code>htdocs</code>): see your HTML and
+<li>A local web server for the files of one folder (the open one): see your HTML and
 Markdown in the browser as on a real server.</li>
 <li>Print code: File &gt; Show as HTML makes a page of the active file with its colors
 and line numbers, to print or save as PDF in the browser.</li>
@@ -164,7 +164,11 @@ view stays hidden. vimframe remembers the choice in <code>settings.json</code>.<
 </tr>
 <tr>
 <td>Choose Web Server Folder …</td>
-<td>Chooses the folder the web server shows</td>
+<td>Chooses a fixed folder for the web server</td>
+</tr>
+<tr>
+<td>Web Server Folder: Opened Folder</td>
+<td>The web server shows the opened folder again (checked while it does)</td>
 </tr>
 <tr>
 <td>Open in Browser</td>
@@ -393,11 +397,14 @@ that have a <code>tags-xx</code> file. It writes only its settings, <code>help.j
 <p>A small web server for your own site, like the one at a hoster. <strong>File → Web
 Server</strong> starts it, the same entry stops it. It ends with vimframe.</p>
 <ul>
-<li>The folder is <code>htdocs</code> in your home folder (vimframe creates it at the first
-start). <strong>Choose Web Server Folder …</strong> picks another one and remembers it.</li>
+<li>The folder is the one you have open in vimframe. If you open another folder,
+a running web server shows it at once. With no folder open it is <code>htdocs</code> in
+your home folder (vimframe creates it at the first start). <strong>Choose Web Server
+Folder …</strong> picks a fixed folder instead and remembers it; <strong>Web Server Folder:
+Opened Folder</strong> takes that choice back.</li>
 <li>The folder itself is at <code>http://localhost:8080/</code>. If that port is taken, the
 next free one up to 8099 is used; the message at the bottom says which.</li>
-<li>Every sub-folder is a site of its own: <code>htdocs/shop/</code> is at
+<li>Every sub-folder is a site of its own: <code>shop/</code> in the folder is at
 <code>http://shop.localhost:8080/</code>. For the browser the site is the root, so links
 such as <code>/css/style.css</code> work as they will at the hoster.</li>
 <li>A folder gets its <code>index.html</code> (or <code>index.htm</code>). Nothing is listed, a missing

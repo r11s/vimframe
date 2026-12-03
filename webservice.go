@@ -29,8 +29,12 @@ type WebService struct {
 	askHtml   func(dir string) error
 	showError func(error)
 
+	// openFolder gives the folder opened in vimframe, "" if none. Nil in tests.
+	openFolder func() string
+
 	mu      sync.Mutex
 	chosen  string // the folder while nothing can be saved
+	follow  bool   // the opened folder was asked for, a saved choice no longer counts
 	exports string // folder of the HTML pages of code files, "" until needed
 }
 
@@ -39,6 +43,9 @@ type WebState struct {
 	Running bool   `json:"running"`
 	Address string `json:"address"` // of the web folder, when running
 	Folder  string `json:"folder"`
+	// Fixed: the folder was chosen. Otherwise it is the opened folder, or htdocs
+	// when no folder is open.
+	Fixed bool `json:"fixed"`
 }
 
 // newWebService takes the path of settings.json and the folder with
@@ -58,16 +65,29 @@ func defaultFolder() string {
 	return filepath.Join(home, "htdocs")
 }
 
-// folder returns the web folder: the chosen one, else htdocs in the home folder.
-func (s *WebService) folder() string {
+// chosenFolder is the folder the user has chosen, "" if none.
+func (s *WebService) chosenFolder() string {
 	s.mu.Lock()
-	chosen := s.chosen
+	chosen, follow := s.chosen, s.follow
 	s.mu.Unlock()
 	if chosen != "" {
 		return chosen
 	}
-	if s.settings != "" {
-		if f := loadSettings(s.settings).WebFolder; f != "" {
+	if !follow && s.settings != "" {
+		return loadSettings(s.settings).WebFolder
+	}
+	return ""
+}
+
+// folder returns the web folder: the chosen one, else the opened folder, else
+// htdocs in the home folder. It is asked at every request, so the server follows
+// a change of the opened folder at once.
+func (s *WebService) folder() string {
+	if f := s.chosenFolder(); f != "" {
+		return f
+	}
+	if s.openFolder != nil {
+		if f := s.openFolder(); f != "" {
 			return f
 		}
 	}
@@ -76,7 +96,7 @@ func (s *WebService) folder() string {
 
 // State tells whether the server runs and which folder it shows.
 func (s *WebService) State() WebState {
-	state := WebState{Folder: s.folder()}
+	state := WebState{Folder: s.folder(), Fixed: s.chosenFolder() != ""}
 	if port := s.server.Port(); port != 0 {
 		state.Running = true
 		state.Address = fmt.Sprintf("http://localhost:%d/", port)
@@ -133,10 +153,24 @@ func (s *WebService) ChooseFolder() (WebState, error) {
 	}
 	// Remembered if it can be; a running server shows the new folder at once.
 	s.mu.Lock()
-	s.chosen = path
+	s.chosen, s.follow = path, false
 	s.mu.Unlock()
 	if s.settings != "" {
 		if err := updateSettings(s.settings, func(c *settings) { c.WebFolder = path }); err != nil {
+			return s.State(), err
+		}
+	}
+	return s.State(), nil
+}
+
+// UseOpenFolder forgets the chosen folder: the web server shows the opened
+// folder again (htdocs when none is open).
+func (s *WebService) UseOpenFolder() (WebState, error) {
+	s.mu.Lock()
+	s.chosen, s.follow = "", true
+	s.mu.Unlock()
+	if s.settings != "" {
+		if err := updateSettings(s.settings, func(c *settings) { c.WebFolder = "" }); err != nil {
 			return s.State(), err
 		}
 	}

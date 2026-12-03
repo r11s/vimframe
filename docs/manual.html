@@ -222,7 +222,11 @@ character encoding, the line ending (LF, CRLF or CR) and the file type. Under
 </tr>
 <tr>
 <td>Choose Web Server Folder …</td>
-<td>chooses the folder the web server shows</td>
+<td>chooses a fixed folder for the web server</td>
+</tr>
+<tr>
+<td>Web Server Folder: Opened Folder</td>
+<td>the web server shows the opened folder again (checked while it does)</td>
 </tr>
 <tr>
 <td>Open in Browser</td>
@@ -377,11 +381,15 @@ Server</strong> you start it, the same entry stops it. It also stops when vimfra
 quits.</p>
 <h3 id="the-folder">The folder</h3>
 <ul>
-<li>The folder is called <code>htdocs</code> and lies in your home folder. vimframe creates it
-at the first start. With <strong>Choose Web Server Folder …</strong> you take another one,
-and that is remembered.</li>
+<li>The web server shows the folder that is open in vimframe. If you open another
+folder, a running web server shows that one at once. With no folder open it
+uses <code>htdocs</code> in your home folder, which vimframe then creates at the first
+start.</li>
+<li><strong>Choose Web Server Folder …</strong> picks a fixed folder instead, and that is
+remembered. <strong>Web Server Folder: Opened Folder</strong> (checked while it applies)
+takes that choice back.</li>
 <li>You put your files there: HTML, JS, CSS, images and so on, also in
-sub-folders. The folder in the explorer of vimframe is independent of it.</li>
+sub-folders.</li>
 </ul>
 <h3 id="the-addresses">The addresses</h3>
 <table>
@@ -393,21 +401,21 @@ sub-folders. The folder in the explorer of vimframe is independent of it.</li>
 </thead>
 <tbody>
 <tr>
-<td><code>htdocs/</code></td>
+<td><code>&lt;folder&gt;/</code></td>
 <td><code>http://localhost:8080/</code></td>
 </tr>
 <tr>
-<td><code>htdocs/shop/</code></td>
+<td><code>&lt;folder&gt;/shop/</code></td>
 <td><code>http://shop.localhost:8080/</code></td>
 </tr>
 <tr>
-<td><code>htdocs/shop/css/style.css</code></td>
+<td><code>&lt;folder&gt;/shop/css/style.css</code></td>
 <td><code>http://shop.localhost:8080/css/style.css</code></td>
 </tr>
 </tbody>
 </table>
 <p>Every sub-folder is a site of its own. For the browser, <code>shop</code> is the root, so
-<code>/css/style.css</code> points to <code>htdocs/shop/css/style.css</code>, exactly as it will later
+<code>/css/style.css</code> points to <code>&lt;folder&gt;/shop/css/style.css</code>, exactly as it will later
 at the hoster. If port 8080 is taken, vimframe uses the next free one up to 8099,
 and the message at the bottom shows the address.</p>
 <ul>

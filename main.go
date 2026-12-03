@@ -207,6 +207,7 @@ func main() {
 			SetTitle(tr("openFolder")).
 			PromptForSingleSelection())
 	}
+	webService.openFolder = files.folder
 	webService.askHtml = term.askHtml
 	webService.showError = files.showError
 	term.onHtml = webService.htmlReady
