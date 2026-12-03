@@ -234,8 +234,8 @@ view stays hidden. vimframe remembers the choice in <code>settings.json</code>.<
 <td>Cursor and cursor line easy to see, on by default</td>
 </tr>
 <tr>
-<td>Bold etc. as in gvim (default)</td>
-<td>The scheme <code>default</code> shows bold and the like as gvim does, on by default (see below)</td>
+<td>Attributes as in gvim</td>
+<td>Bold and the like as gvim shows them, for every color scheme; on by default (see below)</td>
 </tr>
 <tr>
 <td>Block Middle and Right Mouse Button</td>
@@ -321,12 +321,12 @@ background.</li>
 color of the cursor line is changed if it is hard to see or too strong. This
 needs <code>termguicolors</code>; without the check mark the cursor is white and the
 cursor line is as in the scheme.</li>
-<li>With <strong>Bold etc. as in gvim (default)</strong> the scheme <code>default</code> (also when your
-vimrc chooses none) looks like in gvim: it sets some attributes, such as bold
-tag names and attributes in HTML, only for the GUI, and a terminal with
-<code>termguicolors</code> takes attributes from <code>cterm=</code> only. vimframe copies the GUI
-attributes there. Other schemes and your vimrc stay unchanged; without the
-check mark you get the plain terminal look.</li>
+<li>With <strong>Attributes as in gvim</strong> every color scheme looks like in gvim. Some
+schemes, <code>default</code> among them, set attributes such as bold tag names and
+attributes in HTML only for the GUI, and a terminal with <code>termguicolors</code> takes
+attributes from <code>cterm=</code> only. vimframe copies the GUI attributes there. Your
+vimrc and the scheme files stay unchanged; without the check mark you get the
+plain terminal look of Vim.</li>
 <li>Under <strong>Cursor</strong> you can give the cursor a color of its own: red, orange,
 yellow, green, blue or violet. The character under the cursor has a
 contrasting color. Violet is dark on light schemes and light on dark ones.

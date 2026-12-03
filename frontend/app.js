@@ -461,7 +461,7 @@ const menuBar = createMenuBar($("menubar"), () => [
     // On unless switched off.
     { text: t("contrast"), checked: view.contrast !== false,
       run: call(() => chooseView({ ...view, contrast: view.contrast === false })) },
-    // On unless switched off. Bold and the like as in gvim, for the scheme "default".
+    // On unless switched off. Bold and the like as in gvim.
     { text: t("guiAttrs"), checked: view.guiAttrs !== false,
       run: call(() => chooseView({ ...view, guiAttrs: view.guiAttrs === false })) },
     // On unless switched off. Then Vim gets the middle and the right button.

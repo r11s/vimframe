@@ -114,9 +114,9 @@ not). The `contextmenu` event stays stopped.
    background of `Normal`), and `app.js` gives them to xterm.js. A cursor color
    from the menu goes the same way: Vim picks the tone for a light or a dark
    background.
-5. Attributes as in gvim (on unless switched off, only for the scheme
-   `default`): a terminal with `termguicolors` takes colors from `gui` but
-   attributes from `cterm=`, and `default` sets bold only with `gui=`.
+5. Attributes as in gvim (on unless switched off, for every color scheme): a
+   terminal with `termguicolors` takes colors from `gui` but attributes from
+   `cterm=`, and some schemes (`default`) set bold only with `gui=`.
    `s:GuiAttrs` in `vimframe.vim` copies the `gui` attributes to `cterm` for all
    groups that have gui settings, and remembers the old values to put them back.
    It runs after a color scheme, a change of `background` or `termguicolors`,

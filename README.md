@@ -133,7 +133,7 @@ view stays hidden. vimframe remembers the choice in `settings.json`.
 | Dark Color Schemes | Pick a dark color scheme |
 | Colors as in vimrc | Colors as set in your vimrc |
 | Adjust Contrast | Cursor and cursor line easy to see, on by default |
-| Bold etc. as in gvim (default) | The scheme `default` shows bold and the like as gvim does, on by default (see below) |
+| Attributes as in gvim | Bold and the like as gvim shows them, for every color scheme; on by default (see below) |
 | Block Middle and Right Mouse Button | On by default: these buttons do not go to Vim (see [Mouse](#mouse)) |
 | Language | English or German |
 
@@ -218,12 +218,12 @@ empty.
   color of the cursor line is changed if it is hard to see or too strong. This
   needs `termguicolors`; without the check mark the cursor is white and the
   cursor line is as in the scheme.
-- With **Bold etc. as in gvim (default)** the scheme `default` (also when your
-  vimrc chooses none) looks like in gvim: it sets some attributes, such as bold
-  tag names and attributes in HTML, only for the GUI, and a terminal with
-  `termguicolors` takes attributes from `cterm=` only. vimframe copies the GUI
-  attributes there. Other schemes and your vimrc stay unchanged; without the
-  check mark you get the plain terminal look.
+- With **Attributes as in gvim** every color scheme looks like in gvim. Some
+  schemes, `default` among them, set attributes such as bold tag names and
+  attributes in HTML only for the GUI, and a terminal with `termguicolors` takes
+  attributes from `cterm=` only. vimframe copies the GUI attributes there. Your
+  vimrc and the scheme files stay unchanged; without the check mark you get the
+  plain terminal look of Vim.
 - Under **Cursor** you can give the cursor a color of its own: red, orange,
   yellow, green, blue or violet. The character under the cursor has a
   contrasting color. Violet is dark on light schemes and light on dark ones.

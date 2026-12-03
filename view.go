@@ -1,5 +1,5 @@
 // view.go: line numbers, cursor line, cursor shape and color, contrast, the
-// attributes of the scheme "default" and the mouse buttons, chosen in the menu.
+// attributes of the color scheme and the mouse buttons, chosen in the menu.
 //
 // vimframe remembers the choice in the settings file, the vimrc stays unchanged.
 // Line numbers and cursor line are options of Vim, so Vim applies them. The
@@ -23,7 +23,7 @@ type ViewChoice struct {
 	// CursorColor is "" or "red", "orange", "yellow", "green", "blue", "violet".
 	CursorColor string `json:"cursorColor,omitempty"`
 	Contrast    *bool  `json:"contrast,omitempty"` // not set: on
-	// GuiAttrs gives the scheme "default" the attributes (bold ...) that gvim
+	// GuiAttrs gives the color scheme the attributes (bold ...) that gvim
 	// shows. Not set: on.
 	GuiAttrs *bool `json:"guiAttrs,omitempty"`
 	// MouseButtons passes the middle and the right mouse button on to Vim. Not

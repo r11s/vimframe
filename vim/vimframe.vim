@@ -490,9 +490,10 @@ endfunction
 " With 'termguicolors' Vim in a terminal takes the colors from "guifg" and
 " "guibg", but the attributes (bold, underline, ...) from "cterm=". Vim's scheme
 " "default" sets some of them only with "gui=", so gvim shows them (for example
-" bold Statement and Type) and a terminal does not. This copies the "gui"
-" attributes of every group that has gui settings to "cterm". Only for "default",
-" also when no scheme is chosen, and unless the menu has switched it off.
+" bold Statement and Type) and a terminal does not. Other schemes can differ in
+" the same way. This copies the "gui" attributes of every group that has gui
+" settings to "cterm", for every color scheme, so Vim looks like gvim. Unless the
+" menu has switched it off.
 
 " The attributes of a group, "gui" or "cterm", as a list for ":highlight cterm=".
 function! s:AttrList(id, mode) abort
@@ -515,7 +516,6 @@ let s:attrs_saved = {}
 " is new: Vim has reset it.
 function! s:GuiAttrs() abort
   let on = get(s:view, 'guiAttrs', v:true) && &termguicolors
-        \ && (!exists('g:colors_name') || g:colors_name ==# 'default')
   if !on
     for [name, saved] in items(s:attrs_saved)
       if s:AttrList(hlID(name), 'cterm') ==# saved[1]
