@@ -72,6 +72,7 @@ func main() {
 	// Assets: the window loads its pages from here.
 	app := application.New(application.Options{
 		Name: "vimframe",
+		Icon: appIcon, // Dock icon on macOS, see icon_darwin.go
 		Services: []application.Service{
 			application.NewService(term),
 			application.NewService(files),

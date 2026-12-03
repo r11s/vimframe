@@ -212,6 +212,7 @@ for example `/usr_05.dex`.
 | `view.go` | line numbers, cursor line, cursor shape and color, contrast from the menu |
 | `language.go` | German and English |
 | `version.go` | version number |
+| `icon_darwin.go`, `icon_other.go` | the icon for the Dock on macOS (`icon/vimframe.png`); nothing on Windows and Linux |
 
 The folder `help/` is its own Go package. It is a small web server that shows
 Vim's help files as pages. It uses the standard library only.

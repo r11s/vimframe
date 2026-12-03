@@ -62,6 +62,16 @@ cd vimframe
   <pre><code>VIMFRAME_VIM=/path/to/vim ./vimframe</code></pre>
   <p>The window title shows which Vim is used.</p>
 
+  <h2>Application menu and icon</h2>
+  <p>The window itself cannot set its icon under GTK 4. A small launcher file
+    does it, and it also puts vimframe into the application menu. In the
+    <code>vimframe</code> folder, after the build:</p>
+  <pre><code>sh install-linux.sh</code></pre>
+  <p>It writes two files below <code>~/.local/share</code> and points the
+    launcher to the program in this folder. Run it again if you move the
+    folder. <code>sh install-linux.sh remove</code> deletes the files. The
+    icon may appear after the next login.</p>
+
   <h2>Update</h2>
   <p>In the <code>vimframe</code> folder:</p>
   <pre><code>git pull

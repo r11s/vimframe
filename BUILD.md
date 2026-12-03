@@ -60,6 +60,12 @@ Ubuntu 24.04 or newer:
 The small `vim` that Ubuntu preinstalls is not enough. With Go 1.26 or newer
 already on the search path, plain `go build` works too.
 
+To get vimframe into the application menu, with its icon, run this in the
+`vimframe` folder after the build (`./install-linux.sh remove` takes it out
+again):
+
+    sh install-linux.sh
+
 ## macOS
 
 Install the Xcode Command Line Tools (`xcode-select --install`) and Go. Both
@@ -68,7 +74,8 @@ the built-in Vim and the one from Homebrew work.
     go build -tags production -trimpath -ldflags "-w -s"
     ./vimframe file.txt
 
-There is no app bundle yet; start it from Terminal.
+There is no app bundle yet; start it from Terminal. The Dock icon is set by
+the program while it runs.
 
 ## Which Vim is used
 
@@ -84,6 +91,11 @@ The window title shows which Vim is used.
 The Windows icon is in `rsrc_windows_amd64.syso`. `go build` picks the file up
 automatically. It was created from `icon/vimframe.ico` with `windres` (command
 in `icon/vimframe.rc`).
+
+On macOS the program sets the Dock icon itself, from `icon/vimframe.png`
+(`icon_darwin.go`). On Linux, GTK 4 has no way to do that. There the icon comes
+from a launcher file, which `install-linux.sh` writes together with a copy of
+the icon into `~/.local/share`.
 
 ## Colors and mouse
 
