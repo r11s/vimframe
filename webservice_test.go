@@ -19,74 +19,83 @@ func newTestWeb(t *testing.T) (*WebService, string) {
 	return s, home
 }
 
-// The web folder is the opened folder, and htdocs in the home folder when none
-// is open. Only htdocs is created by the program.
+// The web folder is the opened folder, and without one nothing is shown. The
+// first "Open in Browser" starts the server.
 func TestWebFolder(t *testing.T) {
 	s, home := newTestWeb(t)
-	htdocs := filepath.Join(home, "htdocs")
 	project := filepath.Join(home, "project")
 	other := filepath.Join(home, "other")
-	os.MkdirAll(project, 0o755)
-	os.MkdirAll(other, 0o755)
+	for _, dir := range []string{project, filepath.Join(project, "shop"), other} {
+		os.MkdirAll(dir, 0o755)
+	}
 	current := ""
 	s.openFolder = func() string { return current }
+	var shown []string
+	s.browser = func(address string) error { shown = append(shown, address); return nil }
+	page := func(dir, name string) string {
+		file := filepath.Join(dir, name)
+		os.WriteFile(file, []byte("x"), 0o644)
+		return file
+	}
 
-	// No folder open: htdocs, created at the start.
-	if got := s.State(); got.Folder != htdocs || got.Running {
-		t.Fatalf("state at the start: %+v", got)
+	// No folder open: an error, and the server is not started.
+	if _, err := s.OpenInBrowser(page(home, "a.html")); err == nil || s.server.Port() != 0 {
+		t.Fatalf("no folder open: %v, port %d", err, s.server.Port())
 	}
-	state, err := s.Toggle()
-	if err != nil || !state.Running || state.Address == "" {
-		t.Fatalf("start: %+v, %v", state, err)
+	if isDir(filepath.Join(home, "htdocs")) {
+		t.Error("htdocs was created")
 	}
-	if !isDir(htdocs) {
-		t.Error("htdocs was not created")
-	}
-	if state, err = s.Toggle(); err != nil || state.Running {
-		t.Errorf("stop: %+v, %v", state, err)
-	}
-	os.RemoveAll(htdocs)
 
-	// A folder is open: the server shows it, and a running server follows a
-	// change at once. htdocs is not created.
+	// A folder is open: the server starts and shows the file.
 	current = project
-	if state, err = s.Toggle(); err != nil || !state.Running || state.Folder != project {
-		t.Fatalf("start with an open folder: %+v, %v", state, err)
+	opened, err := s.OpenInBrowser(page(project, "index.html"))
+	if err != nil || !opened.Started || opened.Folder != project || opened.Root == "" {
+		t.Fatalf("first call: %+v, %v", opened, err)
 	}
-	current = other
-	if got := s.State().Folder; got != other {
-		t.Errorf("after opening another folder: %q", got)
+	if len(shown) != 1 || shown[0] != opened.Root+"index.html" {
+		t.Errorf("address shown: %v", shown)
 	}
-	current = ""
-	if got := s.State().Folder; got != htdocs {
-		t.Errorf("after closing the folder: %q", got)
+	// A second call does not start it again; a sub-folder is a site of its own.
+	opened, err = s.OpenInBrowser(page(filepath.Join(project, "shop"), "cart.html"))
+	if err != nil || opened.Started {
+		t.Fatalf("second call: %+v, %v", opened, err)
 	}
-	s.Toggle()
-	if isDir(htdocs) {
-		t.Error("htdocs was created although a folder was open")
+	if got := shown[len(shown)-1]; !strings.HasPrefix(got, "http://shop.localhost:") {
+		t.Errorf("site address: %q", got)
 	}
 
-	// A folder that is not there any more is not created.
-	current = filepath.Join(home, "gone")
-	if _, err := s.Toggle(); err == nil {
-		t.Error("started with an opened folder that is gone")
+	// The running server follows another opened folder at once.
+	current = other
+	if _, err := s.OpenInBrowser(page(other, "b.html")); err != nil {
+		t.Errorf("file in the new folder: %v", err)
 	}
-	if isDir(current) {
+	if _, err := s.OpenInBrowser(filepath.Join(project, "index.html")); err == nil {
+		t.Error("file of the old folder accepted")
+	}
+
+	// An opened folder that is not there any more is an error.
+	os.RemoveAll(other)
+	if _, err := s.OpenInBrowser(filepath.Join(other, "b.html")); err == nil {
+		t.Error("accepted with a folder that is gone")
+	}
+	if isDir(other) {
 		t.Error("the opened folder was created")
 	}
 }
 
 func TestWebOpenInBrowserRefuses(t *testing.T) {
 	s, home := newTestWeb(t)
-	htdocs := filepath.Join(home, "htdocs")
-	os.MkdirAll(filepath.Join(htdocs, "my site"), 0o755)
+	project := filepath.Join(home, "project")
+	os.MkdirAll(filepath.Join(project, "my site"), 0o755)
+	s.openFolder = func() string { return project }
+	s.browser = func(string) error { return nil }
 	for name, file := range map[string]string{
 		"no name":  "",
 		"relative": "a.html",
 		"outside":  filepath.Join(home, "elsewhere.html"),
-		"bad name": filepath.Join(htdocs, "my site", "x.html"),
+		"bad name": filepath.Join(project, "my site", "x.html"),
 	} {
-		if err := s.OpenInBrowser(file); err == nil {
+		if _, err := s.OpenInBrowser(file); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
 	}
@@ -109,9 +118,6 @@ func TestShowAsHtml(t *testing.T) {
 	}
 	if !isDir(dir) || s.server.Port() == 0 {
 		t.Fatalf("export folder %q, port %d", dir, s.server.Port())
-	}
-	if isDir(filepath.Join(home, "htdocs")) {
-		t.Error("the web folder was created for a page that does not need it")
 	}
 	// A page outside the folder is refused and shown as an error.
 	s.htmlReady(filepath.Join(home, "x.html"))

@@ -54,6 +54,8 @@ export const listFolder = dir => Call.ByName(files + "List", dir);
 export const openFile = path => Call.ByName(files + "Open", path);
 // A new, empty file.
 export const newFile = () => Call.ByName(files + "New");
+// Creates a folder in the opened folder.
+export const newFolder = name => Call.ByName(files + "NewFolder", name);
 // Lets the user choose a file and opens it.
 export const openDialog = () => Call.ByName(files + "OpenDialog");
 // Saves the active file.
@@ -153,10 +155,8 @@ export const openHelp = () => Call.ByName("main.HelpService.Open");
 
 // --- Web server for the files of one folder (webservice.go) ---
 //
-// All of them return { running, address, folder } except openInBrowser.
-export const webState = () => Call.ByName("main.WebService.State");
-export const webToggle = () => Call.ByName("main.WebService.Toggle");
-// Shows the file (full path) in the browser, at its address on the web server.
+// Shows the file (full path) in the browser, at its address on the web server,
+// and starts the server if needed. The answer is { started, root, folder }.
 export const openInBrowser = file => Call.ByName("main.WebService.OpenInBrowser", file);
 // Vim turns the active file into an HTML page (with its colors); it opens in the browser.
 export const showAsHtml = () => Call.ByName("main.WebService.ShowAsHtml");

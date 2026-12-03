@@ -150,6 +150,7 @@ character encoding, the line ending (LF, CRLF or CR) and the file type. Under
 | Entry | Effect |
 |---|---|
 | New File | opens an empty file, still without a name |
+| New Folder … | creates a folder in the opened folder; the name is typed into a small window. Names containing `/` or `\`, `.` and `..`, and names that already exist are refused. Grey while no folder is open |
 | Open File … | opens a file, also outside the folder |
 | Open Folder … | shows the folder in the tree, Vim changes to it |
 | Open Recent | the last 10 folders, the newest on top |
@@ -157,8 +158,7 @@ character encoding, the line ending (LF, CRLF or CR) and the file type. Under
 | Save As … | saves under a new name |
 | Close File | like `×` on the tab |
 | Close Folder | closes all files and the folder |
-| Web Server | starts or stops the web server ([see below](#web-server)); a check mark shows that it runs |
-| Open in Browser | shows the active file in the browser, at its address on the web server; grey for files the browser cannot show (programs, archives) |
+| Open in Browser | shows the active file in the browser, at its address on the web server ([see below](#web-server)); grey unless the file is in the opened folder, and for files the browser cannot show (programs, archives) |
 | Show as HTML | Vim turns the active file into an HTML page with its colors (`:TOhtml`), the browser shows it, to print or as PDF ([see below](#web-server)) |
 | Exit | quits vimframe |
 
@@ -327,16 +327,15 @@ same help files as with `:help`, as web pages with links between the topics.
 
 ## Web server
 
-A small web server for your own pages, like at a hoster. With **File → Web
-Server** you start it, the same entry stops it. It also stops when vimframe
-quits.
+A small web server for your own pages, like at a hoster. The first **File →
+Open in Browser** starts it, and the message at the bottom gives its address. It
+stops when vimframe quits.
 
 ### The folder
 
 - The web server shows the folder that is open in vimframe. If you open another
-  folder, a running web server shows that one at once. With no folder open it
-  uses `htdocs` in your home folder, which vimframe then creates at the first
-  start.
+  folder, a running web server shows that one at once. With no folder open there
+  is no web server, and **Open in Browser** is grey.
 - You put your files there: HTML, JS, CSS, images and so on, also in
   sub-folders.
 
@@ -355,8 +354,8 @@ and the message at the bottom shows the address.
 
 - A folder shows its `index.html` (or `index.htm`). There is no file list, and
   what is missing gives 404.
-- **Open in Browser** shows the active file at its address and starts the server
-  if needed. The file must be in the web server folder. A folder name may
+- **Open in Browser** shows the active file at its address. It is grey unless the
+  file is in the opened folder. A folder name may
   contain only letters, digits, `.`, `_` and `-`, otherwise it does not fit into
   an address. Text files of any kind, for example source code and logs, appear as
   plain text. The entry is grey for binary files that the browser would only
@@ -374,7 +373,7 @@ and the message at the bottom shows the address.
 **File → Show as HTML** makes Vim convert the active file with `:TOhtml`. The
 page has the colors and line numbers you see in vimframe, and also changes that
 are not saved yet. It opens in the browser, where you print it or save it as PDF.
-This works for every file, and the web server folder is not needed for it. Long
+This works for every file, and no opened folder is needed for it. Long
 lines are wrapped.
 
 - For the printer the text is black on white. With a dark color scheme the syntax

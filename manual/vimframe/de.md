@@ -156,6 +156,7 @@ Dateityp. Unter **Ansicht → Statusleiste** wird sie ausgeblendet.
 | Eintrag | Wirkung |
 |---|---|
 | Neue Datei | öffnet eine leere Datei, noch ohne Namen |
+| Neuer Ordner … | legt im geöffneten Ordner einen Ordner an; der Name wird in einem kleinen Fenster eingegeben. Namen mit `/` oder `\`, `.` und `..` sowie schon vorhandene Namen werden abgewiesen. Grau, solange kein Ordner offen ist |
 | Datei öffnen … | öffnet eine Datei, auch ausserhalb des Ordners |
 | Ordner öffnen … | zeigt den Ordner im Baum, Vim wechselt dorthin |
 | Zuletzt geöffnet | die letzten 10 Ordner, der neuste zuoberst |
@@ -163,8 +164,7 @@ Dateityp. Unter **Ansicht → Statusleiste** wird sie ausgeblendet.
 | Speichern unter … | speichert unter einem neuen Namen |
 | Datei schliessen | wie `×` am Tab |
 | Ordner schliessen | schliesst alle Dateien und den Ordner |
-| Webserver | startet oder beendet den Webserver ([siehe unten](#webserver)); das Häkchen zeigt, dass er läuft |
-| Im Browser öffnen | zeigt die aktive Datei im Browser, an ihrer Adresse auf dem Webserver; grau bei Dateien, die der Browser nicht zeigen kann (Programme, Archive) |
+| Im Browser öffnen | zeigt die aktive Datei im Browser, an ihrer Adresse auf dem Webserver ([siehe unten](#webserver)); grau, wenn die Datei nicht im geöffneten Ordner liegt, und bei Dateien, die der Browser nicht zeigen kann (Programme, Archive) |
 | Als HTML anzeigen | Vim macht aus der aktiven Datei eine HTML-Seite mit ihren Farben (`:TOhtml`), der Browser zeigt sie, zum Drucken oder als PDF ([siehe unten](#webserver)) |
 | Beenden | beendet vimframe |
 
@@ -343,16 +343,15 @@ den Themen. `:help` in Vim bleibt unverändert.
 
 ## Webserver
 
-Ein kleiner Webserver für eigene Seiten, wie beim Hoster. Mit **Datei →
-Webserver** wird er gestartet, derselbe Eintrag beendet ihn. Mit vimframe hört
-er auf.
+Ein kleiner Webserver für eigene Seiten, wie beim Hoster. Das erste **Datei →
+Im Browser öffnen** startet ihn, und die Meldung unten nennt seine Adresse. Mit
+vimframe hört er auf.
 
 ### Der Ordner
 
 - Der Webserver zeigt den Ordner, der in vimframe geöffnet ist. Wird ein anderer
   Ordner geöffnet, zeigt ein laufender Webserver sofort diesen. Ist kein Ordner
-  geöffnet, dient `htdocs` im Benutzerordner; vimframe legt ihn dann beim ersten
-  Start an.
+  geöffnet, gibt es keinen Webserver, und **Im Browser öffnen** ist grau.
 - Die Dateien liegen dort: HTML, JS, CSS, Bilder und so weiter, auch in
   Unterordnern.
 
@@ -371,8 +370,8 @@ bis 8099, die Meldung unten zeigt die Adresse.
 
 - Ein Ordner zeigt seine `index.html` (oder `index.htm`). Es gibt keine
   Dateiliste, und was fehlt, gibt 404.
-- **Im Browser öffnen** zeigt die aktive Datei an ihrer Adresse und startet den
-  Server, falls nötig. Die Datei muss im Webserver-Ordner liegen. Ein Ordnername
+- **Im Browser öffnen** zeigt die aktive Datei an ihrer Adresse. Der Eintrag ist
+  grau, wenn die Datei nicht im geöffneten Ordner liegt. Ein Ordnername
   darf nur Buchstaben, Ziffern, `.`, `_` und `-` enthalten, sonst passt er nicht
   in eine Adresse. Textdateien jeder Art, zum Beispiel Quellcode und Protokolle,
   erscheinen als einfacher Text. Der Eintrag ist grau bei Binärdateien, die der
@@ -392,7 +391,7 @@ Datei → **Als HTML anzeigen** lässt Vim die aktive Datei mit `:TOhtml` umwand
 Die Seite hat die Farben und Zeilennummern, die in vimframe zu sehen sind, und
 auch Änderungen, die noch nicht gespeichert sind. Sie öffnet sich im Browser,
 dort wird sie gedruckt oder als PDF gespeichert. Das geht für jede Datei, und
-den Webserver-Ordner braucht es dafür nicht. Lange Zeilen werden umgebrochen.
+einen geöffneten Ordner braucht es dafür nicht. Lange Zeilen werden umgebrochen.
 
 - Für den Drucker ist der Text schwarz auf weiss. Bei einem dunklen Farbschema
   entfallen auch die Farben der Syntax, weil sie für einen dunklen Hintergrund

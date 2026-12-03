@@ -282,3 +282,13 @@ dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
 dialog h1 { font-size: 18px; margin: 0 0 8px; }
 dialog form { text-align: right; }
 dialog button { font: inherit; min-width: 80px; }
+/* "New Folder" dialog */
+#new-folder-form { text-align: left; min-width: 320px; }
+#new-folder-form label { display: block; margin-bottom: 6px; }
+#new-folder-form input {
+  box-sizing: border-box; width: 100%; font: inherit; padding: 4px 6px;
+  background: var(--active); color: var(--fg); border: 1px solid var(--line); border-radius: 4px;
+}
+#new-folder-error { min-height: 1.3em; margin: 6px 0; color: var(--error); font-size: 13px; }
+#new-folder-form .buttons { text-align: right; }
+#new-folder-form .buttons button + button { margin-left: 8px; }

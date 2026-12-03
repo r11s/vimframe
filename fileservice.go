@@ -7,9 +7,12 @@ package main
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
+	"unicode"
 )
 
 // FileService does everything about files that the user interface asks for.
@@ -150,6 +153,45 @@ func sameDir(a, b string) bool {
 // List returns the entries of a subfolder ("" is the folder itself).
 func (f *FileService) List(rel string) ([]Entry, error) {
 	return listDir(f.folder(), rel)
+}
+
+// NewFolder creates a folder with this name inside the opened folder. The name
+// must be a single name, not a path.
+func (f *FileService) NewFolder(name string) error {
+	root := f.folder()
+	if root == "" {
+		return errors.New(tr("noFolder"))
+	}
+	name = strings.TrimSpace(name)
+	if err := checkName(name); err != nil {
+		return err
+	}
+	path, err := resolve(root, name)
+	if err != nil {
+		return err
+	}
+	// Mkdir, not MkdirAll: an existing folder is an error, not a success.
+	if err := os.Mkdir(path, 0o777); err != nil {
+		if errors.Is(err, fs.ErrExist) {
+			return errors.New(tr("nameExists"))
+		}
+		return err
+	}
+	return nil
+}
+
+// checkName accepts a single name for a file or folder: not empty, no "/" or
+// "\", no control characters, not "." or "..", and no "." at the end (Windows
+// would drop it).
+func checkName(name string) error {
+	if name == "" {
+		return errors.New(tr("nameEmpty"))
+	}
+	if name == "." || name == ".." || strings.HasSuffix(name, ".") ||
+		strings.ContainsAny(name, `/\`) || strings.IndexFunc(name, unicode.IsControl) >= 0 {
+		return errors.New(tr("nameInvalid"))
+	}
+	return nil
 }
 
 // Open opens a file from the folder in Vim.

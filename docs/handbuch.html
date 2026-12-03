@@ -195,6 +195,10 @@ Dateityp. Unter <strong>Ansicht → Statusleiste</strong> wird sie ausgeblendet.
 <td>öffnet eine leere Datei, noch ohne Namen</td>
 </tr>
 <tr>
+<td>Neuer Ordner …</td>
+<td>legt im geöffneten Ordner einen Ordner an; der Name wird in einem kleinen Fenster eingegeben. Namen mit <code>/</code> oder <code>\</code>, <code>.</code> und <code>..</code> sowie schon vorhandene Namen werden abgewiesen. Grau, solange kein Ordner offen ist</td>
+</tr>
+<tr>
 <td>Datei öffnen …</td>
 <td>öffnet eine Datei, auch ausserhalb des Ordners</td>
 </tr>
@@ -223,12 +227,8 @@ Dateityp. Unter <strong>Ansicht → Statusleiste</strong> wird sie ausgeblendet.
 <td>schliesst alle Dateien und den Ordner</td>
 </tr>
 <tr>
-<td>Webserver</td>
-<td>startet oder beendet den Webserver (<a href="#webserver">siehe unten</a>); das Häkchen zeigt, dass er läuft</td>
-</tr>
-<tr>
 <td>Im Browser öffnen</td>
-<td>zeigt die aktive Datei im Browser, an ihrer Adresse auf dem Webserver; grau bei Dateien, die der Browser nicht zeigen kann (Programme, Archive)</td>
+<td>zeigt die aktive Datei im Browser, an ihrer Adresse auf dem Webserver (<a href="#webserver">siehe unten</a>); grau, wenn die Datei nicht im geöffneten Ordner liegt, und bei Dateien, die der Browser nicht zeigen kann (Programme, Archive)</td>
 </tr>
 <tr>
 <td>Als HTML anzeigen</td>
@@ -384,15 +384,14 @@ vimframe. Er hört nur auf <code>127.0.0.1</code>, meistens am Port 8467, damit
 Lesezeichen weiter gehen. Ist der Port besetzt, nimmt er einen freien.</li>
 </ul>
 <h2 id="webserver">Webserver</h2>
-<p>Ein kleiner Webserver für eigene Seiten, wie beim Hoster. Mit <strong>Datei →
-Webserver</strong> wird er gestartet, derselbe Eintrag beendet ihn. Mit vimframe hört
-er auf.</p>
+<p>Ein kleiner Webserver für eigene Seiten, wie beim Hoster. Das erste <strong>Datei →
+Im Browser öffnen</strong> startet ihn, und die Meldung unten nennt seine Adresse. Mit
+vimframe hört er auf.</p>
 <h3 id="der-ordner">Der Ordner</h3>
 <ul>
 <li>Der Webserver zeigt den Ordner, der in vimframe geöffnet ist. Wird ein anderer
 Ordner geöffnet, zeigt ein laufender Webserver sofort diesen. Ist kein Ordner
-geöffnet, dient <code>htdocs</code> im Benutzerordner; vimframe legt ihn dann beim ersten
-Start an.</li>
+geöffnet, gibt es keinen Webserver, und <strong>Im Browser öffnen</strong> ist grau.</li>
 <li>Die Dateien liegen dort: HTML, JS, CSS, Bilder und so weiter, auch in
 Unterordnern.</li>
 </ul>
@@ -426,8 +425,8 @@ bis 8099, die Meldung unten zeigt die Adresse.</p>
 <ul>
 <li>Ein Ordner zeigt seine <code>index.html</code> (oder <code>index.htm</code>). Es gibt keine
 Dateiliste, und was fehlt, gibt 404.</li>
-<li><strong>Im Browser öffnen</strong> zeigt die aktive Datei an ihrer Adresse und startet den
-Server, falls nötig. Die Datei muss im Webserver-Ordner liegen. Ein Ordnername
+<li><strong>Im Browser öffnen</strong> zeigt die aktive Datei an ihrer Adresse. Der Eintrag ist
+grau, wenn die Datei nicht im geöffneten Ordner liegt. Ein Ordnername
 darf nur Buchstaben, Ziffern, <code>.</code>, <code>_</code> und <code>-</code> enthalten, sonst passt er nicht
 in eine Adresse. Textdateien jeder Art, zum Beispiel Quellcode und Protokolle,
 erscheinen als einfacher Text. Der Eintrag ist grau bei Binärdateien, die der
@@ -446,7 +445,7 @@ Neuladen zu sehen.</li>
 Die Seite hat die Farben und Zeilennummern, die in vimframe zu sehen sind, und
 auch Änderungen, die noch nicht gespeichert sind. Sie öffnet sich im Browser,
 dort wird sie gedruckt oder als PDF gespeichert. Das geht für jede Datei, und
-den Webserver-Ordner braucht es dafür nicht. Lange Zeilen werden umgebrochen.</p>
+einen geöffneten Ordner braucht es dafür nicht. Lange Zeilen werden umgebrochen.</p>
 <ul>
 <li>Für den Drucker ist der Text schwarz auf weiss. Bei einem dunklen Farbschema
 entfallen auch die Farben der Syntax, weil sie für einen dunklen Hintergrund

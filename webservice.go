@@ -1,7 +1,8 @@
 // webservice.go: the local web server for the files of one folder (menu File >
-// Web Server). The server itself is in the folder web/. Here it is connected to
-// vimframe: the web folder is the folder opened in vimframe, the menu starts and
-// stops the server, and a file is shown in the browser at its address.
+// Open in Browser). The server itself is in the folder web/. Here it is
+// connected to vimframe: the web folder is the folder opened in vimframe, the
+// first "Open in Browser" starts the server, and a file is shown in the browser
+// at its address. The server ends with vimframe.
 
 package main
 
@@ -16,8 +17,8 @@ import (
 	"vimframe/web"
 )
 
-// WebService starts and stops the web server. Its public methods can be called
-// from JavaScript (backend.js).
+// WebService starts the web server and shows files in the browser. Its public
+// methods can be called from JavaScript (backend.js).
 type WebService struct {
 	server *web.Server
 	// openFolder gives the folder opened in vimframe, "" if none. Nil in tests.
@@ -27,83 +28,48 @@ type WebService struct {
 	// call from JavaScript. Nil in tests.
 	askHtml   func(dir string) error
 	showError func(error)
+	// browser opens an address in the browser of the system.
+	browser func(address string) error
 
 	mu      sync.Mutex
 	exports string // folder of the HTML pages of code files, "" until needed
 }
 
-// WebState is what the menu needs to know.
-type WebState struct {
-	Running bool   `json:"running"`
-	Address string `json:"address"` // of the web folder, when running
+// WebOpened is the answer of OpenInBrowser.
+type WebOpened struct {
+	Started bool   `json:"started"` // this call has started the server
+	Root    string `json:"root"`    // address of the web folder
 	Folder  string `json:"folder"`
 }
 
 // newWebService takes the folder with markdown-it.min.js, for the page that
 // shows Markdown.
 func newWebService(vendor fs.FS) *WebService {
-	s := &WebService{}
+	s := &WebService{browser: openBrowser}
 	s.server = web.New(s.folder, vendor)
 	return s
 }
 
-// defaultFolder is htdocs in the home folder.
-func defaultFolder() string {
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return ""
-	}
-	return filepath.Join(home, "htdocs")
-}
-
-// folder returns the web folder: the opened folder, else htdocs in the home
-// folder. It is asked at every request, so the server follows a change of the
-// opened folder at once.
+// folder returns the web folder: the folder opened in vimframe, "" if none. It
+// is asked at every request, so the server follows a change of the opened folder
+// at once.
 func (s *WebService) folder() string {
 	if s.openFolder != nil {
-		if f := s.openFolder(); f != "" {
-			return f
-		}
+		return s.openFolder()
 	}
-	return defaultFolder()
+	return ""
 }
 
-// State tells whether the server runs and which folder it shows.
-func (s *WebService) State() WebState {
-	state := WebState{Folder: s.folder()}
-	if port := s.server.Port(); port != 0 {
-		state.Running = true
-		state.Address = fmt.Sprintf("http://localhost:%d/", port)
-	}
-	return state
-}
-
-// prepare makes sure the web folder exists. Only htdocs is created; an opened
-// folder that is gone is an error.
+// prepare makes sure there is a web folder: a folder is open and still there.
 func (s *WebService) prepare() error {
 	folder := s.folder()
 	if folder == "" {
-		return errors.New(tr("noSettingsDir"))
+		return errors.New(tr("noFolder"))
 	}
-	if isDir(folder) {
-		return nil
-	}
-	if folder != defaultFolder() {
+	if !isDir(folder) {
 		return fmt.Errorf("%s: %s", tr("folderGone"), folder)
 	}
-	return os.MkdirAll(folder, 0o755)
-}
-
-// Toggle starts the server, or stops it if it runs.
-func (s *WebService) Toggle() (WebState, error) {
-	if s.server.Port() != 0 {
-		s.server.Stop()
-		return s.State(), nil
-	}
-	if err := s.start(); err != nil {
-		return s.State(), err
-	}
-	return s.State(), nil
+	return nil
 }
 
 func (s *WebService) start() error {
@@ -115,27 +81,32 @@ func (s *WebService) start() error {
 }
 
 // OpenInBrowser shows a file (full path) in the browser of the system, at its
-// address on the web server. The server starts if it does not run.
-func (s *WebService) OpenInBrowser(file string) error {
+// address on the web server. The server starts if it does not run; the answer
+// tells that, so that the menu can show the address.
+func (s *WebService) OpenInBrowser(file string) (WebOpened, error) {
+	var opened WebOpened
 	if file == "" || !filepath.IsAbs(file) {
-		return errors.New(tr("untitled"))
+		return opened, errors.New(tr("untitled"))
 	}
+	opened.Started = s.server.Port() == 0
 	if err := s.start(); err != nil {
-		return err
+		return opened, err
 	}
+	opened.Root = fmt.Sprintf("http://localhost:%d/", s.server.Port())
+	opened.Folder = s.folder()
 	address, err := s.server.Address(file)
 	switch {
 	case errors.Is(err, web.ErrOutside):
-		return fmt.Errorf("%s: %s", tr("webOutside"), s.folder())
+		return opened, fmt.Errorf("%s: %s", tr("webOutside"), s.folder())
 	case errors.Is(err, web.ErrSiteName):
-		return errors.New(tr("webSiteName"))
+		return opened, errors.New(tr("webSiteName"))
 	case err != nil:
-		return err
+		return opened, err
 	}
-	if err := openBrowser(address); err != nil {
-		return fmt.Errorf("%s %s: %w", tr("browserFailed"), address, err)
+	if err := s.browser(address); err != nil {
+		return opened, fmt.Errorf("%s %s: %w", tr("browserFailed"), address, err)
 	}
-	return nil
+	return opened, nil
 }
 
 // exportDir is the folder where Vim writes the HTML pages of code files. It is a
@@ -187,7 +158,7 @@ func (s *WebService) openExport(file string) error {
 	if err != nil {
 		return err
 	}
-	if err := openBrowser(address); err != nil {
+	if err := s.browser(address); err != nil {
 		return fmt.Errorf("%s %s: %w", tr("browserFailed"), address, err)
 	}
 	return nil

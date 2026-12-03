@@ -34,7 +34,7 @@ German. This README uses the English names.
 
 The connection between vimframe and Vim stays on your machine (`127.0.0.1`,
 with a one-time token). The help server and the web server (see below) listen
-there too; the web server only while you have started it.
+there too; the web server only after the first **Open in Browser**.
 
 ## Requirements
 
@@ -105,6 +105,7 @@ view stays hidden. vimframe remembers the choice in `settings.json`.
 | Menu entry | Meaning |
 |---|---|
 | New File | Creates an empty file |
+| New Folder … | Creates a folder in the opened folder; asks for the name in a small window and refuses names that are paths or already exist (grey while no folder is open) |
 | Open File … | Opens a file |
 | Open Folder … | Shows the folder in the tree and changes to it in Vim (see below) |
 | Open Recent | The last 10 folders, newest first; **Clear List** empties it |
@@ -112,8 +113,7 @@ view stays hidden. vimframe remembers the choice in `settings.json`.
 | Save As … | Saves under a new name |
 | Close File | Same as the `×` on its tab |
 | Close Folder | Closes all files and the folder (see below) |
-| Web Server | Starts or stops the web server (see below); a check mark shows that it runs |
-| Open in Browser | Shows the active file in the browser, at its address on the web server; grey for files the browser cannot show (programs, archives) |
+| Open in Browser | Shows the active file in the browser, at its address on the web server (see below); grey unless the file is in the opened folder, and for files the browser cannot show (programs, archives) |
 | Show as HTML | Vim turns the active file into an HTML page with its colors (`:TOhtml`) and the browser shows it, to print or save as PDF (see below) |
 | Exit | Quits vimframe |
 
@@ -296,12 +296,13 @@ topics.
 
 ### Web server
 
-A small web server for your own site, like the one at a hoster. **File → Web
-Server** starts it, the same entry stops it. It ends with vimframe.
+A small web server for your own site, like the one at a hoster. The first
+**File → Open in Browser** starts it, and the message at the bottom gives its
+address. It ends with vimframe.
 
 - The folder is the one you have open in vimframe. If you open another folder,
-  a running web server shows it at once. With no folder open it is `htdocs` in
-  your home folder (vimframe creates it at the first start).
+  a running web server shows it at once. With no folder open there is no web
+  server, and **Open in Browser** is grey.
 - The folder itself is at `http://localhost:8080/`. If that port is taken, the
   next free one up to 8099 is used; the message at the bottom says which.
 - Every sub-folder is a site of its own: `shop/` in the folder is at
@@ -309,8 +310,8 @@ Server** starts it, the same entry stops it. It ends with vimframe.
   such as `/css/style.css` work as they will at the hoster.
 - A folder gets its `index.html` (or `index.htm`). Nothing is listed, a missing
   file gives 404.
-- **Open in Browser** shows the active file at its address, and starts the server
-  if needed. The file must be in the web folder, and the folder name may contain
+- **Open in Browser** shows the active file at its address. It is grey unless the
+  file is in the opened folder, and the name of a sub-folder may contain
   only letters, digits, `.`, `_` and `-`. Text files of any kind, such as source
   code and logs, are shown as plain text; the entry is grey for binary files
   that the browser would only download (images and PDF are fine).

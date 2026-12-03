@@ -137,6 +137,7 @@ createSash($("sash"), $("sidebar"));
 $("folder-name").addEventListener("click", () => { if (!folderOpen) chooseFolder(); });
 
 let folderOpen = false;
+let folderPath = ""; // of the opened folder
 
 // --- Folder ---
 //
@@ -144,6 +145,7 @@ let folderOpen = false;
 // (name, path, warning).
 function showFolder(folder) {
   folderOpen = true;
+  folderPath = folder.path;
   showExplorer(true);
   $("folder-name").className = "";
   delete $("folder-name").dataset.i18n; // the hint is gone
@@ -156,6 +158,7 @@ function showFolder(folder) {
 // showNoFolder shows the hint again, as before a folder was opened.
 function showNoFolder() {
   folderOpen = false;
+  folderPath = "";
   $("folder-name").className = "empty";
   $("folder-name").dataset.i18n = "openFolderHint";
   $("folder-name").textContent = t("openFolderHint");
@@ -390,14 +393,11 @@ backend.onStatus(status => {
 // call wraps a menu action: clear the message, run it, show an error.
 const call = action => () => { showMessage(""); action().catch(showError); };
 
-// The web server (Go keeps the truth, this is what the menu shows).
-let webState = { running: false };
-backend.webState().then(state => { webState = state; }).catch(() => {});
-const showWebState = state => {
-  webState = state;
-  showMessage(state.running ? `${t("webRunning")} ${state.address}  (${state.folder})` : t("webStopped"), true);
-};
-const toggleWebServer = () => backend.webToggle().then(showWebState);
+// Shows the file of the current tab in the browser. The first time this starts
+// the web server; then the message tells its address.
+const openInBrowser = () => backend.openInBrowser(currentFile()).then(opened => {
+  if (opened.started) showMessage(`${t("webRunning")} ${opened.root}  (${opened.folder})`, true);
+});
 // The file in the current tab.
 const currentBuffer = () => buffers.list?.find(b => b.nr === buffers.current);
 // Its full path, "" if it has none.
@@ -407,11 +407,17 @@ const currentFile = () => currentBuffer()?.name || "";
 // only be downloaded.
 const inBrowser = b => !!b?.name &&
   (!b.binary || b.image || /\.(pdf|mp3|wav|ogg|mp4|webm)$/i.test(b.name));
+// The web server shows the opened folder, so only a file in it can be shown.
+const insideFolder = file => {
+  const norm = path => path.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
+  return folderOpen && !!file && norm(file).startsWith(norm(folderPath) + "/");
+};
 // The menus are built anew every time they open (menu.js), so check marks and
 // enabled entries show the current state.
 const menuBar = createMenuBar($("menubar"), () => [
   { text: t("menuFile"), mnemonic: t("menuFileKey"), items: [
     { text: t("newFile"), hint: ":enew", run: call(backend.newFile) },
+    { text: t("newFolder"), enabled: folderOpen, run: askNewFolder },
     { text: t("openFile"), hint: ":e", run: call(backend.openDialog) },
     { text: t("openFolder"), run: chooseFolder },
     recentMenu(),
@@ -424,10 +430,9 @@ const menuBar = createMenuBar($("menubar"), () => [
       run: call(() => backend.closeBuffer(buffers.current)) },
     { text: t("closeFolder"), enabled: folderOpen, run: closeFolder },
     { separator: true },
-    // The files of one folder as on a web server, see webservice.go.
-    { text: t("webServer"), checked: webState.running, run: call(toggleWebServer) },
-    { text: t("openBrowser"), enabled: inBrowser(currentBuffer()),
-      run: call(() => backend.openInBrowser(currentFile())) },
+    // The files of the opened folder as on a web server, see webservice.go.
+    { text: t("openBrowser"), enabled: inBrowser(currentBuffer()) && insideFolder(currentFile()),
+      run: call(openInBrowser) },
     // Vim makes an HTML page of the active file, with its colors, for printing.
     { text: t("showAsHtml"), hint: ":TOhtml", enabled: !!buffers.list?.some(b => b.nr === buffers.current),
       run: call(backend.showAsHtml) },
@@ -470,8 +475,35 @@ const menuBar = createMenuBar($("menubar"), () => [
     { separator: true },
     { text: t("about"), run: () => $("about").showModal() },
   ] },
-], { isBlocked: () => $("about").open, onDone: () => focusEditor() });
+], { isBlocked: () => $("about").open || $("new-folder").open, onDone: () => focusEditor() });
 $("about").addEventListener("close", () => focusEditor());
+
+// --- "New Folder" dialog ---
+//
+// Go checks the name. If it refuses, the message stays in the dialog and the
+// name can be corrected. Esc and "Cancel" close it.
+function askNewFolder() {
+  showMessage("");
+  $("new-folder-name").value = "";
+  $("new-folder-error").textContent = "";
+  $("new-folder").showModal();
+  $("new-folder-name").focus();
+}
+$("new-folder-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  try {
+    await backend.newFolder($("new-folder-name").value);
+  } catch (err) {
+    $("new-folder-error").textContent = String(err.message || err);
+    $("new-folder-name").select();
+    return;
+  }
+  $("new-folder").close();
+  tree.refresh(); // expanded folders stay open
+});
+$("new-folder-cancel").addEventListener("click", () => $("new-folder").close());
+$("new-folder-name").addEventListener("input", () => { $("new-folder-error").textContent = ""; });
+$("new-folder").addEventListener("close", () => focusEditor());
 createTitleBar(backend, () => focusEditor());
 
 // --- "About" dialog and language ---
