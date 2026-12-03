@@ -5,7 +5,10 @@
 set -e                # stop at the first error
 cd "$(dirname "$0")"  # go to the script's folder
 data="${XDG_DATA_HOME:-$HOME/.local/share}"
-launcher="$data/applications/vimframe.desktop"
+# GTK on Wayland names the window "org.wails.vimframe" (the id Wails derives from
+# the program name), and the menu matches the window by the name of this file.
+launcher="$data/applications/org.wails.vimframe.desktop"
+old="$data/applications/vimframe.desktop"  # an earlier version of this script
 icon="$data/icons/hicolor/256x256/apps/vimframe.png"
 
 # Refresh the caches. Not every system has these tools.
@@ -15,7 +18,7 @@ refresh() {
 }
 
 if [ "$1" = "remove" ]; then
-    rm -f "$launcher" "$icon"
+    rm -f "$launcher" "$old" "$icon"
     refresh
     echo "Removed."
     exit 0
@@ -27,9 +30,10 @@ if [ ! -x ./vimframe ]; then
 fi
 
 mkdir -p "$(dirname "$launcher")" "$(dirname "$icon")"
+rm -f "$old"
 cp icon/vimframe.png "$icon"
 # The launcher points to the program in this folder. Run the script again if
-# the folder is moved. StartupWMClass is the program name that GTK reports.
+# the folder is moved. StartupWMClass is the window class that X11 reports.
 cat > "$launcher" <<EOF
 [Desktop Entry]
 Type=Application
