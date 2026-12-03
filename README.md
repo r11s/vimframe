@@ -113,9 +113,7 @@ view stays hidden. vimframe remembers the choice in `settings.json`.
 | Close File | Same as the `×` on its tab |
 | Close Folder | Closes all files and the folder (see below) |
 | Web Server | Starts or stops the web server (see below); a check mark shows that it runs |
-| Choose Web Server Folder … | Chooses a fixed folder for the web server |
-| Web Server Folder: Opened Folder | The web server shows the opened folder again (checked while it does) |
-| Open in Browser | Shows the active file in the browser, at its address on the web server |
+| Open in Browser | Shows the active file in the browser, at its address on the web server; grey for files the browser cannot show (programs, archives) |
 | Show as HTML | Vim turns the active file into an HTML page with its colors (`:TOhtml`) and the browser shows it, to print or save as PDF (see below) |
 | Exit | Quits vimframe |
 
@@ -300,9 +298,7 @@ Server** starts it, the same entry stops it. It ends with vimframe.
 
 - The folder is the one you have open in vimframe. If you open another folder,
   a running web server shows it at once. With no folder open it is `htdocs` in
-  your home folder (vimframe creates it at the first start). **Choose Web Server
-  Folder …** picks a fixed folder instead and remembers it; **Web Server Folder:
-  Opened Folder** takes that choice back.
+  your home folder (vimframe creates it at the first start).
 - The folder itself is at `http://localhost:8080/`. If that port is taken, the
   next free one up to 8099 is used; the message at the bottom says which.
 - Every sub-folder is a site of its own: `shop/` in the folder is at
@@ -312,7 +308,9 @@ Server** starts it, the same entry stops it. It ends with vimframe.
   file gives 404.
 - **Open in Browser** shows the active file at its address, and starts the server
   if needed. The file must be in the web folder, and the folder name may contain
-  only letters, digits, `.`, `_` and `-`.
+  only letters, digits, `.`, `_` and `-`. Text files of any kind, such as source
+  code and logs, are shown as plain text; the entry is grey for binary files
+  that the browser would only download (images and PDF are fine).
 - A Markdown file is shown as a page, with its local images. HTML in the text
   (for example `<p align="center"><img …></p>`) works as far as it is safe: a
   filter keeps text, images, links, tables and `<details>`, and removes scripts,
@@ -354,7 +352,7 @@ the system.
 | macOS | `~/Library/Application Support/vimframe` |
 
 `settings.json` holds the menu choices (colors, numbers, cursor,
-contrast, mouse buttons, language, web server folder),
+contrast, mouse buttons, language),
 `session.json` the
 last state, `recent.json` the folders for **Open Recent**, `help.json` the
 settings of the help page.

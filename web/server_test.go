@@ -26,7 +26,11 @@ func site(t *testing.T) (folder string, s *Server, port int) {
 		"a/index.html":   "<h1>a</h1>",
 		"a/css/x.css":    "body{}",
 		"a/app.js":       "1",
-		"a/data.xyz":     "?",
+		"a/data.xyz":     "\x00?",
+		"a/main.go":      "package main\n// héllo\n",
+		"a/old.py":       "caf\xe9\n",
+		"a/run.ts":       "let x: number = 1\n",
+		"a/notes.zzz":    "",
 		"Site/p.html":    "<p>p</p>",
 		"doc/note.md":    "# Title\n\n</script><b>x</b>\n",
 		"doc/index.html": "<p>doc</p>",
@@ -177,7 +181,11 @@ func TestTypes(t *testing.T) {
 		"/":          "text/html; charset=utf-8",
 		"/css/x.css": "text/css; charset=utf-8",
 		"/app.js":    "text/javascript; charset=utf-8",
-		"/data.xyz":  "application/octet-stream",
+		"/data.xyz":  "application/octet-stream",  // a NUL byte: binary
+		"/main.go":   "text/plain; charset=utf-8", // unknown name, text
+		"/old.py":    "text/plain",                // not UTF-8: the browser decides
+		"/run.ts":    "text/plain; charset=utf-8", // some systems call .ts a video
+		"/notes.zzz": "text/plain; charset=utf-8", // empty
 	} {
 		got := get(t, port, "GET", host, path)
 		if ct := got.header.Get("Content-Type"); ct != want {
@@ -328,5 +336,22 @@ func TestExport(t *testing.T) {
 		if got := get(t, port, "GET", host, reserved+"export/ab12/link.html"); got.status != 404 {
 			t.Errorf("link out: %d", got.status)
 		}
+	}
+}
+
+// A multi-byte character cut by the end of the probe does not make a text file
+// look like an old 8-bit one, and the whole file is still sent.
+func TestTextBoundary(t *testing.T) {
+	folder, _, port := site(t)
+	text := strings.Repeat("a", textProbe-1) + "é and more\n"
+	if err := os.WriteFile(filepath.Join(folder, "a", "big.log"), []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	got := get(t, port, "GET", "a.localhost:"+strconv.Itoa(port), "/big.log")
+	if ct := got.header.Get("Content-Type"); ct != "text/plain; charset=utf-8" {
+		t.Errorf("type: %q", ct)
+	}
+	if got.body != text {
+		t.Errorf("body: %d bytes, want %d", len(got.body), len(text))
 	}
 }

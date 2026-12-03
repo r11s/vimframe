@@ -221,16 +221,8 @@ character encoding, the line ending (LF, CRLF or CR) and the file type. Under
 <td>starts or stops the web server (<a href="#web-server">see below</a>); a check mark shows that it runs</td>
 </tr>
 <tr>
-<td>Choose Web Server Folder …</td>
-<td>chooses a fixed folder for the web server</td>
-</tr>
-<tr>
-<td>Web Server Folder: Opened Folder</td>
-<td>the web server shows the opened folder again (checked while it does)</td>
-</tr>
-<tr>
 <td>Open in Browser</td>
-<td>shows the active file in the browser, at its address on the web server</td>
+<td>shows the active file in the browser, at its address on the web server; grey for files the browser cannot show (programs, archives)</td>
 </tr>
 <tr>
 <td>Show as HTML</td>
@@ -385,9 +377,6 @@ quits.</p>
 folder, a running web server shows that one at once. With no folder open it
 uses <code>htdocs</code> in your home folder, which vimframe then creates at the first
 start.</li>
-<li><strong>Choose Web Server Folder …</strong> picks a fixed folder instead, and that is
-remembered. <strong>Web Server Folder: Opened Folder</strong> (checked while it applies)
-takes that choice back.</li>
 <li>You put your files there: HTML, JS, CSS, images and so on, also in
 sub-folders.</li>
 </ul>
@@ -424,7 +413,9 @@ what is missing gives 404.</li>
 <li><strong>Open in Browser</strong> shows the active file at its address and starts the server
 if needed. The file must be in the web server folder. A folder name may
 contain only letters, digits, <code>.</code>, <code>_</code> and <code>-</code>, otherwise it does not fit into
-an address.</li>
+an address. Text files of any kind, for example source code and logs, appear as
+plain text. The entry is grey for binary files that the browser would only
+download (images and PDF are fine).</li>
 <li>The browser shows a Markdown file as a finished page, with its images, also
 with HTML in it, for example <code>&lt;p align=&quot;center&quot;&gt;&lt;img …&gt;&lt;/p&gt;</code>. A filter lets
 text, images, links, tables and <code>&lt;details&gt;</code> through and removes scripts, event
@@ -452,8 +443,8 @@ project stays clean.</li>
 (<code>.git</code>, <code>.env</code>) are never served. It listens on <code>127.0.0.1</code> only and answers
 only to the names <code>localhost</code>, <code>127.0.0.1</code> and <code>*.localhost</code>.</p>
 <p>Chrome, Edge and Firefox know <code>*.localhost</code> by themselves. With other browsers it
-depends on the system. If it does not work for you, choose the folder of the site
-itself as the web server folder, then <code>http://localhost:8080/</code> is enough.</p>
+depends on the system. If it does not work for you, open the folder of the site
+itself in vimframe, then <code>http://localhost:8080/</code> is enough.</p>
 <h2 id="editing-in-vim">Editing in Vim</h2>
 <p>The most important commands for editing, only for looking up: vimframe changes
 nothing about them, they are Vim's commands. You enter them in Normal mode. With
@@ -743,7 +734,7 @@ folder in this window.</li>
 <tbody>
 <tr>
 <td><code>settings.json</code></td>
-<td>your choices in the menu: colors, numbers, cursor, contrast, mouse buttons, language, web server folder</td>
+<td>your choices in the menu: colors, numbers, cursor, contrast, mouse buttons, language</td>
 </tr>
 <tr>
 <td><code>session.json</code></td>

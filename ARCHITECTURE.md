@@ -207,7 +207,7 @@ for example `/usr_05.dex`.
 | `image.go` | read an image file |
 | `hex.go` | read a section of a binary file |
 | `helpservice.go` | menu Help > Vim Help: starts the help server, opens the browser |
-| `webservice.go` | menu File > Web Server: web folder (chosen, else the opened folder, else `htdocs`), start and stop, open a file in the browser, show a file as HTML |
+| `webservice.go` | menu File > Web Server: web folder (the opened folder, else `htdocs`), start and stop, open a file in the browser, show a file as HTML |
 | `colors.go` | color scheme and settings file |
 | `view.go` | line numbers, cursor line, cursor shape and color, contrast from the menu |
 | `language.go` | German and English |
@@ -228,9 +228,8 @@ Vim's help files as pages. It uses the standard library only.
 
 The folder `web/` is a second Go package: a small file server for the web folder
 (`server.go`, standard library only), started and stopped by `webservice.go`. The
-folder is the one in `settings.json` (`webFolder`), else the opened folder
-(`openFolder`, filled in `main.go`), else `htdocs` in the home folder; it is read
-at every request. What to keep in mind:
+folder is the opened folder (`openFolder`, filled in `main.go`), else `htdocs`
+in the home folder; it is read at every request. What to keep in mind:
 
 - Every sub-folder is a site under `<name>.localhost`, so that root-relative links
   work as at a hoster. `siteRoot` finds it from the `Host` header; names are
@@ -259,7 +258,12 @@ at every request. What to keep in mind:
   `locate` and a policy that allows a style block but no script. The web folder
   is not needed for this.
 - Types come from our own table first: on Windows the system's one is read from
-  the registry and can be wrong.
+  the registry and can be wrong. For a name that is not in the table `fileType`
+  looks at the first 8 KB: no NUL byte means text, sent as `text/plain` (with
+  `charset=utf-8` if it is valid UTF-8), so the browser shows source code and logs
+  and `nosniff` keeps them from running. Otherwise the system's type, or a
+  download. The menu entry Open in Browser (`inBrowser` in `app.js`) is on for
+  text, images and a few binary types (PDF, audio, video).
 - The server is separate from the one of Wails and the help server, so a page of
   a site cannot call vimframe.
 

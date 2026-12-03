@@ -8,11 +8,13 @@
 package web
 
 import (
+	"bytes"
 	"context"
 	"embed"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"mime"
 	"net"
@@ -26,6 +28,7 @@ import (
 	"strings"
 	"sync"
 	"time"
+	"unicode/utf8"
 )
 
 // assets are the files of the page that shows Markdown.
@@ -387,6 +390,36 @@ func contentType(name string) string {
 	return t
 }
 
+// textProbe is how much of a file decides whether it is text.
+const textProbe = 8 << 10
+
+// fileType is the type of a file to send. The names in types are known. For any
+// other name the content decides: text, for example source code or a log, is
+// sent as plain text, so that the browser shows it and does not offer a download.
+// The type is fixed and "nosniff" is set, so such a file never runs. Anything
+// else keeps the type of the system, or is a download.
+func fileType(f *os.File, name string) string {
+	if _, known := types[strings.ToLower(filepath.Ext(name))]; known {
+		return contentType(name)
+	}
+	buf := make([]byte, textProbe)
+	n, _ := io.ReadFull(f, buf)
+	buf = buf[:n]
+	f.Seek(0, io.SeekStart)
+	if bytes.IndexByte(buf, 0) >= 0 {
+		return contentType(name)
+	}
+	// A multi-byte character may be cut at the end of a probe that is not the
+	// whole file.
+	for i := 0; n == textProbe && i < utf8.UTFMax-1 && !utf8.Valid(buf); i++ {
+		buf = buf[:len(buf)-1]
+	}
+	if utf8.Valid(buf) {
+		return "text/plain; charset=utf-8"
+	}
+	return "text/plain" // an old 8-bit character set: the browser decides
+}
+
 // send writes a file. A Markdown file becomes a page, unless "?raw" is asked.
 func (s *Server) send(w http.ResponseWriter, r *http.Request, file string) {
 	if strings.EqualFold(filepath.Ext(file), ".md") && !r.URL.Query().Has("raw") {
@@ -404,7 +437,7 @@ func (s *Server) send(w http.ResponseWriter, r *http.Request, file string) {
 		notFound(w)
 		return
 	}
-	w.Header().Set("Content-Type", contentType(file))
+	w.Header().Set("Content-Type", fileType(f, file))
 	http.ServeContent(w, r, filepath.Base(file), info.ModTime(), f)
 }
 

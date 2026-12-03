@@ -153,12 +153,9 @@ export const openHelp = () => Call.ByName("main.HelpService.Open");
 
 // --- Web server for the files of one folder (webservice.go) ---
 //
-// All of them return { running, address, folder, fixed } except openInBrowser.
+// All of them return { running, address, folder } except openInBrowser.
 export const webState = () => Call.ByName("main.WebService.State");
 export const webToggle = () => Call.ByName("main.WebService.Toggle");
-export const webChooseFolder = () => Call.ByName("main.WebService.ChooseFolder");
-// Forgets the chosen folder: the web server shows the opened folder.
-export const webUseOpenFolder = () => Call.ByName("main.WebService.UseOpenFolder");
 // Shows the file (full path) in the browser, at its address on the web server.
 export const openInBrowser = file => Call.ByName("main.WebService.OpenInBrowser", file);
 // Vim turns the active file into an HTML page (with its colors); it opens in the browser.

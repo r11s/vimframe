@@ -54,7 +54,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	webService := newWebService(term.settings, vendor)
+	webService := newWebService(vendor)
 	sessions := newSessionService(files, sessionPath(term.settings), len(term.args) > 0)
 	term.restoreEnv = sessions.vimEnv
 	term.onSession = sessions.setOpen
@@ -211,17 +211,6 @@ func main() {
 	webService.askHtml = term.askHtml
 	webService.showError = files.showError
 	term.onHtml = webService.htmlReady
-	webService.chooseDir = func(dir string) (string, error) {
-		dialog := app.Dialog.OpenFile().
-			CanChooseDirectories(true).
-			CanChooseFiles(false).
-			AttachToWindow(win).
-			SetTitle(tr("webFolderTitle"))
-		if isDir(dir) {
-			dialog.SetDirectory(dir)
-		}
-		return chosen(dialog.PromptForSingleSelection())
-	}
 	files.chooseFile = func(dir string) (string, error) {
 		dialog := app.Dialog.OpenFile().
 			CanChooseDirectories(false).

@@ -227,16 +227,8 @@ Dateityp. Unter <strong>Ansicht → Statusleiste</strong> wird sie ausgeblendet.
 <td>startet oder beendet den Webserver (<a href="#webserver">siehe unten</a>); das Häkchen zeigt, dass er läuft</td>
 </tr>
 <tr>
-<td>Webserver-Ordner wählen …</td>
-<td>wählt einen festen Ordner für den Webserver</td>
-</tr>
-<tr>
-<td>Webserver-Ordner: geöffneter Ordner</td>
-<td>der Webserver zeigt wieder den geöffneten Ordner (Häkchen, solange das gilt)</td>
-</tr>
-<tr>
 <td>Im Browser öffnen</td>
-<td>zeigt die aktive Datei im Browser, an ihrer Adresse auf dem Webserver</td>
+<td>zeigt die aktive Datei im Browser, an ihrer Adresse auf dem Webserver; grau bei Dateien, die der Browser nicht zeigen kann (Programme, Archive)</td>
 </tr>
 <tr>
 <td>Als HTML anzeigen</td>
@@ -401,9 +393,6 @@ er auf.</p>
 Ordner geöffnet, zeigt ein laufender Webserver sofort diesen. Ist kein Ordner
 geöffnet, dient <code>htdocs</code> im Benutzerordner; vimframe legt ihn dann beim ersten
 Start an.</li>
-<li>Mit <strong>Webserver-Ordner wählen …</strong> wird stattdessen ein fester Ordner gewählt,
-das wird gemerkt. <strong>Webserver-Ordner: geöffneter Ordner</strong> (mit Häkchen, solange
-er gilt) nimmt diese Wahl zurück.</li>
 <li>Die Dateien liegen dort: HTML, JS, CSS, Bilder und so weiter, auch in
 Unterordnern.</li>
 </ul>
@@ -440,7 +429,9 @@ Dateiliste, und was fehlt, gibt 404.</li>
 <li><strong>Im Browser öffnen</strong> zeigt die aktive Datei an ihrer Adresse und startet den
 Server, falls nötig. Die Datei muss im Webserver-Ordner liegen. Ein Ordnername
 darf nur Buchstaben, Ziffern, <code>.</code>, <code>_</code> und <code>-</code> enthalten, sonst passt er nicht
-in eine Adresse.</li>
+in eine Adresse. Textdateien jeder Art, zum Beispiel Quellcode und Protokolle,
+erscheinen als einfacher Text. Der Eintrag ist grau bei Binärdateien, die der
+Browser nur herunterladen würde (Bilder und PDF gehen).</li>
 <li>Eine Markdown-Datei zeigt der Browser als fertige Seite, mit ihren Bildern, auch
 mit HTML darin, zum Beispiel <code>&lt;p align=&quot;center&quot;&gt;&lt;img …&gt;&lt;/p&gt;</code>. Ein Filter lässt
 Text, Bilder, Links, Tabellen und <code>&lt;details&gt;</code> durch und entfernt Skripte,
@@ -470,7 +461,7 @@ Punkt beginnt (<code>.git</code>, <code>.env</code>), liefert er nie aus. Er hö
 und antwortet nur auf die Namen <code>localhost</code>, <code>127.0.0.1</code> und <code>*.localhost</code>.</p>
 <p>Chrome, Edge und Firefox kennen <code>*.localhost</code> von sich aus. Bei anderen
 Browsern hängt es vom System ab. Geht es nicht, hilft es, den Ordner der Seite
-selbst als Webserver-Ordner zu wählen, dann reicht <code>http://localhost:8080/</code>.</p>
+selbst in vimframe zu öffnen, dann reicht <code>http://localhost:8080/</code>.</p>
 <h2 id="bearbeiten-in-vim">Bearbeiten in Vim</h2>
 <p>Die wichtigsten Befehle zum Bearbeiten, nur zum Nachschlagen: vimframe ändert
 daran nichts, es sind die Befehle von Vim. Sie werden im Normal-Modus eingegeben.
@@ -763,7 +754,7 @@ ausser in diesem Fenster wird ein Ordner geöffnet.</li>
 <tbody>
 <tr>
 <td><code>settings.json</code></td>
-<td>die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Maustasten, Sprache, Webserver-Ordner</td>
+<td>die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Maustasten, Sprache</td>
 </tr>
 <tr>
 <td><code>session.json</code></td>

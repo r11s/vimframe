@@ -164,9 +164,7 @@ Dateityp. Unter **Ansicht → Statusleiste** wird sie ausgeblendet.
 | Datei schliessen | wie `×` am Tab |
 | Ordner schliessen | schliesst alle Dateien und den Ordner |
 | Webserver | startet oder beendet den Webserver ([siehe unten](#webserver)); das Häkchen zeigt, dass er läuft |
-| Webserver-Ordner wählen … | wählt einen festen Ordner für den Webserver |
-| Webserver-Ordner: geöffneter Ordner | der Webserver zeigt wieder den geöffneten Ordner (Häkchen, solange das gilt) |
-| Im Browser öffnen | zeigt die aktive Datei im Browser, an ihrer Adresse auf dem Webserver |
+| Im Browser öffnen | zeigt die aktive Datei im Browser, an ihrer Adresse auf dem Webserver; grau bei Dateien, die der Browser nicht zeigen kann (Programme, Archive) |
 | Als HTML anzeigen | Vim macht aus der aktiven Datei eine HTML-Seite mit ihren Farben (`:TOhtml`), der Browser zeigt sie, zum Drucken oder als PDF ([siehe unten](#webserver)) |
 | Beenden | beendet vimframe |
 
@@ -355,9 +353,6 @@ er auf.
   Ordner geöffnet, zeigt ein laufender Webserver sofort diesen. Ist kein Ordner
   geöffnet, dient `htdocs` im Benutzerordner; vimframe legt ihn dann beim ersten
   Start an.
-- Mit **Webserver-Ordner wählen …** wird stattdessen ein fester Ordner gewählt,
-  das wird gemerkt. **Webserver-Ordner: geöffneter Ordner** (mit Häkchen, solange
-  er gilt) nimmt diese Wahl zurück.
 - Die Dateien liegen dort: HTML, JS, CSS, Bilder und so weiter, auch in
   Unterordnern.
 
@@ -379,7 +374,9 @@ bis 8099, die Meldung unten zeigt die Adresse.
 - **Im Browser öffnen** zeigt die aktive Datei an ihrer Adresse und startet den
   Server, falls nötig. Die Datei muss im Webserver-Ordner liegen. Ein Ordnername
   darf nur Buchstaben, Ziffern, `.`, `_` und `-` enthalten, sonst passt er nicht
-  in eine Adresse.
+  in eine Adresse. Textdateien jeder Art, zum Beispiel Quellcode und Protokolle,
+  erscheinen als einfacher Text. Der Eintrag ist grau bei Binärdateien, die der
+  Browser nur herunterladen würde (Bilder und PDF gehen).
 - Eine Markdown-Datei zeigt der Browser als fertige Seite, mit ihren Bildern, auch
   mit HTML darin, zum Beispiel `<p align="center"><img …></p>`. Ein Filter lässt
   Text, Bilder, Links, Tabellen und `<details>` durch und entfernt Skripte,
@@ -412,7 +409,7 @@ und antwortet nur auf die Namen `localhost`, `127.0.0.1` und `*.localhost`.
 
 Chrome, Edge und Firefox kennen `*.localhost` von sich aus. Bei anderen
 Browsern hängt es vom System ab. Geht es nicht, hilft es, den Ordner der Seite
-selbst als Webserver-Ordner zu wählen, dann reicht `http://localhost:8080/`.
+selbst in vimframe zu öffnen, dann reicht `http://localhost:8080/`.
 
 ## Bearbeiten in Vim
 
@@ -595,7 +592,7 @@ Dabei gilt:
 
 | Datei | Inhalt |
 |---|---|
-| `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Maustasten, Sprache, Webserver-Ordner |
+| `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Maustasten, Sprache |
 | `session.json` | der letzte Stand |
 | `recent.json` | die Ordner für **Datei → Zuletzt geöffnet** |
 | `help.json` | die Einstellungen der Hilfeseite (Hintergrund, Sprache der Seite, Sprache der Hilfe, Schriftgrösse, Zeilenabstand) |

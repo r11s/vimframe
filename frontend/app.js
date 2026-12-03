@@ -398,16 +398,15 @@ const showWebState = state => {
   showMessage(state.running ? `${t("webRunning")} ${state.address}  (${state.folder})` : t("webStopped"), true);
 };
 const toggleWebServer = () => backend.webToggle().then(showWebState);
-const chooseWebFolder = () => backend.webChooseFolder().then(state => {
-  webState = state;
-  showMessage(`${t("webFolderSet")} ${state.folder}`, true);
-});
-const useOpenFolder = () => backend.webUseOpenFolder().then(state => {
-  webState = state;
-  showMessage(`${t("webFolderSet")} ${state.folder}`, true);
-});
-// The full path of the file in the current tab, "" if it has none.
-const currentFile = () => buffers.list?.find(b => b.nr === buffers.current)?.name || "";
+// The file in the current tab.
+const currentBuffer = () => buffers.list?.find(b => b.nr === buffers.current);
+// Its full path, "" if it has none.
+const currentFile = () => currentBuffer()?.name || "";
+// The browser shows text (the web server sends it as plain text), images, PDF,
+// audio and video. Other binary files, such as a program or an archive, would
+// only be downloaded.
+const inBrowser = b => !!b?.name &&
+  (!b.binary || b.image || /\.(pdf|mp3|wav|ogg|mp4|webm)$/i.test(b.name));
 // The menus are built anew every time they open (menu.js), so check marks and
 // enabled entries show the current state.
 const menuBar = createMenuBar($("menubar"), () => [
@@ -427,10 +426,7 @@ const menuBar = createMenuBar($("menubar"), () => [
     { separator: true },
     // The files of one folder as on a web server, see webservice.go.
     { text: t("webServer"), checked: webState.running, run: call(toggleWebServer) },
-    { text: t("webFolder"), run: call(chooseWebFolder) },
-    // Checked while the web server follows the opened folder (no folder chosen).
-    { text: t("webFolderOpen"), checked: !webState.fixed, run: call(useOpenFolder) },
-    { text: t("openBrowser"), enabled: !!currentFile(),
+    { text: t("openBrowser"), enabled: inBrowser(currentBuffer()),
       run: call(() => backend.openInBrowser(currentFile())) },
     // Vim makes an HTML page of the active file, with its colors, for printing.
     { text: t("showAsHtml"), hint: ":TOhtml", enabled: !!buffers.list?.some(b => b.nr === buffers.current),

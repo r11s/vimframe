@@ -158,9 +158,7 @@ character encoding, the line ending (LF, CRLF or CR) and the file type. Under
 | Close File | like `×` on the tab |
 | Close Folder | closes all files and the folder |
 | Web Server | starts or stops the web server ([see below](#web-server)); a check mark shows that it runs |
-| Choose Web Server Folder … | chooses a fixed folder for the web server |
-| Web Server Folder: Opened Folder | the web server shows the opened folder again (checked while it does) |
-| Open in Browser | shows the active file in the browser, at its address on the web server |
+| Open in Browser | shows the active file in the browser, at its address on the web server; grey for files the browser cannot show (programs, archives) |
 | Show as HTML | Vim turns the active file into an HTML page with its colors (`:TOhtml`), the browser shows it, to print or as PDF ([see below](#web-server)) |
 | Exit | quits vimframe |
 
@@ -339,9 +337,6 @@ quits.
   folder, a running web server shows that one at once. With no folder open it
   uses `htdocs` in your home folder, which vimframe then creates at the first
   start.
-- **Choose Web Server Folder …** picks a fixed folder instead, and that is
-  remembered. **Web Server Folder: Opened Folder** (checked while it applies)
-  takes that choice back.
 - You put your files there: HTML, JS, CSS, images and so on, also in
   sub-folders.
 
@@ -363,7 +358,9 @@ and the message at the bottom shows the address.
 - **Open in Browser** shows the active file at its address and starts the server
   if needed. The file must be in the web server folder. A folder name may
   contain only letters, digits, `.`, `_` and `-`, otherwise it does not fit into
-  an address.
+  an address. Text files of any kind, for example source code and logs, appear as
+  plain text. The entry is grey for binary files that the browser would only
+  download (images and PDF are fine).
 - The browser shows a Markdown file as a finished page, with its images, also
   with HTML in it, for example `<p align="center"><img …></p>`. A filter lets
   text, images, links, tables and `<details>` through and removes scripts, event
@@ -394,8 +391,8 @@ No PHP, no `.htaccess`, no HTTPS. Files and folders whose name begins with a dot
 only to the names `localhost`, `127.0.0.1` and `*.localhost`.
 
 Chrome, Edge and Firefox know `*.localhost` by themselves. With other browsers it
-depends on the system. If it does not work for you, choose the folder of the site
-itself as the web server folder, then `http://localhost:8080/` is enough.
+depends on the system. If it does not work for you, open the folder of the site
+itself in vimframe, then `http://localhost:8080/` is enough.
 
 ## Editing in Vim
 
@@ -575,7 +572,7 @@ Note:
 
 | File | Content |
 |---|---|
-| `settings.json` | your choices in the menu: colors, numbers, cursor, contrast, mouse buttons, language, web server folder |
+| `settings.json` | your choices in the menu: colors, numbers, cursor, contrast, mouse buttons, language |
 | `session.json` | the last state |
 | `recent.json` | the folders for **File → Open Recent** |
 | `help.json` | the settings of the help page (background, language of the page, help language, font size, line height) |

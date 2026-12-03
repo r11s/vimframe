@@ -1,6 +1,6 @@
 // webservice.go: the local web server for the files of one folder (menu File >
 // Web Server). The server itself is in the folder web/. Here it is connected to
-// vimframe: the web folder is remembered in the settings, the menu starts and
+// vimframe: the web folder is the folder opened in vimframe, the menu starts and
 // stops the server, and a file is shown in the browser at its address.
 
 package main
@@ -19,22 +19,16 @@ import (
 // WebService starts and stops the web server. Its public methods can be called
 // from JavaScript (backend.js).
 type WebService struct {
-	server   *web.Server
-	settings string // path of settings.json, "" if none
-	// chooseDir shows the folder dialog, starting in dir. Nil in tests.
-	chooseDir func(dir string) (string, error)
+	server *web.Server
+	// openFolder gives the folder opened in vimframe, "" if none. Nil in tests.
+	openFolder func() string
 	// askHtml makes Vim write the HTML page of the active file into dir; the
 	// answer comes to htmlReady. showError shows an error that has no waiting
 	// call from JavaScript. Nil in tests.
 	askHtml   func(dir string) error
 	showError func(error)
 
-	// openFolder gives the folder opened in vimframe, "" if none. Nil in tests.
-	openFolder func() string
-
 	mu      sync.Mutex
-	chosen  string // the folder while nothing can be saved
-	follow  bool   // the opened folder was asked for, a saved choice no longer counts
 	exports string // folder of the HTML pages of code files, "" until needed
 }
 
@@ -43,15 +37,12 @@ type WebState struct {
 	Running bool   `json:"running"`
 	Address string `json:"address"` // of the web folder, when running
 	Folder  string `json:"folder"`
-	// Fixed: the folder was chosen. Otherwise it is the opened folder, or htdocs
-	// when no folder is open.
-	Fixed bool `json:"fixed"`
 }
 
-// newWebService takes the path of settings.json and the folder with
-// markdown-it.min.js, for the page that shows Markdown.
-func newWebService(settings string, vendor fs.FS) *WebService {
-	s := &WebService{settings: settings}
+// newWebService takes the folder with markdown-it.min.js, for the page that
+// shows Markdown.
+func newWebService(vendor fs.FS) *WebService {
+	s := &WebService{}
 	s.server = web.New(s.folder, vendor)
 	return s
 }
@@ -65,27 +56,10 @@ func defaultFolder() string {
 	return filepath.Join(home, "htdocs")
 }
 
-// chosenFolder is the folder the user has chosen, "" if none.
-func (s *WebService) chosenFolder() string {
-	s.mu.Lock()
-	chosen, follow := s.chosen, s.follow
-	s.mu.Unlock()
-	if chosen != "" {
-		return chosen
-	}
-	if !follow && s.settings != "" {
-		return loadSettings(s.settings).WebFolder
-	}
-	return ""
-}
-
-// folder returns the web folder: the chosen one, else the opened folder, else
-// htdocs in the home folder. It is asked at every request, so the server follows
-// a change of the opened folder at once.
+// folder returns the web folder: the opened folder, else htdocs in the home
+// folder. It is asked at every request, so the server follows a change of the
+// opened folder at once.
 func (s *WebService) folder() string {
-	if f := s.chosenFolder(); f != "" {
-		return f
-	}
 	if s.openFolder != nil {
 		if f := s.openFolder(); f != "" {
 			return f
@@ -96,7 +70,7 @@ func (s *WebService) folder() string {
 
 // State tells whether the server runs and which folder it shows.
 func (s *WebService) State() WebState {
-	state := WebState{Folder: s.folder(), Fixed: s.chosenFolder() != ""}
+	state := WebState{Folder: s.folder()}
 	if port := s.server.Port(); port != 0 {
 		state.Running = true
 		state.Address = fmt.Sprintf("http://localhost:%d/", port)
@@ -104,8 +78,8 @@ func (s *WebService) State() WebState {
 	return state
 }
 
-// prepare makes sure the web folder exists. Only htdocs is created; a folder the
-// user has chosen and that is gone is an error.
+// prepare makes sure the web folder exists. Only htdocs is created; an opened
+// folder that is gone is an error.
 func (s *WebService) prepare() error {
 	folder := s.folder()
 	if folder == "" {
@@ -138,43 +112,6 @@ func (s *WebService) start() error {
 	}
 	_, err := s.server.Start()
 	return err
-}
-
-// ChooseFolder lets the user choose the web folder and remembers it. The result
-// is the state; the folder is unchanged when the dialog is cancelled.
-func (s *WebService) ChooseFolder() (WebState, error) {
-	dir := s.folder()
-	if !isDir(dir) {
-		dir = ""
-	}
-	path, err := s.chooseDir(dir)
-	if err != nil || path == "" {
-		return s.State(), err
-	}
-	// Remembered if it can be; a running server shows the new folder at once.
-	s.mu.Lock()
-	s.chosen, s.follow = path, false
-	s.mu.Unlock()
-	if s.settings != "" {
-		if err := updateSettings(s.settings, func(c *settings) { c.WebFolder = path }); err != nil {
-			return s.State(), err
-		}
-	}
-	return s.State(), nil
-}
-
-// UseOpenFolder forgets the chosen folder: the web server shows the opened
-// folder again (htdocs when none is open).
-func (s *WebService) UseOpenFolder() (WebState, error) {
-	s.mu.Lock()
-	s.chosen, s.follow = "", true
-	s.mu.Unlock()
-	if s.settings != "" {
-		if err := updateSettings(s.settings, func(c *settings) { c.WebFolder = "" }); err != nil {
-			return s.State(), err
-		}
-	}
-	return s.State(), nil
 }
 
 // OpenInBrowser shows a file (full path) in the browser of the system, at its
