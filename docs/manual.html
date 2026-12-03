@@ -680,6 +680,12 @@ weak or too strong, vimframe adjusts it.</li>
 </ul>
 <p>Without the check mark the cursor is white and the cursor line as in the scheme.
 Your vimrc stays unchanged. Without <code>termguicolors</code> nothing is adjusted.</p>
+<p><strong>View → Bold etc. as in gvim (default)</strong> is on from the start as well. The
+color scheme <code>default</code> (also when your vimrc chooses none) sets some attributes
+only for the GUI, for example bold tag names and attributes in HTML. A terminal
+with <code>termguicolors</code> takes attributes from <code>cterm=</code> only. vimframe copies the GUI
+attributes there, so the look matches gvim. Other color schemes and your vimrc
+stay unchanged. Without the check mark you get the plain terminal look.</p>
 <h3 id="language">Language</h3>
 <p><strong>View → Language</strong> switches between German and English. The choice applies at
 once and stays saved. The messages and questions of Vim itself follow the

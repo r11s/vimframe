@@ -72,11 +72,12 @@ function! s:Connect(addr, token) abort
     " autocommands run.
     autocmd VimEnter * ++nested call s:StartColors()
     autocmd VimEnter * call s:StartView()
+    autocmd VimEnter * call s:GuiAttrs()
     autocmd VimEnter * call s:AdjustCursorLine()
     " The packages are in 'runtimepath' only now.
     autocmd VimEnter * call VimframeHelpInfo()
-    autocmd ColorScheme * call s:FillNormal() | call s:AdjustCursorLine()
-    autocmd OptionSet background,termguicolors call s:AdjustCursorLine()
+    autocmd ColorScheme * call s:FillNormal() | call s:GuiAttrs() | call s:AdjustCursorLine()
+    autocmd OptionSet background,termguicolors call s:GuiAttrs() | call s:AdjustCursorLine()
     autocmd BufWinEnter * call s:Jump(str2nr(expand('<abuf>')))
     autocmd BufReadPost * call s:Reread(str2nr(expand('<abuf>')))
     autocmd BufEnter * call s:ViewShown(str2nr(expand('<abuf>')))
@@ -484,6 +485,71 @@ function! s:LoadDefault() abort
   doautocmd <nomodeline> ColorScheme default
 endfunction
 
+" --- Attributes as in gvim ---
+"
+" With 'termguicolors' Vim in a terminal takes the colors from "guifg" and
+" "guibg", but the attributes (bold, underline, ...) from "cterm=". Vim's scheme
+" "default" sets some of them only with "gui=", so gvim shows them (for example
+" bold Statement and Type) and a terminal does not. This copies the "gui"
+" attributes of every group that has gui settings to "cterm". Only for "default",
+" also when no scheme is chosen, and unless the menu has switched it off.
+
+" The attributes of a group, "gui" or "cterm", as a list for ":highlight cterm=".
+function! s:AttrList(id, mode) abort
+  let found = []
+  for name in ['bold', 'italic', 'underline', 'undercurl', 'strikethrough',
+        \ 'reverse', 'standout']
+    if synIDattr(a:id, name, a:mode) !=# ''
+      call add(found, name)
+    endif
+  endfor
+  return empty(found) ? 'NONE' : join(found, ',')
+endfunction
+
+" Groups changed by s:GuiAttrs(): name -> [original, what was set].
+let s:attrs_saved = {}
+
+" Called when Vim may have set the highlighting anew (a color scheme, 'background',
+" the start) and when the menu changes the choice. A group that still has what
+" was set here goes back when the choice is off. A group that has another value
+" is new: Vim has reset it.
+function! s:GuiAttrs() abort
+  let on = get(s:view, 'guiAttrs', v:true) && &termguicolors
+        \ && (!exists('g:colors_name') || g:colors_name ==# 'default')
+  if !on
+    for [name, saved] in items(s:attrs_saved)
+      if s:AttrList(hlID(name), 'cterm') ==# saved[1]
+        silent! execute 'highlight' name 'cterm=' . saved[0]
+      endif
+    endfor
+    let s:attrs_saved = {}
+    return
+  endif
+  for name in getcompletion('', 'highlight')
+    let id = hlID(name)
+    " Links have the attributes of their target.
+    if id == 0 || synIDtrans(id) != id
+      continue
+    endif
+    let want = s:AttrList(id, 'gui')
+    let now = s:AttrList(id, 'cterm')
+    if want ==# 'NONE' && synIDattr(id, 'fg#', 'gui') ==# '' && synIDattr(id, 'bg#', 'gui') ==# ''
+      " No gui settings at all: the group only has cterm settings.
+      continue
+    endif
+    let saved = get(s:attrs_saved, name, [])
+    let original = !empty(saved) && saved[1] ==# now ? saved[0] : now
+    if want ==# now
+      if has_key(s:attrs_saved, name) && original ==# want
+        call remove(s:attrs_saved, name)
+      endif
+      continue
+    endif
+    silent! execute 'highlight' name 'cterm=' . want
+    let s:attrs_saved[name] = [original, want]
+  endfor
+endfunction
+
 " Applies a color scheme if Vim knows it. background: "dark", "light" or ""
 " (unchanged). Returns 1 on success, 0 otherwise.
 function! s:Apply(name, background) abort
@@ -830,6 +896,7 @@ endfunction
 function! VimframeView(view) abort
   let s:view = a:view
   call s:ApplyView()
+  call s:GuiAttrs()
   call s:AdjustCursorLine()
   call s:Redraw(v:false)
   if mode(1)[0] !=# 'r'

@@ -1,5 +1,5 @@
-// view.go: line numbers, cursor line, cursor shape and color, contrast and the
-// mouse buttons, chosen in the menu.
+// view.go: line numbers, cursor line, cursor shape and color, contrast, the
+// attributes of the scheme "default" and the mouse buttons, chosen in the menu.
 //
 // vimframe remembers the choice in the settings file, the vimrc stays unchanged.
 // Line numbers and cursor line are options of Vim, so Vim applies them. The
@@ -12,7 +12,7 @@ package main
 import "encoding/json"
 
 // ViewChoice is the user's own choice from the menu. A field that is not set
-// means: as in the vimrc. Contrast is on unless set to false. The middle and
+// means: as in the vimrc. Contrast and GuiAttrs are on unless set to false. The middle and
 // the right mouse button are blocked unless MouseButtons is set.
 type ViewChoice struct {
 	Number         *bool  `json:"number,omitempty"`
@@ -23,6 +23,9 @@ type ViewChoice struct {
 	// CursorColor is "" or "red", "orange", "yellow", "green", "blue", "violet".
 	CursorColor string `json:"cursorColor,omitempty"`
 	Contrast    *bool  `json:"contrast,omitempty"` // not set: on
+	// GuiAttrs gives the scheme "default" the attributes (bold ...) that gvim
+	// shows. Not set: on.
+	GuiAttrs *bool `json:"guiAttrs,omitempty"`
 	// MouseButtons passes the middle and the right mouse button on to Vim. Not
 	// set: blocked. Only the user interface (app.js) uses it, Vim ignores it.
 	MouseButtons bool `json:"mouseButtons,omitempty"`

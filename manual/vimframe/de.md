@@ -555,6 +555,14 @@ vimframe startet Vim mit `termguicolors`. Soll das nicht sein, gehört
 Ohne das Häkchen ist der Cursor weiss und die Cursorzeile wie im Schema. Die
 vimrc bleibt unverändert. Ohne `termguicolors` wird nichts angepasst.
 
+**Ansicht → Fett und Co. wie in gvim (default)** ist ebenfalls von Anfang an
+eingeschaltet. Das Farbschema `default` (auch wenn die vimrc keines wählt) setzt
+einige Attribute nur für die GUI, zum Beispiel Fettschrift bei Tag-Namen und
+Attributen in HTML. Ein Terminal mit `termguicolors` nimmt Attribute nur aus
+`cterm=`. vimframe kopiert die GUI-Attribute dorthin, damit die Darstellung der von
+gvim entspricht. Andere Farbschemas und die vimrc bleiben unverändert. Ohne das
+Häkchen gilt die schlichte Terminaldarstellung.
+
 ### Sprache
 
 **Ansicht → Sprache** schaltet zwischen Deutsch und Englisch um. Die Wahl gilt

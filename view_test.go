@@ -22,3 +22,19 @@ func TestViewChoiceMouseButtons(t *testing.T) {
 		t.Fatalf("round trip: %+v, %v", back, err)
 	}
 }
+
+// Like the contrast, GuiAttrs is on unless the choice says false.
+func TestViewChoiceGuiAttrs(t *testing.T) {
+	off := false
+	data, err := json.Marshal(ViewChoice{GuiAttrs: &off})
+	if err != nil || !strings.Contains(string(data), `"guiAttrs":false`) {
+		t.Fatalf("choice: %s, %v", data, err)
+	}
+	var back ViewChoice
+	if err := json.Unmarshal(data, &back); err != nil || back.GuiAttrs == nil || *back.GuiAttrs {
+		t.Fatalf("round trip: %+v, %v", back, err)
+	}
+	if env := (ViewChoice{GuiAttrs: &off}).env(); !strings.Contains(env, `"guiAttrs":false`) {
+		t.Fatalf("env: %s", env)
+	}
+}

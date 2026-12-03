@@ -537,6 +537,13 @@ vimframe starts Vim with `termguicolors`. If you do not want that, write
 Without the check mark the cursor is white and the cursor line as in the scheme.
 Your vimrc stays unchanged. Without `termguicolors` nothing is adjusted.
 
+**View → Bold etc. as in gvim (default)** is on from the start as well. The
+color scheme `default` (also when your vimrc chooses none) sets some attributes
+only for the GUI, for example bold tag names and attributes in HTML. A terminal
+with `termguicolors` takes attributes from `cterm=` only. vimframe copies the GUI
+attributes there, so the look matches gvim. Other color schemes and your vimrc
+stay unchanged. Without the check mark you get the plain terminal look.
+
 ### Language
 
 **View → Language** switches between German and English. The choice applies at

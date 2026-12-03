@@ -353,10 +353,11 @@ function viewItems() {
     // Check mark: vimframe has no choice of its own remembered.
     { text: t("viewVimrc"), checked: ["number", "relativeNumber", "cursorLine"]
         .every(name => view[name] === undefined) && !view.cursor && !view.cursorColor,
-      // The contrast belongs to the color schemes and the mouse buttons to the
-      // mouse, both stay.
+      // The contrast and the attributes belong to the color schemes and the
+      // mouse buttons to the mouse, all stay.
       run: call(() => chooseView({
         ...(view.contrast === false ? { contrast: false } : {}),
+        ...(view.guiAttrs === false ? { guiAttrs: false } : {}),
         ...(view.mouseButtons ? { mouseButtons: true } : {}),
       })) },
   ];
@@ -460,6 +461,9 @@ const menuBar = createMenuBar($("menubar"), () => [
     // On unless switched off.
     { text: t("contrast"), checked: view.contrast !== false,
       run: call(() => chooseView({ ...view, contrast: view.contrast === false })) },
+    // On unless switched off. Bold and the like as in gvim, for the scheme "default".
+    { text: t("guiAttrs"), checked: view.guiAttrs !== false,
+      run: call(() => chooseView({ ...view, guiAttrs: view.guiAttrs === false })) },
     // On unless switched off. Then Vim gets the middle and the right button.
     { text: t("blockButtons"), checked: !view.mouseButtons,
       run: call(() => chooseView({ ...view, mouseButtons: !view.mouseButtons })) },
