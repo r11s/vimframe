@@ -26,7 +26,10 @@ promise; it is a plan, and it can change.
 
 ## Then
 
-6. **Neovim.** One program for Vim and Neovim, not a second one. The steps:
+6. **vimframe and other editors.** A short, respectful text in the README about
+   how vimframe relates to VS Code and other editors. No rivalry, no ranking:
+   say what vimframe is for and that other tools suit other people.
+7. **Neovim.** One program for Vim and Neovim, not a second one. The steps:
    Neovim in the terminal as a first look, a connection through msgpack-RPC
    instead of Vim's channel, the script `vim/vimframe.vim` for Neovim, help,
    `:TOhtml` and colors, and the documentation. We will support the current
