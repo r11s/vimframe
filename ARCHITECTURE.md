@@ -214,7 +214,7 @@ for example `/usr_05.dex`.
 | `filesystem.go` | read folders for the file tree |
 | `fileedit.go`, `trash_*.go` | rename and delete in the file tree: never what Vim has open (`setBuffers` remembers the open files); delete goes to the trash of the system or, only after a second question, for good; the trash is per system in `trash_windows.go`, `trash_darwin.go`, `trash_other.go` |
 | `filemenu.go`, `filemenu_*.go` | right-click menu of the tree: full path, show in the file manager (the part that differs per system is in the `_windows`, `_darwin` and `_other` files) |
-| `findvim.go` | find the installed Vim |
+| `findvim.go` | find the installed Vim (on macOS also the Homebrew folders when `PATH` lacks them) |
 | `session.go` | save and restore the last state |
 | `recent.go` | the folders opened last, for the File menu |
 | `windowstate.go` | position and size of the window |
@@ -228,6 +228,7 @@ for example `/usr_05.dex`.
 | `view.go` | line numbers, cursor line, cursor shape and color, contrast from the menu |
 | `language.go` | German and English |
 | `version.go` | version number; the time of the build and the commit come from the linker (`buildinfo.sh`, used by the build scripts) |
+| `appmenu_darwin.go`, `appmenu_other.go` | the menu bar of macOS: only About (the window opens its own dialog, event `vim:about`), Hide and Quit; nothing on Windows and Linux |
 | `icon_darwin.go`, `icon_other.go` | the icon for the Dock on macOS (`icon/vimframe.png`); nothing on Windows and Linux |
 
 The folder `help/` is its own Go package. It is a small web server that shows

@@ -837,6 +837,9 @@ not running.</p>
 <li>the environment variable <code>VIMFRAME_VIM</code> (full path to Vim)</li>
 <li>Windows only: <code>Program Files\Vim</code>, then <code>Program Files (x86)\Vim</code>, each time
 the highest version</li>
+<li>macOS only: <code>/opt/homebrew/bin</code> and <code>/usr/local/bin</code> (Homebrew), if <code>PATH</code>
+does not have them. A program started from the Dock or the Finder gets a
+short <code>PATH</code> without Homebrew.</li>
 <li>the search path (<code>PATH</code>)</li>
 </ol>
 <p>Which Vim is running is shown in the window title. For another Vim, set

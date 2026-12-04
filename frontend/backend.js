@@ -76,6 +76,8 @@ export const openDialog = () => Call.ByName(files + "OpenDialog");
 export const save = () => Call.ByName(files + "Save");
 // Saves under a new name.
 export const saveAs = () => Call.ByName(files + "SaveAs");
+// The macOS menu bar asks for the dialog "About vimframe".
+export const onAbout = fn => Events.On("vim:about", () => fn());
 // Vim has saved under a new name: the tree may have changed.
 export const onWritten = fn => Events.On("vim:written", () => fn());
 // An error that no waiting call can report.

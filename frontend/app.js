@@ -495,6 +495,8 @@ const menuBar = createMenuBar($("menubar"), () => [
   ] },
 ], { isBlocked: () => $("about").open || $("name-dialog").open || $("confirm-dialog").open, onDone: () => focusEditor() });
 $("about").addEventListener("close", () => focusEditor());
+// The same dialog from the macOS menu bar.
+backend.onAbout(() => { if (!$("about").open) $("about").showModal(); });
 
 // --- Dialog asking for a name ---
 //

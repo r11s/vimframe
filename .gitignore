@@ -9,8 +9,9 @@
 _to_delete/
 temp/
 
-# Program built on the Mac or on Linux
+# Program built on the Mac (also as app bundle) or on Linux
 /vimframe
+/vimframe.app/
 
 # Created by macOS
 .DS_Store

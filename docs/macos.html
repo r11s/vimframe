@@ -47,7 +47,10 @@
     <li>The newer Vim from Homebrew: <code>brew install vim</code></li>
   </ul>
   <p>vimframe uses the first <code>vim</code> on your search path;
-    <code>which vim</code> shows which one that is. To choose one yourself, set
+    <code>which vim</code> shows which one that is. Started from the Dock or
+    the Finder, it also looks into <code>/opt/homebrew/bin</code> and
+    <code>/usr/local/bin</code> first, because those programs get a short search
+    path without Homebrew. To choose one yourself, set
     <code>VIMFRAME_VIM</code>:</p>
   <p>Built-in Vim:</p>
   <pre><code>VIMFRAME_VIM=/usr/bin/vim ./vimframe</code></pre>
@@ -66,11 +69,21 @@ go build -tags production -trimpath -ldflags "-w -s"</code></pre>
     minimum version, which avoids a linker warning about a newer macOS
     version:</p>
   <pre><code>./build-macos.sh</code></pre>
+  <p>The script also makes <code>vimframe.app</code>: the same program with its
+    icon and name. It needs the tools that come with macOS (<code>sips</code>,
+    <code>iconutil</code>, <code>codesign</code>).</p>
 
   <h2>Start</h2>
+  <p>Double-click <code>vimframe.app</code> in the Finder, or from Terminal:</p>
+  <pre><code>open vimframe.app</code></pre>
+  <p>To start with files, or with another Vim, use the program inside:</p>
   <pre><code>./vimframe file.txt</code></pre>
-  <p>vimframe is started from Terminal. There is no app bundle (<code>.app</code>)
-    yet. The Dock shows the vimframe icon while the program runs.</p>
+  <p>The menu bar at the top of the screen only has the entries About, Hide and
+    Quit. The menus File, View and Help are in the window, as on the other
+    systems.</p>
+  <p>The first time vimframe moves a file to the Trash, macOS asks whether it may
+    control the Finder. Allow it, or deleting falls back to the question about
+    deleting for good.</p>
 
   <h2>Update</h2>
   <p>In the <code>vimframe</code> folder:</p>

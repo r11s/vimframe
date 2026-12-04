@@ -91,6 +91,7 @@ func main() {
 		},
 	})
 	term.app = app
+	setAppMenu(app) // macOS menu bar, nothing on other systems
 
 	options := application.WebviewWindowOptions{
 		Title:     "vimframe",
@@ -189,6 +190,7 @@ func main() {
 	// New language: change the title and tell the user interface.
 	term.onLanguage = func(lang string) {
 		title.refresh()
+		setAppMenu(app)
 		app.Event.Emit("vim:language", lang)
 	}
 	term.onSaveAs = files.saveAs

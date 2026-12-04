@@ -79,15 +79,21 @@ the built-in Vim and the one from Homebrew work.
     go build -tags production -trimpath -ldflags "-w -s"
     ./vimframe file.txt
 
-There is no app bundle yet; start it from Terminal. The Dock icon is set by
-the program while it runs.
+`./build-macos.sh` runs the same build and also makes `vimframe.app` (app
+bundle with `Info.plist` and the icon as `.icns`, made from `icon/vimframe.png`
+with `sips` and `iconutil`, signed ad hoc with `codesign`). Open it with
+`open vimframe.app` or a double click. Started that way it gets a short `PATH`
+without Homebrew, see below. The menu bar of macOS has only About, Hide and
+Quit (`appmenu_darwin.go`).
 
 ## Which Vim is used
 
 1. Environment variable `VIMFRAME_VIM` (full path to Vim)
 2. Windows only: `Program Files\Vim`, then `Program Files (x86)\Vim`, highest
    version
-3. Search path (`PATH`)
+3. macOS only: `/opt/homebrew/bin` and `/usr/local/bin`, if `PATH` does not
+   have them (`homebrewVim` in `findvim.go`)
+4. Search path (`PATH`)
 
 The window title shows which Vim is used.
 
@@ -97,8 +103,9 @@ The Windows icon is in `rsrc_windows_amd64.syso`. `go build` picks the file up
 automatically. It was created from `icon/vimframe.ico` with `windres` (command
 in `icon/vimframe.rc`).
 
-On macOS the program sets the Dock icon itself, from `icon/vimframe.png`
-(`icon_darwin.go`). On Linux, GTK 4 has no way to do that. There the icon comes
+On macOS the app bundle `vimframe.app` carries the icon (`build-macos.sh`). The
+program also sets the Dock icon itself, from `icon/vimframe.png`
+(`icon_darwin.go`), which is what a plain `./vimframe` uses. On Linux, GTK 4 has no way to do that. There the icon comes
 from a launcher file, which `install-linux.sh` writes together with a copy of
 the icon into `~/.local/share`.
 

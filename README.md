@@ -75,6 +75,7 @@ for the release (PowerShell):
 
     ./vimframe.exe [files]     # Windows
     ./vimframe [files]         # Linux, macOS
+    open vimframe.app          # macOS: built by build-macos.sh, with Dock icon
 
 Arguments are passed on to Vim.
 
