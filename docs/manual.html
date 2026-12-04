@@ -183,6 +183,13 @@ Vim's tab pages. Files you open with <code>:e</code> appear here too.</p>
 <code>-- VISUAL --</code>, even if <code>showmode</code> is off. On the right are line and column, the
 character encoding, the line ending (LF, CRLF or CR) and the file type. Under
 <strong>View → Status Bar</strong> you hide it.</p>
+<h3 id="which-version-is-running">Which version is running</h3>
+<p><strong>Help → About vimframe</strong> shows the version number and which build it is: the
+date and time of the build and the commit it was built from, for example
+<code>0.2.0 · 2026-12-04 14:32 · 27c3251+</code>. A <code>+</code> after the commit means that files
+were changed since that commit. The build scripts add this (<code>build-windows.sh</code>,
+<code>build-linux.sh</code>, <code>build-macos.sh</code>). A plain <code>go build</code> shows only the version
+number.</p>
 <h2 id="files-and-folders">Files and folders</h2>
 <h3 id="file-menu">File menu</h3>
 <table>

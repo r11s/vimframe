@@ -145,7 +145,10 @@ buttons away from Vim. vimframe remembers the choice in `settings.json`.
 | Language | English or German |
 
 **Help** has two entries: **Vim Help** (see [Vim help](#vim-help)) and **About vimframe**,
-which also shows the version number.
+which also shows the version number and which build it is, for example
+`0.2.0 · 2026-12-04 14:32 · 27c3251+` (time of the build and commit; a `+` means
+files were changed since that commit). The build scripts add this; a plain
+`go build` shows only the number.
 
 On first start, vimframe uses German if your system is set to German, otherwise
 English. A choice under **View → Language** applies at once and is remembered.

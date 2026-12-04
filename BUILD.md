@@ -30,6 +30,11 @@ One script for each system runs the build command shown below:
 script if yours is elsewhere) and hides the deprecation warnings that a newer
 GTK causes in a library.
 
+All three scripts source `buildinfo.sh`, which gives the linker the time of the
+build and the commit (with a `+` if files were changed since). Help > About
+vimframe shows them after the version number. A plain `go build` works too; it
+shows only the number.
+
 `build-macos.sh` builds for macOS 13 or newer. Setting that one version for
 compiling and linking avoids the linker warning about a newer macOS version.
 
