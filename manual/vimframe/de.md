@@ -140,6 +140,20 @@ markiert.
   vimframe den Fokus hat, zeigt sich erst dann. **Ansicht → Aktualisieren**
   lädt den Baum jederzeit neu.
 
+Ein Rechtsklick im Explorer öffnet ein Menü zu dem, worauf geklickt wurde.
+Das Menü des Webfensters erscheint dort nie.
+
+| Geklickt auf | Einträge |
+|---|---|
+| Datei | **Öffnen**; **Schliessen**, wenn die Datei offen ist; **Pfad kopieren** (vollständig, in der Schreibweise des Systems); **Relativen Pfad kopieren** (vom geöffneten Ordner aus); **Im Explorer zeigen** (unter macOS **Im Finder zeigen**, unter Linux **Enthaltenden Ordner öffnen**) |
+| Ordner | **Neue Datei …** und **Neuer Ordner …** (im angeklickten Ordner angelegt; eine neue Datei wird gleich in Vim geöffnet und ist leer, vorhandene Dateien werden nie überschrieben); dazu die drei Einträge zum Pfad und zum Dateimanager |
+| leere Fläche, Ordnername | **Neue Datei …**, **Neuer Ordner …** im geöffneten Ordner und **Aktualisieren** |
+
+Der Name wird in einem kleinen Fenster eingegeben. Namen mit `/` oder `\`, `.`
+und `..` sowie schon vorhandene Namen werden abgewiesen; die Meldung bleibt im
+Fenster, der Name lässt sich verbessern. Unter Linux öffnet das Menü den
+Ordner, in dem die Datei liegt, ohne die Datei zu markieren.
+
 ### Tabs
 
 Die Tabs zeigen die in Vim offenen Dateien. Es sind die **Buffer** von Vim,

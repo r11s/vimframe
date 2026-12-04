@@ -111,7 +111,7 @@ buttons away from Vim. vimframe remembers the choice in `settings.json`.
 | Menu entry | Meaning |
 |---|---|
 | New File | Creates an empty file |
-| New Folder … | Creates a folder in the opened folder; asks for the name in a small window and refuses names that are paths or already exist (grey while no folder is open) |
+| New Folder … | Creates a folder in the opened folder (also in the right-click menu of the explorer, there inside the folder you clicked); asks for the name in a small window and refuses names that are paths or already exist (grey while no folder is open) |
 | Open File … | Opens a file |
 | Open Folder … | Shows the folder in the tree and changes to it in Vim (see below) |
 | Open Recent | The last 10 folders, newest first; **Clear List** empties it |
@@ -174,6 +174,13 @@ are folders that cannot be found at the moment.
   (`:!...`) and when the window gets the focus again, so changes made by Git, a
   build or the file manager show up. Only changed folders are redrawn. **View →
   Refresh** does it at any time.
+- A right click in the explorer opens a menu for what you clicked. On a file:
+  **Open**, **Close** (if it is open), **Copy Path**, **Copy Relative Path** and
+  **Reveal in File Explorer** (Finder on macOS, **Open Containing Folder** on
+  Linux). On a folder: **New File …** and **New Folder …** (created inside that
+  folder, a new file is opened in Vim), and the same copy and reveal entries. On
+  the empty part: **New File …**, **New Folder …** and **Refresh**. The menu of
+  the web view never opens there.
 - The tabs show the files open in Vim (buffers, not Vim's tab pages). Click a
   tab to show the file. `×` or the middle mouse button closes it, `●` means
   unsaved. Without `set hidden`, Vim asks as usual when you switch.

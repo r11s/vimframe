@@ -132,6 +132,20 @@ The explorer shows the open folder as a tree. The active file is marked.
   background while vimframe has the focus shows up only then. **View → Refresh**
   reloads the tree at any time.
 
+A right click in the explorer opens a menu for what you clicked. The menu of the
+web view never opens there.
+
+| Clicked on | Entries |
+|---|---|
+| File | **Open**; **Close** if the file is open; **Copy Path** (full, as the system writes it); **Copy Relative Path** (from the open folder); **Reveal in File Explorer** (**Reveal in Finder** on macOS, **Open Containing Folder** on Linux) |
+| Folder | **New File …** and **New Folder …** (created inside the folder you clicked; a new file is empty and opens in Vim at once, existing files are never overwritten); plus the three entries for the path and the file manager |
+| empty part, folder name | **New File …**, **New Folder …** in the open folder, and **Refresh** |
+
+The name is typed into a small window. Names containing `/` or `\`, `.` and `..`,
+and names that already exist are refused; the message stays in the window and
+the name can be corrected. On Linux the menu opens the folder that holds the
+file, without selecting the file.
+
 ### Tabs
 
 The tabs show the files that are open in Vim. They are Vim's **buffers**, not

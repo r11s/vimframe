@@ -156,6 +156,34 @@ Auswahl bleiben. Ein Programm, das im Hintergrund Dateien anlegt, während
 vimframe den Fokus hat, zeigt sich erst dann. <strong>Ansicht → Aktualisieren</strong>
 lädt den Baum jederzeit neu.</li>
 </ul>
+<p>Ein Rechtsklick im Explorer öffnet ein Menü zu dem, worauf geklickt wurde.
+Das Menü des Webfensters erscheint dort nie.</p>
+<table>
+<thead>
+<tr>
+<th>Geklickt auf</th>
+<th>Einträge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Datei</td>
+<td><strong>Öffnen</strong>; <strong>Schliessen</strong>, wenn die Datei offen ist; <strong>Pfad kopieren</strong> (vollständig, in der Schreibweise des Systems); <strong>Relativen Pfad kopieren</strong> (vom geöffneten Ordner aus); <strong>Im Explorer zeigen</strong> (unter macOS <strong>Im Finder zeigen</strong>, unter Linux <strong>Enthaltenden Ordner öffnen</strong>)</td>
+</tr>
+<tr>
+<td>Ordner</td>
+<td><strong>Neue Datei …</strong> und <strong>Neuer Ordner …</strong> (im angeklickten Ordner angelegt; eine neue Datei wird gleich in Vim geöffnet und ist leer, vorhandene Dateien werden nie überschrieben); dazu die drei Einträge zum Pfad und zum Dateimanager</td>
+</tr>
+<tr>
+<td>leere Fläche, Ordnername</td>
+<td><strong>Neue Datei …</strong>, <strong>Neuer Ordner …</strong> im geöffneten Ordner und <strong>Aktualisieren</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Der Name wird in einem kleinen Fenster eingegeben. Namen mit <code>/</code> oder <code>\</code>, <code>.</code>
+und <code>..</code> sowie schon vorhandene Namen werden abgewiesen; die Meldung bleibt im
+Fenster, der Name lässt sich verbessern. Unter Linux öffnet das Menü den
+Ordner, in dem die Datei liegt, ohne die Datei zu markieren.</p>
 <h3 id="tabs">Tabs</h3>
 <p>Die Tabs zeigen die in Vim offenen Dateien. Es sind die <strong>Buffer</strong> von Vim,
 nicht Vims Tab-Seiten. Auch Dateien, die mit <code>:e</code> geöffnet werden, erscheinen

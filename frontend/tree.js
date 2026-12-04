@@ -7,6 +7,8 @@ export function createTree(root, { list, open, onError }) {
   // What each shown folder looked like at the last reading: its names, so a
   // refresh draws only what has changed. Key: the path of the folder.
   const shown = new Map();
+  // How to open a folder row, for folders that shall be open (expand()).
+  const openers = new WeakMap();
 
   // Ignore upper and lower case, as Windows does.
   function mark() {
@@ -34,9 +36,11 @@ export function createTree(root, { list, open, onError }) {
       // Nothing new here: leave the rows as they are (no flicker, the scroll
       // position stays) and look at the open folders below.
       for (const li of ul.children) {
-        const row = li.querySelector(":scope > .row.dir.open");
+        const row = li.querySelector(":scope > .row.dir");
         const children = li.querySelector(":scope > ul");
-        if (row && children) fill(children, row.dataset.path);
+        if (!row || !children) continue;
+        if (row.classList.contains("open")) fill(children, row.dataset.path);
+        else if (expanded.has(row.dataset.path)) openers.get(row)?.();
       }
       return;
     }
@@ -66,6 +70,7 @@ export function createTree(root, { list, open, onError }) {
       row.classList.add("open");
       fill(children, path);
     };
+    openers.set(row, show);
     row.addEventListener("click", () => {
       if (row.classList.toggle("open")) {
         expanded.add(path);
@@ -100,6 +105,30 @@ export function createTree(root, { list, open, onError }) {
     refresh() {
       generation++;
       return fill(root, "");
+    },
+    // Open a folder and the folders above it, and read again (a new file or
+    // folder shall be seen).
+    expand(dir) {
+      let path = "";
+      for (const part of dir.split("/").filter(Boolean)) {
+        path = path ? path + "/" + part : part;
+        expanded.add(path);
+      }
+      generation++;
+      return fill(root, "");
+    },
+    // The entry under an element: its path and whether it is a folder, or null
+    // (empty part of the tree).
+    entryAt(element) {
+      const row = element.closest?.(".row");
+      if (!row || !root.contains(row)) return null;
+      return { path: row.dataset.path, dir: row.classList.contains("dir") };
+    },
+    // Mark the entry a menu is open for (null: none).
+    setTarget(path) {
+      for (const row of root.querySelectorAll(".row")) {
+        row.classList.toggle("target", path !== null && row.dataset.path === path);
+      }
     },
     setActive(path) {
       active = path || "";

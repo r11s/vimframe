@@ -138,7 +138,7 @@ buttons away from Vim. vimframe remembers the choice in <code>settings.json</cod
 </tr>
 <tr>
 <td>New Folder …</td>
-<td>Creates a folder in the opened folder; asks for the name in a small window and refuses names that are paths or already exist (grey while no folder is open)</td>
+<td>Creates a folder in the opened folder (also in the right-click menu of the explorer, there inside the folder you clicked); asks for the name in a small window and refuses names that are paths or already exist (grey while no folder is open)</td>
 </tr>
 <tr>
 <td>Open File …</td>
@@ -282,6 +282,13 @@ reset the width.</li>
 (<code>:!...</code>) and when the window gets the focus again, so changes made by Git, a
 build or the file manager show up. Only changed folders are redrawn. <strong>View →
 Refresh</strong> does it at any time.</li>
+<li>A right click in the explorer opens a menu for what you clicked. On a file:
+<strong>Open</strong>, <strong>Close</strong> (if it is open), <strong>Copy Path</strong>, <strong>Copy Relative Path</strong> and
+<strong>Reveal in File Explorer</strong> (Finder on macOS, <strong>Open Containing Folder</strong> on
+Linux). On a folder: <strong>New File …</strong> and <strong>New Folder …</strong> (created inside that
+folder, a new file is opened in Vim), and the same copy and reveal entries. On
+the empty part: <strong>New File …</strong>, <strong>New Folder …</strong> and <strong>Refresh</strong>. The menu of
+the web view never opens there.</li>
 <li>The tabs show the files open in Vim (buffers, not Vim's tab pages). Click a
 tab to show the file. <code>×</code> or the middle mouse button closes it, <code>●</code> means
 unsaved. Without <code>set hidden</code>, Vim asks as usual when you switch.</li>

@@ -14,6 +14,7 @@ import { createMenuBar } from "./menu.js";
 import { createTitleBar } from "./titlebar.js";
 import { createSash } from "./sash.js";
 import { createTabs } from "./tabs.js";
+import { showPopup } from "./popup.js";
 import { createReading } from "./reading.js";
 import { createStatusBar } from "./statusbar.js";
 import { language, languages, systemLanguage, t, useLanguage } from "./i18n.js";
@@ -492,35 +493,103 @@ const menuBar = createMenuBar($("menubar"), () => [
     { separator: true },
     { text: t("about"), run: () => $("about").showModal() },
   ] },
-], { isBlocked: () => $("about").open || $("new-folder").open, onDone: () => focusEditor() });
+], { isBlocked: () => $("about").open || $("name-dialog").open, onDone: () => focusEditor() });
 $("about").addEventListener("close", () => focusEditor());
 
-// --- "New Folder" dialog ---
+// --- Dialog asking for a name ---
 //
-// Go checks the name. If it refuses, the message stays in the dialog and the
-// name can be corrected. Esc and "Cancel" close it.
-function askNewFolder() {
+// askName(label, run): run(name) does the work and throws if Go refuses. Then
+// the message stays in the dialog and the name can be corrected. Esc and
+// "Cancel" close it.
+let nameAction = null;
+function askName(label, run) {
   showMessage("");
-  $("new-folder-name").value = "";
-  $("new-folder-error").textContent = "";
-  $("new-folder").showModal();
-  $("new-folder-name").focus();
+  nameAction = run;
+  $("name-label").textContent = label;
+  $("name-input").value = "";
+  $("name-error").textContent = "";
+  $("name-dialog").showModal();
+  $("name-input").focus();
 }
-$("new-folder-form").addEventListener("submit", async e => {
+// New folder in the opened folder (menu).
+function askNewFolder() {
+  askName(t("newFolderName"), async name => {
+    await backend.newFolder("", name);
+    await tree.expand("");
+  });
+}
+$("name-form").addEventListener("submit", async e => {
   e.preventDefault();
   try {
-    await backend.newFolder($("new-folder-name").value);
+    await nameAction($("name-input").value);
   } catch (err) {
-    $("new-folder-error").textContent = String(err.message || err);
-    $("new-folder-name").select();
+    $("name-error").textContent = String(err.message || err);
+    $("name-input").select();
     return;
   }
-  $("new-folder").close();
-  tree.refresh(); // expanded folders stay open
+  $("name-dialog").close();
 });
-$("new-folder-cancel").addEventListener("click", () => $("new-folder").close());
-$("new-folder-name").addEventListener("input", () => { $("new-folder-error").textContent = ""; });
-$("new-folder").addEventListener("close", () => focusEditor());
+$("name-cancel").addEventListener("click", () => $("name-dialog").close());
+$("name-input").addEventListener("input", () => { $("name-error").textContent = ""; });
+$("name-dialog").addEventListener("close", () => focusEditor());
+
+// --- Right click in the explorer ---
+//
+// The menu belongs to what was clicked: a file, a folder, or the empty part
+// (the opened folder itself). The menu of the web view never opens here.
+let platformName = "linux";
+backend.platform().then(name => { platformName = name; }).catch(() => {});
+const slash = path => path.replace(/\\/g, "/");
+// The open file in Vim that is this entry of the tree, or undefined. Upper and
+// lower case do not matter, as in the tree.
+function openBuffer(path) {
+  const start = slash(folderPath).replace(/\/$/, "").toLowerCase() + "/";
+  return buffers.list.find(buffer => slash(buffer.name || "").toLowerCase() === start + path.toLowerCase());
+}
+// A path as the system writes it.
+const nativePath = path => (platformName === "windows" ? path.replace(/\//g, "\\") : path);
+
+$("sidebar").addEventListener("contextmenu", e => {
+  e.preventDefault();
+  e.stopPropagation();
+  if (!folderOpen) return;
+  const entry = tree.entryAt(e.target);
+  const items = [];
+  if (entry && !entry.dir) {
+    const buffer = openBuffer(entry.path);
+    items.push({ text: t("treeOpen"), run: () => { showMessage(""); backend.openFile(entry.path).catch(showError); } });
+    if (buffer) {
+      items.push({ text: t("close"), run: () => { showMessage(""); backend.closeBuffer(buffer.nr).catch(showError); } });
+    }
+  } else {
+    // In the folder that was clicked, or in the opened folder.
+    const dir = entry ? entry.path : "";
+    items.push(
+      { text: t("newFile"), run: () => askName(t("newFileName"), async name => {
+        await backend.newFileIn(dir, name);
+        await tree.expand(dir);
+      }) },
+      { text: t("newFolder"), run: () => askName(t("newFolderName"), async name => {
+        await backend.newFolder(dir, name);
+        await tree.expand(dir);
+      }) },
+    );
+  }
+  items.push({ separator: true });
+  if (entry) {
+    const copy = text => backend.copy(text).catch(showError);
+    const revealText = t({ windows: "revealWindows", darwin: "revealMac" }[platformName] || "revealLinux");
+    items.push(
+      { text: t("copyPath"), run: () => backend.fullPath(entry.path).then(copy).catch(showError) },
+      { text: t("copyRelativePath"), run: () => copy(nativePath(entry.path)) },
+      { text: revealText, run: () => { showMessage(""); backend.reveal(entry.path).catch(showError); } },
+    );
+  } else {
+    items.push({ text: t("refresh"), run: () => { showMessage(""); tree.refresh(); } });
+  }
+  showPopup(e.clientX, e.clientY, items, () => focusEditor(), () => tree.setTarget(null));
+  tree.setTarget(entry ? entry.path : null);
+});
 createTitleBar(backend, () => focusEditor());
 
 // --- "About" dialog and language ---

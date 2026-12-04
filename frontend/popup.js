@@ -2,24 +2,33 @@
 // like the menus of the menu bar (menu.js, style.css) but has one level and
 // no keyboard use: any key closes it, Esc only that. Vim keeps the focus.
 //
-// showPopup(x, y, items, onDone): items are { text, run, enabled? }. onDone is
-// called before run, so the keyboard goes back to Vim.
+// showPopup(x, y, items, onDone, onClose): items are { text, run, enabled? } or
+// { separator: true }. onDone is called before run, so the keyboard goes back to
+// Vim. onClose is called whenever the menu is gone, for whatever reason.
 let open = null; // the open menu, or null
 
 export function closePopup() {
   if (!open) return;
-  const { list, stop } = open;
+  const { list, stop, onClose } = open;
   open = null;
   list.remove();
   for (const [type, handler, options] of stop) removeEventListener(type, handler, options);
+  onClose?.();
 }
 
-export function showPopup(x, y, items, onDone) {
+export function showPopup(x, y, items, onDone, onClose) {
   closePopup();
   const list = document.createElement("div");
   list.className = "menue-liste offen popup";
   list.setAttribute("role", "menu");
   for (const item of items) {
+    if (item.separator) {
+      const line = document.createElement("div");
+      line.className = "menue-trenner";
+      line.setAttribute("role", "separator");
+      list.append(line);
+      continue;
+    }
     const enabled = item.enabled !== false;
     const entry = document.createElement("div");
     entry.className = enabled ? "menue-punkt" : "menue-punkt gesperrt";
@@ -75,5 +84,5 @@ export function showPopup(x, y, items, onDone) {
     ["blur", () => closePopup(), false],
   ];
   for (const [type, handler, options] of stop) addEventListener(type, handler, options);
-  open = { list, stop };
+  open = { list, stop, onClose };
 }

@@ -155,18 +155,11 @@ func (f *FileService) List(rel string) ([]Entry, error) {
 	return listDir(f.folder(), rel)
 }
 
-// NewFolder creates a folder with this name inside the opened folder. The name
-// must be a single name, not a path.
-func (f *FileService) NewFolder(name string) error {
-	root := f.folder()
-	if root == "" {
-		return errors.New(tr("noFolder"))
-	}
-	name = strings.TrimSpace(name)
-	if err := checkName(name); err != nil {
-		return err
-	}
-	path, err := resolve(root, name)
+// NewFolder creates a folder with this name inside a folder of the opened
+// folder (dir "" is the opened folder itself). The name must be a single name,
+// not a path.
+func (f *FileService) NewFolder(dir, name string) error {
+	path, err := f.newPath(dir, name)
 	if err != nil {
 		return err
 	}
@@ -178,6 +171,44 @@ func (f *FileService) NewFolder(name string) error {
 		return err
 	}
 	return nil
+}
+
+// NewFile creates an empty file inside a folder of the opened folder and opens
+// it in Vim. The name rules are those of NewFolder.
+func (f *FileService) NewFile(dir, name string) error {
+	path, err := f.newPath(dir, name)
+	if err != nil {
+		return err
+	}
+	// O_EXCL: an existing file is an error, never overwritten.
+	file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o666)
+	if err != nil {
+		if errors.Is(err, fs.ErrExist) {
+			return errors.New(tr("nameExists"))
+		}
+		return err
+	}
+	if err := file.Close(); err != nil {
+		return err
+	}
+	return f.openPath(path)
+}
+
+// newPath checks the name of a new file or folder and returns its full path.
+func (f *FileService) newPath(dir, name string) (string, error) {
+	root := f.folder()
+	if root == "" {
+		return "", errors.New(tr("noFolder"))
+	}
+	name = strings.TrimSpace(name)
+	if err := checkName(name); err != nil {
+		return "", err
+	}
+	parent, err := resolve(root, dir)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(parent, name), nil
 }
 
 // checkName accepts a single name for a file or folder: not empty, no "/" or

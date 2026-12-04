@@ -212,6 +212,7 @@ for example `/usr_05.dex`.
 | `vimlink.go` | connection 2: commands and messages |
 | `fileservice.go` | commands for files and the opened folder |
 | `filesystem.go` | read folders for the file tree |
+| `filemenu.go`, `filemenu_*.go` | right-click menu of the tree: full path, show in the file manager (the part that differs per system is in the `_windows`, `_darwin` and `_other` files) |
 | `findvim.go` | find the installed Vim |
 | `session.go` | save and restore the last state |
 | `recent.go` | the folders opened last, for the File menu |
@@ -303,7 +304,7 @@ same work without that line.
 | `app.js` | connects all parts of the interface, terminal, menu entries |
 | `backend.js` | all calls to and events from the Go program |
 | `menu.js`, `titlebar.js` | menu and own title bar |
-| `tree.js`, `sash.js` | file tree (it remembers the names shown per folder and redraws only changed folders; `app.js` refreshes it on `vim:written`, which Vim sends after `BufWritePost` and `ShellCmdPost`, and when the window gets the focus) and the divider next to it |
+| `tree.js`, `sash.js` | file tree (its right-click menu is built in `app.js` from `tree.entryAt`, drawn by `popup.js`; new files and folders go through the name dialog `askName`; it remembers the names shown per folder and redraws only changed folders; `app.js` refreshes it on `vim:written`, which Vim sends after `BufWritePost` and `ShellCmdPost`, and when the window gets the focus) and the divider next to it |
 | `tabs.js`, `popup.js`, `statusbar.js` | tabs (with the menu of the right button, drawn by `popup.js`; "Close Others" calls `FileService.CloseOtherBuffers`, `VimframeCloseOthers` in Vim) and status bar |
 | `reading.js`, `markdown.js`, `page.js`, `picture.js`, `hex.js` | reading view in place of Vim |
 | `i18n.js` | texts of the interface |

@@ -54,8 +54,16 @@ export const listFolder = dir => Call.ByName(files + "List", dir);
 export const openFile = path => Call.ByName(files + "Open", path);
 // A new, empty file.
 export const newFile = () => Call.ByName(files + "New");
-// Creates a folder in the opened folder.
-export const newFolder = name => Call.ByName(files + "NewFolder", name);
+// Creates a folder in a folder of the opened folder ("": in that itself).
+export const newFolder = (dir, name) => Call.ByName(files + "NewFolder", dir, name);
+// Creates an empty file there and opens it.
+export const newFileIn = (dir, name) => Call.ByName(files + "NewFile", dir, name);
+// The full path of an entry of the tree ("": the opened folder).
+export const fullPath = path => Call.ByName(files + "FullPath", path);
+// Shows an entry of the tree in the file manager.
+export const reveal = path => Call.ByName(files + "Reveal", path);
+// "windows", "darwin" or "linux".
+export const platform = () => Call.ByName(files + "Platform");
 // Lets the user choose a file and opens it.
 export const openDialog = () => Call.ByName(files + "OpenDialog");
 // Saves the active file.
