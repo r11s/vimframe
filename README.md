@@ -170,6 +170,9 @@ are folders that cannot be found at the moment.
 - The tabs show the files open in Vim (buffers, not Vim's tab pages). Click a
   tab to show the file. `×` or the middle mouse button closes it, `●` means
   unsaved. Without `set hidden`, Vim asks as usual when you switch.
+- A right click on a tab opens a small menu with **Close Others**: it shows that
+  file and closes all the others. Vim asks about unsaved changes as usual. The
+  entry is grey if only one file is open.
 
 ### Last session
 

@@ -137,6 +137,7 @@ Vim's tab pages. Files you open with `:e` appear here too.
 |---|---|
 | Click on the tab | show the file |
 | Click on `×` or middle mouse button | close the file |
+| Right click on the tab | menu with **Close Others**: shows this file and closes all the others; Vim asks about unsaved changes as usual; grey if only one file is open |
 | Click on the page sign (Markdown, HTML, images, binary files) | [reading view](#reading-view) on and off |
 | `●` in the tab | not saved |
 

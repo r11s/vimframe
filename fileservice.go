@@ -301,6 +301,16 @@ func (f *FileService) CloseBuffer(nr int) error {
 	return link.closeBuffer(nr)
 }
 
+// CloseOtherBuffers closes all open files but one (menu of a tab). Vim asks
+// about unsaved changes as usual.
+func (f *FileService) CloseOtherBuffers(nr int) error {
+	link, err := f.term.connection()
+	if err != nil {
+		return err
+	}
+	return link.closeOthers(nr)
+}
+
 // restoreFolder sets the folder from last time. Vim changes there itself when
 // it starts.
 func (f *FileService) restoreFolder(path string) {

@@ -304,7 +304,7 @@ same work without that line.
 | `backend.js` | all calls to and events from the Go program |
 | `menu.js`, `titlebar.js` | menu and own title bar |
 | `tree.js`, `sash.js` | file tree and the divider next to it |
-| `tabs.js`, `statusbar.js` | tabs and status bar |
+| `tabs.js`, `popup.js`, `statusbar.js` | tabs (with the menu of the right button, drawn by `popup.js`; "Close Others" calls `FileService.CloseOtherBuffers`, `VimframeCloseOthers` in Vim) and status bar |
 | `reading.js`, `markdown.js`, `page.js`, `picture.js`, `hex.js` | reading view in place of Vim |
 | `i18n.js` | texts of the interface |
 | `vendor/` | third party libraries, among them xterm.js |

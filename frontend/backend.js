@@ -94,6 +94,8 @@ export const onBuffers = fn => Events.On("vim:buffers", event => fn(event.data))
 export const showBuffer = nr => Call.ByName(files + "ShowBuffer", nr);
 // The × on a tab.
 export const closeBuffer = nr => Call.ByName(files + "CloseBuffer", nr);
+// "Close Others" in the menu of a tab: all files but this one.
+export const closeOtherBuffers = nr => Call.ByName(files + "CloseOtherBuffers", nr);
 
 // --- Reading view (reading.go) ---
 //

@@ -1032,6 +1032,12 @@ function! VimframeClose(nr) abort
   call s:FromNormalMode("\<Plug>(vimframe-close)")
 endfunction
 
+" Closes all open files but one. Called by vimframe (menu of a tab).
+function! VimframeCloseOthers(nr) abort
+  let s:target = a:nr
+  call s:FromNormalMode("\<Plug>(vimframe-close-others)")
+endfunction
+
 " Puts the cursor into line lnum of the file nr, if Vim shows that file. Called
 " by vimframe (double click in the reading view).
 function! VimframeGoTo(nr, lnum) abort
@@ -1068,6 +1074,7 @@ nnoremap <silent> <Plug>(vimframe-folder) :<C-U>call <SID>Folder()<CR>
 nnoremap <silent> <Plug>(vimframe-open) :<C-U>call <SID>Edit()<CR>
 nnoremap <silent> <Plug>(vimframe-show) :<C-U>call <SID>Show()<CR>
 nnoremap <silent> <Plug>(vimframe-close) :<C-U>call <SID>Close()<CR>
+nnoremap <silent> <Plug>(vimframe-close-others) :<C-U>call <SID>CloseOthers()<CR>
 nnoremap <silent> <Plug>(vimframe-goto) :<C-U>call <SID>GoTo()<CR>
 nnoremap <silent> <Plug>(vimframe-new) :<C-U>call <SID>New()<CR>
 nnoremap <silent> <Plug>(vimframe-save) :<C-U>call <SID>Save()<CR>
@@ -1297,9 +1304,13 @@ function! s:Close() abort
     call s:Run('confirm bdelete ' . nr)
     return
   endif
-  " The replacement is the right neighbour in the tabs, otherwise the left one.
+  " The replacement is the right neighbour in the tabs, otherwise the left one,
+  " or the file that shall stay (s:keep, see s:CloseOthers).
   let right = filter(copy(others), {_, n -> n > nr})
   let other = empty(right) ? others[-1] : right[0]
+  if index(others, s:keep) >= 0
+    let other = s:keep
+  endif
 
   " If Vim is about to ask about changes, the file shall be visible then.
   let before = 0
@@ -1323,6 +1334,37 @@ function! s:Close() abort
   elseif before && buflisted(before)
     execute 'hide buffer' before
   endif
+endfunction
+
+" The file that stays while the others are closed (s:CloseOthers), or 0.
+let s:keep = 0
+
+" The work of VimframeCloseOthers: the file s:target stays and is shown, all
+" others are closed, the modified ones first. If a question is cancelled, that
+" file and the ones after it stay open.
+function! s:CloseOthers() abort
+  let keep = s:target
+  if !buflisted(keep)
+    return
+  endif
+  call s:Show()
+  if bufnr('%') != keep
+    return
+  endif
+  let s:keep = keep
+  try
+    for file in sort(filter(s:FileBuffers(), {_, b -> b.bufnr != keep}),
+          \ {a, b -> b.changed - a.changed})
+      let s:target = file.bufnr
+      call s:Close()
+      if buflisted(file.bufnr) && getbufvar(file.bufnr, '&modified')
+        break
+      endif
+    endfor
+  finally
+    let s:keep = 0
+    let s:target = keep
+  endtry
 endfunction
 
 " The work of VimframeFolder and VimframeCloseFolder. If a question is cancelled,

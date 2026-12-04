@@ -258,6 +258,8 @@ body[style*="resize"] * { cursor: inherit !important; }
   border: 1px solid var(--menu-line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
 }
 .menue-liste.offen { display: block; }
+/* The menu at the mouse pointer (popup.js) lies over everything. */
+.menue-liste.popup { position: fixed; top: 0; left: 0; z-index: 400; min-width: 180px; }
 /* Submenus scroll if they are higher than the window (one level only). */
 .menue-liste .menue-liste { top: -5px; overflow-y: auto; }
 .menue-punkt {

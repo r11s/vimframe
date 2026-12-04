@@ -145,6 +145,7 @@ hier.
 |---|---|
 | Klick auf den Tab | Datei zeigen |
 | Klick auf `×` oder mittlere Maustaste | Datei schliessen |
+| Rechtsklick auf den Tab | Menü mit **Andere schliessen**: zeigt diese Datei und schliesst alle anderen; Vim fragt wie sonst bei ungespeicherten Änderungen; grau, wenn nur eine Datei offen ist |
 | Klick auf das Seitenzeichen (Markdown, HTML, Bilder, Binärdateien) | [Leseansicht](#leseansicht) ein und aus |
 | `●` im Tab | nicht gespeichert |
 

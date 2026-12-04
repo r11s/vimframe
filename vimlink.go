@@ -435,6 +435,11 @@ func (l *vimLink) closeBuffer(nr int) error {
 	return l.send("call", "VimframeClose", []any{nr})
 }
 
+// closeOthers makes Vim close all open files but one.
+func (l *vimLink) closeOthers(nr int) error {
+	return l.send("call", "VimframeCloseOthers", []any{nr})
+}
+
 // changeDir sets Vim's working folder.
 func (l *vimLink) changeDir(path string) error {
 	return l.send("call", "VimframeCd", []any{path})

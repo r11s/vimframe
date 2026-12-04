@@ -227,6 +227,7 @@ const showBuffer = nr => { showMessage(""); backend.showBuffer(nr).catch(showErr
 const tabs = createTabs($("tabs"), {
   show: showBuffer,
   close: nr => { showMessage(""); backend.closeBuffer(nr).catch(showError); },
+  closeOthers: nr => { showMessage(""); backend.closeOtherBuffers(nr).catch(showError); },
   view: nr => reading.toggle(nr, showBuffer),
   onDone: () => focusEditor(),
 });

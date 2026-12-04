@@ -3,13 +3,14 @@
 // Markdown, HTML, image and other binary files get a sign that switches the
 // reading view on and off.
 import { t } from "./i18n.js";
+import { showPopup } from "./popup.js";
 
 // The sign: a page with lines of text.
 const article = '<svg viewBox="0 0 16 16" aria-hidden="true">'
   + '<rect x="2.5" y="1.5" width="11" height="13" rx="2"/>'
   + '<path d="M5 5h6M5 8h6M5 11h4"/></svg>';
 
-export function createTabs(bar, { show, close, view, onDone }) {
+export function createTabs(bar, { show, close, closeOthers, view, onDone }) {
   const parts = path => path.split(/[\\/]/);
   const nameOf = buffer => parts(buffer.name).pop() || t("untitled");
   let current = 0;
@@ -80,6 +81,18 @@ export function createTabs(bar, { show, close, view, onDone }) {
     run(action, numberOf(e));
   });
   bar.addEventListener("auxclick", e => { if (e.button === 1) run(close, numberOf(e)); });
+  // Right click: a small menu for the tab. The menu of the web view never opens
+  // over the tabs (also not from the menu key).
+  bar.addEventListener("contextmenu", e => {
+    e.preventDefault();
+    e.stopPropagation();
+    const nr = numberOf(e);
+    if (!nr) return;
+    showPopup(e.clientX, e.clientY, [
+      { text: t("closeOthers"), enabled: bar.querySelectorAll(".tab").length > 1,
+        run: () => closeOthers(nr) },
+    ], onDone);
+  });
   bar.addEventListener("wheel", e => { bar.scrollLeft += e.deltaY; }, { passive: true });
 
   return { update };
