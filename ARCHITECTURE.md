@@ -80,6 +80,12 @@ change both. The switch is `neovimMouse` in the view choice (on unless false);
 `$VIMFRAME_LANG`, system clipboard `"+` if Vim has it, else `""`). Vim shows the
 menu itself inside the terminal. The `contextmenu` event of the web view is
 always stopped, so it opens no menu of its own.
+The menu Edit (undo, redo, cut, copy, paste, delete, select all) in the window
+calls `FileService.Edit`, which calls `VimframeEdit` in `vimframe.vim`. That
+function uses the same helpers as the PopUp menu, for the mode Vim is in. On
+macOS the menu bar has the same menu (`appmenu_darwin.go`); a click sends the
+event `vim:edit`, and `editEntry` in `app.js` decides: a text field of a dialog,
+text selected in the reading view, or Vim.
 The menu entry View > Block Middle and Right Mouse Button is off by default. When
 it is on, `app.js` stops the middle and the right button (events `mousedown`,
 `mouseup`, `auxclick`) in the capture phase, so xterm.js never sees them
@@ -228,7 +234,7 @@ for example `/usr_05.dex`.
 | `view.go` | line numbers, cursor line, cursor shape and color, contrast from the menu |
 | `language.go` | German and English |
 | `version.go` | version number; the time of the build and the commit come from the linker (`buildinfo.sh`, used by the build scripts) |
-| `appmenu_darwin.go`, `appmenu_other.go` | the menu bar of macOS: only About (the window opens its own dialog, event `vim:about`), Hide and Quit; nothing on Windows and Linux |
+| `appmenu_darwin.go`, `appmenu_other.go` | the menu bar of macOS: About (the window opens its own dialog, event `vim:about`), Hide, Quit and Edit (event `vim:edit`, the window decides what to do); nothing on Windows and Linux |
 | `icon_darwin.go`, `icon_other.go` | the icon for the Dock on macOS (`icon/vimframe.png`); nothing on Windows and Linux |
 
 The folder `help/` is its own Go package. It is a small web server that shows

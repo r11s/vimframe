@@ -557,6 +557,46 @@ function! s:PopupMenu() abort
   execute 'vnoremenu PopUp.' . all . ' <Cmd>call <SID>PopupSelection("all")<CR>'
 endfunction
 
+" The menu Edit, in the window and in the menu bar of macOS. what is one of
+" undo, redo, cut, copy, paste, delete, all. It does what the mouse menu above
+" does, for the mode Vim is in now. Cut, copy and delete need a selection and
+" do nothing without one (the menu shows them grey). Called by vimframe.
+function! VimframeEdit(what) abort
+  let mode = mode()
+  " Waiting for an answer (hit-enter prompt, confirm) or in a terminal window:
+  " the keys would get in the way.
+  if mode =~# '^[rt!]'
+    return
+  endif
+  let selecting = mode =~# "^[vVsS\<C-V>\<C-S>]"
+  if a:what ==# 'undo' || a:what ==# 'redo'
+    let key = a:what ==# 'undo' ? 'u' : "\<C-R>"
+    if mode ==# 'c'
+      return
+    elseif mode =~# '^[iR]'
+      " One command from Insert mode: the mode stays.
+      call feedkeys("\<C-O>" . key, 'n')
+    else
+      " Out of Visual mode first, there "u" would make lower case.
+      call feedkeys("\<C-\>\<C-N>" . key, 'n')
+    endif
+  elseif a:what ==# 'paste'
+    if selecting
+      call s:PopupSelection('paste')
+    else
+      call s:PopupPaste()
+    endif
+  elseif a:what ==# 'all'
+    if selecting
+      call s:PopupSelection('all')
+    else
+      call s:PopupAll()
+    endif
+  elseif selecting && index(['cut', 'copy', 'delete'], a:what) >= 0
+    call s:PopupSelection(a:what)
+  endif
+endfunction
+
 " 'mousemodel' as the vimrc left it. Needed to go back when "Mouse as in Neovim"
 " is switched off. If the vimrc did not change it, Vim's own default applies.
 let s:mousemodel_own = ''

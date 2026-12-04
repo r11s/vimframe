@@ -87,8 +87,8 @@ stays with Vim or goes back to it. The only exception is the
 </thead>
 <tbody>
 <tr>
-<td><code>F</code>, <code>V</code>, <code>H</code></td>
-<td>menu <strong>File</strong>, <strong>View</strong> or <strong>Help</strong></td>
+<td><code>F</code>, <code>E</code>, <code>V</code>, <code>H</code></td>
+<td>menu <strong>File</strong>, <strong>Edit</strong>, <strong>View</strong> or <strong>Help</strong></td>
 </tr>
 <tr>
 <td>arrow keys</td>
@@ -104,7 +104,7 @@ stays with Vim or goes back to it. The only exception is the
 </tr>
 </tbody>
 </table>
-<p>In the German user interface the letters are <code>D</code>, <code>A</code> and <code>H</code>.</p>
+<p>In the German user interface the letters are <code>D</code>, <code>B</code>, <code>A</code> and <code>H</code>.</p>
 <h3 id="vim-commands-in-the-menu">Vim commands in the menu</h3>
 <p>To the right of many entries a gray Vim command shows what does the same, for
 example <code>:w</code> for <strong>Save</strong> or <code>:set number</code> for <strong>Line Numbers</strong>. This way you
@@ -316,6 +316,64 @@ next start no folder is opened either.</p>
 <p>You quit vimframe with the <code>×</code> at the top right, with <strong>File → Exit</strong> or in Vim
 itself, for example with <code>:qa</code>. If there are changes, Vim asks. If you cancel,
 everything stays open.</p>
+<h3 id="edit-menu">Edit menu</h3>
+<table>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Vim command</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Undo</td>
+<td><code>u</code></td>
+<td>undoes the last change</td>
+</tr>
+<tr>
+<td>Redo</td>
+<td><code>Ctrl+R</code></td>
+<td>redoes it</td>
+</tr>
+<tr>
+<td>Cut</td>
+<td><code>&quot;+x</code></td>
+<td>cuts the selection to the clipboard</td>
+</tr>
+<tr>
+<td>Copy</td>
+<td><code>&quot;+y</code></td>
+<td>copies the selection to the clipboard</td>
+</tr>
+<tr>
+<td>Paste</td>
+<td><code>&quot;+p</code></td>
+<td>pastes the clipboard, also in Insert mode</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td><code>x</code></td>
+<td>deletes the selection, the clipboard stays as it is</td>
+</tr>
+<tr>
+<td>Select All</td>
+<td><code>ggVG</code></td>
+<td>selects the whole file</td>
+</tr>
+</tbody>
+</table>
+<p>The entries work in the mode Vim is in now, and they are the same as in the
+small menu of the right mouse button. <strong>Cut</strong>, <strong>Copy</strong> and <strong>Delete</strong> need a
+selection and are grey without one. If Vim has no access to the system
+clipboard, they use its unnamed register.</p>
+<p>In the <a href="#reading-view">reading view</a> only <strong>Copy</strong> works, for text you have
+selected there. In a text field of a dialog, the entries work on that text.</p>
+<p>There are no keys for these entries in the window, they would take keys from
+Vim. On macOS the menu bar has the same menu <strong>Edit</strong>, with <code>Cmd+Z</code>,
+<code>Cmd+Shift+Z</code>, <code>Cmd+X</code>, <code>Cmd+C</code>, <code>Cmd+V</code> and <code>Cmd+A</code>. Vim does not use the <code>Cmd</code>
+key, so nothing is taken from it. Beside that menu, the menu bar has only About,
+Hide and Quit.</p>
 <h2 id="reading-view">Reading view</h2>
 <p>The reading view shows a Markdown or HTML file formatted, in the place where Vim
 otherwise is, also with changes that are not saved yet. It also shows

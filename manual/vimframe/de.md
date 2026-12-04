@@ -72,12 +72,12 @@ an Vim.
 
 | Taste | Wirkung |
 |---|---|
-| `D`, `A`, `H` | Menü **Datei**, **Ansicht** oder **Hilfe** |
+| `D`, `B`, `A`, `H` | Menü **Datei**, **Bearbeiten**, **Ansicht** oder **Hilfe** |
 | Pfeiltasten | im Menü bewegen |
 | `Enter` | Eintrag wählen |
 | `Esc` | eine Ebene zurück, am Ende Menü verlassen |
 
-In der englischen Oberfläche sind die Buchstaben `F`, `V` und `H`.
+In der englischen Oberfläche sind die Buchstaben `F`, `E`, `V` und `H`.
 
 ### Vim-Befehle im Menü
 
@@ -256,6 +256,32 @@ geöffnet.
 vimframe wird beendet mit dem `×` oben rechts, mit **Datei → Beenden** oder in
 Vim selbst, zum Beispiel mit `:qa`. Bei Änderungen fragt Vim. Wird abgebrochen,
 bleibt alles offen.
+
+### Menü Bearbeiten
+
+| Eintrag | Vim-Befehl | Wirkung |
+|---|---|---|
+| Rückgängig | `u` | macht die letzte Änderung rückgängig |
+| Wiederherstellen | `Ctrl+R` | stellt sie wieder her |
+| Ausschneiden | `"+x` | schneidet die Auswahl in die Zwischenablage aus |
+| Kopieren | `"+y` | kopiert die Auswahl in die Zwischenablage |
+| Einfügen | `"+p` | fügt die Zwischenablage ein, auch im Einfügemodus |
+| Löschen | `x` | löscht die Auswahl, die Zwischenablage bleibt unberührt |
+| Alles auswählen | `ggVG` | wählt die ganze Datei aus |
+
+Die Einträge wirken im Modus, in dem Vim gerade ist, und entsprechen dem kleinen
+Menü der rechten Maustaste. **Ausschneiden**, **Kopieren** und **Löschen**
+brauchen eine Auswahl und sind ohne sie grau. Hat Vim keinen Zugriff auf die
+Zwischenablage des Systems, dient das unbenannte Register.
+
+In der [Leseansicht](#leseansicht) wirkt nur **Kopieren**, für dort markierten
+Text. In einem Textfeld eines Dialogs wirken die Einträge auf den Text dort.
+
+Im Fenster gibt es für diese Einträge keine Tasten, sie würden Vim Tasten
+wegnehmen. Auf macOS hat die Menüleiste dasselbe Menü **Bearbeiten**, mit
+`Cmd+Z`, `Cmd+Umschalt+Z`, `Cmd+X`, `Cmd+C`, `Cmd+V` und `Cmd+A`. Vim verwendet
+die Taste `Cmd` nicht, ihm wird also nichts weggenommen. Ausser diesem Menü hat
+die Menüleiste nur Über, Ausblenden und Beenden.
 
 ## Leseansicht
 

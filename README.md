@@ -124,6 +124,23 @@ buttons away from Vim. vimframe remembers the choice in `settings.json`.
 | Show as HTML | Vim turns the active file into an HTML page with its colors (`:TOhtml`) and the browser shows it, to print or save as PDF (see below) |
 | Exit | Quits vimframe |
 
+### Edit
+
+| Menu entry | Vim command | Meaning |
+|---|---|---|
+| Undo | `u` | Undoes the last change |
+| Redo | `Ctrl+R` | Redoes it |
+| Cut | `"+x` | Cuts the selection to the clipboard (grey without a selection) |
+| Copy | `"+y` | Copies the selection to the clipboard (grey without a selection) |
+| Paste | `"+p` | Pastes the clipboard, also in Insert mode |
+| Delete | `x` | Deletes the selection without touching the clipboard |
+| Select All | `ggVG` | Selects the whole file |
+
+The entries do what the right-click menu does (see [Mouse](#mouse)), in the mode Vim is
+in. Without a clipboard in Vim they use its unnamed register. There are no keys
+for them in the window; on macOS the menu bar has the same menu with `Cmd+Z`,
+`Cmd+Shift+Z`, `Cmd+X`, `Cmd+C`, `Cmd+V` and `Cmd+A`.
+
 ### View
 
 | Menu entry | Meaning |

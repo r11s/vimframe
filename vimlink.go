@@ -394,6 +394,12 @@ func (l *vimLink) write(nr int, path string) error {
 	return l.send("call", "VimframeWrite", []any{nr, path})
 }
 
+// edit makes Vim do an entry of the menu Edit: undo, redo, cut, copy, paste,
+// delete or all (select all).
+func (l *vimLink) edit(what string) error {
+	return l.send("call", "VimframeEdit", []any{what})
+}
+
 // colors chooses a color scheme, "" means: as in the vimrc.
 func (l *vimLink) colors(name, theme string) error {
 	return l.send("call", "VimframeColors", []any{name, theme})

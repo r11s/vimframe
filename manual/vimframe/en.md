@@ -70,12 +70,12 @@ Press `Alt` alone and let go. Then you choose:
 
 | Key | Effect |
 |---|---|
-| `F`, `V`, `H` | menu **File**, **View** or **Help** |
+| `F`, `E`, `V`, `H` | menu **File**, **Edit**, **View** or **Help** |
 | arrow keys | move in the menu |
 | `Enter` | choose an entry |
 | `Esc` | one level back, at the end leave the menu |
 
-In the German user interface the letters are `D`, `A` and `H`.
+In the German user interface the letters are `D`, `B`, `A` and `H`.
 
 ### Vim commands in the menu
 
@@ -242,6 +242,32 @@ next start no folder is opened either.
 You quit vimframe with the `×` at the top right, with **File → Exit** or in Vim
 itself, for example with `:qa`. If there are changes, Vim asks. If you cancel,
 everything stays open.
+
+### Edit menu
+
+| Entry | Vim command | Effect |
+|---|---|---|
+| Undo | `u` | undoes the last change |
+| Redo | `Ctrl+R` | redoes it |
+| Cut | `"+x` | cuts the selection to the clipboard |
+| Copy | `"+y` | copies the selection to the clipboard |
+| Paste | `"+p` | pastes the clipboard, also in Insert mode |
+| Delete | `x` | deletes the selection, the clipboard stays as it is |
+| Select All | `ggVG` | selects the whole file |
+
+The entries work in the mode Vim is in now, and they are the same as in the
+small menu of the right mouse button. **Cut**, **Copy** and **Delete** need a
+selection and are grey without one. If Vim has no access to the system
+clipboard, they use its unnamed register.
+
+In the [reading view](#reading-view) only **Copy** works, for text you have
+selected there. In a text field of a dialog, the entries work on that text.
+
+There are no keys for these entries in the window, they would take keys from
+Vim. On macOS the menu bar has the same menu **Edit**, with `Cmd+Z`,
+`Cmd+Shift+Z`, `Cmd+X`, `Cmd+C`, `Cmd+V` and `Cmd+A`. Vim does not use the `Cmd`
+key, so nothing is taken from it. Beside that menu, the menu bar has only About,
+Hide and Quit.
 
 ## Reading view
 

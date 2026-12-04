@@ -426,6 +426,53 @@ const insideFolder = file => {
 };
 // The menus are built anew every time they open (menu.js), so check marks and
 // enabled entries show the current state.
+// The entries of the menu Edit. In a field of a dialog they work on the text
+// there, in the reading view on selected text, otherwise on Vim.
+const selecting = () => /^[vVsS\x16\x13]/.test(vimView?.mode || "");
+const textField = () => {
+  const el = document.activeElement;
+  return el && (el.tagName === "INPUT" ||
+    (el.tagName === "TEXTAREA" && !el.classList.contains("xterm-helper-textarea"))) ? el : null;
+};
+// Text selected in the web page (reading view, a field is handled separately).
+const pageSelection = () => window.getSelection()?.toString() || "";
+const copyable = () => reading.visible() ? !!pageSelection()
+  : selecting() || term.hasSelection();
+const editEntry = what => {
+  showMessage("");
+  const field = textField();
+  if (field) return fieldEdit(field, what);
+  if (reading.visible()) {
+    if (what === "copy" && pageSelection()) backend.copy(pageSelection()).catch(showError);
+    return;
+  }
+  // A dialog is open: the keys must not reach Vim behind it.
+  if (document.querySelector("dialog[open]")) return;
+  // A selection made in the terminal itself (not Vim's): only copy.
+  if (what === "copy" && !selecting() && term.hasSelection()) {
+    backend.copy(term.getSelection()).catch(showError);
+    return;
+  }
+  backend.edit(what).catch(showError);
+  focusEditor();
+};
+// The same in a text field of a dialog.
+async function fieldEdit(field, what) {
+  const selected = field.value.slice(field.selectionStart, field.selectionEnd);
+  if (what === "copy" || what === "cut") {
+    if (selected) await backend.copy(selected).catch(showError);
+    if (what === "cut") document.execCommand("delete");
+  } else if (what === "paste") {
+    document.execCommand("insertText", false, await backend.paste().catch(() => ""));
+  } else if (what === "delete") {
+    document.execCommand("delete");
+  } else if (what === "all") {
+    field.select();
+  } else {
+    document.execCommand(what);   // undo, redo
+  }
+}
+backend.onEdit(editEntry);
 const menuBar = createMenuBar($("menubar"), () => [
   { text: t("menuFile"), mnemonic: t("menuFileKey"), items: [
     { text: t("newFile"), hint: ":enew", run: call(backend.newFile) },
@@ -450,6 +497,18 @@ const menuBar = createMenuBar($("menubar"), () => [
       run: call(backend.showAsHtml) },
     { separator: true },
     { text: t("quit"), hint: ":qa", run: call(backend.quit) },
+  ] },
+  { text: t("menuEdit"), mnemonic: t("menuEditKey"), items: [
+    // The Vim command that does the same is the hint.
+    { text: t("editUndo"), hint: "u", enabled: !reading.visible(), run: () => editEntry("undo") },
+    { text: t("editRedo"), hint: "Ctrl+R", enabled: !reading.visible(), run: () => editEntry("redo") },
+    { separator: true },
+    { text: t("editCut"), hint: '"+x', enabled: !reading.visible() && selecting(), run: () => editEntry("cut") },
+    { text: t("editCopy"), hint: '"+y', enabled: copyable(), run: () => editEntry("copy") },
+    { text: t("editPaste"), hint: '"+p', enabled: !reading.visible(), run: () => editEntry("paste") },
+    { text: t("editDelete"), hint: "x", enabled: !reading.visible() && selecting(), run: () => editEntry("delete") },
+    { separator: true },
+    { text: t("editAll"), hint: "ggVG", enabled: !reading.visible(), run: () => editEntry("all") },
   ] },
   { text: t("menuView"), mnemonic: t("menuViewKey"), items: [
     { text: t("explorer"), checked: !$("sidebar").hidden,

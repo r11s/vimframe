@@ -74,6 +74,10 @@ export const platform = () => Call.ByName(files + "Platform");
 export const openDialog = () => Call.ByName(files + "OpenDialog");
 // Saves the active file.
 export const save = () => Call.ByName(files + "Save");
+// An entry of the menu Edit for Vim: undo, redo, cut, copy, paste, delete, all.
+export const edit = what => Call.ByName(files + "Edit", what);
+// The macOS menu bar has chosen an entry of the menu Edit.
+export const onEdit = fn => Events.On("vim:edit", event => fn(event.data));
 // Saves under a new name.
 export const saveAs = () => Call.ByName(files + "SaveAs");
 // The macOS menu bar asks for the dialog "About vimframe".
@@ -89,6 +93,8 @@ export const onActiveFile = fn => Events.On("vim:file", event => fn(event.data))
 //
 // Puts text on the clipboard (for the HTML view).
 export const copy = text => Clipboard.SetText(text);
+// The text on the clipboard.
+export const paste = () => Clipboard.Text();
 
 // --- Window (for the own title bar) ---
 //

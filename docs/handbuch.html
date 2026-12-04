@@ -89,8 +89,8 @@ an Vim.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>D</code>, <code>A</code>, <code>H</code></td>
-<td>Menü <strong>Datei</strong>, <strong>Ansicht</strong> oder <strong>Hilfe</strong></td>
+<td><code>D</code>, <code>B</code>, <code>A</code>, <code>H</code></td>
+<td>Menü <strong>Datei</strong>, <strong>Bearbeiten</strong>, <strong>Ansicht</strong> oder <strong>Hilfe</strong></td>
 </tr>
 <tr>
 <td>Pfeiltasten</td>
@@ -106,7 +106,7 @@ an Vim.</p>
 </tr>
 </tbody>
 </table>
-<p>In der englischen Oberfläche sind die Buchstaben <code>F</code>, <code>V</code> und <code>H</code>.</p>
+<p>In der englischen Oberfläche sind die Buchstaben <code>F</code>, <code>E</code>, <code>V</code> und <code>H</code>.</p>
 <h3 id="vim-befehle-im-menü">Vim-Befehle im Menü</h3>
 <p>Rechts neben vielen Einträgen steht grau der Vim-Befehl, der dasselbe bewirkt,
 zum Beispiel <code>:w</code> bei <strong>Speichern</strong> oder <code>:set number</code> bei <strong>Zeilennummern</strong>.
@@ -330,6 +330,64 @@ geöffnet.</p>
 <p>vimframe wird beendet mit dem <code>×</code> oben rechts, mit <strong>Datei → Beenden</strong> oder in
 Vim selbst, zum Beispiel mit <code>:qa</code>. Bei Änderungen fragt Vim. Wird abgebrochen,
 bleibt alles offen.</p>
+<h3 id="menü-bearbeiten">Menü Bearbeiten</h3>
+<table>
+<thead>
+<tr>
+<th>Eintrag</th>
+<th>Vim-Befehl</th>
+<th>Wirkung</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rückgängig</td>
+<td><code>u</code></td>
+<td>macht die letzte Änderung rückgängig</td>
+</tr>
+<tr>
+<td>Wiederherstellen</td>
+<td><code>Ctrl+R</code></td>
+<td>stellt sie wieder her</td>
+</tr>
+<tr>
+<td>Ausschneiden</td>
+<td><code>&quot;+x</code></td>
+<td>schneidet die Auswahl in die Zwischenablage aus</td>
+</tr>
+<tr>
+<td>Kopieren</td>
+<td><code>&quot;+y</code></td>
+<td>kopiert die Auswahl in die Zwischenablage</td>
+</tr>
+<tr>
+<td>Einfügen</td>
+<td><code>&quot;+p</code></td>
+<td>fügt die Zwischenablage ein, auch im Einfügemodus</td>
+</tr>
+<tr>
+<td>Löschen</td>
+<td><code>x</code></td>
+<td>löscht die Auswahl, die Zwischenablage bleibt unberührt</td>
+</tr>
+<tr>
+<td>Alles auswählen</td>
+<td><code>ggVG</code></td>
+<td>wählt die ganze Datei aus</td>
+</tr>
+</tbody>
+</table>
+<p>Die Einträge wirken im Modus, in dem Vim gerade ist, und entsprechen dem kleinen
+Menü der rechten Maustaste. <strong>Ausschneiden</strong>, <strong>Kopieren</strong> und <strong>Löschen</strong>
+brauchen eine Auswahl und sind ohne sie grau. Hat Vim keinen Zugriff auf die
+Zwischenablage des Systems, dient das unbenannte Register.</p>
+<p>In der <a href="#leseansicht">Leseansicht</a> wirkt nur <strong>Kopieren</strong>, für dort markierten
+Text. In einem Textfeld eines Dialogs wirken die Einträge auf den Text dort.</p>
+<p>Im Fenster gibt es für diese Einträge keine Tasten, sie würden Vim Tasten
+wegnehmen. Auf macOS hat die Menüleiste dasselbe Menü <strong>Bearbeiten</strong>, mit
+<code>Cmd+Z</code>, <code>Cmd+Umschalt+Z</code>, <code>Cmd+X</code>, <code>Cmd+C</code>, <code>Cmd+V</code> und <code>Cmd+A</code>. Vim verwendet
+die Taste <code>Cmd</code> nicht, ihm wird also nichts weggenommen. Ausser diesem Menü hat
+die Menüleiste nur Über, Ausblenden und Beenden.</p>
 <h2 id="leseansicht">Leseansicht</h2>
 <p>Die Leseansicht zeigt eine Markdown- oder HTML-Datei formatiert, und zwar dort,
 wo sonst Vim ist, auch mit noch nicht gespeicherten Änderungen. Auch

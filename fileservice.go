@@ -10,6 +10,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"unicode"
@@ -286,6 +287,21 @@ func (f *FileService) Save() error {
 		return err
 	}
 	return link.save()
+}
+
+// editEntries are the entries of the menu Edit, see VimframeEdit.
+var editEntries = []string{"undo", "redo", "cut", "copy", "paste", "delete", "all"}
+
+// Edit makes Vim do an entry of the menu Edit.
+func (f *FileService) Edit(what string) error {
+	if !slices.Contains(editEntries, what) {
+		return errors.New("unknown entry: " + what)
+	}
+	link, err := f.term.connection()
+	if err != nil {
+		return err
+	}
+	return link.edit(what)
 }
 
 // SaveAs saves under a new name. Vim then asks for the dialog (see saveAs).

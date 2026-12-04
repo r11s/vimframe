@@ -183,6 +183,57 @@ buttons away from Vim. vimframe remembers the choice in <code>settings.json</cod
 </tr>
 </tbody>
 </table>
+<h3 id="edit">Edit</h3>
+<table>
+<thead>
+<tr>
+<th>Menu entry</th>
+<th>Vim command</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Undo</td>
+<td><code>u</code></td>
+<td>Undoes the last change</td>
+</tr>
+<tr>
+<td>Redo</td>
+<td><code>Ctrl+R</code></td>
+<td>Redoes it</td>
+</tr>
+<tr>
+<td>Cut</td>
+<td><code>&quot;+x</code></td>
+<td>Cuts the selection to the clipboard (grey without a selection)</td>
+</tr>
+<tr>
+<td>Copy</td>
+<td><code>&quot;+y</code></td>
+<td>Copies the selection to the clipboard (grey without a selection)</td>
+</tr>
+<tr>
+<td>Paste</td>
+<td><code>&quot;+p</code></td>
+<td>Pastes the clipboard, also in Insert mode</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td><code>x</code></td>
+<td>Deletes the selection without touching the clipboard</td>
+</tr>
+<tr>
+<td>Select All</td>
+<td><code>ggVG</code></td>
+<td>Selects the whole file</td>
+</tr>
+</tbody>
+</table>
+<p>The entries do what the right-click menu does (see <a href="#mouse">Mouse</a>), in the mode Vim is
+in. Without a clipboard in Vim they use its unnamed register. There are no keys
+for them in the window; on macOS the menu bar has the same menu with <code>Cmd+Z</code>,
+<code>Cmd+Shift+Z</code>, <code>Cmd+X</code>, <code>Cmd+C</code>, <code>Cmd+V</code> and <code>Cmd+A</code>.</p>
 <h3 id="view">View</h3>
 <table>
 <thead>

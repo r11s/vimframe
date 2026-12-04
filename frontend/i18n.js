@@ -6,6 +6,10 @@ export const texts = {
   de: {
     menu: "Menü",
     menuFile: "Datei", menuFileKey: "D",
+    menuEdit: "Bearbeiten", menuEditKey: "B",
+    editUndo: "Rückgängig", editRedo: "Wiederherstellen", editCut: "Ausschneiden",
+    editCopy: "Kopieren", editPaste: "Einfügen", editDelete: "Löschen",
+    editAll: "Alles auswählen",
     menuView: "Ansicht", menuViewKey: "A",
     menuHelp: "Hilfe", menuHelpKey: "H",
     newFile: "Neue Datei",
@@ -125,6 +129,10 @@ export const texts = {
   en: {
     menu: "Menu",
     menuFile: "File", menuFileKey: "F",
+    menuEdit: "Edit", menuEditKey: "E",
+    editUndo: "Undo", editRedo: "Redo", editCut: "Cut",
+    editCopy: "Copy", editPaste: "Paste", editDelete: "Delete",
+    editAll: "Select All",
     menuView: "View", menuViewKey: "V",
     menuHelp: "Help", menuHelpKey: "H",
     newFile: "New File",
