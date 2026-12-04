@@ -1,5 +1,5 @@
 // view.go: line numbers, cursor line, cursor shape and color, contrast, the
-// attributes of the color scheme and the mouse buttons, chosen in the menu.
+// attributes of the color scheme and the mouse, chosen in the menu.
 //
 // vimframe remembers the choice in the settings file, the vimrc stays unchanged.
 // Line numbers and cursor line are options of Vim, so Vim applies them. The
@@ -12,8 +12,9 @@ package main
 import "encoding/json"
 
 // ViewChoice is the user's own choice from the menu. A field that is not set
-// means: as in the vimrc. Contrast and GuiAttrs are on unless set to false. The middle and
-// the right mouse button go to Vim unless BlockButtons is set.
+// means: as in the vimrc. Contrast, GuiAttrs and NeovimMouse are on unless set
+// to false. The middle and the right mouse button go to Vim unless BlockButtons
+// is set.
 type ViewChoice struct {
 	Number         *bool  `json:"number,omitempty"`
 	RelativeNumber *bool  `json:"relativeNumber,omitempty"`
@@ -26,11 +27,19 @@ type ViewChoice struct {
 	// GuiAttrs gives the color scheme the attributes (bold ...) that gvim
 	// shows. Not set: on.
 	GuiAttrs *bool `json:"guiAttrs,omitempty"`
+	// NeovimMouse sets 'mousemodel' to "popup_setpos" and gives Vim the small
+	// menu of Neovim for the right button. Not set: on. Off: Vim's own way.
+	NeovimMouse *bool `json:"neovimMouse,omitempty"`
 	// BlockButtons keeps the middle and the right mouse button from Vim. Not
 	// set: they go to Vim (paste, menu). Only the user interface (app.js) uses
 	// it, Vim ignores it. Before 4 December the buttons were blocked unless
 	// "mouseButtons" was set; that old key is ignored.
 	BlockButtons bool `json:"blockButtons,omitempty"`
+}
+
+// neovimMouse tells whether the mouse works as in Neovim (the default).
+func (v ViewChoice) neovimMouse() bool {
+	return v.NeovimMouse == nil || *v.NeovimMouse
 }
 
 // env passes the choice on to Vim at the start.

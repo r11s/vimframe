@@ -32,13 +32,25 @@ const chunkSize = 4096
 
 // vimSetup are commands Vim runs before the vimrc (option --cmd), so the vimrc
 // still has the last word.
-// The mouse is not on by default in every Vim, for example on Ubuntu. The right
-// button opens a menu and first moves the cursor to the click ("popup_setpos",
-// as in Neovim), the same on every system (Vim's own default is "popup" on
-// Windows and "extend" elsewhere). The menu itself is in vim/vimframe.vim.
+// The mouse is not on by default in every Vim, for example on Ubuntu.
 // Without 24 bit colors Vim on Windows runs with 16 colors and does not fill the
 // whole background of some color schemes.
-const vimSetup = "silent! set mouse=a | silent! set mousemodel=popup_setpos | silent! set termguicolors"
+const vimSetup = "silent! set mouse=a | silent! set termguicolors"
+
+// mouseSetup is added to vimSetup unless the menu View says "Mouse as in Neovim"
+// is off. The right button opens a menu and first moves the cursor to the click
+// ("popup_setpos", as in Neovim), the same on every system (Vim's own default is
+// "popup" on Windows and "extend" elsewhere). The menu itself is in
+// vim/vimframe.vim, which also switches this while Vim runs.
+const mouseSetup = " | silent! set mousemodel=popup_setpos"
+
+// setup returns the commands for --cmd with the choice from the menu.
+func setup(view ViewChoice) string {
+	if view.neovimMouse() {
+		return vimSetup + mouseSetup
+	}
+	return vimSetup
+}
 
 // terminalEnv returns the environment variables for Vim: those of vimframe,
 // on Linux and macOS plus TERM. Vim's terminal is always xterm.js, no matter
@@ -140,7 +152,8 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 	}
 	// The arguments in this order: settings before the vimrc, loading the script
 	// of vimframe, then those of the user (file names).
-	args := []string{"--cmd", vimSetup}
+	view := loadSettings(s.settings).View
+	args := []string{"--cmd", setup(view)}
 	// Without the connection Vim still runs, only without the extra functions.
 	// Vim's messages go to the functions from main.go.
 	link, linkErr := newVimLink(vimHandlers{

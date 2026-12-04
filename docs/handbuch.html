@@ -117,7 +117,7 @@ die es nur in vimframe gibt, wie <strong>Ordner öffnen</strong>, haben keinen.<
 Ziehen markiert, das Rad rollt. Das geschieht vor der vimrc, sie hat also das
 letzte Wort. Soll die Maus nicht benutzt werden, gehört <code>set mouse=</code> in die
 vimrc.</p>
-<p>Die Maus verhält sich wie in Neovim. vimframe setzt dazu <code>mousemodel=popup_setpos</code>:
+<p>Die Maus verhält sich wie in Neovim (<strong>Ansicht → Maus wie in Neovim</strong>, von Anfang an eingeschaltet). vimframe setzt dazu <code>mousemodel=popup_setpos</code>:
 Ein Rechtsklick öffnet in Vim an der Klickstelle ein kleines Menü mit
 Ausschneiden, Kopieren, Einfügen, Löschen und Alles markieren. Die mittlere
 Taste fügt ein. Kopieren und Einfügen nutzen die Zwischenablage des Systems,
@@ -126,6 +126,8 @@ Sprache von vimframe; Vim liest sie beim Start. Die vimrc hat auch hier das
 letzte Wort, zum Beispiel <code>set mousemodel=extend</code>, wenn die rechte Taste die
 Auswahl erweitern soll. Das Menü des Webviews öffnet sich nie über dem
 Terminal. Auf einem Tab schliesst die mittlere Taste die Datei weiterhin.</p>
+<p>Ist <strong>Maus wie in Neovim</strong> ausgeschaltet, gilt das eigene Mausmodell von Vim
+(<code>popup</code> unter Windows, sonst <code>extend</code>), und die rechte Taste hat kein Menü.</p>
 <p>Mit <strong>Ansicht → Mittlere und rechte Maustaste sperren</strong> halten Sie diese zwei
 Tasten von Vim fern. Es ist von Anfang an ausgeschaltet. vimframe merkt sich die
 Wahl.</p>
@@ -648,6 +650,10 @@ Beides öffnet auch <strong>Hilfe → Vim-Hilfe</strong> im Browser.</li>
 <tr>
 <td>Nummern und Cursor wie in der vimrc</td>
 <td>hebt die Wahl wieder auf</td>
+</tr>
+<tr>
+<td>Maus wie in Neovim</td>
+<td>von Anfang an eingeschaltet: Rechtsklick öffnet ein kleines Menü, die mittlere Taste fügt ein. Ausgeschaltet gilt das eigene Mausmodell von Vim, ohne Menü</td>
 </tr>
 <tr>
 <td>Mittlere und rechte Maustaste sperren</td>

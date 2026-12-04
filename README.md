@@ -91,7 +91,8 @@ vimframe turns Vim's mouse support on (`mouse=a`) before your vimrc is read:
 click to place the cursor, drag to select, use the wheel to scroll. Your vimrc
 has the last word. To turn the mouse off, put `set mouse=` there.
 
-The mouse works as in Neovim. vimframe also sets `mousemodel=popup_setpos`, so
+The mouse works as in Neovim (switch: **View → Mouse as in Neovim**, on by
+default). vimframe also sets `mousemodel=popup_setpos`, so
 a right click opens a small menu in Vim (Cut, Copy, Paste, Delete, Select All)
 at the click, and the middle button pastes. Copy and Paste use the system
 clipboard if your Vim can reach it. The menu is in the language of vimframe,
@@ -100,6 +101,8 @@ read when Vim starts. Your vimrc has the last word here too, for example
 of the web view never opens over the terminal. On a tab, the middle button
 closes the file.
 
+With **Mouse as in Neovim** off, Vim uses its own mouse model (`popup` on
+Windows, `extend` elsewhere) and has no menu of its own for the right button.
 Under **View → Block Middle and Right Mouse Button** you can keep these two
 buttons away from Vim. vimframe remembers the choice in `settings.json`.
 
@@ -137,6 +140,7 @@ buttons away from Vim. vimframe remembers the choice in `settings.json`.
 | Colors as in vimrc | Colors as set in your vimrc |
 | Adjust Contrast | Cursor and cursor line easy to see, on by default |
 | Attributes as in gvim | Bold and the like as gvim shows them, for every color scheme; on by default (see below) |
+| Mouse as in Neovim | On by default: right click opens a small menu, middle button pastes. Off: Vim's own mouse model, no menu (see [Mouse](#mouse)) |
 | Block Middle and Right Mouse Button | Off by default: with it on, these buttons do not go to Vim (see [Mouse](#mouse)) |
 | Language | English or German |
 

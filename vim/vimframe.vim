@@ -73,7 +73,7 @@ function! s:Connect(addr, token) abort
     autocmd VimEnter * ++nested call s:StartColors()
     autocmd VimEnter * call s:StartView()
     autocmd VimEnter * call s:GuiAttrs()
-    autocmd VimEnter * call s:PopupMenu()
+    autocmd VimEnter * call s:Mouse(v:true)
     autocmd VimEnter * call s:AdjustCursorLine()
     " The packages are in 'runtimepath' only now.
     autocmd VimEnter * call VimframeHelpInfo()
@@ -488,7 +488,8 @@ endfunction
 
 " --- Menu of the right mouse button ---
 "
-" 'mousemodel' is "popup_setpos" (see vimSetup in terminal.go): the right button
+" The mouse as in Neovim: 'mousemodel' is "popup_setpos" (set at the start by
+" mouseSetup in terminal.go, before the vimrc): the right button
 " first moves the cursor to the click and then opens the menu "PopUp". Vim in a
 " terminal has no such menu until menu.vim is loaded, and that one is big. This is
 " the small menu of Neovim: cut, copy, paste, delete, select all. Cut and copy
@@ -514,6 +515,37 @@ function! s:PopupMenu() abort
   execute 'nnoremenu PopUp.' . all . ' ggVG'
   execute 'vnoremenu PopUp.' . all . ' gg0oG$'
   execute 'inoremenu PopUp.' . all . ' <C-Home><C-O>VG'
+endfunction
+
+" 'mousemodel' as the vimrc left it. Needed to go back when "Mouse as in Neovim"
+" is switched off. If the vimrc did not change it, Vim's own default applies.
+let s:mousemodel_own = ''
+" Whether the mouse is as in Neovim now. Only a change is applied, so another
+" choice from the menu leaves a 'mousemodel' of the vimrc alone.
+let s:mouse_neovim = v:true
+
+" The mouse as in Neovim, on or off (s:view.neovimMouse, on unless false).
+" At the start vimframe has set 'mousemodel' already when it is on, so only the
+" menu is built; later the choice from the menu switches 'mousemodel' too.
+function! s:Mouse(start) abort
+  let on = get(s:view, 'neovimMouse', v:true) ? v:true : v:false
+  if a:start
+    let s:mousemodel_own = &mousemodel
+  elseif on == s:mouse_neovim
+    return
+  elseif on
+    silent! set mousemodel=popup_setpos
+  elseif s:mousemodel_own ==# 'popup_setpos'
+    silent! set mousemodel&
+  else
+    execute 'silent! set mousemodel=' . s:mousemodel_own
+  endif
+  let s:mouse_neovim = on
+  if on
+    call s:PopupMenu()
+  elseif has('menu')
+    silent! aunmenu PopUp
+  endif
 endfunction
 
 " --- Attributes as in gvim ---
@@ -928,6 +960,7 @@ function! VimframeView(view) abort
   let s:view = a:view
   call s:ApplyView()
   call s:GuiAttrs()
+  call s:Mouse(v:false)
   call s:AdjustCursorLine()
   call s:Redraw(v:false)
   if mode(1)[0] !=# 'r'

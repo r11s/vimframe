@@ -71,9 +71,12 @@ Vim -> read (terminal.go) -> event "vim:data" -> app.js -> xterm.js
 vimframe does not interpret the keys. All of them go to Vim.
 
 The mouse goes the same way and works as in Neovim. At start `terminal.go`
-sets `mouse=a` and `mousemodel=popup_setpos` (`vimSetup`, before the vimrc, so
-the vimrc can change both). `vim/vimframe.vim` builds a small PopUp menu in
-`s:PopupMenu` (Cut, Copy, Paste, Delete, Select All; German or English from
+sets `mouse=a` (`vimSetup`) and, unless View > Mouse as in Neovim is off,
+`mousemodel=popup_setpos` (`mouseSetup`), before the vimrc, so the vimrc can
+change both. The switch is `neovimMouse` in the view choice (on unless false);
+`s:Mouse` in `vimframe.vim` applies a change at once and goes back to the
+`mousemodel` the vimrc left (or Vim's default) and removes the menu.
+`vim/vimframe.vim` builds a small PopUp menu in `s:PopupMenu` (Cut, Copy, Paste, Delete, Select All; German or English from
 `$VIMFRAME_LANG`, system clipboard `"+` if Vim has it, else `""`). Vim shows the
 menu itself inside the terminal. The `contextmenu` event of the web view is
 always stopped, so it opens no menu of its own.

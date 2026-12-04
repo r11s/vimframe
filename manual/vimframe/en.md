@@ -91,7 +91,7 @@ dragging selects, the wheel scrolls. This happens before your vimrc, so your
 vimrc has the last word. If you do not want the mouse, write `set mouse=` in
 your vimrc.
 
-The mouse works as in Neovim. vimframe also sets `mousemodel=popup_setpos`: a
+The mouse works as in Neovim (**View → Mouse as in Neovim**, on from the start). vimframe also sets `mousemodel=popup_setpos`: a
 right click opens a small menu in Vim at the click, with Cut, Copy, Paste,
 Delete and Select All. The middle button pastes. Copy and Paste use the system
 clipboard if your Vim can reach it, otherwise Vim's own register. The menu has
@@ -99,6 +99,9 @@ the language of vimframe; Vim reads it at start. Your vimrc has the last word,
 for example `set mousemodel=extend` if the right button should extend the
 selection. The menu of the web view never opens over the terminal. On a tab the
 middle button still closes the file.
+
+With **Mouse as in Neovim** off, Vim uses its own mouse model (`popup` on
+Windows, `extend` elsewhere) and has no menu for the right button.
 
 With **View → Block Middle and Right Mouse Button** you keep these two buttons
 away from Vim. It is off from the start. vimframe remembers the choice.
@@ -485,6 +488,7 @@ In the menu **View**:
 | Highlight Cursor Line | turns `cursorline` on and off |
 | Cursor | shape, blinking and color of the cursor |
 | Numbers and Cursor as in vimrc | cancels your choice |
+| Mouse as in Neovim | on from the start: right click opens a small menu, the middle button pastes. Off: Vim's own mouse model, no menu |
 | Block Middle and Right Mouse Button | off from the start: switched on, these buttons do not go to Vim |
 
 - The check marks show what Vim does for the active file. `:set` works as usual.

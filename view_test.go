@@ -43,3 +43,23 @@ func TestViewChoiceGuiAttrs(t *testing.T) {
 		t.Fatalf("env: %s", env)
 	}
 }
+
+// Like the contrast, the mouse as in Neovim is on unless the choice says false.
+// Only then the start commands set 'mousemodel'.
+func TestViewChoiceNeovimMouse(t *testing.T) {
+	if !(ViewChoice{}).neovimMouse() || !strings.Contains(setup(ViewChoice{}), "popup_setpos") {
+		t.Fatal("default: the mouse as in Neovim")
+	}
+	off := false
+	data, err := json.Marshal(ViewChoice{NeovimMouse: &off})
+	if err != nil || !strings.Contains(string(data), `"neovimMouse":false`) {
+		t.Fatalf("choice: %s, %v", data, err)
+	}
+	var back ViewChoice
+	if err := json.Unmarshal(data, &back); err != nil || back.neovimMouse() {
+		t.Fatalf("round trip: %+v, %v", back, err)
+	}
+	if strings.Contains(setup(back), "mousemodel") || !strings.Contains(setup(back), "mouse=a") {
+		t.Fatalf("off: %s", setup(back))
+	}
+}

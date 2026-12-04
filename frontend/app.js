@@ -357,6 +357,7 @@ function viewItems() {
       run: call(() => chooseView({
         ...(view.contrast === false ? { contrast: false } : {}),
         ...(view.guiAttrs === false ? { guiAttrs: false } : {}),
+        ...(view.neovimMouse === false ? { neovimMouse: false } : {}),
         ...(view.blockButtons ? { blockButtons: true } : {}),
       })) },
   ];
@@ -463,6 +464,9 @@ const menuBar = createMenuBar($("menubar"), () => [
     // On unless switched off. Bold and the like as in gvim.
     { text: t("guiAttrs"), checked: view.guiAttrs !== false,
       run: call(() => chooseView({ ...view, guiAttrs: view.guiAttrs === false })) },
+    // On unless switched off. Then Vim's own mouse model applies, without the menu.
+    { text: t("neovimMouse"), checked: view.neovimMouse !== false,
+      run: call(() => chooseView({ ...view, neovimMouse: view.neovimMouse === false })) },
     // Off unless switched on. Then Vim does not get the middle and the right button.
     { text: t("blockButtons"), checked: !!view.blockButtons,
       run: call(() => chooseView({ ...view, blockButtons: !view.blockButtons })) },
