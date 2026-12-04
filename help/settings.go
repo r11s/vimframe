@@ -31,6 +31,8 @@ type settingsView struct {
 	Config           settings
 	Theme            string
 	Version          string
+	SizeMode         string // "auto" or "fixed"
+	SizeValue        int    // the size in the field; with "auto" the one that was before
 	Backgrounds      []option
 	Leadings         []option
 	Languages        []option
@@ -86,7 +88,8 @@ func (s *server) showSettings(w http.ResponseWriter, r *http.Request, status int
 	}
 	v := settingsView{
 		Words: words, Config: config, Theme: config.Background,
-		Version: config.version(), MinSize: minSize, MaxSize: maxSize, Token: s.token,
+		Version: config.version(), SizeMode: config.sizeMode(), SizeValue: sizeValue(config),
+		MinSize: minSize, MaxSize: maxSize, Token: s.token,
 		From: s.back(r.FormValue("from")), Path: s.config.path,
 		Saved: r.Method == http.MethodGet && r.URL.Query().Has("saved"), Problem: problem,
 	}
@@ -178,7 +181,9 @@ func (s *server) saveSettings(w http.ResponseWriter, r *http.Request) {
 		v.Background = r.PostForm.Get("background")
 		v.Language = r.PostForm.Get("language")
 		v.HelpLanguage = r.PostForm.Get("helpLanguage")
-		v.FontSize, _ = strconv.Atoi(r.PostForm.Get("fontSize"))
+		if r.PostForm.Get("sizeMode") == "fixed" {
+			v.FontSize, _ = strconv.Atoi(r.PostForm.Get("fontSize"))
+		}
 		v.LineHeight, _ = strconv.ParseFloat(r.PostForm.Get("lineHeight"), 64)
 	}
 	if err := s.config.save(v); err != nil {
@@ -190,11 +195,25 @@ func (s *server) saveSettings(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/settings?"+query.Encode(), http.StatusSeeOther)
 }
 
+// sizeValue is the number for the field of the font size: the chosen size, or
+// the usual one while the size is automatic.
+func sizeValue(config settings) int {
+	if config.FontSize == 0 {
+		return 15
+	}
+	return config.FontSize
+}
+
 // userCSS makes a stylesheet from the settings. It follows after style.css.
+// With the automatic size it leaves the size alone: page.js sets it.
 func (s *server) userCSS(w http.ResponseWriter) {
 	v := s.current()
 	w.Header().Set("Content-Type", "text/css; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
-	fmt.Fprintf(w, ":root {\n  --size: %dpx;\n  --leading: %s;\n}\n",
-		v.FontSize, strconv.FormatFloat(v.LineHeight, 'f', -1, 64))
+	leading := strconv.FormatFloat(v.LineHeight, 'f', -1, 64)
+	if v.FontSize == 0 {
+		fmt.Fprintf(w, ":root {\n  --leading: %s;\n}\n", leading)
+		return
+	}
+	fmt.Fprintf(w, ":root {\n  --size: %dpx;\n  --leading: %s;\n}\n", v.FontSize, leading)
 }

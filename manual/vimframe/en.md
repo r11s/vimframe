@@ -317,6 +317,12 @@ same help files as with `:help`, as web pages with links between the topics.
   dark), the language of the page (automatic, German or English), the language of
   the help texts, the font size and the line height. The choice is saved. For the
   page, "automatic" follows the language of the browser.
+- The **font size** is **Automatic** or **Fixed**. Automatic measures the font in
+  your browser and makes the text as large as a line of 81 characters fits into
+  the window, between 10 and 20 pixels. It follows the width of the window and the
+  zoom of the page. With Fixed the size you enter (10 to 28) always applies, in
+  every window width. A minimum font size that you set in your browser always
+  has priority.
 - The help comes from the Vim that vimframe starts, so it fits that version.
 - **Help language** exists only if your Vim has a translation, for example the
   German help as a package (`tags-de` in a folder `doc` in `vimfiles` or

@@ -329,3 +329,75 @@ func TestTranslationOutsideFiles(t *testing.T) {
 		}
 	}
 }
+
+// The font size is automatic unless a size is chosen: then the stylesheet says
+// nothing about the size and the page asks page.js to find it. A chosen size
+// applies as it is, and "automatic" saves 0.
+func TestFontSize(t *testing.T) {
+	config := filepath.Join(t.TempDir(), "help.json")
+	s := New(helpFolder(t), config)
+	defer s.Close()
+	address, err := s.Address()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, css := get(t, address+"user.css", ""); strings.Contains(css, "--size") || !strings.Contains(css, "--leading") {
+		t.Errorf("default stylesheet: %q", css)
+	}
+	if _, page := get(t, address, ""); !strings.Contains(page, `data-size="auto"`) {
+		t.Errorf("default page is not automatic")
+	}
+	_, form := get(t, address+"settings", "")
+	_, rest, _ := strings.Cut(form, `name="token" value="`)
+	token, _, _ := strings.Cut(rest, `"`)
+	if token == "" {
+		t.Fatal("no token on the settings page")
+	}
+	port := strings.TrimSuffix(strings.TrimPrefix(address, "http://"), "/")
+	post := func(values url.Values) int {
+		values.Set("token", token)
+		request, _ := http.NewRequest("POST", address+"settings", strings.NewReader(values.Encode()))
+		request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		request.Host = port
+		client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
+		response, err := client.Do(request)
+		if err != nil {
+			t.Fatal(err)
+		}
+		response.Body.Close()
+		return response.StatusCode
+	}
+	base := url.Values{"background": {"auto"}, "language": {"auto"}, "helpLanguage": {"auto"}, "lineHeight": {"1.45"}}
+	fixed := url.Values{"sizeMode": {"fixed"}, "fontSize": {"20"}}
+	for k, v := range base {
+		fixed[k] = v
+	}
+	if code := post(fixed); code != 303 {
+		t.Fatalf("save fixed: %d", code)
+	}
+	if _, css := get(t, address+"user.css", ""); !strings.Contains(css, "--size: 20px") {
+		t.Errorf("fixed stylesheet: %q", css)
+	}
+	if _, page := get(t, address, ""); !strings.Contains(page, `data-size="fixed"`) {
+		t.Errorf("fixed page")
+	}
+	// The field is not used with "automatic", whatever it holds.
+	auto := url.Values{"sizeMode": {"auto"}, "fontSize": {"20"}}
+	for k, v := range base {
+		auto[k] = v
+	}
+	if code := post(auto); code != 303 {
+		t.Fatalf("save automatic: %d", code)
+	}
+	data, _ := os.ReadFile(config)
+	if !strings.Contains(string(data), `"fontSize": 0`) && !strings.Contains(string(data), `"fontSize":0`) {
+		t.Errorf("automatic is not saved as 0: %s", data)
+	}
+	// A size out of range falls back to automatic.
+	if v := (settings{FontSize: 5}).checked(); v.FontSize != 0 {
+		t.Errorf("size 5: %d", v.FontSize)
+	}
+	if v := (settings{FontSize: 28}).checked(); v.FontSize != 28 {
+		t.Errorf("size 28: %d", v.FontSize)
+	}
+}

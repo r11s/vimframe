@@ -2,9 +2,9 @@
 <!-- page.html: template of a help page (filled by server.go, type view). The
      words in double braces are replaced by the server. The attributes on html
      choose the colors (style.css); data-config tells page.js which settings the
-     page was made with. Without JavaScript the page works too, only without
+     page was made with; data-size is "auto" if page.js has to find the font size. Without JavaScript the page works too, only without
      suggestions. -->
-<html lang="{{.Words.Lang}}" data-theme="{{.Theme}}" data-config="{{.Version}}">
+<html lang="{{.Words.Lang}}" data-theme="{{.Theme}}" data-config="{{.Version}}" data-size="{{.SizeMode}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">

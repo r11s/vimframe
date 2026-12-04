@@ -23,9 +23,11 @@ type settings struct {
 	Language   string `json:"language"`   // one of languageChoices
 	// HelpLanguage is the language of the help texts: "auto" (the option
 	// 'helplang' of Vim), "en" or the code of a translation such as "de".
-	HelpLanguage string  `json:"helpLanguage"`
-	FontSize     int     `json:"fontSize"`
-	LineHeight   float64 `json:"lineHeight"`
+	HelpLanguage string `json:"helpLanguage"`
+	// FontSize is the size in pixels, or 0: automatic, the size follows the
+	// width of the window (web/page.js).
+	FontSize   int     `json:"fontSize"`
+	LineHeight float64 `json:"lineHeight"`
 }
 
 // The choices for the background, in the order of the settings page.
@@ -34,9 +36,12 @@ var backgrounds = []string{"auto", "light", "dark"}
 // The choices for the language of the pages: "auto" follows the browser.
 var languageChoices = []string{"auto", "de", "en"}
 
-// Limits for font size (pixels) and line height.
+// Limits for font size (pixels) and line height. With the automatic size the
+// text is at least minSize and at most autoMaxSize pixels high (web/page.js,
+// which has the same numbers).
 const (
 	minSize, maxSize       = 10, 28
+	autoMaxSize            = 20
 	minLeading, maxLeading = 1.0, 2.0
 )
 
@@ -50,7 +55,7 @@ func validHelpLanguage(code string) bool {
 
 // defaults returns the settings that apply if nothing is chosen.
 func defaults() settings {
-	return settings{Background: "auto", Language: "auto", HelpLanguage: "auto", FontSize: 15, LineHeight: 1.45}
+	return settings{Background: "auto", Language: "auto", HelpLanguage: "auto", FontSize: 0, LineHeight: 1.45}
 }
 
 // checked replaces every value that does not fit with the default. After that,
@@ -67,13 +72,21 @@ func (s settings) checked() settings {
 	if !validHelpLanguage(s.HelpLanguage) {
 		s.HelpLanguage = d.HelpLanguage
 	}
-	if s.FontSize < minSize || s.FontSize > maxSize {
+	if s.FontSize != 0 && (s.FontSize < minSize || s.FontSize > maxSize) {
 		s.FontSize = d.FontSize
 	}
 	if math.IsNaN(s.LineHeight) || s.LineHeight < minLeading || s.LineHeight > maxLeading {
 		s.LineHeight = d.LineHeight
 	}
 	return s
+}
+
+// sizeMode tells how the size is chosen: "auto" or "fixed".
+func (s settings) sizeMode() string {
+	if s.FontSize == 0 {
+		return "auto"
+	}
+	return "fixed"
 }
 
 // version changes with every change of a setting. By it, open pages notice that

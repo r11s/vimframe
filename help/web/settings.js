@@ -10,12 +10,17 @@
 
   function sizes() {
     const size = field("fontSize");
-    if (size.validity.valid) preview.style.fontSize = size.value + "px";
+    const auto = field("sizeMode").value === "auto";
+    // The field is only for the fixed size. With the automatic size the
+    // preview has the usual one, the size depends on the window of the help.
+    size.disabled = auto;
+    if (auto) preview.style.fontSize = "";
+    else if (size.validity.valid) preview.style.fontSize = size.value + "px";
     preview.style.lineHeight = field("lineHeight").value;
   }
 
   field("background").addEventListener("input", colors);
-  for (const id of ["fontSize", "lineHeight"]) field(id).addEventListener("input", sizes);
+  for (const id of ["sizeMode", "fontSize", "lineHeight"]) field(id).addEventListener("input", sizes);
 
   // When going back, the browser may put earlier input into the fields again.
   addEventListener("pageshow", () => {

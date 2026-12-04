@@ -2,7 +2,7 @@
 <!-- settings.html: template of the settings page (filled by settings.go, type
      settingsView). Saving is an ordinary form, it works without JavaScript;
      settings.js only updates the preview. -->
-<html lang="{{.Words.Lang}}" data-theme="{{.Theme}}" data-config="{{.Version}}">
+<html lang="{{.Words.Lang}}" data-theme="{{.Theme}}" data-config="{{.Version}}" data-size="fixed">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -58,7 +58,13 @@
       {{- end}}
       <div class="row">
         <label for="fontSize">{{.Words.FontSize}}</label>
-        <input type="number" id="fontSize" name="fontSize" value="{{.Config.FontSize}}" min="{{.MinSize}}" max="{{.MaxSize}}" required>
+        <div class="size-fields">
+          <select id="sizeMode" name="sizeMode">
+            <option value="auto"{{if eq .SizeMode "auto"}} selected{{end}}>{{.Words.Auto}}</option>
+            <option value="fixed"{{if eq .SizeMode "fixed"}} selected{{end}}>{{.Words.Fixed}}</option>
+          </select>
+          <input type="number" id="fontSize" name="fontSize" value="{{.SizeValue}}" min="{{.MinSize}}" max="{{.MaxSize}}" aria-label="{{.Words.FontSize}}"{{if eq .SizeMode "auto"}} disabled{{end}}>
+        </div>
       </div>
       <div class="row">
         <label for="lineHeight">{{.Words.Leading}}</label>

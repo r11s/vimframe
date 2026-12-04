@@ -29,6 +29,7 @@ type words struct {
 	// settings page
 	Settings, BackToHelp                                       string
 	Background, Auto, Light, Dark, Language, FontSize, Leading string
+	Fixed                                                      string
 	HelpLanguage, AutoVim                                      string
 	Preview, Save, Reset, Saved, StoredIn                      string
 	Expired, NotSaved, Unreadable                              string
@@ -41,7 +42,7 @@ var languages = map[string]words{
 		NoHelp: "No help for", Similar: "Similar topics:",
 		Settings: "Settings", BackToHelp: "Back to the help",
 		Background: "Background", Auto: "Automatic", Light: "Light", Dark: "Dark",
-		Language: "Language", FontSize: "Font size", Leading: "Line height",
+		Language: "Language", FontSize: "Font size", Leading: "Line height", Fixed: "Fixed",
 		HelpLanguage: "Help language", AutoVim: "Automatic (as in Vim)",
 		Preview: "Preview", Save: "Save", Reset: "Reset", Saved: "Saved.", StoredIn: "Stored in",
 		Expired:    "Not saved, the page was out of date. Please save again.",
@@ -53,7 +54,7 @@ var languages = map[string]words{
 		NoHelp: "Keine Hilfe zu", Similar: "Ähnliche Themen:",
 		Settings: "Einstellungen", BackToHelp: "Zurück zur Hilfe",
 		Background: "Hintergrund", Auto: "Automatisch", Light: "Hell", Dark: "Dunkel",
-		Language: "Sprache", FontSize: "Schriftgrösse", Leading: "Zeilenabstand",
+		Language: "Sprache", FontSize: "Schriftgrösse", Leading: "Zeilenabstand", Fixed: "Fest",
 		HelpLanguage: "Sprache der Hilfe", AutoVim: "Automatisch (wie in Vim)",
 		Preview: "Vorschau", Save: "Speichern", Reset: "Zurücksetzen", Saved: "Gespeichert.", StoredIn: "Gespeichert in",
 		Expired:    "Nicht gespeichert, die Seite war veraltet. Bitte nochmals speichern.",
@@ -88,7 +89,7 @@ type view struct {
 	From     string // this page, for the way back from the settings
 
 	// from the settings
-	Theme, Version string
+	Theme, Version, SizeMode string
 }
 
 // link is a topic with its file and address, used for suggestions.
@@ -289,7 +290,7 @@ func (s *server) suggest(w http.ResponseWriter, r *http.Request, t *topics) {
 // show fills in the settings and writes a help page.
 func (s *server) show(w http.ResponseWriter, status int, v view) {
 	config := s.current()
-	v.Theme, v.Version = config.Background, config.version()
+	v.Theme, v.Version, v.SizeMode = config.Background, config.version(), config.sizeMode()
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	// Fetch it again also when going back, the settings may be different.
 	w.Header().Set("Cache-Control", "no-store")

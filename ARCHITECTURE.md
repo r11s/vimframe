@@ -237,7 +237,7 @@ Vim's help files as pages. It uses the standard library only.
 | `docs.go`, `topic.go` | read the topic index (`tags` and `tags-xx`) and the help files, find a topic |
 | `render.go` | turn a help file into HTML |
 | `server.go`, `settings.go` | the pages, security headers, the settings page |
-| `config.go` | the settings in `help.json` |
+| `config.go` | the settings in `help.json` (`fontSize` 0 means automatic: `web/page.js` measures the font and fits a line of 81 characters into the window, 10 to 20 pixels; otherwise the chosen size applies) |
 | `web/` | the page, scripts and style sheet of the help pages |
 
 The folder `web/` is a second Go package: a small file server for the web folder
