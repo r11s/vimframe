@@ -496,6 +496,34 @@ endfunction
 " the small menu of Neovim: cut, copy, paste, delete, select all. Cut and copy
 " work on a Visual selection, so they are grey otherwise. A menu from the vimrc
 " is left alone. The words follow the language of vimframe at the start.
+"
+" Insert and Command-line mode need a detour: there Vim does not use the text
+" made for that mode. It types the text of Normal mode ahead, so an entry made
+" only for Insert mode does nothing, and one made for Normal mode ends up as
+" typed text (it was "+gP in the text). So "Paste" and "Select All" are one
+" entry for all modes. It uses <Cmd>, which changes no mode, and looks at the
+" mode itself. The keys that Insert mode must get are typed ahead (feedkeys).
+function! s:PopupPaste() abort
+  " The system clipboard if Vim has access to it, else the unnamed register.
+  let reg = has('clipboard') ? '+' : '"'
+  if mode() =~# '^[iR]'
+    " As it is, one undo step, the cursor after the text.
+    call feedkeys("\<C-G>u\<C-R>\<C-O>" . reg, 'n')
+  elseif mode() ==# 'c'
+    call feedkeys("\<C-R>" . reg, 'n')
+  else
+    silent! execute 'normal! "' . reg . 'gP'
+  endif
+endfunction
+
+function! s:PopupAll() abort
+  if mode() =~# '^[iR]'
+    call feedkeys("\<C-Home>\<C-O>VG", 'n')
+  else
+    call feedkeys('ggVG', 'n')
+  endif
+endfunction
+
 function! s:PopupMenu() abort
   if !has('menu') || !exists('*menu_info') || !empty(menu_info('PopUp'))
     return
@@ -509,13 +537,14 @@ function! s:PopupMenu() abort
   let reg = has('clipboard') ? '"+' : '""'
   execute 'vnoremenu PopUp.' . cut . ' ' . reg . 'x'
   execute 'vnoremenu PopUp.' . copy . ' ' . reg . 'y'
-  execute 'anoremenu PopUp.' . paste . ' ' . reg . 'gP'
+  " One entry for all modes first, then Visual mode alone: there the selection
+  " is replaced.
+  execute 'anoremenu PopUp.' . paste . ' <Cmd>call <SID>PopupPaste()<CR>'
   execute 'vnoremenu PopUp.' . paste . ' ' . reg . 'P'
   execute 'vnoremenu PopUp.' . delete . ' "_x'
   anoremenu PopUp.-1- <Nop>
-  execute 'nnoremenu PopUp.' . all . ' ggVG'
+  execute 'anoremenu PopUp.' . all . ' <Cmd>call <SID>PopupAll()<CR>'
   execute 'vnoremenu PopUp.' . all . ' gg0oG$'
-  execute 'inoremenu PopUp.' . all . ' <C-Home><C-O>VG'
 endfunction
 
 " 'mousemodel' as the vimrc left it. Needed to go back when "Mouse as in Neovim"
