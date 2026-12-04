@@ -557,6 +557,37 @@ function! s:PopupMenu() abort
   execute 'vnoremenu PopUp.' . all . ' <Cmd>call <SID>PopupSelection("all")<CR>'
 endfunction
 
+" Pastes in Insert and Replace mode without typing keys ahead (as the Edit menu
+" does when vimframe calls in from outside): typed-ahead keys did not show up
+" until the next key. The text goes into the lines directly and the cursor
+" moves behind it. A register of lines (linewise) is pasted as CTRL-R does: its
+" lines, each with a line break, in front of the rest of the line.
+function! s:InsertPaste() abort
+  let reg = has('clipboard') ? '+' : '"'
+  let lines = getreg(reg, 1, v:true)
+  if empty(lines)
+    return
+  endif
+  let linewise = getregtype(reg) ==# 'V'
+  let lnum = line('.')
+  let line = getline(lnum)
+  let before = strpart(line, 0, col('.') - 1)
+  let after = strpart(line, col('.') - 1)
+  if linewise
+    let new = [before . lines[0]] + lines[1:] + [after]
+    let at = [lnum + len(lines), 1]
+  else
+    let new = copy(lines)
+    let new[0] = before . new[0]
+    let at = [lnum + len(new) - 1, len(new[-1]) + 1]
+    let new[-1] .= after
+  endif
+  call setline(lnum, new[0])
+  call append(lnum, new[1:])
+  call cursor(at[0], at[1])
+  redraw
+endfunction
+
 " The menu Edit, in the window and in the menu bar of macOS. what is one of
 " undo, redo, cut, copy, paste, delete, all. It does what the mouse menu above
 " does, for the mode Vim is in now. Cut, copy and delete need a selection and
@@ -583,6 +614,8 @@ function! VimframeEdit(what) abort
   elseif a:what ==# 'paste'
     if selecting
       call s:PopupSelection('paste')
+    elseif mode =~# '^[iR]'
+      call s:InsertPaste()
     else
       call s:PopupPaste()
     endif
