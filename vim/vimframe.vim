@@ -524,6 +524,18 @@ function! s:PopupAll() abort
   endif
 endfunction
 
+" The entries for a selection. Vim treats Select mode (selection with the mouse
+" is Select mode with "behave mswin" or 'selectmode') like Visual mode here
+" and types the keys ahead, but in Select mode a typed character replaces the
+" selection. So in Select mode the keys start with CTRL-G, which makes it Visual
+" mode.
+function! s:PopupSelection(what) abort
+  let reg = has('clipboard') ? '"+' : '""'
+  let keys = {'cut': reg . 'x', 'copy': reg . 'y', 'paste': reg . 'P',
+        \ 'delete': '"_x', 'all': 'gg0oG$'}[a:what]
+  call feedkeys((mode() =~# "^[sS\<C-S>]" ? "\<C-G>" : '') . keys, 'n')
+endfunction
+
 function! s:PopupMenu() abort
   if !has('menu') || !exists('*menu_info') || !empty(menu_info('PopUp'))
     return
@@ -533,18 +545,16 @@ function! s:PopupMenu() abort
         \ : ['Cut', 'Copy', 'Paste', 'Delete', 'Select All']
   " Spaces and dots in a menu name need a backslash.
   let [cut, copy, paste, delete, all] = map(names, {_, n -> escape(n, ' .\\')})
-  " The system clipboard if Vim has access to it, else the unnamed register.
-  let reg = has('clipboard') ? '"+' : '""'
-  execute 'vnoremenu PopUp.' . cut . ' ' . reg . 'x'
-  execute 'vnoremenu PopUp.' . copy . ' ' . reg . 'y'
-  " One entry for all modes first, then Visual mode alone: there the selection
-  " is replaced.
+  execute 'vnoremenu PopUp.' . cut . ' <Cmd>call <SID>PopupSelection("cut")<CR>'
+  execute 'vnoremenu PopUp.' . copy . ' <Cmd>call <SID>PopupSelection("copy")<CR>'
+  " One entry for all modes first, then Visual and Select mode alone: there the
+  " selection is replaced.
   execute 'anoremenu PopUp.' . paste . ' <Cmd>call <SID>PopupPaste()<CR>'
-  execute 'vnoremenu PopUp.' . paste . ' ' . reg . 'P'
-  execute 'vnoremenu PopUp.' . delete . ' "_x'
+  execute 'vnoremenu PopUp.' . paste . ' <Cmd>call <SID>PopupSelection("paste")<CR>'
+  execute 'vnoremenu PopUp.' . delete . ' <Cmd>call <SID>PopupSelection("delete")<CR>'
   anoremenu PopUp.-1- <Nop>
   execute 'anoremenu PopUp.' . all . ' <Cmd>call <SID>PopupAll()<CR>'
-  execute 'vnoremenu PopUp.' . all . ' gg0oG$'
+  execute 'vnoremenu PopUp.' . all . ' <Cmd>call <SID>PopupSelection("all")<CR>'
 endfunction
 
 " 'mousemodel' as the vimrc left it. Needed to go back when "Mouse as in Neovim"
