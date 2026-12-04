@@ -303,7 +303,7 @@ same work without that line.
 | `app.js` | connects all parts of the interface, terminal, menu entries |
 | `backend.js` | all calls to and events from the Go program |
 | `menu.js`, `titlebar.js` | menu and own title bar |
-| `tree.js`, `sash.js` | file tree and the divider next to it |
+| `tree.js`, `sash.js` | file tree (it remembers the names shown per folder and redraws only changed folders; `app.js` refreshes it on `vim:written`, which Vim sends after `BufWritePost` and `ShellCmdPost`, and when the window gets the focus) and the divider next to it |
 | `tabs.js`, `popup.js`, `statusbar.js` | tabs (with the menu of the right button, drawn by `popup.js`; "Close Others" calls `FileService.CloseOtherBuffers`, `VimframeCloseOthers` in Vim) and status bar |
 | `reading.js`, `markdown.js`, `page.js`, `picture.js`, `hex.js` | reading view in place of Vim |
 | `i18n.js` | texts of the interface |

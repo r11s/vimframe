@@ -4,6 +4,9 @@ export function createTree(root, { list, open, onError }) {
   const expanded = new Set();
   let active = "";
   let generation = 0; // discards answers for an earlier folder
+  // What each shown folder looked like at the last reading: its names, so a
+  // refresh draws only what has changed. Key: the path of the folder.
+  const shown = new Map();
 
   // Ignore upper and lower case, as Windows does.
   function mark() {
@@ -26,6 +29,18 @@ export function createTree(root, { list, open, onError }) {
     }
     // Another folder or a refresh has started while list() was running.
     if (current !== generation) return;
+    const names = entries.map(entry => (entry.dir ? "/" : "") + entry.name).join("\n");
+    if (shown.get(dir) === names && ul.childElementCount > 0) {
+      // Nothing new here: leave the rows as they are (no flicker, the scroll
+      // position stays) and look at the open folders below.
+      for (const li of ul.children) {
+        const row = li.querySelector(":scope > .row.dir.open");
+        const children = li.querySelector(":scope > ul");
+        if (row && children) fill(children, row.dataset.path);
+      }
+      return;
+    }
+    shown.set(dir, names);
     ul.replaceChildren(...entries.map(entry => item(dir, entry)));
     mark();
   }
@@ -57,6 +72,7 @@ export function createTree(root, { list, open, onError }) {
         show();
       } else {
         expanded.delete(path);
+        shown.delete(path);
         children.replaceChildren();
       }
     });
@@ -69,16 +85,18 @@ export function createTree(root, { list, open, onError }) {
     clear() {
       generation++;
       expanded.clear();
+      shown.clear();
       root.replaceChildren();
     },
     // New folder: everything collapsed.
     load() {
       generation++;
       expanded.clear();
+      shown.clear();
       root.replaceChildren();
       return fill(root, "");
     },
-    // Read again, expanded folders stay open.
+    // Read again, expanded folders stay open. Only changed folders are redrawn.
     refresh() {
       generation++;
       return fill(root, "");

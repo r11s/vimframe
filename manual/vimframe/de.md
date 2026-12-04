@@ -132,8 +132,13 @@ markiert.
   zurück.
 - Ausgeblendet sind der Ordner `.git` sowie Swap-, Sicherungs- und
   Undo-Dateien.
-- Hat sich im Ordner etwas geändert, lädt **Ansicht → Aktualisieren** den Baum
-  neu. Nach **Speichern unter …** geschieht das von selbst.
+- Der Baum aktualisiert sich selbst: wenn Vim eine Datei speichert oder einen
+  Shell-Befehl (`:!…`) ausführt und wenn das Fenster von vimframe den Fokus
+  wieder bekommt, zum Beispiel nach einem Wechsel zu Git Bash oder zum Explorer.
+  Neu gezeichnet wird nur, was sich geändert hat; aufgeklappte Ordner und
+  Auswahl bleiben. Ein Programm, das im Hintergrund Dateien anlegt, während
+  vimframe den Fokus hat, zeigt sich erst dann. **Ansicht → Aktualisieren**
+  lädt den Baum jederzeit neu.
 
 ### Tabs
 

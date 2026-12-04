@@ -125,8 +125,12 @@ The explorer shows the open folder as a tree. The active file is marked.
   Explorer** does the same.
 - Dragging the divider changes the width, a double-click on it resets it.
 - Hidden are the folder `.git` and swap, backup and undo files.
-- If something in the folder has changed, **View → Refresh** reloads the tree.
-  After **Save As …** this happens by itself.
+- The tree refreshes itself: when Vim saves a file or runs a shell command
+  (`:!…`), and when the vimframe window gets the focus again, for example after
+  a switch to Git Bash or to the file manager. Only what has changed is redrawn;
+  opened folders and the selection stay. A program that adds files in the
+  background while vimframe has the focus shows up only then. **View → Refresh**
+  reloads the tree at any time.
 
 ### Tabs
 

@@ -201,7 +201,7 @@ buttons away from Vim. vimframe remembers the choice in <code>settings.json</cod
 </tr>
 <tr>
 <td>Refresh</td>
-<td>Refresh the file tree</td>
+<td>Refresh the file tree (it also does this by itself, see Explorer and tabs)</td>
 </tr>
 <tr>
 <td>Line Numbers</td>
@@ -278,6 +278,10 @@ are folders that cannot be found at the moment.</p>
 <li>Drag the divider to change the width of the explorer. Double-click it to
 reset the width.</li>
 <li><code>.git</code> as well as swap, backup and undo files are hidden.</li>
+<li>The tree refreshes itself when Vim saves a file or runs a shell command
+(<code>:!...</code>) and when the window gets the focus again, so changes made by Git, a
+build or the file manager show up. Only changed folders are redrawn. <strong>View →
+Refresh</strong> does it at any time.</li>
 <li>The tabs show the files open in Vim (buffers, not Vim's tab pages). Click a
 tab to show the file. <code>×</code> or the middle mouse button closes it, <code>●</code> means
 unsaved. Without <code>set hidden</code>, Vim asks as usual when you switch.</li>

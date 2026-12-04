@@ -148,8 +148,13 @@ Dasselbe bewirkt <strong>Ansicht → Explorer</strong>.</li>
 zurück.</li>
 <li>Ausgeblendet sind der Ordner <code>.git</code> sowie Swap-, Sicherungs- und
 Undo-Dateien.</li>
-<li>Hat sich im Ordner etwas geändert, lädt <strong>Ansicht → Aktualisieren</strong> den Baum
-neu. Nach <strong>Speichern unter …</strong> geschieht das von selbst.</li>
+<li>Der Baum aktualisiert sich selbst: wenn Vim eine Datei speichert oder einen
+Shell-Befehl (<code>:!…</code>) ausführt und wenn das Fenster von vimframe den Fokus
+wieder bekommt, zum Beispiel nach einem Wechsel zu Git Bash oder zum Explorer.
+Neu gezeichnet wird nur, was sich geändert hat; aufgeklappte Ordner und
+Auswahl bleiben. Ein Programm, das im Hintergrund Dateien anlegt, während
+vimframe den Fokus hat, zeigt sich erst dann. <strong>Ansicht → Aktualisieren</strong>
+lädt den Baum jederzeit neu.</li>
 </ul>
 <h3 id="tabs">Tabs</h3>
 <p>Die Tabs zeigen die in Vim offenen Dateien. Es sind die <strong>Buffer</strong> von Vim,

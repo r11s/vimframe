@@ -90,6 +90,7 @@ function! s:Connect(addr, token) abort
     autocmd BufLeave * let s:cursor[expand('<abuf>')] = [line('.'), col('.')]
     autocmd VimLeavePre * call s:ReportSession()
     autocmd VimEnter,BufEnter,BufFilePost,BufWritePost * call s:ReportFile()
+    autocmd BufWritePost,ShellCmdPost * call s:TreeChanged()
     " Every time Vim waits for input: so tabs and status bar miss no change, not
     " even of 'modified' (Vim has no event for that).
     autocmd SafeState,SafeStateAgain * call s:ReportState()
@@ -1147,6 +1148,14 @@ function! s:Write() abort
   endif
   " For the file tree: a file may have been added.
   call ch_sendexpr(s:channel, {'event': 'written'})
+endfunction
+
+" For the file tree: files may have been added or removed. Vim has saved a file
+" or run a shell command (":!").
+function! s:TreeChanged() abort
+  if exists('s:channel') && ch_status(s:channel) ==# 'open'
+    call ch_sendexpr(s:channel, {'event': 'written'})
+  endif
 endfunction
 
 " The work of VimframeHtml. The folder is in s:pending.

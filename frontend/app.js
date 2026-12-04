@@ -100,7 +100,16 @@ const tree = createTree($("tree"), {
   onError: showError,
 });
 backend.onActiveFile(tree.setActive);
-backend.onWritten(() => { if (folderOpen) tree.refresh(); });
+// The tree follows what happens: Vim has written a file or run a shell command
+// (vim:written), and the window gets the focus again (a program may have changed
+// files meanwhile). Several reasons at once give one reading.
+let refreshTimer = 0;
+const refreshTree = () => {
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(() => { if (folderOpen) tree.refresh(); }, 150);
+};
+backend.onWritten(refreshTree);
+window.addEventListener("focus", refreshTree);
 backend.onError(showError);
 
 // After every click on the left the keyboard shall be back with the editor.
