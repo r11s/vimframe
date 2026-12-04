@@ -145,14 +145,29 @@ Das Menü des Webfensters erscheint dort nie.
 
 | Geklickt auf | Einträge |
 |---|---|
-| Datei | **Öffnen**; **Schliessen**, wenn die Datei offen ist; **Pfad kopieren** (vollständig, in der Schreibweise des Systems); **Relativen Pfad kopieren** (vom geöffneten Ordner aus); **Im Explorer zeigen** (unter macOS **Im Finder zeigen**, unter Linux **Enthaltenden Ordner öffnen**) |
-| Ordner | **Neue Datei …** und **Neuer Ordner …** (im angeklickten Ordner angelegt; eine neue Datei wird gleich in Vim geöffnet und ist leer, vorhandene Dateien werden nie überschrieben); dazu die drei Einträge zum Pfad und zum Dateimanager |
+| Datei | **Öffnen**; **Schliessen**, wenn die Datei offen ist; **Umbenennen …**; **Löschen**; **Pfad kopieren** (vollständig, in der Schreibweise des Systems); **Relativen Pfad kopieren** (vom geöffneten Ordner aus); **Im Explorer zeigen** (unter macOS **Im Finder zeigen**, unter Linux **Enthaltenden Ordner öffnen**) |
+| Ordner | **Neue Datei …** und **Neuer Ordner …** (im angeklickten Ordner angelegt; eine neue Datei wird gleich in Vim geöffnet und ist leer, vorhandene Dateien werden nie überschrieben); dazu **Umbenennen …**, **Löschen** und die drei Einträge zum Pfad und zum Dateimanager |
 | leere Fläche, Ordnername | **Neue Datei …**, **Neuer Ordner …** im geöffneten Ordner und **Aktualisieren** |
 
 Der Name wird in einem kleinen Fenster eingegeben. Namen mit `/` oder `\`, `.`
 und `..` sowie schon vorhandene Namen werden abgewiesen; die Meldung bleibt im
 Fenster, der Name lässt sich verbessern. Unter Linux öffnet das Menü den
 Ordner, in dem die Datei liegt, ohne die Datei zu markieren.
+
+**Umbenennen** und **Löschen** sind grau, solange Vim die Datei geöffnet hat
+(bei einem Ordner: solange eine Datei darin offen ist). Vim würde sonst nicht
+merken, dass sie verschoben wurde oder fehlt. Beim Umbenennen ist der Name ohne
+Endung vorgewählt; der Eintrag bleibt im selben Ordner.
+
+**Löschen** fragt einmal und verschiebt den Eintrag dann in den Papierkorb des
+Systems: unter Windows in den Papierkorb, unter macOS in den Papierkorb über den
+Finder (beim ersten Mal fragt macOS, ob vimframe den Finder steuern darf), unter
+Linux mit `gio trash` oder `trash-put`. Klappt das nicht, zeigt vimframe die
+Fehlermeldung und fragt, ob stattdessen **endgültig** gelöscht werden soll. Als
+Snap oder Flatpak und ohne eines dieser Werkzeuge gibt es keinen Papierkorb, den
+vimframe benutzen kann; dann sagt die Frage das und fragt nach dem endgültigen
+Löschen. Ohne diese Frage wird nichts endgültig gelöscht. In der Frage hat
+**Abbrechen** den Fokus, die Eingabetaste allein löscht also nichts.
 
 ### Tabs
 

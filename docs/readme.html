@@ -283,12 +283,20 @@ reset the width.</li>
 build or the file manager show up. Only changed folders are redrawn. <strong>View →
 Refresh</strong> does it at any time.</li>
 <li>A right click in the explorer opens a menu for what you clicked. On a file:
-<strong>Open</strong>, <strong>Close</strong> (if it is open), <strong>Copy Path</strong>, <strong>Copy Relative Path</strong> and
-<strong>Reveal in File Explorer</strong> (Finder on macOS, <strong>Open Containing Folder</strong> on
-Linux). On a folder: <strong>New File …</strong> and <strong>New Folder …</strong> (created inside that
-folder, a new file is opened in Vim), and the same copy and reveal entries. On
-the empty part: <strong>New File …</strong>, <strong>New Folder …</strong> and <strong>Refresh</strong>. The menu of
-the web view never opens there.</li>
+<strong>Open</strong>, <strong>Close</strong> (if it is open), <strong>Rename …</strong>, <strong>Delete</strong>, <strong>Copy Path</strong>,
+<strong>Copy Relative Path</strong> and <strong>Reveal in File Explorer</strong> (Finder on macOS,
+<strong>Open Containing Folder</strong> on Linux). On a folder: <strong>New File …</strong> and <strong>New
+Folder …</strong> (created inside that folder, a new file is opened in Vim), <strong>Rename
+…</strong>, <strong>Delete</strong> and the same copy and reveal entries. On the empty part: <strong>New
+File …</strong>, <strong>New Folder …</strong> and <strong>Refresh</strong>. The menu of the web view never
+opens there.</li>
+<li><strong>Rename</strong> and <strong>Delete</strong> are grey while Vim has the file open (for a folder:
+while a file in it is open), because Vim would not know that it moved or
+vanished. <strong>Delete</strong> moves the entry to the trash of the system after one
+question (Windows recycle bin, macOS Trash through the Finder, on Linux <code>gio trash</code> or <code>trash-put</code>). If the trash fails, vimframe shows the error and asks
+whether to delete for good. As a Snap or Flatpak, or without such a tool, it
+says that there is no trash and asks about deleting for good. Nothing is ever
+deleted for good without that question.</li>
 <li>The tabs show the files open in Vim (buffers, not Vim's tab pages). Click a
 tab to show the file. <code>×</code> or the middle mouse button closes it, <code>●</code> means
 unsaved. Without <code>set hidden</code>, Vim asks as usual when you switch.</li>

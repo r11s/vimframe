@@ -166,7 +166,10 @@ func main() {
 		title.setFile(path)
 		files.setActive(path)
 	}
-	term.onBuffers = func(list Buffers) { app.Event.Emit("vim:buffers", list) }
+	term.onBuffers = func(list Buffers) {
+		files.setBuffers(list)
+		app.Event.Emit("vim:buffers", list)
+	}
 	term.onStatus = func(status Status) { app.Event.Emit("vim:status", status) }
 
 	// Color scheme: a new choice from the menu is saved.

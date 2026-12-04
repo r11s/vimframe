@@ -175,12 +175,21 @@ are folders that cannot be found at the moment.
   build or the file manager show up. Only changed folders are redrawn. **View →
   Refresh** does it at any time.
 - A right click in the explorer opens a menu for what you clicked. On a file:
-  **Open**, **Close** (if it is open), **Copy Path**, **Copy Relative Path** and
-  **Reveal in File Explorer** (Finder on macOS, **Open Containing Folder** on
-  Linux). On a folder: **New File …** and **New Folder …** (created inside that
-  folder, a new file is opened in Vim), and the same copy and reveal entries. On
-  the empty part: **New File …**, **New Folder …** and **Refresh**. The menu of
-  the web view never opens there.
+  **Open**, **Close** (if it is open), **Rename …**, **Delete**, **Copy Path**,
+  **Copy Relative Path** and **Reveal in File Explorer** (Finder on macOS,
+  **Open Containing Folder** on Linux). On a folder: **New File …** and **New
+  Folder …** (created inside that folder, a new file is opened in Vim), **Rename
+  …**, **Delete** and the same copy and reveal entries. On the empty part: **New
+  File …**, **New Folder …** and **Refresh**. The menu of the web view never
+  opens there.
+- **Rename** and **Delete** are grey while Vim has the file open (for a folder:
+  while a file in it is open), because Vim would not know that it moved or
+  vanished. **Delete** moves the entry to the trash of the system after one
+  question (Windows recycle bin, macOS Trash through the Finder, on Linux `gio
+  trash` or `trash-put`). If the trash fails, vimframe shows the error and asks
+  whether to delete for good. As a Snap or Flatpak, or without such a tool, it
+  says that there is no trash and asks about deleting for good. Nothing is ever
+  deleted for good without that question.
 - The tabs show the files open in Vim (buffers, not Vim's tab pages). Click a
   tab to show the file. `×` or the middle mouse button closes it, `●` means
   unsaved. Without `set hidden`, Vim asks as usual when you switch.

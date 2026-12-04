@@ -137,14 +137,28 @@ web view never opens there.
 
 | Clicked on | Entries |
 |---|---|
-| File | **Open**; **Close** if the file is open; **Copy Path** (full, as the system writes it); **Copy Relative Path** (from the open folder); **Reveal in File Explorer** (**Reveal in Finder** on macOS, **Open Containing Folder** on Linux) |
-| Folder | **New File …** and **New Folder …** (created inside the folder you clicked; a new file is empty and opens in Vim at once, existing files are never overwritten); plus the three entries for the path and the file manager |
+| File | **Open**; **Close** if the file is open; **Rename …**; **Delete**; **Copy Path** (full, as the system writes it); **Copy Relative Path** (from the open folder); **Reveal in File Explorer** (**Reveal in Finder** on macOS, **Open Containing Folder** on Linux) |
+| Folder | **New File …** and **New Folder …** (created inside the folder you clicked; a new file is empty and opens in Vim at once, existing files are never overwritten); plus **Rename …**, **Delete** and the three entries for the path and the file manager |
 | empty part, folder name | **New File …**, **New Folder …** in the open folder, and **Refresh** |
 
 The name is typed into a small window. Names containing `/` or `\`, `.` and `..`,
 and names that already exist are refused; the message stays in the window and
 the name can be corrected. On Linux the menu opens the folder that holds the
 file, without selecting the file.
+
+**Rename** and **Delete** are grey while Vim has the file open (for a folder:
+while a file in it is open). Otherwise Vim would not notice that it was moved or
+is gone. When renaming, the name without the extension is selected; the entry
+stays in the same folder.
+
+**Delete** asks once and then moves the entry to the trash of the system: the
+recycle bin on Windows, the Trash through the Finder on macOS (the first time
+macOS asks whether vimframe may control the Finder), `gio trash` or `trash-put`
+on Linux. If that fails, vimframe shows the error and asks whether to delete **for
+good** instead. As a Snap or Flatpak, and without one of these tools, there is
+no trash that vimframe can use; the question says so and asks about deleting
+for good. Nothing is deleted for good without that question. In the question
+**Cancel** has the focus, so the Enter key alone deletes nothing.
 
 ### Tabs
 

@@ -117,6 +117,27 @@ export function createTree(root, { list, open, onError }) {
       generation++;
       return fill(root, "");
     },
+    // An entry has a new path: its open folders stay open.
+    rename(from, to) {
+      for (const path of [...expanded]) {
+        if (path === from || path.startsWith(from + "/")) {
+          expanded.delete(path);
+          expanded.add(to + path.slice(from.length));
+        }
+      }
+      for (const path of [...shown.keys()]) {
+        if (path === from || path.startsWith(from + "/")) shown.delete(path);
+      }
+    },
+    // An entry is gone: forget that it was open.
+    forget(from) {
+      for (const path of [...expanded]) {
+        if (path === from || path.startsWith(from + "/")) expanded.delete(path);
+      }
+      for (const path of [...shown.keys()]) {
+        if (path === from || path.startsWith(from + "/")) shown.delete(path);
+      }
+    },
     // The entry under an element: its path and whether it is a folder, or null
     // (empty part of the tree).
     entryAt(element) {

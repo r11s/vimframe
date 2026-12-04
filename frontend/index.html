@@ -115,6 +115,17 @@
       </div>
     </form>
   </dialog>
+  <!-- Asks before something is deleted, opened by askConfirm() in app.js. -->
+  <dialog id="confirm-dialog">
+    <form id="confirm-form">
+      <p id="confirm-text"></p>
+      <p id="confirm-error" role="alert"></p>
+      <div class="buttons">
+        <button type="button" id="confirm-cancel" data-i18n="cancel"></button>
+        <button type="submit" id="confirm-ok"></button>
+      </div>
+    </form>
+  </dialog>
   <!-- Libraries from vendor/ first, then app.js, which loads the rest. -->
   <script src="vendor/xterm.js"></script>
   <script src="vendor/addon-fit.js"></script>

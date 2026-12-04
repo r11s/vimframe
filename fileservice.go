@@ -41,6 +41,8 @@ type FileService struct {
 	active string // full path of the active file in Vim
 	// Folders that Vim has not confirmed yet.
 	asked map[string]bool
+	// The files Vim has open (full paths), for fileedit.go.
+	openNames []string
 }
 
 // Folder describes the opened folder.

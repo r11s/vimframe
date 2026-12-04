@@ -493,7 +493,7 @@ const menuBar = createMenuBar($("menubar"), () => [
     { separator: true },
     { text: t("about"), run: () => $("about").showModal() },
   ] },
-], { isBlocked: () => $("about").open || $("name-dialog").open, onDone: () => focusEditor() });
+], { isBlocked: () => $("about").open || $("name-dialog").open || $("confirm-dialog").open, onDone: () => focusEditor() });
 $("about").addEventListener("close", () => focusEditor());
 
 // --- Dialog asking for a name ---
@@ -502,14 +502,17 @@ $("about").addEventListener("close", () => focusEditor());
 // the message stays in the dialog and the name can be corrected. Esc and
 // "Cancel" close it.
 let nameAction = null;
-function askName(label, run) {
+// value is the name to start with; select is how much of it is selected (the
+// name without the extension when renaming a file).
+function askName(label, run, value = "", select = value.length) {
   showMessage("");
   nameAction = run;
   $("name-label").textContent = label;
-  $("name-input").value = "";
+  $("name-input").value = value;
   $("name-error").textContent = "";
   $("name-dialog").showModal();
   $("name-input").focus();
+  $("name-input").setSelectionRange(0, select);
 }
 // New folder in the opened folder (menu).
 function askNewFolder() {
@@ -533,6 +536,42 @@ $("name-cancel").addEventListener("click", () => $("name-dialog").close());
 $("name-input").addEventListener("input", () => { $("name-error").textContent = ""; });
 $("name-dialog").addEventListener("close", () => focusEditor());
 
+// --- Dialog asking before something is deleted ---
+//
+// askConfirm({ text, button, run }): run() does it. If it throws, the message
+// stays in the dialog. If it returns another { text, button, run }, the dialog
+// asks that next (the trash did not work: delete for good?). Cancel has the
+// focus at first, so Enter alone deletes nothing.
+let confirmAction = null;
+function setConfirm(spec) {
+  confirmAction = spec.run;
+  $("confirm-text").textContent = spec.text;
+  $("confirm-error").textContent = "";
+  $("confirm-ok").textContent = spec.button;
+  $("confirm-cancel").focus();
+}
+function askConfirm(spec) {
+  showMessage("");
+  setConfirm(spec);
+  $("confirm-dialog").showModal();
+  $("confirm-cancel").focus();
+}
+$("confirm-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("confirm-ok").disabled = true; // a second click shall not delete twice
+  try {
+    const next = await confirmAction();
+    if (next) setConfirm(next);
+    else $("confirm-dialog").close();
+  } catch (err) {
+    $("confirm-error").textContent = String(err.message || err);
+  } finally {
+    $("confirm-ok").disabled = false;
+  }
+});
+$("confirm-cancel").addEventListener("click", () => $("confirm-dialog").close());
+$("confirm-dialog").addEventListener("close", () => focusEditor());
+
 // --- Right click in the explorer ---
 //
 // The menu belongs to what was clicked: a file, a folder, or the empty part
@@ -546,6 +585,65 @@ function openBuffer(path) {
   const start = slash(folderPath).replace(/\/$/, "").toLowerCase() + "/";
   return buffers.list.find(buffer => slash(buffer.name || "").toLowerCase() === start + path.toLowerCase());
 }
+// Whether Vim has this entry open, or for a folder a file in it.
+function isOpenEntry(entry) {
+  const own = slash(folderPath).replace(/\/$/, "").toLowerCase() + "/" + entry.path.toLowerCase();
+  return buffers.list.some(buffer => {
+    const name = slash(buffer.name || "").toLowerCase();
+    return name === own || (entry.dir && name.startsWith(own + "/"));
+  });
+}
+const parentOf = path => path.slice(0, Math.max(0, path.lastIndexOf("/")));
+const nameOf = path => path.slice(path.lastIndexOf("/") + 1);
+
+// Rename: the name is asked for in the name dialog.
+function renameEntry(entry) {
+  const name = nameOf(entry.path);
+  // Files: the extension is not selected.
+  const dot = name.lastIndexOf(".");
+  const select = !entry.dir && dot > 0 ? dot : name.length;
+  askName(t("renameName"), async newName => {
+    await backend.rename(entry.path, newName);
+    const parent = parentOf(entry.path);
+    tree.rename(entry.path, (parent ? parent + "/" : "") + newName.trim());
+    await tree.expand(parent);
+  }, name, select);
+}
+
+// Delete: one question. To the trash of the system; if there is none here, or
+// it fails, the question says so and asks about deleting for good. Never
+// silently for good.
+async function deleteEntry(entry) {
+  const name = nameOf(entry.path);
+  const done = async () => {
+    tree.forget(entry.path);
+    await tree.refresh();
+  };
+  const forever = note => ({
+    text: (note ? note + "\n\n" : "") + t(entry.dir ? "foreverFolder" : "foreverFile", name),
+    button: t("foreverButton"),
+    run: async () => { await backend.deleteEntry(entry.path, true); await done(); },
+  });
+  let mode = "trash";
+  try { mode = await backend.deleteMode(); } catch { /* try the trash */ }
+  if (mode !== "trash") {
+    askConfirm(forever(t("noTrashNote")));
+    return;
+  }
+  askConfirm({
+    text: t(entry.dir ? "trashFolder" : "trashFile", name),
+    button: t("trashButton"),
+    run: async () => {
+      try {
+        await backend.deleteEntry(entry.path, false);
+      } catch (err) {
+        return forever(t("trashFailed", String(err.message || err)));
+      }
+      await done();
+    },
+  });
+}
+
 // A path as the system writes it.
 const nativePath = path => (platformName === "windows" ? path.replace(/\//g, "\\") : path);
 
@@ -573,6 +671,15 @@ $("sidebar").addEventListener("contextmenu", e => {
         await backend.newFolder(dir, name);
         await tree.expand(dir);
       }) },
+    );
+  }
+  if (entry) {
+    // Not while Vim has it open: Vim would not know that it is gone.
+    const busy = isOpenEntry(entry);
+    items.push(
+      { separator: true },
+      { text: t("rename"), enabled: !busy, run: () => renameEntry(entry) },
+      { text: t("deleteEntry"), enabled: !busy, run: () => deleteEntry(entry) },
     );
   }
   items.push({ separator: true });

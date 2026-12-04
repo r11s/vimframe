@@ -58,6 +58,12 @@ export const newFile = () => Call.ByName(files + "New");
 export const newFolder = (dir, name) => Call.ByName(files + "NewFolder", dir, name);
 // Creates an empty file there and opens it.
 export const newFileIn = (dir, name) => Call.ByName(files + "NewFile", dir, name);
+// Gives an entry of the tree a new name (a name, not a path).
+export const rename = (path, name) => Call.ByName(files + "Rename", path, name);
+// "trash" or "forever": whether Delete can use the trash of the system here.
+export const deleteMode = () => Call.ByName(files + "DeleteMode");
+// Deletes an entry: to the trash, or for good (forever).
+export const deleteEntry = (path, forever) => Call.ByName(files + "Delete", path, forever);
 // The full path of an entry of the tree ("": the opened folder).
 export const fullPath = path => Call.ByName(files + "FullPath", path);
 // Shows an entry of the tree in the file manager.
