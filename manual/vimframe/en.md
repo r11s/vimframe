@@ -91,14 +91,17 @@ dragging selects, the wheel scrolls. This happens before your vimrc, so your
 vimrc has the last word. If you do not want the mouse, write `set mouse=` in
 your vimrc.
 
-The middle and the right button do not go to Vim, and the menu of the web view
-does not open over the terminal: you operate Vim with the keyboard. The left
-button, dragging, double-click and the wheel go to Vim as usual. On a tab the
+The mouse works as in Neovim. vimframe also sets `mousemodel=popup_setpos`: a
+right click opens a small menu in Vim at the click, with Cut, Copy, Paste,
+Delete and Select All. The middle button pastes. Copy and Paste use the system
+clipboard if your Vim can reach it, otherwise Vim's own register. The menu has
+the language of vimframe; Vim reads it at start. Your vimrc has the last word,
+for example `set mousemodel=extend` if the right button should extend the
+selection. The menu of the web view never opens over the terminal. On a tab the
 middle button still closes the file.
 
-With **View → Block Middle and Right Mouse Button** you switch this off. Then
-Vim gets these two buttons as in any terminal. The menu of the web view stays
-suppressed. vimframe remembers the choice.
+With **View → Block Middle and Right Mouse Button** you keep these two buttons
+away from Vim. It is off from the start. vimframe remembers the choice.
 
 ## The window
 
@@ -482,7 +485,7 @@ In the menu **View**:
 | Highlight Cursor Line | turns `cursorline` on and off |
 | Cursor | shape, blinking and color of the cursor |
 | Numbers and Cursor as in vimrc | cancels your choice |
-| Block Middle and Right Mouse Button | on from the start: these buttons do not go to Vim |
+| Block Middle and Right Mouse Button | off from the start: switched on, these buttons do not go to Vim |
 
 - The check marks show what Vim does for the active file. `:set` works as usual.
 - vimframe remembers your choice, and your vimrc stays unchanged. It applies to

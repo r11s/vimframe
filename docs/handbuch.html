@@ -117,13 +117,18 @@ die es nur in vimframe gibt, wie <strong>Ordner öffnen</strong>, haben keinen.<
 Ziehen markiert, das Rad rollt. Das geschieht vor der vimrc, sie hat also das
 letzte Wort. Soll die Maus nicht benutzt werden, gehört <code>set mouse=</code> in die
 vimrc.</p>
-<p>Die mittlere und die rechte Taste gehen nicht an Vim, und das Menü des Webviews
-öffnet sich nicht über dem Terminal: Vim wird mit der Tastatur bedient. Die
-linke Taste, Ziehen, Doppelklick und das Rad gehen wie üblich an Vim. Auf einem
-Tab schliesst die mittlere Taste die Datei weiterhin.</p>
-<p>Mit <strong>Ansicht → Mittlere und rechte Maustaste sperren</strong> wird das abgeschaltet.
-Dann bekommt Vim diese zwei Tasten wie in jedem Terminal. Das Menü des Webviews
-bleibt unterdrückt. vimframe merkt sich die Wahl.</p>
+<p>Die Maus verhält sich wie in Neovim. vimframe setzt dazu <code>mousemodel=popup_setpos</code>:
+Ein Rechtsklick öffnet in Vim an der Klickstelle ein kleines Menü mit
+Ausschneiden, Kopieren, Einfügen, Löschen und Alles markieren. Die mittlere
+Taste fügt ein. Kopieren und Einfügen nutzen die Zwischenablage des Systems,
+wenn Vim sie erreicht, sonst das eigene Register von Vim. Das Menü hat die
+Sprache von vimframe; Vim liest sie beim Start. Die vimrc hat auch hier das
+letzte Wort, zum Beispiel <code>set mousemodel=extend</code>, wenn die rechte Taste die
+Auswahl erweitern soll. Das Menü des Webviews öffnet sich nie über dem
+Terminal. Auf einem Tab schliesst die mittlere Taste die Datei weiterhin.</p>
+<p>Mit <strong>Ansicht → Mittlere und rechte Maustaste sperren</strong> halten Sie diese zwei
+Tasten von Vim fern. Es ist von Anfang an ausgeschaltet. vimframe merkt sich die
+Wahl.</p>
 <h2 id="das-fenster">Das Fenster</h2>
 <p>Von oben nach unten: Titelleiste, darunter links der Explorer und rechts die
 Tabs mit Vim, ganz unten die Statusleiste.</p>
@@ -646,7 +651,7 @@ Beides öffnet auch <strong>Hilfe → Vim-Hilfe</strong> im Browser.</li>
 </tr>
 <tr>
 <td>Mittlere und rechte Maustaste sperren</td>
-<td>von Anfang an eingeschaltet: diese Tasten gehen nicht an Vim</td>
+<td>von Anfang an ausgeschaltet: eingeschaltet gehen diese Tasten nicht an Vim</td>
 </tr>
 </tbody>
 </table>

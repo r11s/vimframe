@@ -93,14 +93,19 @@ Ziehen markiert, das Rad rollt. Das geschieht vor der vimrc, sie hat also das
 letzte Wort. Soll die Maus nicht benutzt werden, gehört `set mouse=` in die
 vimrc.
 
-Die mittlere und die rechte Taste gehen nicht an Vim, und das Menü des Webviews
-öffnet sich nicht über dem Terminal: Vim wird mit der Tastatur bedient. Die
-linke Taste, Ziehen, Doppelklick und das Rad gehen wie üblich an Vim. Auf einem
-Tab schliesst die mittlere Taste die Datei weiterhin.
+Die Maus verhält sich wie in Neovim. vimframe setzt dazu `mousemodel=popup_setpos`:
+Ein Rechtsklick öffnet in Vim an der Klickstelle ein kleines Menü mit
+Ausschneiden, Kopieren, Einfügen, Löschen und Alles markieren. Die mittlere
+Taste fügt ein. Kopieren und Einfügen nutzen die Zwischenablage des Systems,
+wenn Vim sie erreicht, sonst das eigene Register von Vim. Das Menü hat die
+Sprache von vimframe; Vim liest sie beim Start. Die vimrc hat auch hier das
+letzte Wort, zum Beispiel `set mousemodel=extend`, wenn die rechte Taste die
+Auswahl erweitern soll. Das Menü des Webviews öffnet sich nie über dem
+Terminal. Auf einem Tab schliesst die mittlere Taste die Datei weiterhin.
 
-Mit **Ansicht → Mittlere und rechte Maustaste sperren** wird das abgeschaltet.
-Dann bekommt Vim diese zwei Tasten wie in jedem Terminal. Das Menü des Webviews
-bleibt unterdrückt. vimframe merkt sich die Wahl.
+Mit **Ansicht → Mittlere und rechte Maustaste sperren** halten Sie diese zwei
+Tasten von Vim fern. Es ist von Anfang an ausgeschaltet. vimframe merkt sich die
+Wahl.
 
 ## Das Fenster
 
@@ -499,7 +504,7 @@ Im Menü **Ansicht**:
 | Cursorzeile hervorheben | schaltet `cursorline` ein und aus |
 | Cursor | Form, Blinken und Farbe des Cursors |
 | Nummern und Cursor wie in der vimrc | hebt die Wahl wieder auf |
-| Mittlere und rechte Maustaste sperren | von Anfang an eingeschaltet: diese Tasten gehen nicht an Vim |
+| Mittlere und rechte Maustaste sperren | von Anfang an ausgeschaltet: eingeschaltet gehen diese Tasten nicht an Vim |
 
 - Die Häkchen zeigen, was Vim bei der aktiven Datei macht. `:set` geht wie
   gewohnt.

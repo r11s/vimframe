@@ -73,6 +73,7 @@ function! s:Connect(addr, token) abort
     autocmd VimEnter * ++nested call s:StartColors()
     autocmd VimEnter * call s:StartView()
     autocmd VimEnter * call s:GuiAttrs()
+    autocmd VimEnter * call s:PopupMenu()
     autocmd VimEnter * call s:AdjustCursorLine()
     " The packages are in 'runtimepath' only now.
     autocmd VimEnter * call VimframeHelpInfo()
@@ -483,6 +484,36 @@ function! s:LoadDefault() abort
   endif
   let g:colors_name = 'default'
   doautocmd <nomodeline> ColorScheme default
+endfunction
+
+" --- Menu of the right mouse button ---
+"
+" 'mousemodel' is "popup_setpos" (see vimSetup in terminal.go): the right button
+" first moves the cursor to the click and then opens the menu "PopUp". Vim in a
+" terminal has no such menu until menu.vim is loaded, and that one is big. This is
+" the small menu of Neovim: cut, copy, paste, delete, select all. Cut and copy
+" work on a Visual selection, so they are grey otherwise. A menu from the vimrc
+" is left alone. The words follow the language of vimframe at the start.
+function! s:PopupMenu() abort
+  if !has('menu') || !exists('*menu_info') || !empty(menu_info('PopUp'))
+    return
+  endif
+  let names = s:german
+        \ ? ['Ausschneiden', 'Kopieren', 'Einfügen', 'Löschen', 'Alles markieren']
+        \ : ['Cut', 'Copy', 'Paste', 'Delete', 'Select All']
+  " Spaces and dots in a menu name need a backslash.
+  let [cut, copy, paste, delete, all] = map(names, {_, n -> escape(n, ' .\\')})
+  " The system clipboard if Vim has access to it, else the unnamed register.
+  let reg = has('clipboard') ? '"+' : '""'
+  execute 'vnoremenu PopUp.' . cut . ' ' . reg . 'x'
+  execute 'vnoremenu PopUp.' . copy . ' ' . reg . 'y'
+  execute 'anoremenu PopUp.' . paste . ' ' . reg . 'gP'
+  execute 'vnoremenu PopUp.' . paste . ' ' . reg . 'P'
+  execute 'vnoremenu PopUp.' . delete . ' "_x'
+  anoremenu PopUp.-1- <Nop>
+  execute 'nnoremenu PopUp.' . all . ' ggVG'
+  execute 'vnoremenu PopUp.' . all . ' gg0oG$'
+  execute 'inoremenu PopUp.' . all . ' <C-Home><C-O>VG'
 endfunction
 
 " --- Attributes as in gvim ---

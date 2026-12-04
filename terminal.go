@@ -32,10 +32,13 @@ const chunkSize = 4096
 
 // vimSetup are commands Vim runs before the vimrc (option --cmd), so the vimrc
 // still has the last word.
-// The mouse is not on by default in every Vim, for example on Ubuntu.
+// The mouse is not on by default in every Vim, for example on Ubuntu. The right
+// button opens a menu and first moves the cursor to the click ("popup_setpos",
+// as in Neovim), the same on every system (Vim's own default is "popup" on
+// Windows and "extend" elsewhere). The menu itself is in vim/vimframe.vim.
 // Without 24 bit colors Vim on Windows runs with 16 colors and does not fill the
 // whole background of some color schemes.
-const vimSetup = "silent! set mouse=a | silent! set termguicolors"
+const vimSetup = "silent! set mouse=a | silent! set mousemodel=popup_setpos | silent! set termguicolors"
 
 // terminalEnv returns the environment variables for Vim: those of vimframe,
 // on Linux and macOS plus TERM. Vim's terminal is always xterm.js, no matter

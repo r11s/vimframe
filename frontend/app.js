@@ -54,13 +54,12 @@ new ResizeObserver(() => fit.fit()).observe(box);
 // The keyboard belongs to Vim, unless the reading view lies over it (see
 // below). Everything that hands the keyboard back calls this.
 const focusEditor = () => reading.visible() ? reading.focus() : term.focus();
-// Vim is worked with the keyboard. The middle and the right button are not
-// passed on to Vim (unless the menu View says so, view.mouseButtons), and the
-// web view opens no menu of its own over the terminal. The left button,
-// dragging, double click and the wheel stay. The capture phase (true) comes
-// before xterm.js.
+// The middle button pastes and the right button opens Vim's menu (see
+// vim/vimframe.vim), so both go to Vim. The menu View can block them
+// (view.blockButtons). The web view opens no menu of its own over the terminal
+// in any case. The capture phase (true) comes before xterm.js.
 const stopOtherButton = e => {
-  if (view.mouseButtons || (e.button !== 1 && e.button !== 2)) return;
+  if (!view.blockButtons || (e.button !== 1 && e.button !== 2)) return;
   e.preventDefault();
   e.stopPropagation();
 };
@@ -358,7 +357,7 @@ function viewItems() {
       run: call(() => chooseView({
         ...(view.contrast === false ? { contrast: false } : {}),
         ...(view.guiAttrs === false ? { guiAttrs: false } : {}),
-        ...(view.mouseButtons ? { mouseButtons: true } : {}),
+        ...(view.blockButtons ? { blockButtons: true } : {}),
       })) },
   ];
 }
@@ -464,9 +463,9 @@ const menuBar = createMenuBar($("menubar"), () => [
     // On unless switched off. Bold and the like as in gvim.
     { text: t("guiAttrs"), checked: view.guiAttrs !== false,
       run: call(() => chooseView({ ...view, guiAttrs: view.guiAttrs === false })) },
-    // On unless switched off. Then Vim gets the middle and the right button.
-    { text: t("blockButtons"), checked: !view.mouseButtons,
-      run: call(() => chooseView({ ...view, mouseButtons: !view.mouseButtons })) },
+    // Off unless switched on. Then Vim does not get the middle and the right button.
+    { text: t("blockButtons"), checked: !!view.blockButtons,
+      run: call(() => chooseView({ ...view, blockButtons: !view.blockButtons })) },
     { separator: true },
     // Every language is named as it calls itself.
     { text: t("language"), items: Object.entries(languages).map(([code, name]) => ({

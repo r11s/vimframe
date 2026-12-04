@@ -91,14 +91,17 @@ vimframe turns Vim's mouse support on (`mouse=a`) before your vimrc is read:
 click to place the cursor, drag to select, use the wheel to scroll. Your vimrc
 has the last word. To turn the mouse off, put `set mouse=` there.
 
-The middle and the right button are not passed on to Vim, and the menu of the
-web view does not open over the terminal: Vim is worked with the keyboard. The
-left button, dragging, double click and the wheel go to Vim as usual. On a tab,
-the middle button still closes the file.
+The mouse works as in Neovim. vimframe also sets `mousemodel=popup_setpos`, so
+a right click opens a small menu in Vim (Cut, Copy, Paste, Delete, Select All)
+at the click, and the middle button pastes. Copy and Paste use the system
+clipboard if your Vim can reach it. The menu is in the language of vimframe,
+read when Vim starts. Your vimrc has the last word here too, for example
+`set mousemodel=extend` for the right button to extend the selection. The menu
+of the web view never opens over the terminal. On a tab, the middle button
+closes the file.
 
-Under **View → Block Middle and Right Mouse Button** you can switch this off.
-Then Vim gets these two buttons as it would in any terminal. The menu of the web
-view stays hidden. vimframe remembers the choice in `settings.json`.
+Under **View → Block Middle and Right Mouse Button** you can keep these two
+buttons away from Vim. vimframe remembers the choice in `settings.json`.
 
 ### File
 
@@ -134,7 +137,7 @@ view stays hidden. vimframe remembers the choice in `settings.json`.
 | Colors as in vimrc | Colors as set in your vimrc |
 | Adjust Contrast | Cursor and cursor line easy to see, on by default |
 | Attributes as in gvim | Bold and the like as gvim shows them, for every color scheme; on by default (see below) |
-| Block Middle and Right Mouse Button | On by default: these buttons do not go to Vim (see [Mouse](#mouse)) |
+| Block Middle and Right Mouse Button | Off by default: with it on, these buttons do not go to Vim (see [Mouse](#mouse)) |
 | Language | English or German |
 
 **Help** has two entries: **Vim Help** (see [Vim help](#vim-help)) and **About vimframe**,

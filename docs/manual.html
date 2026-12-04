@@ -115,13 +115,16 @@ vimframe, such as <strong>Open Folder</strong>, have none.</p>
 dragging selects, the wheel scrolls. This happens before your vimrc, so your
 vimrc has the last word. If you do not want the mouse, write <code>set mouse=</code> in
 your vimrc.</p>
-<p>The middle and the right button do not go to Vim, and the menu of the web view
-does not open over the terminal: you operate Vim with the keyboard. The left
-button, dragging, double-click and the wheel go to Vim as usual. On a tab the
+<p>The mouse works as in Neovim. vimframe also sets <code>mousemodel=popup_setpos</code>: a
+right click opens a small menu in Vim at the click, with Cut, Copy, Paste,
+Delete and Select All. The middle button pastes. Copy and Paste use the system
+clipboard if your Vim can reach it, otherwise Vim's own register. The menu has
+the language of vimframe; Vim reads it at start. Your vimrc has the last word,
+for example <code>set mousemodel=extend</code> if the right button should extend the
+selection. The menu of the web view never opens over the terminal. On a tab the
 middle button still closes the file.</p>
-<p>With <strong>View → Block Middle and Right Mouse Button</strong> you switch this off. Then
-Vim gets these two buttons as in any terminal. The menu of the web view stays
-suppressed. vimframe remembers the choice.</p>
+<p>With <strong>View → Block Middle and Right Mouse Button</strong> you keep these two buttons
+away from Vim. It is off from the start. vimframe remembers the choice.</p>
 <h2 id="the-window">The window</h2>
 <p>From top to bottom: the title bar, below it the explorer on the left and the tabs
 with Vim on the right, and at the very bottom the status bar.</p>
@@ -629,7 +632,7 @@ Windows), <code>Ctrl+V</code> is paste, and the block is <code>Ctrl+Q</code>.</p
 </tr>
 <tr>
 <td>Block Middle and Right Mouse Button</td>
-<td>on from the start: these buttons do not go to Vim</td>
+<td>off from the start: switched on, these buttons do not go to Vim</td>
 </tr>
 </tbody>
 </table>

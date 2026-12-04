@@ -13,7 +13,7 @@ import "encoding/json"
 
 // ViewChoice is the user's own choice from the menu. A field that is not set
 // means: as in the vimrc. Contrast and GuiAttrs are on unless set to false. The middle and
-// the right mouse button are blocked unless MouseButtons is set.
+// the right mouse button go to Vim unless BlockButtons is set.
 type ViewChoice struct {
 	Number         *bool  `json:"number,omitempty"`
 	RelativeNumber *bool  `json:"relativeNumber,omitempty"`
@@ -26,9 +26,11 @@ type ViewChoice struct {
 	// GuiAttrs gives the color scheme the attributes (bold ...) that gvim
 	// shows. Not set: on.
 	GuiAttrs *bool `json:"guiAttrs,omitempty"`
-	// MouseButtons passes the middle and the right mouse button on to Vim. Not
-	// set: blocked. Only the user interface (app.js) uses it, Vim ignores it.
-	MouseButtons bool `json:"mouseButtons,omitempty"`
+	// BlockButtons keeps the middle and the right mouse button from Vim. Not
+	// set: they go to Vim (paste, menu). Only the user interface (app.js) uses
+	// it, Vim ignores it. Before 4 December the buttons were blocked unless
+	// "mouseButtons" was set; that old key is ignored.
+	BlockButtons bool `json:"blockButtons,omitempty"`
 }
 
 // env passes the choice on to Vim at the start.

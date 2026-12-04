@@ -6,20 +6,25 @@ import (
 	"testing"
 )
 
-// The mouse buttons are blocked unless the choice says otherwise, so an empty
-// choice saves nothing, and the choice survives a round trip.
+// The mouse buttons go to Vim unless the choice says otherwise, so an empty
+// choice saves nothing, and the choice survives a round trip. The old key
+// "mouseButtons" is ignored.
 func TestViewChoiceMouseButtons(t *testing.T) {
 	data, err := json.Marshal(ViewChoice{})
 	if err != nil || string(data) != "{}" {
 		t.Fatalf("empty choice: %s, %v", data, err)
 	}
-	data, err = json.Marshal(ViewChoice{MouseButtons: true})
-	if err != nil || !strings.Contains(string(data), `"mouseButtons":true`) {
+	data, err = json.Marshal(ViewChoice{BlockButtons: true})
+	if err != nil || !strings.Contains(string(data), `"blockButtons":true`) {
 		t.Fatalf("choice: %s, %v", data, err)
 	}
 	var back ViewChoice
-	if err := json.Unmarshal(data, &back); err != nil || !back.MouseButtons {
+	if err := json.Unmarshal(data, &back); err != nil || !back.BlockButtons {
 		t.Fatalf("round trip: %+v, %v", back, err)
+	}
+	var old ViewChoice
+	if err := json.Unmarshal([]byte(`{"mouseButtons":true}`), &old); err != nil || old.BlockButtons {
+		t.Fatalf("old key: %+v, %v", old, err)
 	}
 }
 

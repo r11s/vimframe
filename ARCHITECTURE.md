@@ -70,14 +70,18 @@ Vim -> read (terminal.go) -> event "vim:data" -> app.js -> xterm.js
 
 vimframe does not interpret the keys. All of them go to Vim.
 
-The mouse goes the same way, with one exception: over the terminal `app.js`
-stops the middle and the right button (events `mousedown`, `mouseup`,
-`auxclick`) and the `contextmenu` event, in the capture phase, so xterm.js never
-sees them. Vim gets no click of these buttons, and the web view opens no menu of
-its own. Left button, dragging and wheel are not touched. The menu entry
-View > Block Middle and Right Mouse Button switches the two buttons back to Vim
-(`mouseButtons` in the view choice, `view.go`; only `app.js` reads it, Vim does
-not). The `contextmenu` event stays stopped.
+The mouse goes the same way and works as in Neovim. At start `terminal.go`
+sets `mouse=a` and `mousemodel=popup_setpos` (`vimSetup`, before the vimrc, so
+the vimrc can change both). `vim/vimframe.vim` builds a small PopUp menu in
+`s:PopupMenu` (Cut, Copy, Paste, Delete, Select All; German or English from
+`$VIMFRAME_LANG`, system clipboard `"+` if Vim has it, else `""`). Vim shows the
+menu itself inside the terminal. The `contextmenu` event of the web view is
+always stopped, so it opens no menu of its own.
+The menu entry View > Block Middle and Right Mouse Button is off by default. When
+it is on, `app.js` stops the middle and the right button (events `mousedown`,
+`mouseup`, `auxclick`) in the capture phase, so xterm.js never sees them
+(`blockButtons` in the view choice, `view.go`; only `app.js` reads it, Vim does
+not). An old `mouseButtons` key in `settings.json` is ignored.
 
 ### Clicking a file in the tree
 
