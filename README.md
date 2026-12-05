@@ -479,7 +479,7 @@ settings of the help page.
 ## How it was made
 
 Code and images were made with the help of artificial intelligence.
-Ideas, decisions and testing on Windows: Rainer Strauss.
+Ideas, decisions and testing: Rainer Strauss.
 
 ## License
 
