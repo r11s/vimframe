@@ -304,6 +304,15 @@ func (f *FileService) Edit(what string) error {
 	return link.edit(what)
 }
 
+// OpenVimrc opens the vimrc of Vim in a tab (a new file if there is none).
+func (f *FileService) OpenVimrc() error {
+	link, err := f.term.connection()
+	if err != nil {
+		return err
+	}
+	return link.vimrc()
+}
+
 // SaveAs saves under a new name. Vim then asks for the dialog (see saveAs).
 func (f *FileService) SaveAs() error {
 	link, err := f.term.connection()

@@ -17,6 +17,7 @@ import { createTabs } from "./tabs.js";
 import { showPopup } from "./popup.js";
 import { createReading } from "./reading.js";
 import { createStatusBar } from "./statusbar.js";
+import { createSettings } from "./settings.js";
 import { frameColors } from "./frame.js";
 import { language, languages, systemLanguage, t, useLanguage } from "./i18n.js";
 
@@ -55,7 +56,7 @@ term.onResize(size => backend.resize(size.cols, size.rows));
 new ResizeObserver(() => fit.fit()).observe(box);
 // The keyboard belongs to Vim, unless the reading view lies over it (see
 // below). Everything that hands the keyboard back calls this.
-const focusEditor = () => reading.visible() ? reading.focus() : term.focus();
+const focusEditor = () => settings.visible() ? settings.focus() : reading.visible() ? reading.focus() : term.focus();
 // The middle button pastes and the right button opens Vim's menu (see
 // vim/vimframe.vim), so both go to Vim. The menu View can block them
 // (view.blockButtons). The web view opens no menu of its own over the terminal
@@ -234,13 +235,14 @@ const recentMenu = () => !recent.length ? { text: t("openRecent"), enabled: fals
 // --- Tabs and reading view ---
 //
 // What the tabs show always comes from Vim.
-const showBuffer = nr => { showMessage(""); backend.showBuffer(nr).catch(showError); };
+const showBuffer = nr => { showMessage(""); settings.hide(); backend.showBuffer(nr).catch(showError); };
 const tabs = createTabs($("tabs"), {
   show: showBuffer,
   close: nr => { showMessage(""); backend.closeBuffer(nr).catch(showError); },
   closeOthers: nr => { showMessage(""); backend.closeOtherBuffers(nr).catch(showError); },
   view: nr => reading.toggle(nr, showBuffer),
   onDone: () => focusEditor(),
+  settings: { close: () => settings.hide() },
 });
 let buffers = { list: [] };
 // drawTabs adds to Vim's list which files are in the reading view. It draws
@@ -248,10 +250,12 @@ let buffers = { list: [] };
 let drawn = "";
 function drawTabs(always) {
   const list = (buffers.list || []).map(b => ({ ...b, reading: reading.isOn(b.nr) }));
-  const state = JSON.stringify([list, buffers.current]);
+  // With the settings page open its tab is the active one.
+  const open = settings.visible();
+  const state = JSON.stringify([list, buffers.current, open]);
   if (!always && state === drawn) return;
   drawn = state;
-  tabs.update({ list, current: buffers.current });
+  tabs.update({ list, current: open ? 0 : buffers.current, settings: open ? t("menuSettings") : "" });
 }
 // A formatted Markdown or HTML file, an image or a hex table in place of Vim
 // (reading.js).
@@ -269,8 +273,10 @@ const reading = createReading({
 backend.onReading(message => reading.setText(message));
 backend.onBusy(state => reading.setBusy(state));
 
-// Vim reports the open files: update the reading view and the tabs.
+// Vim reports the open files: update the reading view and the tabs. If Vim
+// goes to another file (the explorer, :e), the settings page makes room.
 backend.onBuffers(state => {
+  if (state.current !== buffers.current) settings.hide();
   buffers = state;
   reading.setBuffers(state);
   drawTabs();
@@ -282,12 +288,7 @@ backend.onBuffers(state => {
 let colors = { light: [], dark: [], choice: "" };
 let scheme = "";
 let theme = "light";
-backend.onColors(state => { colors = state; });
-// schemeItems: the menu entries for the light or the dark schemes.
-const schemeItems = look => (colors[look] || []).map(name => ({
-  text: name, checked: name === scheme && theme === look,
-  run: call(() => backend.setColors(name, look)),
-}));
+backend.onColors(state => { colors = state; settings.refresh(); });
 
 // --- Line numbers and cursor ---
 //
@@ -326,54 +327,20 @@ function chooseView(choice) {
   useView(choice);
   return backend.setView(choice);
 }
-// viewItems: the menu entries.
-function viewItems() {
-  const option = (text, name, hint) => ({
-    text: t(text), hint, checked: vimView[name],
-    run: call(() => chooseView({ ...view, [name]: !vimView[name] })),
-  });
-  const cursor = (text, shape) => ({
-    text: t(text), checked: (view.cursor || "") === shape,
-    run: call(() => chooseView({ ...view, cursor: shape })),
-  });
-  const color = (text, name) => ({
-    text: t(text), checked: (view.cursorColor || "") === name,
-    run: call(() => chooseView({ ...view, cursorColor: name })),
-  });
-  return [
-    option("lineNumbers", "number", ":set number"),
-    option("relativeNumbers", "relativeNumber", ":set relativenumber"),
-    option("cursorLine", "cursorLine", ":set cursorline"),
-    { text: t("cursorShape"), items: [
-      cursor("cursorVimrc", ""),
-      cursor("cursorByMode", "mode"),
-      cursor("cursorBlock", "block"),
-      { separator: true },
-      { text: t("cursorBlink"), enabled: !!view.cursor, checked: !!view.cursor && !!view.cursorBlink,
-        run: call(() => chooseView({ ...view, cursorBlink: !view.cursorBlink })) },
-      { separator: true },
-      // "": as "Adjust Contrast" has it.
-      color("colorDefault", ""),
-      color("colorRed", "red"),
-      color("colorOrange", "orange"),
-      color("colorYellow", "yellow"),
-      color("colorGreen", "green"),
-      color("colorBlue", "blue"),
-      color("colorViolet", "violet"),
-    ] },
-    // Check mark: vimframe has no choice of its own remembered.
-    { text: t("viewVimrc"), checked: ["number", "relativeNumber", "cursorLine"]
-        .every(name => view[name] === undefined) && !view.cursor && !view.cursorColor,
-      // The contrast and the attributes belong to the color schemes and the
-      // mouse buttons to the mouse, all stay.
-      run: call(() => chooseView({
-        ...(view.contrast === false ? { contrast: false } : {}),
-        ...(view.guiAttrs === false ? { guiAttrs: false } : {}),
-        ...(view.neovimMouse === false ? { neovimMouse: false } : {}),
-        ...(view.blockButtons ? { blockButtons: true } : {}),
-      })) },
-  ];
-}
+// --- Settings page ---
+//
+// settings.js builds it. Every change goes through chooseView or the backend, and
+// the page shows what comes back (status, colors).
+const settings = createSettings({
+  panel: $("settings"),
+  state: () => ({ view, vimView, colors, scheme, theme }),
+  choose: chooseView,
+  setColors: backend.setColors,
+  setLanguage: backend.chooseLanguage,
+  openVimrc: backend.openVimrc,
+  run: action => call(action)(),
+  onChange: () => { drawTabs(); focusEditor(); },
+});
 
 // setTheme makes the frame around Vim light or dark, to match Vim. The last
 // value is remembered, so nothing flashes at the start.
@@ -414,6 +381,7 @@ backend.onStatus(status => {
   theme = status.theme;
   vimView = status;
   applyCursor();
+  settings.refresh();
   setTheme(theme);
   setFrameColors(status.frame, theme);
   // Color for the rest beside Vim's lines and columns (see style.css).
@@ -452,6 +420,8 @@ const insideFolder = file => {
 // enabled entries show the current state.
 // The entries of the menu Edit. In a field of a dialog they work on the text
 // there, in the reading view on selected text, otherwise on Vim.
+// The settings page and the reading view lie over Vim: its keys are not for Vim then.
+const overVim = () => reading.visible() || settings.visible();
 const selecting = () => /^[vVsS\x16\x13]/.test(vimView?.mode || "");
 const textField = () => {
   const el = document.activeElement;
@@ -460,13 +430,13 @@ const textField = () => {
 };
 // Text selected in the web page (reading view, a field is handled separately).
 const pageSelection = () => window.getSelection()?.toString() || "";
-const copyable = () => reading.visible() ? !!pageSelection()
+const copyable = () => overVim() ? !!pageSelection()
   : selecting() || term.hasSelection();
 const editEntry = what => {
   showMessage("");
   const field = textField();
   if (field) return fieldEdit(field, what);
-  if (reading.visible()) {
+  if (overVim()) {
     if (what === "copy" && pageSelection()) backend.copy(pageSelection()).catch(showError);
     return;
   }
@@ -556,15 +526,15 @@ const menuBar = createMenuBar($("menubar"), () => [
   ] },
   { text: t("menuEdit"), mnemonic: t("menuEditKey"), items: [
     // The Vim command that does the same is the hint.
-    { text: t("editUndo"), hint: "u", enabled: !reading.visible(), run: () => editEntry("undo") },
-    { text: t("editRedo"), hint: "Ctrl+R", enabled: !reading.visible(), run: () => editEntry("redo") },
+    { text: t("editUndo"), hint: "u", enabled: !overVim(), run: () => editEntry("undo") },
+    { text: t("editRedo"), hint: "Ctrl+R", enabled: !overVim(), run: () => editEntry("redo") },
     { separator: true },
-    { text: t("editCut"), hint: '"+x', enabled: !reading.visible() && selecting(), run: () => editEntry("cut") },
+    { text: t("editCut"), hint: '"+x', enabled: !overVim() && selecting(), run: () => editEntry("cut") },
     { text: t("editCopy"), hint: '"+y', enabled: copyable(), run: () => editEntry("copy") },
-    { text: t("editPaste"), hint: '"+p', enabled: !reading.visible(), run: () => editEntry("paste") },
-    { text: t("editDelete"), hint: "x", enabled: !reading.visible() && selecting(), run: () => editEntry("delete") },
+    { text: t("editPaste"), hint: '"+p', enabled: !overVim(), run: () => editEntry("paste") },
+    { text: t("editDelete"), hint: "x", enabled: !overVim() && selecting(), run: () => editEntry("delete") },
     { separator: true },
-    { text: t("editAll"), hint: "ggVG", enabled: !reading.visible(), run: () => editEntry("all") },
+    { text: t("editAll"), hint: "ggVG", enabled: !overVim(), run: () => editEntry("all") },
   ] },
   { text: t("menuView"), mnemonic: t("menuViewKey"), items: [
     { text: t("explorer"), checked: !$("sidebar").hidden,
@@ -575,27 +545,12 @@ const menuBar = createMenuBar($("menubar"), () => [
     { text: t("refresh"), enabled: folderOpen,
       run: () => { showMessage(""); tree.refresh(); } },
     { separator: true },
-    ...viewItems(),
     { text: t("hexView"), enabled: reading.canHex(), checked: reading.isHex(),
       run: () => { showMessage(""); reading.toggleHex(); } },
-    { separator: true },
-    { text: t("lightSchemes"), hint: ":colorscheme", enabled: !!colors.light?.length, items: schemeItems("light") },
-    { text: t("darkSchemes"), hint: ":colorscheme", enabled: !!colors.dark?.length, items: schemeItems("dark") },
-    // Check mark: vimframe has no choice of its own remembered.
-    { text: t("vimrcColors"), checked: !colors.choice,
-      run: call(() => backend.setColors("", "")) },
-    // On unless switched off.
-    { text: t("contrast"), checked: view.contrast !== false,
-      run: call(() => chooseView({ ...view, contrast: view.contrast === false })) },
-    // On unless switched off. Bold and the like as in gvim.
-    { text: t("guiAttrs"), checked: view.guiAttrs !== false,
-      run: call(() => chooseView({ ...view, guiAttrs: view.guiAttrs === false })) },
-    // On unless switched off. Then Vim's own mouse model applies, without the menu.
-    { text: t("neovimMouse"), checked: view.neovimMouse !== false,
-      run: call(() => chooseView({ ...view, neovimMouse: view.neovimMouse === false })) },
-    // Off unless switched on. Then Vim does not get the middle and the right button.
-    { text: t("blockButtons"), checked: !!view.blockButtons,
-      run: call(() => chooseView({ ...view, blockButtons: !view.blockButtons })) },
+  ] },
+  { text: t("menuSettings"), mnemonic: t("menuSettingsKey"), items: [
+    { text: t("settingsOpen"), run: () => settings.show() },
+    { text: t("openVimrc"), run: call(backend.openVimrc) },
     { separator: true },
     // Every language is named as it calls itself.
     { text: t("language"), items: Object.entries(languages).map(([code, name]) => ({
@@ -831,6 +786,7 @@ function applyLanguage(lang) {
   menuBar.rebuild();
   drawTabs(true);
   reading.redraw();
+  settings.rebuild();
   statusBar.refresh();
   showVersion();
 }

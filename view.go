@@ -1,8 +1,10 @@
-// view.go: line numbers, cursor line, cursor shape and color, contrast, the
-// attributes of the color scheme and the mouse, chosen in the menu.
+// view.go: what the menu Settings chooses: some options of Vim (line numbers,
+// cursor line, wrapping, invisible characters, spelling, indent, search,
+// clipboard), cursor shape and color, contrast, the attributes of the color
+// scheme and the mouse.
 //
 // vimframe remembers the choice in the settings file, the vimrc stays unchanged.
-// Line numbers and cursor line are options of Vim, so Vim applies them. The
+// The options of Vim are applied by Vim (vim/vimframe.vim). The
 // cursor is drawn by the user interface (app.js). Vim tells the colors for it,
 // since they depend on the color scheme, and for a good contrast adjusts the
 // color of the cursor line.
@@ -16,11 +18,23 @@ import "encoding/json"
 // to false. The middle and the right mouse button go to Vim unless BlockButtons
 // is set.
 type ViewChoice struct {
-	Number         *bool  `json:"number,omitempty"`
-	RelativeNumber *bool  `json:"relativeNumber,omitempty"`
-	CursorLine     *bool  `json:"cursorLine,omitempty"`
-	Cursor         string `json:"cursor,omitempty"`      // "", "mode" or "block"
-	CursorBlink    bool   `json:"cursorBlink,omitempty"` // only with an own cursor
+	Number         *bool `json:"number,omitempty"`
+	RelativeNumber *bool `json:"relativeNumber,omitempty"`
+	CursorLine     *bool `json:"cursorLine,omitempty"`
+	// More options of Vim, set the same way: not set means as in the vimrc.
+	Wrap       *bool `json:"wrap,omitempty"`
+	Invisible  *bool `json:"invisible,omitempty"`  // show invisible characters
+	ExpandTab  *bool `json:"expandTab,omitempty"`  // tab key inserts spaces
+	HlSearch   *bool `json:"hlSearch,omitempty"`   // highlight the matches
+	IgnoreCase *bool `json:"ignoreCase,omitempty"` // search without case
+	SmartCase  *bool `json:"smartCase,omitempty"`  // ... unless there is a capital
+	Clipboard  *bool `json:"clipboard,omitempty"`  // "unnamedplus" in 'clipboard'
+	// Indent is the width for 'tabstop' and 'shiftwidth', 0: as in the vimrc.
+	Indent int `json:"indent,omitempty"`
+	// Spell is "" (as in the vimrc), "off" or a language for 'spelllang'.
+	Spell       string `json:"spell,omitempty"`
+	Cursor      string `json:"cursor,omitempty"`      // "", "mode" or "block"
+	CursorBlink bool   `json:"cursorBlink,omitempty"` // only with an own cursor
 	// CursorColor is "" or "red", "orange", "yellow", "green", "blue", "violet".
 	CursorColor string `json:"cursorColor,omitempty"`
 	Contrast    *bool  `json:"contrast,omitempty"` // not set: on

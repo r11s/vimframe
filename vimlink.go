@@ -75,6 +75,17 @@ type Status struct {
 	Number         bool `json:"number"`
 	RelativeNumber bool `json:"relativeNumber"`
 	CursorLine     bool `json:"cursorLine"`
+	Wrap           bool `json:"wrap"`
+	// Not "list": that name is taken by the message "buffers" (see Message).
+	Invisible    bool   `json:"invisible"`
+	ExpandTab    bool   `json:"expandTab"`
+	HlSearch     bool   `json:"hlSearch"`
+	IgnoreCase   bool   `json:"ignoreCase"`
+	SmartCase    bool   `json:"smartCase"`
+	Indent       int    `json:"indent"`       // 'shiftwidth' of the file
+	Spell        string `json:"spell"`        // 'spelllang' if 'spell' is on, else ""
+	Clipboard    bool   `json:"clipboard"`    // 'clipboard' has "unnamed"
+	HasClipboard bool   `json:"hasClipboard"` // Vim can use the system clipboard
 	// mode() of Vim, for the shape of the cursor.
 	Mode string `json:"mode"`
 	// Colors of the cursor and of the character under it as "#rrggbb", "" for
@@ -407,6 +418,11 @@ func (l *vimLink) write(nr int, path string) error {
 // delete or all (select all).
 func (l *vimLink) edit(what string) error {
 	return l.send("call", "VimframeEdit", []any{what})
+}
+
+// vimrc makes Vim open its vimrc.
+func (l *vimLink) vimrc() error {
+	return l.send("call", "VimframeVimrc", []any{})
 }
 
 // colors chooses a color scheme, "" means: as in the vimrc.

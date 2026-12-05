@@ -14,7 +14,7 @@ itself; for that there is `:help` in Vim.
 - [Vim help in the browser](#vim-help-in-the-browser)
 - [Web server](#web-server)
 - [Editing in Vim](#editing-in-vim)
-- [Line numbers and cursor](#line-numbers-and-cursor)
+- [The settings page](#the-settings-page)
 - [Color schemes and language](#color-schemes-and-language)
 - [What comes back at the next start](#what-comes-back-at-the-next-start)
 - [Settings](#settings)
@@ -53,7 +53,7 @@ At the first start no folder is open. To open one:
 Then you see the files on the left. A click opens a file in Vim.
 
 The language is German if your system is set to German, otherwise English. You
-can change it under **View → Language**.
+can change it under **Settings → Language**.
 
 ## Vim comes first
 
@@ -70,7 +70,7 @@ Press `Alt` alone and let go. Then you choose:
 
 | Key | Effect |
 |---|---|
-| `F`, `E`, `V`, `H` | menu **File**, **Edit**, **View** or **Help** |
+| `F`, `E`, `V`, `S`, `H` | menu **File**, **Edit**, **View**, **Settings** or **Help** |
 | arrow keys | move in the menu |
 | `Enter` | choose an entry |
 | `Esc` | one level back, at the end leave the menu |
@@ -91,7 +91,7 @@ dragging selects, the wheel scrolls. This happens before your vimrc, so your
 vimrc has the last word. If you do not want the mouse, write `set mouse=` in
 your vimrc.
 
-The mouse works as in Neovim (**View → Mouse as in Neovim**, on from the start). vimframe also sets `mousemodel=popup_setpos`: a
+The mouse works as in Neovim (setting **Mouse as in Neovim**, on from the start). vimframe also sets `mousemodel=popup_setpos`: a
 right click opens a small menu in Vim at the click, with Cut, Copy, Paste,
 Delete and Select All. The middle button pastes. Copy and Paste use the system
 clipboard if your Vim can reach it, otherwise Vim's own register. The menu has
@@ -103,8 +103,8 @@ middle button still closes the file.
 With **Mouse as in Neovim** off, Vim uses its own mouse model (`popup` on
 Windows, `extend` elsewhere) and has no menu for the right button.
 
-With **View → Block Middle and Right Mouse Button** you keep these two buttons
-away from Vim. It is off from the start. vimframe remembers the choice.
+With the setting **Block Middle and Right Mouse Button** (see
+[The settings page](#the-settings-page)) you keep these two buttons away from Vim. It is off from the start. vimframe remembers the choice.
 
 ## The window
 
@@ -550,23 +550,57 @@ Windows), `Ctrl+V` is paste, and the block is `Ctrl+Q`.
 - `:help quickref` is the quick reference, `:help usr_02.txt` the introduction.
   **Help → Vim Help** opens both in the browser as well.
 
-## Line numbers and cursor
+## The settings page
 
-In the menu **View**:
+**Settings → Settings …** opens the settings page in a tab of its own, as in
+VS Code. It lies over Vim. The `×` of its tab or `Esc` closes it, and so does a
+click on a file tab or opening a file from the explorer.
 
-| Entry | Effect |
+- The search box at the top finds settings by their title, explanation or the
+  name of the option. The two names at the left (vimframe, Vim) jump to their part.
+- Each setting has a title, a short explanation and its control, a check box
+  or a list.
+- A setting you changed has a bar at its left edge and a **Reset** link that
+  takes your choice back.
+- vimframe remembers your choices in `settings.json`, and your vimrc stays
+  unchanged. **Open vimrc** (the button, and **Settings → Open vimrc**) opens it
+  in a tab, so you can edit it yourself. Without a choice the vimrc decides.
+- **Settings → Language** is the same list as on the page.
+
+The settings of vimframe:
+
+| Setting | Effect |
 |---|---|
-| Line Numbers | turns `number` on and off |
-| Relative Numbers | turns `relativenumber` on and off |
-| Highlight Cursor Line | turns `cursorline` on and off |
-| Cursor | shape, blinking and color of the cursor |
-| Numbers and Cursor as in vimrc | cancels your choice |
-| Mouse as in Neovim | on from the start: right click opens a small menu, the middle button pastes. Off: Vim's own mouse model, no menu |
-| Block Middle and Right Mouse Button | off from the start: switched on, these buttons do not go to Vim |
+| Language | German or English |
+| Color scheme | the scheme of Vim; the frame follows its colors |
+| Adjust Contrast | cursor and cursor line easy to see, on from the start |
+| Attributes as in gvim | bold, italic and underline of the scheme, on from the start |
+| Cursor | shape: as in vimrc, by mode or always a block |
+| Blink | the cursor blinks (with an own shape) |
+| Cursor Color | red, orange, yellow, green, blue or violet |
+| Mouse as in Neovim | right click opens a menu, on from the start |
+| Block Middle and Right Mouse Button | off from the start: these buttons go to Vim |
 
-- The check marks show what Vim does for the active file. `:set` works as usual.
-- vimframe remembers your choice, and your vimrc stays unchanged. It applies to
-  all files, not to help windows.
+The settings of Vim:
+
+| Setting | Option |
+|---|---|
+| Line Numbers | `number` |
+| Relative Numbers | `relativenumber` |
+| Highlight Cursor Line | `cursorline` |
+| Line Wrap | `wrap` |
+| Invisible Characters | `list` |
+| Indent | `tabstop` and `shiftwidth` (2, 4 or 8) |
+| Tab as Spaces | `expandtab` |
+| Ignore Case | `ignorecase` |
+| Smart Case | `smartcase` |
+| Highlight Matches | `hlsearch` |
+| Spell Checking | `spell` and `spelllang` (off, English, German) |
+| Use System Clipboard | `clipboard=unnamedplus`, only if this Vim can use the clipboard |
+
+- The check boxes show what Vim does for the active file. `:set` works as usual,
+  and the page shows the result.
+- A choice applies to all files, not to help windows.
 
 Under **Cursor** there are:
 
@@ -591,23 +625,27 @@ The colors of the cursor and of the cursor line are described under
 
 ### Color schemes
 
-- **View → Light Color Schemes** and **Dark Color Schemes** show the schemes your
-  Vim knows. Schemes with a light and a dark variant are in both lists.
+- The setting **Color scheme** lists the schemes your Vim knows, light ones and
+  dark ones apart. Schemes with a light and a dark variant are in both groups.
 - The scheme `default` comes in a light and a dark look, as in gvim: black on
   white or white on black. The same goes for any scheme that sets no colors for
   `Normal`.
 - vimframe remembers your choice. It then applies before the scheme from the
   vimrc.
 - **Colors as in vimrc** cancels the choice.
-- Title bar, explorer, tabs and status bar follow the background of Vim and turn
-  light or dark.
+- Title bar, explorer, tabs, status bar and menus take their colors from the
+  scheme: the surfaces are steps from its background towards its text color, the
+  accent (the line over the active tab, links) comes from the scheme too, and
+  text is lightened or darkened until it can be read. The active tab and the
+  reading view have exactly the background of Vim. Without `termguicolors` the
+  frame keeps fixed light and dark colors.
 
 vimframe starts Vim with `termguicolors`. If you do not want that, write
 `set notermguicolors` in your vimrc.
 
 ### Contrast
 
-**View → Adjust Contrast** is on from the start:
+The setting **Adjust Contrast** is on from the start:
 
 - The cursor has the text color of the color scheme. On a light background it is
   dark, on a dark one light.
@@ -617,7 +655,7 @@ vimframe starts Vim with `termguicolors`. If you do not want that, write
 Without the check mark the cursor is white and the cursor line as in the scheme.
 Your vimrc stays unchanged. Without `termguicolors` nothing is adjusted.
 
-**View → Attributes as in gvim** is on from the start as well. Some color
+The setting **Attributes as in gvim** is on from the start as well. Some color
 schemes, `default` among them (also when your vimrc chooses none), set some
 attributes only for the GUI, for example bold tag names and attributes in HTML. A
 terminal with `termguicolors` takes attributes from `cterm=` only. vimframe copies
@@ -627,8 +665,8 @@ look of Vim.
 
 ### Language
 
-**View → Language** switches between German and English. The choice applies at
-once and stays saved. The messages and questions of Vim itself follow the
+The setting **Language** (also **Settings → Language**) switches between German
+and English. The choice applies at once and stays saved. The messages and questions of Vim itself follow the
 language of Vim, not that of vimframe.
 
 ## What comes back at the next start

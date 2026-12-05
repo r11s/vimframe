@@ -71,7 +71,7 @@ Vim -> read (terminal.go) -> event "vim:data" -> app.js -> xterm.js
 vimframe does not interpret the keys. All of them go to Vim.
 
 The mouse goes the same way and works as in Neovim. At start `terminal.go`
-sets `mouse=a` (`vimSetup`) and, unless View > Mouse as in Neovim is off,
+sets `mouse=a` (`vimSetup`) and, unless Settings > Mouse as in Neovim is off,
 `mousemodel=popup_setpos` (`mouseSetup`), before the vimrc, so the vimrc can
 change both. The switch is `neovimMouse` in the view choice (on unless false);
 `s:Mouse` in `vimframe.vim` applies a change at once and goes back to the
@@ -87,7 +87,7 @@ macOS the keys Cmd+Z, Cmd+Shift+Z, Cmd+X, Cmd+C, Cmd+V and Cmd+A call the same
 `editEntry` in `app.js` (a key handler at the end of the menu code; the menu bar of
 macOS has no Edit menu). `editEntry` decides: a text field of a dialog, text selected
 in the reading view, or Vim.
-The menu entry View > Block Middle and Right Mouse Button is off by default. When
+The setting Block Middle and Right Mouse Button is off by default. When
 it is on, `app.js` stops the middle and the right button (events `mousedown`,
 `mouseup`, `auxclick`) in the capture phase, so xterm.js never sees them
 (`blockButtons` in the view choice, `view.go`; only `app.js` reads it, Vim does
@@ -112,13 +112,21 @@ not). An old `mouseButtons` key in `settings.json` is ignored.
 4. `wait` (`terminal.go`) cleans up, `session.go` saves the state, the app
    quits.
 
-### Line numbers and cursor
+### Settings page, options and cursor
 
-1. A menu entry in `app.js` sends the whole choice with `SetView` (`view.go`).
-   It is saved in the settings file.
-2. `vim/vimframe.vim` sets `number`, `relativenumber` and `cursorline` for all
-   files (`VimframeView`) and reports the result with "status". The check marks
-   show that report.
+The settings page is `settings.js`. It lies over Vim in `#settings`, and `app.js` gives
+it the state (`view`, `vimView`, `colors`) and the ways to change it. It has its own
+tab, drawn by `tabs.js` from `state.settings`. A list in `definitions()` describes
+each setting: id, category, how to read it, how to set it, how to reset it; the
+title and the explanation are in `i18n.js` under the id and `d_` and the id. The
+page hides when Vim goes to another file.
+
+1. A change on the page sends the whole choice with `SetView` (`view.go`). It is
+   saved in the settings file.
+2. `vim/vimframe.vim` sets the options of the choice (line numbers, cursor line,
+   wrap, list, indent, spell, search, clipboard) for all files (`VimframeView`)
+   and reports the result with "status". The controls show that report, so
+   `:set` in Vim shows too. `VimframeVimrc` opens the vimrc.
 3. The cursor is drawn by xterm.js, so `app.js` sets its shape, following the
    mode that "status" reports. With an own choice, cursor shapes sent by Vim
    are ignored.
@@ -232,7 +240,7 @@ for example `/usr_05.dex`.
 | `helpservice.go` | menu Help > Vim Help: starts the help server, opens the browser |
 | `webservice.go` | menu File > Open in Browser and Show as HTML: web folder (the opened folder), starting the server at the first use, show a file in the browser, show a file as HTML |
 | `colors.go` | color scheme and settings file |
-| `view.go` | line numbers, cursor line, cursor shape and color, contrast from the menu |
+| `view.go` | the choices of the settings page: options of Vim, cursor shape and color, contrast |
 | `language.go` | German and English |
 | `version.go` | version number; the time of the build and the commit come from the linker (`buildinfo.sh`, used by the build scripts) |
 | `appmenu_darwin.go`, `appmenu_other.go` | the menu bar of macOS: About (the window opens its own dialog, event `vim:about`), Hide and Quit; nothing on Windows and Linux |
@@ -321,6 +329,7 @@ colors of `style.css` apply.
 |---|---|
 | `index.html`, `style.css` | structure and looks (fixed light and dark colors as variables) |
 | `frame.js` | the colors of the frame (explorer, tabs, bars, menus) made from the colors of Vim's scheme; see below |
+| `settings.js` | the settings page (search, categories, controls); see "Settings page, options and cursor" |
 | `app.js` | connects all parts of the interface, terminal, menu entries |
 | `backend.js` | all calls to and events from the Go program |
 | `menu.js`, `titlebar.js` | menu and own title bar |

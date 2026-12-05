@@ -77,6 +77,8 @@ export const save = () => Call.ByName(files + "Save");
 // An entry of the menu Edit for Vim: undo, redo, cut, copy, paste, delete, all.
 export const edit = what => Call.ByName(files + "Edit", what);
 // The macOS menu bar has chosen an entry of the menu Edit.
+// Opens the vimrc of Vim in a tab.
+export const openVimrc = () => Call.ByName(files + "OpenVimrc");
 // Saves under a new name.
 export const saveAs = () => Call.ByName(files + "SaveAs");
 // The macOS menu bar asks for the dialog "About vimframe".

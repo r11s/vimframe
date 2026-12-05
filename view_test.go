@@ -63,3 +63,50 @@ func TestViewChoiceNeovimMouse(t *testing.T) {
 		t.Fatalf("off: %s", setup(back))
 	}
 }
+
+// The options of Vim in the menu Settings are saved and passed on to Vim.
+func TestViewChoiceVimOptions(t *testing.T) {
+	on, off := true, false
+	choice := ViewChoice{Wrap: &off, Invisible: &on, Indent: 4, Spell: "de", Clipboard: &on}
+	data, err := json.Marshal(choice)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"wrap":false`, `"invisible":true`, `"indent":4`, `"spell":"de"`, `"clipboard":true`} {
+		if !strings.Contains(string(data), want) {
+			t.Errorf("%s is missing in %s", want, data)
+		}
+	}
+	// No choice: nothing at all is written, the vimrc decides.
+	data, _ = json.Marshal(ViewChoice{})
+	if string(data) != "{}" {
+		t.Errorf("empty choice = %s", data)
+	}
+	var back ViewChoice
+	if err := json.Unmarshal([]byte(`{"hlSearch":true,"indent":2}`), &back); err != nil {
+		t.Fatal(err)
+	}
+	if back.HlSearch == nil || !*back.HlSearch || back.Indent != 2 || back.Wrap != nil {
+		t.Errorf("read back wrongly: %+v", back)
+	}
+}
+
+// Every field of Status must be readable from the message "status": a name
+// that vimEvent already uses for something else (like "list" for the buffers)
+// would make reading the whole message fail.
+func TestStatusMessage(t *testing.T) {
+	msg := `{"event":"status","line":3,"column":1,"mode":"n","number":true,"wrap":true,
+	"invisible":false,"expandTab":false,"hlSearch":true,"ignoreCase":false,"smartCase":false,
+	"indent":4,"spell":"de","clipboard":false,"hasClipboard":true,"encoding":"utf-8"}`
+	var ev vimEvent
+	if err := json.Unmarshal([]byte(msg), &ev); err != nil {
+		t.Fatal(err)
+	}
+	if ev.Line != 3 || !ev.Wrap || ev.Indent != 4 || ev.Spell != "de" || !ev.HasClipboard {
+		t.Errorf("wrong: %+v", ev.Status)
+	}
+	// The same names in the message "buffers" stay what they were.
+	if err := json.Unmarshal([]byte(`{"event":"buffers","list":[],"current":2}`), &ev); err != nil {
+		t.Fatal(err)
+	}
+}

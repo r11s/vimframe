@@ -1,7 +1,8 @@
 // tabs.js: tabs above the editor as in VS Code, one per file open in Vim. The
 // bar remembers nothing itself: it shows what Vim reports.
 // Markdown, HTML, image and other binary files get a sign that switches the
-// reading view on and off.
+// reading view on and off. While the settings page is open, it has a tab of its
+// own at the end (state.settings is its title); it belongs to no file of Vim.
 import { t } from "./i18n.js";
 import { showPopup } from "./popup.js";
 
@@ -10,7 +11,7 @@ const article = '<svg viewBox="0 0 16 16" aria-hidden="true">'
   + '<rect x="2.5" y="1.5" width="11" height="13" rx="2"/>'
   + '<path d="M5 5h6M5 8h6M5 11h4"/></svg>';
 
-export function createTabs(bar, { show, close, closeOthers, view, onDone }) {
+export function createTabs(bar, { show, close, closeOthers, view, onDone, settings }) {
   const parts = path => path.split(/[\\/]/);
   const nameOf = buffer => parts(buffer.name).pop() || t("untitled");
   let current = 0;
@@ -25,7 +26,7 @@ export function createTabs(bar, { show, close, closeOthers, view, onDone }) {
   function update(state) {
     const list = state.list || [];
     const scroll = bar.scrollLeft;
-    bar.replaceChildren(...list.map(buffer => {
+    const tabs = list.map(buffer => {
       const name = nameOf(buffer);
       const tab = element("div", "tab");
       tab.dataset.nr = buffer.nr;
@@ -53,11 +54,24 @@ export function createTabs(bar, { show, close, closeOthers, view, onDone }) {
       button.setAttribute("aria-label", t("closeTab", name));
       tab.append(button);
       return tab;
-    }));
+    });
+    if (state.settings) {
+      const tab = element("div", "tab settings-tab active");
+      tab.dataset.settings = "1";
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-selected", "true");
+      tab.append(element("span", "tab-name", state.settings));
+      const button = element("button", "tab-close");
+      button.tabIndex = -1;
+      button.setAttribute("aria-label", t("closeTab", state.settings));
+      tab.append(button);
+      tabs.push(tab);
+    }
+    bar.replaceChildren(...tabs);
     bar.scrollLeft = scroll;
     // After a switch, move the active tab into view.
     const active = bar.querySelector(".tab.active");
-    if (active && current !== state.current) {
+    if (active && (current !== state.current || state.settings)) {
       const box = bar.getBoundingClientRect();
       const own = active.getBoundingClientRect();
       if (own.left < box.left) bar.scrollLeft -= box.left - own.left;
@@ -76,11 +90,20 @@ export function createTabs(bar, { show, close, closeOthers, view, onDone }) {
   // Vim keeps the keyboard; the middle button shall not scroll.
   bar.addEventListener("mousedown", e => e.preventDefault());
   bar.addEventListener("click", e => {
+    // The tab of the settings page: its × closes it, a click on it does nothing.
+    if (e.target.closest(".settings-tab")) {
+      if (e.target.closest(".tab-close")) settings.close();
+      return;
+    }
     const action = e.target.closest(".tab-close") ? close
       : e.target.closest(".tab-view") ? view : show;
     run(action, numberOf(e));
   });
-  bar.addEventListener("auxclick", e => { if (e.button === 1) run(close, numberOf(e)); });
+  bar.addEventListener("auxclick", e => {
+    if (e.button !== 1) return;
+    if (e.target.closest(".settings-tab")) settings.close();
+    else run(close, numberOf(e));
+  });
   // Right click: a small menu for the tab. The menu of the web view never opens
   // over the tabs (also not from the menu key).
   bar.addEventListener("contextmenu", e => {

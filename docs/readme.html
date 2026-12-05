@@ -154,8 +154,8 @@ Vim.</li>
 <p>vimframe turns Vim's mouse support on (<code>mouse=a</code>) before your vimrc is read:
 click to place the cursor, drag to select, use the wheel to scroll. Your vimrc
 has the last word. To turn the mouse off, put <code>set mouse=</code> there.</p>
-<p>The mouse works as in Neovim (switch: <strong>View → Mouse as in Neovim</strong>, on by
-default). vimframe also sets <code>mousemodel=popup_setpos</code>, so
+<p>The mouse works as in Neovim (switch: the setting <strong>Mouse as in Neovim</strong>, on by
+default; see <a href="#settings-page">Settings page</a>). vimframe also sets <code>mousemodel=popup_setpos</code>, so
 a right click opens a small menu in Vim (Cut, Copy, Paste, Delete, Select All)
 at the click, and the middle button pastes. Copy and Paste use the system
 clipboard if your Vim can reach it. The menu is in the language of vimframe,
@@ -165,7 +165,7 @@ of the web view never opens over the terminal. On a tab, the middle button
 closes the file.</p>
 <p>With <strong>Mouse as in Neovim</strong> off, Vim uses its own mouse model (<code>popup</code> on
 Windows, <code>extend</code> elsewhere) and has no menu of its own for the right button.
-Under <strong>View → Block Middle and Right Mouse Button</strong> you can keep these two
+With the setting <strong>Block Middle and Right Mouse Button</strong> you can keep these two
 buttons away from Vim. vimframe remembers the choice in <code>settings.json</code>.</p>
 <h3 id="file">File</h3>
 <table>
@@ -299,56 +299,8 @@ for them in the window; on macOS the keys <code>Cmd+Z</code>, <code>Cmd+Shift+Z<
 <td>Refresh the file tree (it also does this by itself, see Explorer and tabs)</td>
 </tr>
 <tr>
-<td>Line Numbers</td>
-<td><code>number</code> on or off</td>
-</tr>
-<tr>
-<td>Relative Numbers</td>
-<td><code>relativenumber</code> on or off</td>
-</tr>
-<tr>
-<td>Highlight Cursor Line</td>
-<td><code>cursorline</code> on or off</td>
-</tr>
-<tr>
-<td>Cursor</td>
-<td>Shape of the cursor: as in vimrc, by mode or always a block; blinking; color</td>
-</tr>
-<tr>
-<td>Numbers and Cursor as in vimrc</td>
-<td>Takes your choices back</td>
-</tr>
-<tr>
-<td>Light Color Schemes</td>
-<td>Pick a light color scheme</td>
-</tr>
-<tr>
-<td>Dark Color Schemes</td>
-<td>Pick a dark color scheme</td>
-</tr>
-<tr>
-<td>Colors as in vimrc</td>
-<td>Colors as set in your vimrc</td>
-</tr>
-<tr>
-<td>Adjust Contrast</td>
-<td>Cursor and cursor line easy to see, on by default</td>
-</tr>
-<tr>
-<td>Attributes as in gvim</td>
-<td>Bold and the like as gvim shows them, for every color scheme; on by default (see below)</td>
-</tr>
-<tr>
-<td>Mouse as in Neovim</td>
-<td>On by default: right click opens a small menu, middle button pastes. Off: Vim's own mouse model, no menu (see <a href="#mouse">Mouse</a>)</td>
-</tr>
-<tr>
-<td>Block Middle and Right Mouse Button</td>
-<td>Off by default: with it on, these buttons do not go to Vim (see <a href="#mouse">Mouse</a>)</td>
-</tr>
-<tr>
-<td>Language</td>
-<td>English or German</td>
+<td>Hex View</td>
+<td>Show the file as a table of bytes</td>
 </tr>
 </tbody>
 </table>
@@ -358,7 +310,7 @@ which also shows the version number and which build it is, for example
 files were changed since that commit). The build scripts add this; a plain
 <code>go build</code> shows only the number.</p>
 <p>On first start, vimframe uses German if your system is set to German, otherwise
-English. A choice under <strong>View → Language</strong> applies at once and is remembered.
+English. A choice under <strong>Settings → Language</strong> applies at once and is remembered.
 Vim's own messages and questions follow Vim's language, not vimframe's.</p>
 <p>When you switch from one folder to another, all open files are closed first.
 Vim asks about unsaved changes. If you cancel there, you stay in the old
@@ -367,6 +319,76 @@ folder; files you have already answered for are closed.</p>
 home folder, and the next start opens no folder either.</p>
 <p><strong>Open Recent</strong> works the same way. The open folder is not listed, and neither
 are folders that cannot be found at the moment.</p>
+<h3 id="settings-page">Settings page</h3>
+<p>The menu <strong>Settings</strong> has three entries: <strong>Settings …</strong> opens the settings page,
+<strong>Open vimrc</strong> opens your vimrc in a tab, and <strong>Language</strong> switches between English
+and German.</p>
+<p>The settings page opens in a tab of its own, as in VS Code. It has a search box,
+and each setting has a title, a short explanation and its control. A setting you
+changed has a bar at its left edge and a <strong>Reset</strong> link. Nothing is written to your
+vimrc; the choices are kept in <code>settings.json</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Color scheme</td>
+<td>The scheme of Vim; the frame follows its colors</td>
+</tr>
+<tr>
+<td>Adjust Contrast</td>
+<td>Cursor and cursor line easy to see, on by default</td>
+</tr>
+<tr>
+<td>Attributes as in gvim</td>
+<td>Bold, italic and underline of the scheme, on by default</td>
+</tr>
+<tr>
+<td>Cursor, Blink, Cursor Color</td>
+<td>Shape, blinking and color of the cursor</td>
+</tr>
+<tr>
+<td>Mouse as in Neovim</td>
+<td>On by default: a right click opens a menu</td>
+</tr>
+<tr>
+<td>Block Middle and Right Mouse Button</td>
+<td>Off by default: if on, these buttons do not go to Vim (see <a href="#mouse">Mouse</a>)</td>
+</tr>
+<tr>
+<td>Language</td>
+<td>English or German</td>
+</tr>
+<tr>
+<td>Line Numbers, Relative Numbers, Highlight Cursor Line</td>
+<td><code>number</code>, <code>relativenumber</code>, <code>cursorline</code></td>
+</tr>
+<tr>
+<td>Line Wrap, Invisible Characters</td>
+<td><code>wrap</code>, <code>list</code></td>
+</tr>
+<tr>
+<td>Indent, Tab as Spaces</td>
+<td><code>tabstop</code> and <code>shiftwidth</code>, <code>expandtab</code></td>
+</tr>
+<tr>
+<td>Ignore Case, Smart Case, Highlight Matches</td>
+<td><code>ignorecase</code>, <code>smartcase</code>, <code>hlsearch</code></td>
+</tr>
+<tr>
+<td>Spell Checking</td>
+<td><code>spell</code> and <code>spelllang</code></td>
+</tr>
+<tr>
+<td>Use System Clipboard</td>
+<td><code>clipboard=unnamedplus</code>, if this Vim can use the clipboard</td>
+</tr>
+</tbody>
+</table>
 <h3 id="explorer-and-tabs">Explorer and tabs</h3>
 <ul>
 <li>The narrow strip at the left edge hides (<code>&lt;</code>) and shows (<code>&gt;</code>) the explorer.</li>
@@ -424,7 +446,7 @@ restored.</li>
 empty.</p>
 <h3 id="line-numbers-and-cursor">Line numbers and cursor</h3>
 <ul>
-<li>The check marks show what Vim does with the active file. <code>:set</code> works as
+<li>The check boxes show what Vim does with the active file. <code>:set</code> works as
 always.</li>
 <li>vimframe remembers your choice in <code>settings.json</code>, your vimrc stays unchanged.
 The choice applies to all files, not to help windows.</li>
@@ -435,16 +457,19 @@ underline in Replace mode.</li>
 </ul>
 <h3 id="color-schemes">Color schemes</h3>
 <ul>
-<li>The two scheme menus list the schemes your Vim knows. Schemes with both a
-light and a dark variant appear in both lists. To sort them, a second,
+<li>The setting <strong>Color scheme</strong> lists the schemes your Vim knows, light and dark
+apart. Schemes with both a light and a dark variant appear in both groups. To sort them, a second,
 invisible Vim runs for a moment.</li>
 <li>The scheme <code>default</code> has a light and a dark look, as in gvim: black on white
 or white on black. (Vim's own file resets <code>'background'</code>, so vimframe loads
 it itself.) The same goes for any scheme that sets no colors for <code>Normal</code>.</li>
 <li>vimframe remembers your choice in <code>settings.json</code>. It then takes precedence
 over the scheme from your vimrc. <strong>Colors as in vimrc</strong> undoes this.</li>
-<li>Title bar, explorer, tabs and status bar turn light or dark to match Vim's
-background.</li>
+<li>Title bar, explorer, tabs, status bar and menus take their colors from the
+scheme (surfaces as steps from its background towards its text color, the
+accent from the scheme, text lightened or darkened until it can be read).
+The active tab and the reading view have exactly Vim's background. Without
+<code>termguicolors</code> the frame keeps fixed light and dark colors.</li>
 <li>vimframe starts Vim with <code>termguicolors</code>. To turn this off, put
 <code>set notermguicolors</code> in your vimrc.</li>
 <li>With <strong>Adjust Contrast</strong> the cursor has the text color of the scheme. The

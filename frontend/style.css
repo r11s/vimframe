@@ -143,6 +143,55 @@ main { flex: 1; min-width: 0; display: flex; }
 .row.active { background: var(--selected); }
 .row.target { outline: 1px solid var(--line); outline-offset: -1px; }
 
+/* Settings page (settings.js): lies over Vim like the reading view, which stays
+   below it. Search box and button on top, categories at the left, then the
+   settings. A setting you changed has a bar at its left edge. */
+#settings {
+  position: absolute; inset: 0; z-index: 16; box-sizing: border-box; display: flex; flex-direction: column;
+  background: var(--active); color: var(--fg); font-size: 13px; outline: none;
+}
+#settings[hidden] { display: none; }
+/* The search box starts where the settings start (150px of categories). */
+.settings-top { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 24px 8px 182px; }
+.settings-top input[type="search"] {
+  flex: 1; max-width: 560px; box-sizing: border-box; font: inherit; padding: 5px 8px;
+  background: var(--menu); color: var(--fg); border: 1px solid var(--line); border-radius: 4px;
+}
+.settings-top input[type="search"]:focus { outline: 1px solid var(--accent); outline-offset: -1px; }
+.settings-vimrc, .set select {
+  font: inherit; padding: 4px 10px; background: var(--menu); color: var(--fg);
+  border: 1px solid var(--line); border-radius: 4px;
+}
+.settings-vimrc:hover { background: var(--hover); }
+.settings-body { flex: 1; min-height: 0; display: flex; }
+.settings-nav { flex: none; width: 150px; padding: 8px 0 8px 20px; display: flex; flex-direction: column; gap: 2px; }
+.settings-nav button {
+  text-align: left; border: 0; border-radius: 4px; padding: 5px 10px; background: none; color: var(--fg-soft); font: inherit;
+}
+.settings-nav button:hover { background: var(--hover); color: var(--fg); }
+.settings-list { flex: 1; min-width: 0; overflow: auto; padding: 0 24px 40px 12px; }
+.settings-inner { max-width: 720px; }
+.settings-cat {
+  margin: 18px 0 4px; padding-bottom: 4px; font-size: 15px; font-weight: 600; border-bottom: 1px solid var(--line-soft);
+}
+.settings-cat:first-child { margin-top: 6px; }
+.settings-cat[hidden], .set[hidden], .settings-empty[hidden] { display: none; }
+.settings-empty { margin: 24px 0; color: var(--fg-dim); }
+.set { position: relative; padding: 10px 8px 10px 16px; }
+.set.changed::before {
+  content: ""; position: absolute; left: 3px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--accent);
+}
+.set-head { display: flex; align-items: baseline; gap: 10px; }
+.set-title { font-weight: 600; }
+.set-hint { color: var(--fg-faint); font: 12px var(--terminal-font, monospace); }
+.set-reset { margin-left: auto; border: 0; padding: 0; background: none; color: var(--accent); font: inherit; }
+.set-reset:hover { text-decoration: underline; }
+.set-desc { margin: 3px 0 6px; color: var(--fg-dim); line-height: 1.45; }
+.set-flag { display: flex; align-items: flex-start; gap: 8px; margin-top: 3px; color: var(--fg-dim); line-height: 1.45; }
+.set-flag input { flex: none; margin: 2px 0 0; accent-color: var(--accent); }
+.set select { min-width: 220px; }
+.set select:disabled, .set-flag input:disabled { opacity: 0.5; }
+
 /* Tabs: the files open in Vim. The height is fixed, so that Vim does not change
    its size with the first tab. */
 #tabs {

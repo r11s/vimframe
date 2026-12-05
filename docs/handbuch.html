@@ -36,7 +36,7 @@
     <a href="#vim-hilfe-im-browser">Vim-Hilfe im Browser</a>
     <a href="#webserver">Webserver</a>
     <a href="#bearbeiten-in-vim">Bearbeiten in Vim</a>
-    <a href="#zeilennummern-und-cursor">Zeilennummern und Cursor</a>
+    <a href="#die-einstellungsseite">Die Einstellungsseite</a>
     <a href="#farbschemas-und-sprache">Farbschemas und Sprache</a>
     <a href="#was-beim-nächsten-start-wiederkommt">Was beim nächsten Start wiederkommt</a>
     <a href="#einstellungen">Einstellungen</a>
@@ -70,7 +70,7 @@ Dateien mitgegeben werden:</p>
 </ul>
 <p>Danach sind links die Dateien zu sehen. Ein Klick öffnet eine Datei in Vim.</p>
 <p>Die Sprache ist Deutsch, wenn das System auf Deutsch eingestellt ist, sonst
-Englisch. Geändert wird sie unter <strong>Ansicht → Sprache</strong>.</p>
+Englisch. Geändert wird sie unter <strong>Einstellungen → Sprache</strong>.</p>
 <h2 id="vim-hat-vorrang">Vim hat Vorrang</h2>
 <h3 id="tasten">Tasten</h3>
 <p>vimframe hat keine eigenen Tastenkürzel. Alle Tasten gehen an Vim, auch <code>Alt</code>
@@ -89,8 +89,8 @@ an Vim.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>D</code>, <code>B</code>, <code>A</code>, <code>H</code></td>
-<td>Menü <strong>Datei</strong>, <strong>Bearbeiten</strong>, <strong>Ansicht</strong> oder <strong>Hilfe</strong></td>
+<td><code>D</code>, <code>B</code>, <code>A</code>, <code>E</code>, <code>H</code></td>
+<td>Menü <strong>Datei</strong>, <strong>Bearbeiten</strong>, <strong>Ansicht</strong>, <strong>Einstellungen</strong> oder <strong>Hilfe</strong></td>
 </tr>
 <tr>
 <td>Pfeiltasten</td>
@@ -117,7 +117,7 @@ die es nur in vimframe gibt, wie <strong>Ordner öffnen</strong>, haben keinen.<
 Ziehen markiert, das Rad rollt. Das geschieht vor der vimrc, sie hat also das
 letzte Wort. Soll die Maus nicht benutzt werden, gehört <code>set mouse=</code> in die
 vimrc.</p>
-<p>Die Maus verhält sich wie in Neovim (<strong>Ansicht → Maus wie in Neovim</strong>, von Anfang an eingeschaltet). vimframe setzt dazu <code>mousemodel=popup_setpos</code>:
+<p>Die Maus verhält sich wie in Neovim (Einstellung <strong>Maus wie in Neovim</strong>, von Anfang an eingeschaltet). vimframe setzt dazu <code>mousemodel=popup_setpos</code>:
 Ein Rechtsklick öffnet in Vim an der Klickstelle ein kleines Menü mit
 Ausschneiden, Kopieren, Einfügen, Löschen und Alles markieren. Die mittlere
 Taste fügt ein. Kopieren und Einfügen nutzen die Zwischenablage des Systems,
@@ -128,7 +128,8 @@ Auswahl erweitern soll. Das Menü des Webviews öffnet sich nie über dem
 Terminal. Auf einem Tab schliesst die mittlere Taste die Datei weiterhin.</p>
 <p>Ist <strong>Maus wie in Neovim</strong> ausgeschaltet, gilt das eigene Mausmodell von Vim
 (<code>popup</code> unter Windows, sonst <code>extend</code>), und die rechte Taste hat kein Menü.</p>
-<p>Mit <strong>Ansicht → Mittlere und rechte Maustaste sperren</strong> halten Sie diese zwei
+<p>Mit der Einstellung <strong>Mittlere und rechte Maustaste sperren</strong> (siehe
+<a href="#die-einstellungsseite">Die Einstellungsseite</a>) halten Sie diese zwei
 Tasten von Vim fern. Es ist von Anfang an ausgeschaltet. vimframe merkt sich die
 Wahl.</p>
 <h2 id="das-fenster">Das Fenster</h2>
@@ -742,51 +743,135 @@ drin), ist <code>Ctrl+V</code> das Einfügen, und der Block heisst <code>Ctrl+Q<
 <li><code>:help quickref</code> ist die Kurzreferenz, <code>:help usr_02.txt</code> die Einführung.
 Beides öffnet auch <strong>Hilfe → Vim-Hilfe</strong> im Browser.</li>
 </ul>
-<h2 id="zeilennummern-und-cursor">Zeilennummern und Cursor</h2>
-<p>Im Menü <strong>Ansicht</strong>:</p>
+<h2 id="die-einstellungsseite">Die Einstellungsseite</h2>
+<p><strong>Einstellungen → Einstellungen …</strong> öffnet die Einstellungsseite in einem eigenen
+Tab, wie in VS Code. Sie liegt über Vim. Das <code>×</code> ihres Tabs oder <code>Esc</code> schliesst
+sie, ebenso ein Klick auf den Tab einer Datei oder das Öffnen einer Datei im
+Explorer.</p>
+<ul>
+<li>Das Suchfeld oben findet Einstellungen über ihren Titel, die Erklärung oder
+den Namen der Option. Die zwei Namen links (vimframe, Vim) springen zu ihrem
+Teil.</li>
+<li>Jede Einstellung hat einen Titel, eine kurze Erklärung und ihr Bedienelement,
+ein Kästchen oder eine Liste.</li>
+<li>Eine Einstellung, die geändert wurde, hat einen Balken am linken Rand und den
+Link <strong>Zurücksetzen</strong>, der die Wahl aufhebt.</li>
+<li>vimframe merkt sich die Wahl in <code>settings.json</code>, die vimrc bleibt unverändert.
+<strong>vimrc öffnen</strong> (der Knopf und <strong>Einstellungen → vimrc öffnen</strong>) öffnet sie
+in einem Tab, damit sie selbst bearbeitet werden kann. Ohne Wahl entscheidet
+die vimrc.</li>
+<li><strong>Einstellungen → Sprache</strong> ist dieselbe Liste wie auf der Seite.</li>
+</ul>
+<p>Die Einstellungen von vimframe:</p>
 <table>
 <thead>
 <tr>
-<th>Eintrag</th>
+<th>Einstellung</th>
 <th>Wirkung</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Zeilennummern</td>
-<td>schaltet <code>number</code> ein und aus</td>
+<td>Sprache</td>
+<td>Deutsch oder Englisch</td>
 </tr>
 <tr>
-<td>Relative Nummern</td>
-<td>schaltet <code>relativenumber</code> ein und aus</td>
+<td>Farbschema</td>
+<td>das Schema von Vim; der Rahmen folgt seinen Farben</td>
 </tr>
 <tr>
-<td>Cursorzeile hervorheben</td>
-<td>schaltet <code>cursorline</code> ein und aus</td>
+<td>Kontrast anpassen</td>
+<td>Cursor und Cursorzeile gut sichtbar, von Anfang an eingeschaltet</td>
+</tr>
+<tr>
+<td>Attribute wie in gvim</td>
+<td>fett, kursiv und unterstrichen des Schemas, von Anfang an eingeschaltet</td>
 </tr>
 <tr>
 <td>Cursor</td>
-<td>Form, Blinken und Farbe des Cursors</td>
+<td>Form: wie in der vimrc, je nach Modus oder immer Block</td>
 </tr>
 <tr>
-<td>Nummern und Cursor wie in der vimrc</td>
-<td>hebt die Wahl wieder auf</td>
+<td>Blinken</td>
+<td>der Cursor blinkt (bei einer eigenen Form)</td>
+</tr>
+<tr>
+<td>Cursorfarbe</td>
+<td>rot, orange, gelb, grün, blau oder violett</td>
 </tr>
 <tr>
 <td>Maus wie in Neovim</td>
-<td>von Anfang an eingeschaltet: Rechtsklick öffnet ein kleines Menü, die mittlere Taste fügt ein. Ausgeschaltet gilt das eigene Mausmodell von Vim, ohne Menü</td>
+<td>Rechtsklick öffnet ein Menü, von Anfang an eingeschaltet</td>
 </tr>
 <tr>
 <td>Mittlere und rechte Maustaste sperren</td>
-<td>von Anfang an ausgeschaltet: eingeschaltet gehen diese Tasten nicht an Vim</td>
+<td>von Anfang an ausgeschaltet: diese Tasten gehen an Vim</td>
+</tr>
+</tbody>
+</table>
+<p>Die Einstellungen von Vim:</p>
+<table>
+<thead>
+<tr>
+<th>Einstellung</th>
+<th>Option</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Zeilennummern</td>
+<td><code>number</code></td>
+</tr>
+<tr>
+<td>Relative Nummern</td>
+<td><code>relativenumber</code></td>
+</tr>
+<tr>
+<td>Cursorzeile hervorheben</td>
+<td><code>cursorline</code></td>
+</tr>
+<tr>
+<td>Zeilenumbruch</td>
+<td><code>wrap</code></td>
+</tr>
+<tr>
+<td>Unsichtbare Zeichen</td>
+<td><code>list</code></td>
+</tr>
+<tr>
+<td>Einrückung</td>
+<td><code>tabstop</code> und <code>shiftwidth</code> (2, 4 oder 8)</td>
+</tr>
+<tr>
+<td>Tabulator als Leerzeichen</td>
+<td><code>expandtab</code></td>
+</tr>
+<tr>
+<td>Gross-/Kleinschreibung ignorieren</td>
+<td><code>ignorecase</code></td>
+</tr>
+<tr>
+<td>Smart Case</td>
+<td><code>smartcase</code></td>
+</tr>
+<tr>
+<td>Treffer hervorheben</td>
+<td><code>hlsearch</code></td>
+</tr>
+<tr>
+<td>Rechtschreibung</td>
+<td><code>spell</code> und <code>spelllang</code> (aus, Englisch, Deutsch)</td>
+</tr>
+<tr>
+<td>System-Zwischenablage verwenden</td>
+<td><code>clipboard=unnamedplus</code>, nur wenn dieses Vim die Zwischenablage nutzen kann</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>Die Häkchen zeigen, was Vim bei der aktiven Datei macht. <code>:set</code> geht wie
-gewohnt.</li>
-<li>vimframe merkt sich die Wahl, die vimrc bleibt unverändert. Sie gilt für
-alle Dateien, nicht für Hilfefenster.</li>
+<li>Die Kästchen zeigen, was Vim bei der aktiven Datei macht. <code>:set</code> geht wie
+gewohnt, die Seite zeigt das Ergebnis.</li>
+<li>Eine Wahl gilt für alle Dateien, nicht für Hilfefenster.</li>
 </ul>
 <p>Unter <strong>Cursor</strong> gibt es:</p>
 <ul>
@@ -807,21 +892,25 @@ Wahl auf. Die Farbe gilt für alle Schemas und jede Cursorform.</p>
 <h2 id="farbschemas-und-sprache">Farbschemas und Sprache</h2>
 <h3 id="farbschemas">Farbschemas</h3>
 <ul>
-<li><strong>Ansicht → Helle Farbschemas</strong> und <strong>Dunkle Farbschemas</strong> zeigen die
-Schemas, die das Vim kennt. Schemas mit heller und dunkler Variante stehen in
-beiden Listen.</li>
+<li>Die Einstellung <strong>Farbschema</strong> listet die Schemas, die das Vim kennt, getrennt
+nach hellen und dunklen. Schemas mit heller und dunkler Variante stehen in
+beiden Gruppen.</li>
 <li>Das Schema <code>default</code> gibt es hell und dunkel wie in gvim: schwarz auf weiss
 oder weiss auf schwarz. Dasselbe gilt für jedes Schema, das keine Farben für
 <code>Normal</code> setzt.</li>
 <li>vimframe merkt sich die Wahl. Sie gilt dann vor dem Schema aus der vimrc.</li>
 <li><strong>Farben wie in der vimrc</strong> hebt die Wahl wieder auf.</li>
-<li>Titelleiste, Explorer, Tabs und Statusleiste richten sich nach dem
-Hintergrund von Vim und werden hell oder dunkel.</li>
+<li>Titelleiste, Explorer, Tabs, Statusleiste und Menüs übernehmen ihre Farben
+aus dem Schema: die Flächen sind Stufen von seinem Hintergrund Richtung
+Textfarbe, der Akzent (die Linie über dem aktiven Tab, Links) kommt ebenfalls
+aus dem Schema, und Text wird so weit aufgehellt oder abgedunkelt, bis er
+lesbar ist. Der aktive Tab und die Leseansicht haben genau den Hintergrund von
+Vim. Ohne <code>termguicolors</code> behält der Rahmen feste helle und dunkle Farben.</li>
 </ul>
 <p>vimframe startet Vim mit <code>termguicolors</code>. Soll das nicht sein, gehört
 <code>set notermguicolors</code> in die vimrc.</p>
 <h3 id="kontrast">Kontrast</h3>
-<p><strong>Ansicht → Kontrast anpassen</strong> ist von Anfang an eingeschaltet:</p>
+<p>Die Einstellung <strong>Kontrast anpassen</strong> ist von Anfang an eingeschaltet:</p>
 <ul>
 <li>Der Cursor hat die Textfarbe des Farbschemas. Auf hellem Grund ist er dunkel,
 auf dunklem hell.</li>
@@ -830,7 +919,7 @@ schwach oder zu stark, passt vimframe sie an.</li>
 </ul>
 <p>Ohne das Häkchen ist der Cursor weiss und die Cursorzeile wie im Schema. Die
 vimrc bleibt unverändert. Ohne <code>termguicolors</code> wird nichts angepasst.</p>
-<p><strong>Ansicht → Attribute wie in gvim</strong> ist ebenfalls von Anfang an eingeschaltet.
+<p>Die Einstellung <strong>Attribute wie in gvim</strong> ist ebenfalls von Anfang an eingeschaltet.
 Manche Farbschemas, darunter <code>default</code> (auch wenn die vimrc keines wählt), setzen
 einige Attribute nur für die GUI, zum Beispiel Fettschrift bei Tag-Namen und
 Attributen in HTML. Ein Terminal mit <code>termguicolors</code> nimmt Attribute nur aus
@@ -838,8 +927,8 @@ Attributen in HTML. Ein Terminal mit <code>termguicolors</code> nimmt Attribute 
 aussieht wie in gvim. Die vimrc und die Schemadateien bleiben unverändert. Ohne
 das Häkchen gilt die schlichte Terminaldarstellung von Vim.</p>
 <h3 id="sprache">Sprache</h3>
-<p><strong>Ansicht → Sprache</strong> schaltet zwischen Deutsch und Englisch um. Die Wahl gilt
-sofort und bleibt gespeichert. Die Meldungen und Fragen von Vim selbst folgen
+<p>Die Einstellung <strong>Sprache</strong> (auch <strong>Einstellungen → Sprache</strong>) schaltet zwischen
+Deutsch und Englisch um. Die Wahl gilt sofort und bleibt gespeichert. Die Meldungen und Fragen von Vim selbst folgen
 der Sprache von Vim, nicht der von vimframe.</p>
 <h2 id="was-beim-nächsten-start-wiederkommt">Was beim nächsten Start wiederkommt</h2>
 <ul>

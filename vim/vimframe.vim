@@ -86,6 +86,7 @@ function! s:Connect(addr, token) abort
     autocmd BufWinEnter * call s:Jump(str2nr(expand('<abuf>')))
     autocmd BufReadPost * call s:Reread(str2nr(expand('<abuf>')))
     autocmd BufEnter * call s:ViewShown(str2nr(expand('<abuf>')))
+    autocmd FileType * call s:ViewFiletype()
     autocmd WinNew * call s:ViewSplit()
     " The shape of the cursor follows the mode at once.
     if exists('##ModeChanged')
@@ -376,6 +377,16 @@ function! s:Status() abort
   let status.relativeNumber = (file ? &l:relativenumber : &g:relativenumber)
         \ ? v:true : v:false
   let status.cursorLine = (file ? &l:cursorline : &g:cursorline) ? v:true : v:false
+  let status.wrap = (file ? &l:wrap : &g:wrap) ? v:true : v:false
+  let status.invisible = (file ? &l:list : &g:list) ? v:true : v:false
+  let status.expandTab = (file ? &l:expandtab : &g:expandtab) ? v:true : v:false
+  let status.hlSearch = &hlsearch ? v:true : v:false
+  let status.ignoreCase = &ignorecase ? v:true : v:false
+  let status.smartCase = &smartcase ? v:true : v:false
+  let status.indent = file ? shiftwidth() : (&g:shiftwidth ? &g:shiftwidth : &g:tabstop)
+  let status.spell = (file ? &l:spell : &g:spell) ? (file ? &l:spelllang : &g:spelllang) : ''
+  let status.clipboard = &clipboard =~# 'unnamed' ? v:true : v:false
+  let status.hasClipboard = has('clipboard') ? v:true : v:false
   let [status.cursorColor, status.cursorText] = s:CursorColors()
   let status.frame = s:FrameColors()
   if &buftype ==# 'terminal'
@@ -1082,16 +1093,23 @@ function! s:AdjustCursorLine() abort
   let s:line_set = hlget('CursorLine')
 endfunction
 
-" --- Line numbers and cursor line ---
+" --- Options of Vim chosen in the menu ---
 "
-" The menu can set these options for all files. Without a choice the values of
-" the vimrc stay. :set in Vim still works and the menu shows the result.
+" The menu Settings > Vim can set these options for all files: line numbers,
+" cursor line, wrapping, invisible characters, spelling, indent, search. Without
+" a choice the values of the vimrc stay. :set in Vim still works and the menu
+" shows the result.
 
-" Names in the messages and the options they stand for.
+" The choices that are on or off, and the options they stand for.
 let s:view_names = {'number': 'number', 'relativeNumber': 'relativenumber',
-      \ 'cursorLine': 'cursorline'}
+      \ 'cursorLine': 'cursorline', 'wrap': 'wrap', 'invisible': 'list',
+      \ 'expandTab': 'expandtab', 'hlSearch': 'hlsearch',
+      \ 'ignoreCase': 'ignorecase', 'smartCase': 'smartcase'}
+" All options that a choice can set. "indent" is a number for 'tabstop' and
+" 'shiftwidth', "spell" is "off" or a language for 'spell' and 'spelllang'.
+let s:view_options = values(s:view_names) + ['tabstop', 'shiftwidth', 'spell', 'spelllang']
 let s:vimrc_view = {}    " the values the vimrc has set
-let s:view_values = {}   " options set by vimframe: name -> 0 or 1
+let s:view_values = {}   " options set by vimframe: option -> value
 let s:view_count = 0     " counts the changes of s:view_values
 " Vim remembers these options per window and buffer. So the buffers that existed
 " at the last change get the values once in every window that shows them
@@ -1101,29 +1119,87 @@ let s:view_old = {}
 
 " At VimEnter: remember what the vimrc has set, then apply the saved choice.
 function! s:StartView() abort
-  for option in values(s:view_names)
+  for option in s:view_options
     let s:vimrc_view[option] = eval('&g:' . option)
   endfor
+  let s:vimrc_clipboard = &clipboard
   call s:ApplyView()
+endfunction
+
+" The options the current choice sets: option -> value.
+function! s:ChosenOptions() abort
+  let chosen = {}
+  for [name, option] in items(s:view_names)
+    if has_key(s:view, name)
+      let chosen[option] = s:view[name] ? 1 : 0
+    endif
+  endfor
+  if get(s:view, 'indent', 0) > 0
+    let chosen.tabstop = s:view.indent
+    let chosen.shiftwidth = s:view.indent
+  endif
+  let spell = get(s:view, 'spell', '')
+  if spell ==# 'off'
+    let chosen.spell = 0
+  elseif spell !=# ''
+    let chosen.spell = 1
+    let chosen.spelllang = spell
+  endif
+  return chosen
+endfunction
+
+" The system clipboard for every yank and paste ('clipboard' has "unnamedplus"),
+" if the menu says so; without a choice as the vimrc has it.
+let s:vimrc_clipboard = ''
+let s:clipboard_chosen = 0
+function! s:ApplyClipboard() abort
+  if !has('clipboard')
+    return
+  endif
+  if has_key(s:view, 'clipboard')
+    let s:clipboard_chosen = 1
+    if s:view.clipboard
+      set clipboard^=unnamedplus
+    else
+      set clipboard-=unnamedplus
+    endif
+  elseif s:clipboard_chosen
+    " The choice is taken back: as the vimrc had it. Not touched otherwise,
+    " so a :set clipboard of the user stays.
+    let s:clipboard_chosen = 0
+    let &clipboard = s:vimrc_clipboard
+  endif
+endfunction
+
+" After the file type plugins: they may set 'shiftwidth' and the like again.
+function! s:ViewFiletype() abort
+  if !s:IsFile(bufnr('%'))
+    return
+  endif
+  for [option, value] in items(s:ChosenOptions())
+    execute 'let &l:' . option . ' = ' . string(value)
+  endfor
 endfunction
 
 " Sets the chosen options for all files. An option whose choice is taken back
 " gets the value of the vimrc again.
 function! s:ApplyView() abort
-  for [name, option] in items(s:view_names)
-    if has_key(s:view, name)
-      let s:view_values[option] = s:view[name] ? 1 : 0
+  let chosen = s:ChosenOptions()
+  for option in s:view_options
+    if has_key(chosen, option)
+      let s:view_values[option] = chosen[option]
     elseif has_key(s:view_values, option)
       let s:view_values[option] = s:vimrc_view[option]
     endif
   endfor
+  call s:ApplyClipboard()
   if empty(s:view_values)
     return
   endif
   let s:view_count += 1
   " For files opened from now on.
   for [option, value] in items(s:view_values)
-    execute 'let &g:' . option . ' = ' . value
+    execute 'let &g:' . option . ' = ' . string(value)
   endfor
   let s:view_old = {}
   for info in getbufinfo()
@@ -1154,7 +1230,7 @@ function! s:ViewShown(nr) abort
   if get(w:vimframe_view, a:nr) != s:view_count
     let w:vimframe_view[a:nr] = s:view_count
     for [option, value] in items(s:view_values)
-      execute 'let &l:' . option . ' = ' . value
+      execute 'let &l:' . option . ' = ' . string(value)
     endfor
   endif
 endfunction
@@ -1205,6 +1281,14 @@ endfunction
 " Creates a new, empty file. Called by vimframe.
 function! VimframeNew() abort
   call s:FromNormalMode("\<Plug>(vimframe-new)")
+endfunction
+
+" Opens the vimrc (also if it does not exist yet: it is created when saved).
+" Called by vimframe.
+function! VimframeVimrc() abort
+  let path = $MYVIMRC !=# '' ? $MYVIMRC
+        \ : has('win32') ? expand('~/vimfiles/vimrc') : expand('~/.vimrc')
+  call VimframeOpen(path)
 endfunction
 
 " Saves the active file. Called by vimframe.
