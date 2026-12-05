@@ -80,6 +80,9 @@ function! s:Connect(addr, token) abort
     autocmd ColorScheme * call s:FillNormal() | call s:GuiAttrs() | call s:AdjustCursorLine()
     autocmd OptionSet background,termguicolors call s:GuiAttrs() | call s:AdjustCursorLine()
     autocmd OptionSet background call s:GuardBackground()
+    if exists('##TermResponseAll')
+      autocmd TermResponseAll * call s:GuardCheck()
+    endif
     autocmd BufWinEnter * call s:Jump(str2nr(expand('<abuf>')))
     autocmd BufReadPost * call s:Reread(str2nr(expand('<abuf>')))
     autocmd BufEnter * call s:ViewShown(str2nr(expand('<abuf>')))
@@ -411,10 +414,12 @@ function! s:StartColors() abort
     call s:Apply(s:choice, s:choice_background)
     " The terminal answers Vim's question for its background color after this
     " (xterm.js says dark). Some versions of Vim then change 'background' and
-    " load the scheme again, which gives back the dark look of "default". So
-    " for a short time the choice is set again if that happens.
+    " load the scheme "default" again without any OptionSet event, which gives
+    " back its dark look (seen with Vim 9.1.1752 of macOS). So for a short time
+    " the choice is looked at again and set again if Vim has changed it.
     let s:guard = v:true
     call timer_start(3000, {-> s:GuardOff()})
+    call timer_start(500, {-> s:GuardCheck()}, {'repeat': 6})
   endif
   call s:ReportColors(v:false)
   call s:FindThemes()
@@ -439,12 +444,29 @@ function! s:GuardBackground() abort
   call timer_start(0, {-> s:ReapplyChoice()})
 endfunction
 
+" Called by the timer and when the terminal has answered.
+function! s:GuardCheck() abort
+  if s:guard
+    call timer_start(0, {-> s:ReapplyChoice()})
+  endif
+endfunction
+
 function! s:ReapplyChoice() abort
-  if s:choice ==# '' || &background ==# s:choice_background
+  if s:choice ==# '' || s:choice_background ==# ''
+    return
+  endif
+  if &background ==# s:choice_background
+    " Vim may have loaded "default" again: its Normal has no colors then.
+    if s:choice ==# 'default' && synIDattr(hlID('Normal'), 'bg#', 'gui') ==# ''
+      call s:FillNormal()
+      call s:GuiAttrs()
+      call s:AdjustCursorLine()
+      call s:Redraw(v:true)
+    endif
     return
   endif
   call s:Apply(s:choice, s:choice_background)
-  call s:ReportColors(v:true)
+  call s:ReportColors(v:false)
   call s:AdjustCursorLine()
   call s:Redraw(v:true)
 endfunction
