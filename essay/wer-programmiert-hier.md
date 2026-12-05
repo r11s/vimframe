@@ -2,7 +2,7 @@
 
 *Eine Abhandlung über KI, Mensch und das Schreiben von Programmen.*
 
-Diese Abhandlung gehört zu VimFrame, einem Programm, das mit Hilfe einer KI entstanden ist. Sie hat keine fertige Antwort. Sie versucht, die Fragen genau zu stellen und die Gründe zu nennen, die für die eine oder die andere Antwort sprechen. Wer nur wissen will, wer was tut, findet die kurze Fassung in [AI.md](AI.md).
+Diese Abhandlung gehört zu VimFrame, einem Programm, das mit Hilfe einer KI entstanden ist. Sie hat keine fertige Antwort. Sie versucht, die Fragen genau zu stellen und die Gründe zu nennen, die für die eine oder die andere Antwort sprechen. Wer nur wissen will, wer was tut, findet die kurze Fassung auf der Seite [KI und Entwickler](../de/AI.md).
 
 **Die Leitfrage:** Wer ist Autor, wer versteht und wer steht ein, wenn ein Programm im Gespräch mit einer KI entsteht?
 

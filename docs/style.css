@@ -92,6 +92,11 @@ nav {
 }
 nav a { text-decoration: none; }
 nav a:hover { text-decoration: underline; }
+nav a.lang {
+  margin-left: 12px;
+  padding-left: 18px;
+  border-left: 1px solid var(--soft);
+}
 nav a[aria-current="page"] {
   border-bottom: 2px solid var(--gold);
   font-weight: 600;

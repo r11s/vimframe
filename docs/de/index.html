@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VimFrame: Vim in einem eigenen Fenster</title>
+<meta name="description" content="Dein installiertes Vim in einem eigenen Fenster, mit Dateibaum, Tabs, gespeicherten Sitzungen, einer Leseansicht für Markdown, HTML, Bilder und Hex und einem lokalen Webserver. Für Windows, Linux und macOS.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="../style.css">
+<script src="../theme.js"></script>
+<script src="../copy.js"></script>
+</head>
+<body>
+<button id="theme" type="button" hidden></button>
+<main>
+  <nav>
+    <a href="index.html" aria-current="page">Start</a>
+    <a href="windows.html">Windows</a>
+    <a href="linux.html">Linux</a>
+    <a href="macos.html">macOS</a>
+    <a href="readme.html">README</a>
+    <a href="manual.html">Handbuch</a>
+    <a href="essay.html">Essay</a>
+    <a class="lang" href="../en/index.html" lang="en" hreflang="en">English</a>
+  </nav>
+
+  <header>
+    <img src="../vimframe.jpg" width="840" height="840"
+         alt="VimFrame-Bild: ein goldener Rahmen schwebt über den Wolken">
+    <h1>VimFrame</h1>
+    <p class="claim">Vim in einem eigenen Fenster, mit Dateibaum.</p>
+    <p class="buttons">
+      <a class="button main" href="windows.html">Windows</a>
+      <a class="button main" href="linux.html">Linux</a>
+      <a class="button main" href="macos.html">macOS</a>
+      <a class="button" href="https://github.com/r11s/vimframe">Quellcode auf GitHub</a>
+    </p>
+    <p class="note">Eine frühe Version. Die Oberfläche gibt es auf Englisch und Deutsch.</p>
+  </header>
+
+  <h2>Warum VimFrame?</h2>
+  <p class="intro">Vim ist der beste Editor, den du schon kennst. VimFrame gibt ihm
+    den Komfort eines modernen Editors, ohne Vim zu verändern.</p>
+  <p>Du magst Vim: die Tasten, die Geschwindigkeit, deine vimrc, deine Plugins.
+    Aber um Vim herum gibt es wenig. Du siehst dein Projekt nicht, du siehst
+    nicht, welche Dateien offen sind, und jeden Morgen wechselst du wieder in
+    deinen Ordner und öffnest neu, woran du gearbeitet hast.</p>
+  <p>VimFrame ist ein Fenster für das Vim, das du schon hast. Es ergänzt, was
+    drumherum fehlt:</p>
+  <ul>
+    <li><strong>Dein Projekt sehen.</strong> Links ein Dateibaum, Tabs für die
+      offenen Dateien, ein Menü für die üblichen Aktionen.</li>
+    <li><strong>Dort weitermachen, wo du aufgehört hast.</strong> Ordner, offene
+      Dateien, Cursorpositionen und Fenster sind beim nächsten Start wieder da.
+      Die zuletzt geöffneten Ordner sind einen Klick entfernt.</li>
+    <li><strong>Ansehen, was kein Text ist.</strong> Markdown und HTML öffnen
+      sich formatiert. Bilder erscheinen als Bilder. Jede Datei lässt sich als
+      Hex zeigen, um das versteckte Zeichen zu finden, das deinen Build bricht.</li>
+    <li><strong>Deine Seiten so sehen, wie sie online sein werden.</strong> Ein
+      lokaler Webserver zeigt die Dateien eines Ordners in deinem Browser, wie
+      es ein Hoster tut. Markdown kommt als fertige Seite, mit seinen Bildern.</li>
+    <li><strong>Deinen Code drucken.</strong> Ein Menüeintrag macht aus der Datei
+      eine Webseite mit den Farben und Zeilennummern, die du siehst. Aus dem
+      Browser druckst du sie oder speicherst sie als PDF.</li>
+    <li><strong>Vim angenehm anzusehen machen.</strong> Wähle ein Farbschema aus
+      einem Menü. Das Fenster folgt den Farben von Vim, und der Cursor bleibt gut
+      sichtbar.</li>
+  </ul>
+  <p><strong>Es ist immer noch Vim.</strong> Kein Abklatsch, keine Emulation. Das
+    Konsolen-Vim, das du installiert hast, läuft im Fenster. Deine vimrc, deine
+    Plugins und deine Gewohnheiten funktionieren wie bisher, und VimFrame lässt
+    sie in Ruhe. Es fügt keine eigenen Tastenkürzel hinzu, denn Vim geht vor.</p>
+  <p><strong>Für wen es ist.</strong> Für Leute, die in Vim schreiben und eine
+    Projektansicht und Tabs darum herum wollen. Für Leute, die jeden Tag in
+    dieselben Ordner zurückkehren. Für Leute, die Vim mögen, ihnen das nackte
+    Terminal aber zu karg ist. VimFrame läuft auf Windows, Linux (Ubuntu) und
+    macOS.</p>
+  <p><strong>Für wen es nicht ist.</strong> Wenn du einen neuen Editor mit eigenen
+    Tasten und Einstellungen willst, ist VimFrame das nicht. Es macht mit Absicht
+    weniger selbst, damit Vim Vim bleibt.</p>
+
+  <h2>Funktionen</h2>
+  <ul>
+    <li>Startet dein installiertes Vim (die Konsolenversion). Vim ist nicht dabei.</li>
+    <li>Deine vimrc bleibt unverändert.</li>
+    <li>Vim geht vor: VimFrame fügt keine eigenen Tastenkürzel hinzu.</li>
+    <li>Die Maus funktioniert in Vim. Deine vimrc hat das letzte Wort
+      (<code>set mouse=</code> schaltet sie aus).</li>
+    <li>Dateibaum, Tabs für die offenen Dateien und ein Menü mit den üblichen
+      Dateiaktionen.</li>
+    <li>Ordner, offene Dateien und Fenster sind beim nächsten Start wieder da. Die
+      zuletzt geöffneten Ordner stehen im Menü Datei.</li>
+    <li>Farbschemas lassen sich aus einem Menü wählen. Das Fenster wird passend
+      hell oder dunkel.</li>
+    <li>Zeilennummern, die Cursorzeile sowie Form und Farbe des Cursors stellst du
+      im Menü Ansicht ein. Cursor und Cursorzeile bleiben in jedem Farbschema gut
+      sichtbar.</li>
+    <li>Leseansicht: zeigt eine Markdown- oder HTML-Datei formatiert anstelle von
+      Vim. HTML wird ohne Skripte gezeigt und lädt nichts aus dem Internet.</li>
+    <li>Bilddateien werden als Bilder gezeigt, andere Binärdateien als Hex und
+      ASCII.</li>
+    <li>Hex-Anzeige für jede Datei, mit Steuerzeichen und Nicht-ASCII-Bytes in
+      Farbe, um versteckte Zeichen zu finden.</li>
+    <li>Die Hilfe von Vim öffnet sich im Browser als Webseiten, mit Suche und
+      hellem oder dunklem Aussehen.</li>
+    <li>Ein lokaler Webserver für die Dateien eines Ordners (des geöffneten
+      Ordners): HTML, Skripte, Stylesheets und Bilder funktionieren wie bei
+      deinem Hoster. Jeder Unterordner ist eine eigene Site. Markdown wird als
+      Seite gezeigt, mit seinen Bildern und sicherem HTML. Er lauscht nur auf
+      diesem Computer.</li>
+    <li>Datei &gt; Als HTML anzeigen: Vim macht aus der aktiven Datei eine
+      HTML-Seite mit seinen Farben und Zeilennummern, im Browser zum Drucken oder
+      Speichern als PDF.</li>
+    <li>Statusleiste mit Modus, Zeile, Spalte, Kodierung, Zeilenende und
+      Dateityp von Vim.</li>
+    <li>Die Verbindung zu Vim bleibt auf deinem Rechner.</li>
+  </ul>
+
+  <h2>Installation</h2>
+  <p>Fertige Downloads gibt es noch nicht. Du baust VimFrame selbst, das sind ein
+    paar Befehle. Wähle dein System:</p>
+  <ul>
+    <li><a href="windows.html">Windows</a> 10 oder 11</li>
+    <li><a href="linux.html">Linux</a>, beschrieben für Ubuntu 24.04 oder neuer</li>
+    <li><a href="macos.html">macOS</a></li>
+  </ul>
+  <p class="note">Eine frühe Version. Windows ist am meisten benutzt und getestet; Linux und macOS laufen auch, aber weniger getestet.</p>
+  <p>Benutzung und bekannte Einschränkungen stehen in der
+    <a href="readme.html">README</a>. Das <a href="manual.html">Handbuch</a> erklärt
+    Fenster, Dateien, Leseansicht, Webserver und das Drucken von Code Schritt für
+    Schritt.</p>
+
+  <footer>
+    <a href="../LICENSE.txt">MIT-Lizenz (englisch)</a>, Copyright (c) 2026 Rainer Strauss
+  </footer>
+</main>
+</body>
+</html>

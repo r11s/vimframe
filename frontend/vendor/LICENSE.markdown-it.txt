@@ -1,5 +1,5 @@
 markdown-it 15.0.3 (https://github.com/markdown-it/markdown-it)
-Die Datei markdown-it.min.js enthält ausserdem die unten genannten Bibliotheken.
+The file markdown-it.min.js also contains the libraries named below.
 
 === markdown-it (MIT)
 

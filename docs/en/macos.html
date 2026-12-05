@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VimFrame on macOS</title>
+<meta name="description" content="How to install, build, start and update VimFrame on macOS.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="../style.css">
+<script src="../theme.js"></script>
+<script src="../copy.js"></script>
+</head>
+<body>
+<button id="theme" type="button" hidden></button>
+<main>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="windows.html">Windows</a>
+    <a href="linux.html">Linux</a>
+    <a href="macos.html" aria-current="page">macOS</a>
+    <a href="readme.html">README</a>
+    <a href="manual.html">Manual</a>
+    <a class="lang" href="../de/macos.html" lang="de" hreflang="de">Deutsch</a>
+  </nav>
+
+  <h1 class="page">VimFrame on macOS</h1>
+  <p class="lead">Tried on an Apple Silicon Mac (M1). Less tested than Windows.</p>
+
+  <h2>Requirements</h2>
+  <ul>
+    <li>macOS 13 Ventura or newer</li>
+    <li>Xcode Command Line Tools (they include Git and the C compiler)</li>
+    <li><a href="https://go.dev/dl/">Go</a> 1.26 or newer, stable release</li>
+    <li>Vim from Homebrew (<code>brew install vim</code>)</li>
+  </ul>
+
+  <h2>Install the tools</h2>
+  <pre><code>xcode-select --install</code></pre>
+  <p>Install Go with the installer from <a href="https://go.dev/dl/">go.dev/dl</a>,
+    or with <a href="https://brew.sh/">Homebrew</a>:</p>
+  <pre><code>brew install go</code></pre>
+
+  <h2>Vim</h2>
+  <p>Install the Vim from Homebrew:</p>
+  <pre><code>brew install vim</code></pre>
+  <p>The Vim that comes with macOS (<code>/usr/bin/vim</code>) is not
+    recommended: with it a saved light color scheme was lost at the next start.</p>
+  <p>VimFrame looks into <code>/opt/homebrew/bin</code> and
+    <code>/usr/local/bin</code> first, so the Vim from Homebrew wins even when it
+    comes later on your search path. A program started from the Dock or the
+    Finder gets a short search path without Homebrew, which is another reason
+    for this. To choose a Vim yourself, set <code>VIMFRAME_VIM</code>:</p>
+  <pre><code>VIMFRAME_VIM="$(brew --prefix)/bin/vim" ./vimframe</code></pre>
+  <p>To keep the choice, add a line such as
+    <code>export VIMFRAME_VIM="$(brew --prefix)/bin/vim"</code> to
+    <code>~/.zshrc</code>. The window title shows which Vim is used.</p>
+
+  <h2>Build</h2>
+  <pre><code>git clone https://github.com/r11s/vimframe.git
+cd vimframe
+go build -tags production -trimpath -ldflags "-w -s"</code></pre>
+  <p>The first build downloads the required modules and can take a few minutes.</p>
+  <p>The build script runs the same command. It also sets macOS 13.0 as the
+    minimum version, which avoids a linker warning about a newer macOS
+    version:</p>
+  <pre><code>./build-macos.sh</code></pre>
+  <p>The script also makes <code>vimframe.app</code>: the same program with its
+    icon and name. It needs the tools that come with macOS (<code>sips</code>,
+    <code>iconutil</code>, <code>codesign</code>).</p>
+
+  <h2>Start</h2>
+  <p>Double-click <code>vimframe.app</code> in the Finder, or from Terminal:</p>
+  <pre><code>open vimframe.app</code></pre>
+  <p>To start with files, or with another Vim, use the program inside:</p>
+  <pre><code>./vimframe file.txt</code></pre>
+  <p>The menu bar at the top of the screen only has the entries About, Hide and
+    Quit. The menus File, View and Help are in the window, as on the other
+    systems.</p>
+  <p>The first time VimFrame moves a file to the Trash, macOS asks whether it may
+    control the Finder. Allow it, or deleting falls back to the question about
+    deleting for good.</p>
+
+  <h2>Update</h2>
+  <p>In the <code>vimframe</code> folder:</p>
+  <pre><code>git pull
+go build -tags production -trimpath -ldflags "-w -s"</code></pre>
+  <p><code>./build-macos.sh</code> can replace the <code>go build</code> line.</p>
+
+  <h2>Settings</h2>
+  <p>Settings are stored in <code>~/Library/Application Support/vimframe</code>:
+    <code>settings.json</code> (color scheme, language) and
+    <code>session.json</code> (last state). Delete a file to start it fresh.</p>
+
+  <footer>
+    <a href="../LICENSE.txt">MIT license</a>, Copyright (c) 2026 Rainer Strauss
+  </footer>
+</main>
+</body>
+</html>

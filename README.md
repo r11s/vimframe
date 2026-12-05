@@ -1,7 +1,9 @@
 # VimFrame
 
+[Deutsch](de/README.md)
+
 <p align="center">
-  <img src="images/vimframe.png" alt="vimframe artwork: a golden frame floating above the clouds" width="420">
+  <img src="images/vimframe.png" alt="VimFrame artwork: a golden frame floating above the clouds" width="420">
 </p>
 
 Vim in its own window, with a file tree. For Windows, Linux and macOS.
@@ -101,9 +103,9 @@ VimFrame is used most on Windows. Linux and macOS are less tested.
 ## Installation
 
 Build it yourself. Step by step for each system:
-[Windows](https://r11s.github.io/vimframe/windows.html),
-[Linux](https://r11s.github.io/vimframe/linux.html),
-[macOS](https://r11s.github.io/vimframe/macos.html), or in short in
+[Windows](https://r11s.github.io/vimframe/en/windows.html),
+[Linux](https://r11s.github.io/vimframe/en/linux.html),
+[macOS](https://r11s.github.io/vimframe/en/macos.html), or in short in
 [BUILD.md](BUILD.md). There is a build script for each system:
 `build-windows.sh` (Git Bash), `build-linux.sh` and `build-macos.sh`.
 On Linux, `sh install-linux.sh` adds VimFrame to the application menu, with

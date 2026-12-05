@@ -1,9 +1,9 @@
 # Building VimFrame
 
 Step by step for each system:
-[Windows](https://r11s.github.io/vimframe/windows.html),
-[Linux](https://r11s.github.io/vimframe/linux.html),
-[macOS](https://r11s.github.io/vimframe/macos.html).
+[Windows](https://r11s.github.io/vimframe/en/windows.html),
+[Linux](https://r11s.github.io/vimframe/en/linux.html),
+[macOS](https://r11s.github.io/vimframe/en/macos.html).
 
 All systems need [Go](https://go.dev/dl/) 1.26 or newer (stable release) and
 the console version of Vim. Node.js is not needed.

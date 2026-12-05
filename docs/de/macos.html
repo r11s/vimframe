@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VimFrame unter macOS</title>
+<meta name="description" content="So installierst, baust, startest und aktualisierst du VimFrame unter macOS.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="../style.css">
+<script src="../theme.js"></script>
+<script src="../copy.js"></script>
+</head>
+<body>
+<button id="theme" type="button" hidden></button>
+<main>
+  <nav>
+    <a href="index.html">Start</a>
+    <a href="windows.html">Windows</a>
+    <a href="linux.html">Linux</a>
+    <a href="macos.html" aria-current="page">macOS</a>
+    <a href="readme.html">README</a>
+    <a href="manual.html">Handbuch</a>
+    <a href="essay.html">Essay</a>
+    <a class="lang" href="../en/macos.html" lang="en" hreflang="en">English</a>
+  </nav>
+
+  <h1 class="page">VimFrame unter macOS</h1>
+  <p class="lead">Auf einem Mac mit Apple Silicon (M1) ausprobiert. Weniger getestet als Windows.</p>
+
+  <h2>Voraussetzungen</h2>
+  <ul>
+    <li>macOS 13 Ventura oder neuer</li>
+    <li>Xcode Command Line Tools (sie enthalten Git und den C-Compiler)</li>
+    <li><a href="https://go.dev/dl/">Go</a> 1.26 oder neuer, stabile Version</li>
+    <li>Vim von Homebrew (<code>brew install vim</code>)</li>
+  </ul>
+
+  <h2>Die Werkzeuge installieren</h2>
+  <pre><code>xcode-select --install</code></pre>
+  <p>Installiere Go mit dem Installer von <a href="https://go.dev/dl/">go.dev/dl</a>
+    oder mit <a href="https://brew.sh/">Homebrew</a>:</p>
+  <pre><code>brew install go</code></pre>
+
+  <h2>Vim</h2>
+  <p>Installiere das Vim von Homebrew:</p>
+  <pre><code>brew install vim</code></pre>
+  <p>Das Vim, das mit macOS kommt (<code>/usr/bin/vim</code>), ist nicht zu
+    empfehlen: Mit ihm ging ein gespeichertes helles Farbschema beim nächsten
+    Start verloren.</p>
+  <p>VimFrame schaut zuerst in <code>/opt/homebrew/bin</code> und
+    <code>/usr/local/bin</code>, sodass das Vim von Homebrew gewinnt, auch wenn es
+    in deinem Suchpfad später kommt. Ein Programm, das vom Dock oder aus dem
+    Finder gestartet wird, bekommt einen kurzen Suchpfad ohne Homebrew, ein
+    weiterer Grund dafür. Um selbst ein Vim zu wählen, setze
+    <code>VIMFRAME_VIM</code>:</p>
+  <pre><code>VIMFRAME_VIM="$(brew --prefix)/bin/vim" ./vimframe</code></pre>
+  <p>Um die Wahl zu behalten, füge eine Zeile wie
+    <code>export VIMFRAME_VIM="$(brew --prefix)/bin/vim"</code> zu
+    <code>~/.zshrc</code> hinzu. Der Fenstertitel zeigt, welches Vim benutzt wird.</p>
+
+  <h2>Bauen</h2>
+  <pre><code>git clone https://github.com/r11s/vimframe.git
+cd vimframe
+go build -tags production -trimpath -ldflags "-w -s"</code></pre>
+  <p>Der erste Build lädt die nötigen Module herunter und kann ein paar Minuten
+    dauern.</p>
+  <p>Das Build-Skript führt denselben Befehl aus. Es setzt ausserdem macOS 13.0 als
+    Mindestversion, was eine Linker-Warnung über eine neuere macOS-Version
+    vermeidet:</p>
+  <pre><code>./build-macos.sh</code></pre>
+  <p>Das Skript macht auch <code>vimframe.app</code>: dasselbe Programm mit
+    Symbol und Namen. Es braucht die Werkzeuge, die mit macOS kommen
+    (<code>sips</code>, <code>iconutil</code>, <code>codesign</code>).</p>
+
+  <h2>Starten</h2>
+  <p>Doppelklick auf <code>vimframe.app</code> im Finder, oder im Terminal:</p>
+  <pre><code>open vimframe.app</code></pre>
+  <p>Um mit Dateien oder mit einem anderen Vim zu starten, nimm das Programm
+    darin:</p>
+  <pre><code>./vimframe datei.txt</code></pre>
+  <p>Die Menüleiste oben am Bildschirm hat nur die Einträge Über, Ausblenden und
+    Beenden. Die Menüs Datei, Ansicht und Hilfe sind im Fenster, wie auf den
+    anderen Systemen.</p>
+  <p>Wenn VimFrame zum ersten Mal eine Datei in den Papierkorb legt, fragt macOS,
+    ob es den Finder steuern darf. Erlaube es, sonst fällt das Löschen auf die
+    Frage zurück, ob endgültig gelöscht werden soll.</p>
+
+  <h2>Aktualisieren</h2>
+  <p>Im Ordner <code>vimframe</code>:</p>
+  <pre><code>git pull
+go build -tags production -trimpath -ldflags "-w -s"</code></pre>
+  <p><code>./build-macos.sh</code> kann die Zeile mit <code>go build</code>
+    ersetzen.</p>
+
+  <h2>Einstellungen</h2>
+  <p>Die Einstellungen liegen in <code>~/Library/Application Support/vimframe</code>:
+    <code>settings.json</code> (Farbschema, Sprache) und
+    <code>session.json</code> (letzter Stand). Lösche eine Datei, um neu zu
+    beginnen.</p>
+
+  <footer>
+    <a href="../LICENSE.txt">MIT-Lizenz (englisch)</a>, Copyright (c) 2026 Rainer Strauss
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VimFrame unter Linux</title>
+<meta name="description" content="So installierst, baust, startest und aktualisierst du VimFrame unter Ubuntu 24.04 oder neuer.">
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="../style.css">
+<script src="../theme.js"></script>
+<script src="../copy.js"></script>
+</head>
+<body>
+<button id="theme" type="button" hidden></button>
+<main>
+  <nav>
+    <a href="index.html">Start</a>
+    <a href="windows.html">Windows</a>
+    <a href="linux.html" aria-current="page">Linux</a>
+    <a href="macos.html">macOS</a>
+    <a href="readme.html">README</a>
+    <a href="manual.html">Handbuch</a>
+    <a href="essay.html">Essay</a>
+    <a class="lang" href="../en/linux.html" lang="en" hreflang="en">English</a>
+  </nav>
+
+  <h1 class="page">VimFrame unter Linux</h1>
+  <p class="lead">Beschrieben für Ubuntu 24.04 oder neuer. Weniger getestet als Windows.</p>
+
+  <h2>Voraussetzungen</h2>
+  <ul>
+    <li>Go 1.26 oder neuer</li>
+    <li>Ein C-Compiler, <code>pkg-config</code>, GTK 4 und WebKitGTK 6.0 (Entwicklungspakete)</li>
+    <li>Vim. Das kleine <code>vim</code>, das Ubuntu vorinstalliert, genügt nicht.</li>
+    <li>Git</li>
+  </ul>
+
+  <h2>Pakete installieren</h2>
+  <pre><code>sudo apt update
+sudo apt install git golang-1.26-go build-essential pkg-config \
+    libgtk-4-dev libwebkitgtk-6.0-dev vim-gtk3</code></pre>
+  <p><code>vim-gtk3</code> bringt ausserdem die Unterstützung der Zwischenablage in
+    das Vim im Terminal.</p>
+
+  <h2>Bauen</h2>
+  <pre><code>git clone https://github.com/r11s/vimframe.git
+cd vimframe
+/usr/lib/go-1.26/bin/go build -tags production -trimpath -ldflags "-w -s"</code></pre>
+  <p>Das Paket <code>golang-1.26-go</code> legt <code>go</code> nicht in den
+    Suchpfad, daher der lange Pfad. Wenn du schon Go 1.26 oder neuer hast, geht
+    ein einfaches <code>go build</code> mit denselben Optionen. Der erste Build
+    lädt die nötigen Module herunter und kann ein paar Minuten dauern.</p>
+  <p>Das Build-Skript führt denselben Befehl aus und blendet die Warnungen über
+    Veraltetes aus, die ein neueres GTK in einer Bibliothek auslöst. Sie sind
+    harmlos.</p>
+  <pre><code>./build-linux.sh</code></pre>
+
+  <h2>Starten</h2>
+  <pre><code>./vimframe datei.txt</code></pre>
+  <p>Um es aus jedem Ordner zu starten, kopiere es in dein persönliches
+    Programmverzeichnis. Möglicherweise musst du dich neu anmelden, bevor der
+    Befehl gefunden wird.</p>
+  <pre><code>install -D vimframe ~/.local/bin/vimframe</code></pre>
+  <p>VimFrame nimmt das erste <code>vim</code> in deinem Suchpfad. Um ein anderes zu
+    benutzen, setze <code>VIMFRAME_VIM</code>:</p>
+  <pre><code>VIMFRAME_VIM=/pfad/zu/vim ./vimframe</code></pre>
+  <p>Der Fenstertitel zeigt, welches Vim benutzt wird.</p>
+
+  <h2>Anwendungsmenü und Symbol</h2>
+  <p>Das Fenster selbst kann unter GTK 4 sein Symbol nicht setzen. Eine kleine
+    Starter-Datei tut das, und sie nimmt VimFrame auch ins Anwendungsmenü auf. Im
+    Ordner <code>vimframe</code>, nach dem Bauen:</p>
+  <pre><code>sh install-linux.sh</code></pre>
+  <p>Es schreibt zwei Dateien unter <code>~/.local/share</code> und lässt den
+    Starter auf das Programm in diesem Ordner zeigen. Führe es nochmals aus, wenn du
+    den Ordner verschiebst. <code>sh install-linux.sh remove</code> löscht die
+    Dateien. Das Symbol erscheint vielleicht erst nach der nächsten Anmeldung.</p>
+
+  <h2>Aktualisieren</h2>
+  <p>Im Ordner <code>vimframe</code>:</p>
+  <pre><code>git pull
+/usr/lib/go-1.26/bin/go build -tags production -trimpath -ldflags "-w -s"</code></pre>
+  <p><code>./build-linux.sh</code> kann die Zeile mit <code>go build</code>
+    ersetzen. Wenn du das Programm nach <code>~/.local/bin</code> kopiert hast,
+    führe den Befehl <code>install</code> nochmals aus.</p>
+
+  <h2>Einstellungen</h2>
+  <p>Die Einstellungen liegen in <code>~/.config/vimframe</code>:
+    <code>settings.json</code> (Farbschema, Sprache) und
+    <code>session.json</code> (letzter Stand). Lösche eine Datei, um neu zu
+    beginnen.</p>
+
+  <h2>Hinweis</h2>
+  <p>Je nach Desktop wird die Fensterposition beim nächsten Start nicht
+    wiederhergestellt.</p>
+
+  <footer>
+    <a href="../LICENSE.txt">MIT-Lizenz (englisch)</a>, Copyright (c) 2026 Rainer Strauss
+  </footer>
+</main>
+</body>
+</html>
