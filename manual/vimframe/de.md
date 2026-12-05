@@ -107,9 +107,9 @@ Ist **Maus wie in Neovim** ausgeschaltet, gilt das eigene Mausmodell von Vim
 (`popup` unter Windows, sonst `extend`), und die rechte Taste hat kein Menü.
 
 Mit der Einstellung **Mittlere und rechte Maustaste sperren** (siehe
-[Die Einstellungsseite](#die-einstellungsseite)) halten Sie diese zwei
-Tasten von Vim fern. Es ist von Anfang an ausgeschaltet. VimFrame merkt sich die
-Wahl.
+[Die Einstellungsseite](#die-einstellungsseite)) lassen sich diese zwei
+Tasten von Vim fernhalten. Die Einstellung ist von Anfang an ausgeschaltet.
+VimFrame merkt sich die Wahl.
 
 ## Das Fenster
 
