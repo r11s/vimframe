@@ -339,7 +339,7 @@ vimrc; the choices are kept in <code>settings.json</code>.</p>
 </tr>
 <tr>
 <td>Attributes as in gvim</td>
-<td>Bold, italic and underline of the scheme, on by default</td>
+<td>Bold, italic and underline of the scheme, on by default; Vim only, Neovim shows them by itself</td>
 </tr>
 <tr>
 <td>Cursor, Blink, Cursor Color</td>
@@ -347,7 +347,7 @@ vimrc; the choices are kept in <code>settings.json</code>.</p>
 </tr>
 <tr>
 <td>Mouse as in Neovim</td>
-<td>On by default: a right click opens a menu</td>
+<td>On by default: a right click opens a menu. Vim only, Neovim behaves this way anyway</td>
 </tr>
 <tr>
 <td>Block Middle and Right Mouse Button</td>
@@ -464,7 +464,9 @@ apart. Schemes with both a light and a dark variant appear in both groups. To so
 invisible Vim runs for a moment.</li>
 <li>The scheme <code>default</code> has a light and a dark look, as in gvim: black on white
 or white on black. (Vim's own file resets <code>'background'</code>, so VimFrame loads
-it itself.) The same goes for any scheme that sets no colors for <code>Normal</code>.</li>
+it itself.) The same goes for any scheme that sets no colors for <code>Normal</code>.
+In Neovim, <code>default</code> is a different scheme: it is Neovim's own, and the
+scheme that looks like the <code>default</code> of Vim is called <code>vim</code> there.</li>
 <li>VimFrame remembers your choice in <code>settings.json</code>. It then takes precedence
 over the scheme from your vimrc. <strong>Colors as in vimrc</strong> undoes this.</li>
 <li>Title bar, explorer, tabs, status bar and menus take their colors from the

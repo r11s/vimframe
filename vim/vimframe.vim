@@ -851,6 +851,12 @@ let s:mouse_neovim = v:true
 " At the start VimFrame has set 'mousemodel' already when it is on, so only the
 " menu is built; later the choice from the menu switches 'mousemodel' too.
 function! s:Mouse(start) abort
+  " Neovim has this mouse and its menu "PopUp" itself and keeps the menu up to
+  " date (its autocommand MenuPopup changes the entries); taking the menu away
+  " makes that autocommand fail. So the setting is for Vim only.
+  if s:nvim
+    return
+  endif
   let on = get(s:view, 'neovimMouse', v:true) ? v:true : v:false
   if a:start
     let s:mousemodel_own = &mousemodel

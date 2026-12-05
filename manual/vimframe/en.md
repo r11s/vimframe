@@ -574,11 +574,11 @@ The settings of VimFrame:
 | Language | German or English |
 | Color scheme | the scheme of Vim; the frame follows its colors |
 | Adjust Contrast | cursor and cursor line easy to see, on from the start |
-| Attributes as in gvim | bold, italic and underline of the scheme, on from the start |
+| Attributes as in gvim | bold, italic and underline of the scheme, on from the start; Vim only, Neovim shows them by itself |
 | Cursor | shape: as in vimrc, by mode, block, bar or underline |
 | Blink | the cursor blinks (with an own shape) |
 | Cursor Color | red, orange, yellow, green, blue or violet |
-| Mouse as in Neovim | right click opens a menu, on from the start |
+| Mouse as in Neovim | right click opens a menu, on from the start; Vim only, Neovim behaves this way anyway |
 | Block Middle and Right Mouse Button | off from the start: these buttons go to Vim |
 
 The settings of Vim:
@@ -631,7 +631,8 @@ The colors of the cursor and of the cursor line are described under
   dark ones apart. Schemes with a light and a dark variant are in both groups.
 - The scheme `default` comes in a light and a dark look, as in gvim: black on
   white or white on black. The same goes for any scheme that sets no colors for
-  `Normal`.
+  `Normal`. In Neovim, `default` is a different scheme: it is Neovim's own, and
+  the scheme that looks like the `default` of Vim is called `vim` there.
 - VimFrame remembers your choice. It then applies before the scheme from the
   vimrc.
 - **Colors as in vimrc** cancels the choice.

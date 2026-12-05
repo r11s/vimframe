@@ -600,11 +600,11 @@ Die Einstellungen von VimFrame:
 | Sprache | Deutsch oder Englisch |
 | Farbschema | das Schema von Vim; der Rahmen folgt seinen Farben |
 | Kontrast anpassen | Cursor und Cursorzeile gut sichtbar, von Anfang an eingeschaltet |
-| Attribute wie in gvim | fett, kursiv und unterstrichen des Schemas, von Anfang an eingeschaltet |
+| Attribute wie in gvim | fett, kursiv und unterstrichen des Schemas, von Anfang an eingeschaltet; nur für Vim, Neovim zeigt sie von selbst |
 | Cursor | Form: wie in der vimrc, je nach Modus, Block, Balken oder Unterstrich |
 | Blinken | der Cursor blinkt (bei einer eigenen Form) |
 | Cursorfarbe | rot, orange, gelb, grün, blau oder violett |
-| Maus wie in Neovim | Rechtsklick öffnet ein Menü, von Anfang an eingeschaltet |
+| Maus wie in Neovim | Rechtsklick öffnet ein Menü, von Anfang an eingeschaltet; nur für Vim, Neovim verhält sich ohnehin so |
 | Mittlere und rechte Maustaste sperren | von Anfang an ausgeschaltet: diese Tasten gehen an Vim |
 
 Die Einstellungen von Vim:
@@ -658,7 +658,9 @@ Die Farben von Cursor und Cursorzeile stehen unter [Kontrast](#kontrast).
   beiden Gruppen.
 - Das Schema `default` gibt es hell und dunkel wie in gvim: schwarz auf weiss
   oder weiss auf schwarz. Dasselbe gilt für jedes Schema, das keine Farben für
-  `Normal` setzt.
+  `Normal` setzt. Bei Neovim ist `default` ein anderes Schema: Es ist das eigene
+  von Neovim, und das Schema, das wie das `default` von Vim aussieht, heisst dort
+  `vim`.
 - VimFrame merkt sich die Wahl. Sie gilt dann vor dem Schema aus der vimrc.
 - **Farben wie in der vimrc** hebt die Wahl wieder auf.
 - Titelleiste, Explorer, Tabs, Statusleiste und Menüs übernehmen ihre Farben

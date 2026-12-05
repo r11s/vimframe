@@ -786,7 +786,7 @@ die vimrc.</li>
 </tr>
 <tr>
 <td>Attribute wie in gvim</td>
-<td>fett, kursiv und unterstrichen des Schemas, von Anfang an eingeschaltet</td>
+<td>fett, kursiv und unterstrichen des Schemas, von Anfang an eingeschaltet; nur für Vim, Neovim zeigt sie von selbst</td>
 </tr>
 <tr>
 <td>Cursor</td>
@@ -802,7 +802,7 @@ die vimrc.</li>
 </tr>
 <tr>
 <td>Maus wie in Neovim</td>
-<td>Rechtsklick öffnet ein Menü, von Anfang an eingeschaltet</td>
+<td>Rechtsklick öffnet ein Menü, von Anfang an eingeschaltet; nur für Vim, Neovim verhält sich ohnehin so</td>
 </tr>
 <tr>
 <td>Mittlere und rechte Maustaste sperren</td>
@@ -899,7 +899,9 @@ nach hellen und dunklen. Schemas mit heller und dunkler Variante stehen in
 beiden Gruppen.</li>
 <li>Das Schema <code>default</code> gibt es hell und dunkel wie in gvim: schwarz auf weiss
 oder weiss auf schwarz. Dasselbe gilt für jedes Schema, das keine Farben für
-<code>Normal</code> setzt.</li>
+<code>Normal</code> setzt. Bei Neovim ist <code>default</code> ein anderes Schema: Es ist das eigene
+von Neovim, und das Schema, das wie das <code>default</code> von Vim aussieht, heisst dort
+<code>vim</code>.</li>
 <li>VimFrame merkt sich die Wahl. Sie gilt dann vor dem Schema aus der vimrc.</li>
 <li><strong>Farben wie in der vimrc</strong> hebt die Wahl wieder auf.</li>
 <li>Titelleiste, Explorer, Tabs, Statusleiste und Menüs übernehmen ihre Farben

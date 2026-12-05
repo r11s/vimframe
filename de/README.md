@@ -235,9 +235,9 @@ Wahl wird in `settings.json` gehalten.
 |---|---|
 | Farbschema | Das Schema von Vim; der Rahmen folgt seinen Farben |
 | Kontrast anpassen | Cursor und Cursorzeile gut sichtbar, von Anfang an eingeschaltet |
-| Attribute wie in gvim | Fett, kursiv und unterstrichen des Schemas, von Anfang an eingeschaltet |
+| Attribute wie in gvim | Fett, kursiv und unterstrichen des Schemas, von Anfang an eingeschaltet; nur für Vim, Neovim zeigt sie von selbst |
 | Cursor, Blinken, Cursorfarbe | Form, Blinken und Farbe des Cursors |
-| Maus wie in Neovim | Von Anfang an eingeschaltet: Ein Rechtsklick öffnet ein Menü |
+| Maus wie in Neovim | Von Anfang an eingeschaltet: Ein Rechtsklick öffnet ein Menü. Nur für Vim, Neovim verhält sich ohnehin so |
 | Mittlere und rechte Maustaste sperren | Von Anfang an ausgeschaltet: Wenn eingeschaltet, gehen diese Tasten nicht an Vim (siehe [Maus](#maus)) |
 | Sprache | Englisch oder Deutsch |
 | Zeilennummern, Relative Nummern, Cursorzeile hervorheben | `number`, `relativenumber`, `cursorline` |
@@ -334,7 +334,9 @@ Lösche die Datei, um leer zu beginnen.
 - Das Schema `default` hat ein helles und ein dunkles Aussehen, wie in gvim:
   schwarz auf weiss oder weiss auf schwarz. (Die eigene Datei von Vim setzt
   `'background'` zurück, deshalb lädt VimFrame sie selbst.) Dasselbe gilt für jedes
-  Schema, das keine Farben für `Normal` setzt.
+  Schema, das keine Farben für `Normal` setzt. Bei Neovim ist `default` ein
+  anderes Schema: Es ist das eigene von Neovim, und das Schema, das wie das
+  `default` von Vim aussieht, heisst dort `vim`.
 - VimFrame merkt sich deine Wahl in `settings.json`. Sie hat dann Vorrang vor dem
   Schema aus deiner vimrc. **Farben wie in der vimrc** macht das rückgängig.
 - Titelleiste, Explorer, Tabs, Statusleiste und Menüs nehmen ihre Farben aus dem

@@ -760,7 +760,7 @@ opens the vimrc (Neovim: <code>init.lua</code>) in a tab, so you can edit it you
 </tr>
 <tr>
 <td>Attributes as in gvim</td>
-<td>bold, italic and underline of the scheme, on from the start</td>
+<td>bold, italic and underline of the scheme, on from the start; Vim only, Neovim shows them by itself</td>
 </tr>
 <tr>
 <td>Cursor</td>
@@ -776,7 +776,7 @@ opens the vimrc (Neovim: <code>init.lua</code>) in a tab, so you can edit it you
 </tr>
 <tr>
 <td>Mouse as in Neovim</td>
-<td>right click opens a menu, on from the start</td>
+<td>right click opens a menu, on from the start; Vim only, Neovim behaves this way anyway</td>
 </tr>
 <tr>
 <td>Block Middle and Right Mouse Button</td>
@@ -872,7 +872,8 @@ choice. The color applies to all schemes and every cursor shape.</p>
 dark ones apart. Schemes with a light and a dark variant are in both groups.</li>
 <li>The scheme <code>default</code> comes in a light and a dark look, as in gvim: black on
 white or white on black. The same goes for any scheme that sets no colors for
-<code>Normal</code>.</li>
+<code>Normal</code>. In Neovim, <code>default</code> is a different scheme: it is Neovim's own, and
+the scheme that looks like the <code>default</code> of Vim is called <code>vim</code> there.</li>
 <li>VimFrame remembers your choice. It then applies before the scheme from the
 vimrc.</li>
 <li><strong>Colors as in vimrc</strong> cancels the choice.</li>
