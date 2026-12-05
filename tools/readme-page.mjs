@@ -19,6 +19,11 @@
 //     German pages link to it. The texts of the libraries are not on the website:
 //     a link to THIRD-PARTY-LICENSES.md goes to the file in the repository (list
 //     "repoFiles");
+//   - writes the lines for search engines and link previews into the head of every
+//     page (between "<!-- seo -->" and "<!-- /seo -->"): the address of the page
+//     itself (canonical), its other language (hreflang) and the Open Graph and
+//     Twitter tags; the same for the start page docs/index.html, and the file
+//     docs/sitemap.xml;
 //   - writes the small pages at the old addresses (docs/windows.html and so on) that
 //     send the visitor to the new place (list "moved");
 //   - compares the two languages and warns about a page that exists in one language
@@ -190,6 +195,44 @@ function nav(lang, id) {
   return `<nav>\n${items.join("\n")}\n  </nav>`;
 }
 
+// Lines for search engines and link previews. "alternates" are the pages in the
+// other languages, [language, address], "fallback" is the address for x-default.
+const seoStart = "<!-- seo -->";
+const seoEnd = "<!-- /seo -->";
+function seo({ title, description, url, alternates, fallback, locale }) {
+  return [
+    seoStart,
+    `<link rel="canonical" href="${url}">`,
+    ...alternates.map(([lang, href]) => `<link rel="alternate" hreflang="${lang}" href="${href}">`),
+    `<link rel="alternate" hreflang="x-default" href="${fallback}">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:site_name" content="VimFrame">`,
+    `<meta property="og:title" content="${title}">`,
+    `<meta property="og:description" content="${description}">`,
+    `<meta property="og:url" content="${url}">`,
+    `<meta property="og:image" content="${site}vimframe.jpg">`,
+    ...(locale ? [`<meta property="og:locale" content="${locale}">`] : []),
+    `<meta name="twitter:card" content="summary">`,
+    seoEnd,
+  ].join("\n");
+}
+const ogLocale = { en: "en_US", de: "de_CH" };
+// The lines of a page in a language. The start page "index" of each language
+// belongs to the language switch at the top, which is the default.
+const seoFor = (lang, id, title, description) => seo({
+  title, description, url: `${site}${lang}/${id}.html`,
+  alternates: langs.filter(l => exists(l, id)).map(l => [l, `${site}${l}/${id}.html`]),
+  fallback: id === "index" ? site : `${site}en/${id}.html`,
+  locale: ogLocale[lang],
+});
+// Puts the lines behind the description of a page, instead of the ones that are there.
+function withSeo(page, block) {
+  page = page.replace(/<!-- seo -->[\s\S]*?<!-- \/seo -->\n/, "");
+  const found = page.match(/<meta name="description"[^>]*>\n/);
+  if (!found) throw new Error("no description to put the lines for search engines behind");
+  return page.replace(found[0], () => found[0] + block + "\n");
+}
+
 const footer = lang =>
   `<footer>\n    <a href="../LICENSE.txt">${licenseText[lang]}</a>, Copyright (c) 2026 Rainer Strauss\n  </footer>`;
 
@@ -267,6 +310,7 @@ function build(job) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${job.title}</title>
 <meta name="description" content="${job.description}">
+${seoFor(job.lang, job.id, job.title, job.description)}
 <link rel="icon" type="image/png" href="../favicon.png">
 <link rel="stylesheet" href="../style.css">
 <script src="../theme.js"></script>
@@ -306,11 +350,47 @@ for (const lang of langs) {
     if (!/<nav>[\s\S]*?<\/nav>/.test(page) || !/<footer>[\s\S]*?<\/footer>/.test(page)) {
       throw new Error(`${file}: no <nav> or no <footer> to fill in`);
     }
+    const title = page.match(/<title>([^<]*)<\/title>/)[1];
+    const description = page.match(/<meta name="description" content="([^"]*)"/)[1];
+    page = withSeo(page, seoFor(lang, id, title, description));
     page = page.replace(/<nav>[\s\S]*?<\/nav>/, () => nav(lang, id));
     page = page.replace(/<footer>[\s\S]*?<\/footer>/, () => footer(lang));
     writeFileSync(file, page);
     console.log(`docs/${lang}/${id}.html: menu and footer`);
   }
+}
+
+// The start page docs/index.html sends the visitor to the language of the browser.
+// It is the address for x-default, and has both languages as alternatives.
+{
+  const file = "docs/index.html";
+  let page = readFileSync(file, "utf8");
+  const description = page.match(/<meta name="description" content="([^"]*)"/)[1];
+  page = withSeo(page, seo({
+    title: page.match(/<title>([^<]*)<\/title>/)[1], description, url: site,
+    alternates: langs.map(l => [l, `${site}${l}/index.html`]), fallback: site,
+  }));
+  writeFileSync(file, page);
+  console.log(`${file}: lines for search engines`);
+}
+
+// The sitemap lists every page in both languages, each with its other language.
+{
+  const urls = [];
+  const pages = [...new Set([...jobs.map(job => job.id), ...handwritten])];
+  for (const id of pages) {
+    for (const lang of langs.filter(l => exists(l, id))) {
+      const links = langs.filter(l => exists(l, id)).map(l =>
+        `    <xhtml:link rel="alternate" hreflang="${l}" href="${site}${l}/${id}.html"/>`);
+      urls.push(`  <url>\n    <loc>${site}${lang}/${id}.html</loc>\n${links.join("\n")}\n  </url>`);
+    }
+  }
+  writeFileSync("docs/sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${urls.join("\n")}
+</urlset>
+`);
+  console.log(`docs/sitemap.xml: ${urls.length} addresses`);
 }
 
 // The pages at the old addresses send the visitor to the new place.
@@ -322,6 +402,8 @@ for (const [old, target] of Object.entries(moved)) {
 <head>
 <meta charset="utf-8">
 <title>VimFrame</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${site}${target}.html">
 <meta http-equiv="refresh" content="0; url=${target}.html">
 <script>location.replace("${target}.html" + location.hash);</script>
 </head>
