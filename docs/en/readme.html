@@ -44,7 +44,7 @@
 German. This README uses the English names.</p>
 <h2 id="features">Features</h2>
 <ul>
-<li>Runs your installed Vim (the console version) in its own window.
+<li>Runs your installed Vim or Neovim (the console version) in its own window.
 Vim is not included.</li>
 <li>Your vimrc stays unchanged.</li>
 <li>File tree: open a folder, expand and collapse folders, click a file.</li>
@@ -119,6 +119,8 @@ that comes with macOS is not recommended: with it a saved light color scheme
 was lost at the next start. VimFrame uses the Homebrew Vim first if it is
 installed.</li>
 </ul>
+<p>Instead of Vim, VimFrame can run Neovim (tested on Windows with 0.12); you
+install it yourself and choose it in the setting <strong>Editor</strong>.</p>
 <p>VimFrame is used most on Windows. Linux and macOS are less tested.</p>
 <h2 id="installation">Installation</h2>
 <p>Build it yourself. Step by step for each system:
@@ -313,7 +315,7 @@ home folder, and the next start opens no folder either.</p>
 are folders that cannot be found at the moment.</p>
 <h3 id="settings-page">Settings page</h3>
 <p>The menu <strong>Settings</strong> has three entries: <strong>Settings …</strong> opens the settings page,
-<strong>Open vimrc</strong> opens your vimrc in a tab, and <strong>Language</strong> switches between English
+<strong>Open configuration</strong> opens your vimrc (Neovim: init.lua) in a tab, and <strong>Language</strong> switches between English
 and German.</p>
 <p>The settings page opens in a tab of its own, as in VS Code. It has a search box,
 and each setting has a title, a short explanation and its control. A setting you
@@ -380,8 +382,12 @@ vimrc; the choices are kept in <code>settings.json</code>.</p>
 <td><code>clipboard=unnamedplus</code>, if this Vim can use the clipboard</td>
 </tr>
 <tr>
-<td>Path to Vim</td>
-<td>The program VimFrame starts, checked with <code>--version</code>; empty means VimFrame searches for it. Applies after a restart</td>
+<td>Editor</td>
+<td>Vim or Neovim: which one VimFrame starts. Applies after a restart</td>
+</tr>
+<tr>
+<td>Path to the editor</td>
+<td>The program VimFrame starts (Vim or Neovim, as chosen above), checked with <code>--version</code>; empty means VimFrame searches for it. Each editor has its own path. Applies after a restart</td>
 </tr>
 </tbody>
 </table>
@@ -599,9 +605,9 @@ the system.</p>
 <ul>
 <li>VimFrame draws its own title bar: drag it to move the window, double-click it
 to maximize.</li>
-<li>To use a different Vim, enter its path in <strong>Settings → Settings … → Vim → Path
-to Vim</strong> (or set the environment variable <code>VIMFRAME_VIM</code>). The window title
-shows which Vim is used.</li>
+<li>To use a different Vim, or Neovim, choose the <strong>Editor</strong> and enter its path in
+<strong>Settings → Settings … → Vim → Path to the editor</strong> (or set the environment
+variable <code>VIMFRAME_VIM</code>). The window title shows which editor is used.</li>
 <li>On some Linux desktops the window position may not be restored.</li>
 </ul>
 <h3 id="where-settings-are-stored">Where settings are stored</h3>
@@ -628,7 +634,7 @@ shows which Vim is used.</li>
 </tbody>
 </table>
 <p><code>settings.json</code> holds the menu choices (colors, numbers, cursor,
-contrast, mouse buttons, language, path to Vim),
+contrast, mouse buttons, language, editor and its path),
 <code>session.json</code> the
 last state, <code>recent.json</code> the folders for <strong>Open Recent</strong>, <code>help.json</code> the
 settings of the help page.</p>

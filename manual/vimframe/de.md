@@ -588,8 +588,8 @@ Explorer.
 - Eine Einstellung, die geändert wurde, hat einen Balken am linken Rand und den
   Link **Zurücksetzen**, der die Wahl aufhebt.
 - VimFrame merkt sich die Wahl in `settings.json`, die vimrc bleibt unverändert.
-  **vimrc öffnen** (der Knopf und **Einstellungen → vimrc öffnen**) öffnet sie
-  in einem Tab, damit sie selbst bearbeitet werden kann. Ohne Wahl entscheidet
+  **Konfiguration öffnen** (der Knopf und **Einstellungen → Konfiguration
+  öffnen**) öffnet die vimrc (Neovim: `init.lua`) in einem Tab, damit sie selbst bearbeitet werden kann. Ohne Wahl entscheidet
   die vimrc.
 - **Einstellungen → Sprache** ist dieselbe Liste wie auf der Seite.
 
@@ -624,7 +624,7 @@ Die Einstellungen von Vim:
 | Rechtschreibung | `spell` und `spelllang` (aus, Englisch, Deutsch) |
 | System-Zwischenablage verwenden | `clipboard=unnamedplus`, nur wenn dieses Vim die Zwischenablage nutzen kann |
 
-Die Einstellung **Pfad zum Vim** steht als erste im Teil Vim. Sie ist keine Option von Vim, sondern das Programm, das VimFrame startet; siehe [Welches Vim benutzt wird](#welches-vim-benutzt-wird).
+Die Einstellungen **Editor** und **Pfad zum Editor** stehen als erste im Teil Vim. Sie sind keine Optionen von Vim, sondern wählen das Programm, das VimFrame startet; siehe [Welches Vim benutzt wird](#welches-vim-benutzt-wird).
 
 - Die Kästchen zeigen, was Vim bei der aktiven Datei macht. `:set` geht wie
   gewohnt, die Seite zeigt das Ergebnis.
@@ -730,7 +730,7 @@ Dabei gilt:
 
 | Datei | Inhalt |
 |---|---|
-| `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Maustasten, Sprache, Pfad zum Vim |
+| `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Maustasten, Sprache, Editor und sein Pfad |
 | `session.json` | der letzte Stand |
 | `recent.json` | die Ordner für **Datei → Zuletzt geöffnet** |
 | `help.json` | die Einstellungen der Hilfeseite (Hintergrund, Sprache der Seite, Sprache der Hilfe, Schriftgrösse, Zeilenabstand) |
@@ -740,11 +740,17 @@ VimFrame nicht läuft.
 
 ### Welches Vim benutzt wird
 
+VimFrame startet Vim oder Neovim, je nach der Einstellung **Editor**. Beide
+verhalten sich im Fenster gleich; im übrigen Handbuch steht «Vim» für beide. Für
+Neovim gilt die Suche unten gleich, mit diesen Orten: `Program Files\Neovim\bin`
+und `%LocalAppData%\Programs\Neovim\bin` (Windows), die Homebrew-Ordner (macOS)
+und der Suchpfad (`nvim`). Jeder Editor hat seinen eigenen gespeicherten Pfad.
+
 VimFrame sucht Vim in dieser Reihenfolge:
 
 1. die Umgebungsvariable `VIMFRAME_VIM` (voller Pfad zu Vim)
 2. der Pfad, der auf der Einstellungsseite gespeichert ist (Einstellung **Pfad
-   zum Vim**), wenn die Datei noch da ist
+   zum Editor**), wenn die Datei noch da ist
 3. nur Windows: `Program Files\Vim`, dann `Program Files (x86)\Vim`, jeweils die
    höchste Version
 4. nur macOS: `/opt/homebrew/bin` und `/usr/local/bin` (Homebrew), vor `PATH`.
@@ -754,17 +760,19 @@ VimFrame sucht Vim in dieser Reihenfolge:
 5. den Suchpfad (`PATH`)
 
 Welches Vim läuft, steht im Fenstertitel. Für ein anderes Vim wird sein Pfad in
-der Einstellung **Pfad zum Vim** eingetragen und VimFrame neu gestartet.
+der Einstellung **Pfad zum Editor** eingetragen und VimFrame neu gestartet. Um
+zwischen Vim und Neovim zu wechseln, wird der **Editor** gewählt und VimFrame neu
+gestartet.
 
-Die Einstellung **Pfad zum Vim** (**Einstellungen → Einstellungen … → Vim**):
+Die Einstellungen **Editor** und **Pfad zum Editor** (**Einstellungen → Einstellungen … → Vim**):
 
 - Das Feld ist von Anfang an leer und zeigt, was VimFrame selbst findet
   («Automatisch: …»). **Durchsuchen …** öffnet einen Dateidialog.
-- Ein Pfad wird vor dem Speichern mit `--version` geprüft. Ist es kein Vim, gibt
-  es die Datei nicht oder startet das Programm nicht, sagt eine Meldung es, und
-  nichts wird gespeichert. Neovim wird noch nicht unterstützt und mit dieser
-  Meldung abgelehnt.
-- Die Zeile unter dem Feld zeigt die Version von Vim. Ist `VIMFRAME_VIM` gesetzt,
+- Ein Pfad wird vor dem Speichern mit `--version` geprüft. Ist es nicht der
+  gewählte Editor (zum Beispiel Neovim, während Vim gewählt ist), gibt es die
+  Datei nicht oder startet das Programm nicht, sagt eine Meldung es, und nichts
+  wird gespeichert.
+- Die Zeile unter dem Feld zeigt die Version des Editors. Ist `VIMFRAME_VIM` gesetzt,
   gilt es vor dem gespeicherten Pfad, und die Zeile sagt es.
 - **Zurücksetzen** (oder ein leeres Feld) kehrt zur automatischen Suche zurück.
 - Der Pfad gilt ab dem nächsten Start von VimFrame; die Zeile unter dem Feld
@@ -780,7 +788,7 @@ Vim-Hilfe hört nur auf `127.0.0.1`.
 
 | Problem | Was tun |
 |---|---|
-| Vim wird nicht gefunden | Vim installieren oder in den Einstellungen den **Pfad zum Vim** setzen (oder `VIMFRAME_VIM`) |
+| Vim wird nicht gefunden | Vim oder Neovim installieren oder in den Einstellungen den **Pfad zum Editor** setzen (oder `VIMFRAME_VIM`) |
 | Die Vim-Hilfe öffnet sich nicht | Prüfen, ob das Vim seine Hilfe mitbringt (`:help` in Vim) und ob VimFrame mit Vim verbunden ist. Ging nur der Browser nicht auf, steht die Adresse in der Meldung und ist von Hand zu öffnen. |
 | «Als HTML anzeigen» meldet, `:TOhtml` fehle | Das Vim hat das Standard-Plugin nicht geladen (zum Beispiel mit `--noplugin` gestartet). In Vim prüfen, ob `:TOhtml` geht (nur Vim, Neovim lädt seinen Umwandler selbst). |
 | Der Browser zeigt nach «Als HTML anzeigen» nichts | Steht in der Meldung eine Adresse, ist sie von Hand zu öffnen. Sonst prüfen, ob der Browser des Systems startet. |

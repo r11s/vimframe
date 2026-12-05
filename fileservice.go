@@ -304,7 +304,8 @@ func (f *FileService) Edit(what string) error {
 	return link.edit(what)
 }
 
-// OpenVimrc opens the vimrc of Vim in a tab (a new file if there is none).
+// OpenVimrc opens the vimrc of Vim, or init.lua of Neovim, in a tab (a new file
+// if there is none).
 func (f *FileService) OpenVimrc() error {
 	link, err := f.term.connection()
 	if err != nil {

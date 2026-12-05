@@ -758,8 +758,8 @@ ein Kästchen oder eine Liste.</li>
 <li>Eine Einstellung, die geändert wurde, hat einen Balken am linken Rand und den
 Link <strong>Zurücksetzen</strong>, der die Wahl aufhebt.</li>
 <li>VimFrame merkt sich die Wahl in <code>settings.json</code>, die vimrc bleibt unverändert.
-<strong>vimrc öffnen</strong> (der Knopf und <strong>Einstellungen → vimrc öffnen</strong>) öffnet sie
-in einem Tab, damit sie selbst bearbeitet werden kann. Ohne Wahl entscheidet
+<strong>Konfiguration öffnen</strong> (der Knopf und <strong>Einstellungen → Konfiguration
+öffnen</strong>) öffnet die vimrc (Neovim: <code>init.lua</code>) in einem Tab, damit sie selbst bearbeitet werden kann. Ohne Wahl entscheidet
 die vimrc.</li>
 <li><strong>Einstellungen → Sprache</strong> ist dieselbe Liste wie auf der Seite.</li>
 </ul>
@@ -869,7 +869,7 @@ die vimrc.</li>
 </tr>
 </tbody>
 </table>
-<p>Die Einstellung <strong>Pfad zum Vim</strong> steht als erste im Teil Vim. Sie ist keine Option von Vim, sondern das Programm, das VimFrame startet; siehe <a href="#welches-vim-benutzt-wird">Welches Vim benutzt wird</a>.</p>
+<p>Die Einstellungen <strong>Editor</strong> und <strong>Pfad zum Editor</strong> stehen als erste im Teil Vim. Sie sind keine Optionen von Vim, sondern wählen das Programm, das VimFrame startet; siehe <a href="#welches-vim-benutzt-wird">Welches Vim benutzt wird</a>.</p>
 <ul>
 <li>Die Kästchen zeigen, was Vim bei der aktiven Datei macht. <code>:set</code> geht wie
 gewohnt, die Seite zeigt das Ergebnis.</li>
@@ -986,7 +986,7 @@ ausser in diesem Fenster wird ein Ordner geöffnet.</li>
 <tbody>
 <tr>
 <td><code>settings.json</code></td>
-<td>die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Maustasten, Sprache, Pfad zum Vim</td>
+<td>die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Maustasten, Sprache, Editor und sein Pfad</td>
 </tr>
 <tr>
 <td><code>session.json</code></td>
@@ -1005,11 +1005,16 @@ ausser in diesem Fenster wird ein Ordner geöffnet.</li>
 <p>Soll ganz leer gestartet werden, wird <code>session.json</code> gelöscht, während
 VimFrame nicht läuft.</p>
 <h3 id="welches-vim-benutzt-wird">Welches Vim benutzt wird</h3>
+<p>VimFrame startet Vim oder Neovim, je nach der Einstellung <strong>Editor</strong>. Beide
+verhalten sich im Fenster gleich; im übrigen Handbuch steht «Vim» für beide. Für
+Neovim gilt die Suche unten gleich, mit diesen Orten: <code>Program Files\Neovim\bin</code>
+und <code>%LocalAppData%\Programs\Neovim\bin</code> (Windows), die Homebrew-Ordner (macOS)
+und der Suchpfad (<code>nvim</code>). Jeder Editor hat seinen eigenen gespeicherten Pfad.</p>
 <p>VimFrame sucht Vim in dieser Reihenfolge:</p>
 <ol>
 <li>die Umgebungsvariable <code>VIMFRAME_VIM</code> (voller Pfad zu Vim)</li>
 <li>der Pfad, der auf der Einstellungsseite gespeichert ist (Einstellung <strong>Pfad
-zum Vim</strong>), wenn die Datei noch da ist</li>
+zum Editor</strong>), wenn die Datei noch da ist</li>
 <li>nur Windows: <code>Program Files\Vim</code>, dann <code>Program Files (x86)\Vim</code>, jeweils die
 höchste Version</li>
 <li>nur macOS: <code>/opt/homebrew/bin</code> und <code>/usr/local/bin</code> (Homebrew), vor <code>PATH</code>.
@@ -1019,16 +1024,18 @@ gestartet wird, erhält einen kurzen <code>PATH</code> ohne Homebrew.</li>
 <li>den Suchpfad (<code>PATH</code>)</li>
 </ol>
 <p>Welches Vim läuft, steht im Fenstertitel. Für ein anderes Vim wird sein Pfad in
-der Einstellung <strong>Pfad zum Vim</strong> eingetragen und VimFrame neu gestartet.</p>
-<p>Die Einstellung <strong>Pfad zum Vim</strong> (<strong>Einstellungen → Einstellungen … → Vim</strong>):</p>
+der Einstellung <strong>Pfad zum Editor</strong> eingetragen und VimFrame neu gestartet. Um
+zwischen Vim und Neovim zu wechseln, wird der <strong>Editor</strong> gewählt und VimFrame neu
+gestartet.</p>
+<p>Die Einstellungen <strong>Editor</strong> und <strong>Pfad zum Editor</strong> (<strong>Einstellungen → Einstellungen … → Vim</strong>):</p>
 <ul>
 <li>Das Feld ist von Anfang an leer und zeigt, was VimFrame selbst findet
 («Automatisch: …»). <strong>Durchsuchen …</strong> öffnet einen Dateidialog.</li>
-<li>Ein Pfad wird vor dem Speichern mit <code>--version</code> geprüft. Ist es kein Vim, gibt
-es die Datei nicht oder startet das Programm nicht, sagt eine Meldung es, und
-nichts wird gespeichert. Neovim wird noch nicht unterstützt und mit dieser
-Meldung abgelehnt.</li>
-<li>Die Zeile unter dem Feld zeigt die Version von Vim. Ist <code>VIMFRAME_VIM</code> gesetzt,
+<li>Ein Pfad wird vor dem Speichern mit <code>--version</code> geprüft. Ist es nicht der
+gewählte Editor (zum Beispiel Neovim, während Vim gewählt ist), gibt es die
+Datei nicht oder startet das Programm nicht, sagt eine Meldung es, und nichts
+wird gespeichert.</li>
+<li>Die Zeile unter dem Feld zeigt die Version des Editors. Ist <code>VIMFRAME_VIM</code> gesetzt,
 gilt es vor dem gespeicherten Pfad, und die Zeile sagt es.</li>
 <li><strong>Zurücksetzen</strong> (oder ein leeres Feld) kehrt zur automatischen Suche zurück.</li>
 <li>Der Pfad gilt ab dem nächsten Start von VimFrame; die Zeile unter dem Feld
@@ -1049,7 +1056,7 @@ Vim-Hilfe hört nur auf <code>127.0.0.1</code>.</p>
 <tbody>
 <tr>
 <td>Vim wird nicht gefunden</td>
-<td>Vim installieren oder in den Einstellungen den <strong>Pfad zum Vim</strong> setzen (oder <code>VIMFRAME_VIM</code>)</td>
+<td>Vim oder Neovim installieren oder in den Einstellungen den <strong>Pfad zum Editor</strong> setzen (oder <code>VIMFRAME_VIM</code>)</td>
 </tr>
 <tr>
 <td>Die Vim-Hilfe öffnet sich nicht</td>

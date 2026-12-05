@@ -733,8 +733,8 @@ or a list.</li>
 <li>A setting you changed has a bar at its left edge and a <strong>Reset</strong> link that
 takes your choice back.</li>
 <li>VimFrame remembers your choices in <code>settings.json</code>, and your vimrc stays
-unchanged. <strong>Open vimrc</strong> (the button, and <strong>Settings → Open vimrc</strong>) opens it
-in a tab, so you can edit it yourself. Without a choice the vimrc decides.</li>
+unchanged. <strong>Open configuration</strong> (the button, and <strong>Settings → Open configuration</strong>)
+opens the vimrc (Neovim: <code>init.lua</code>) in a tab, so you can edit it yourself. Without a choice the vimrc decides.</li>
 <li><strong>Settings → Language</strong> is the same list as on the page.</li>
 </ul>
 <p>The settings of VimFrame:</p>
@@ -843,7 +843,7 @@ in a tab, so you can edit it yourself. Without a choice the vimrc decides.</li>
 </tr>
 </tbody>
 </table>
-<p>The setting <strong>Path to Vim</strong> is the first one in the Vim part. It is not an option of Vim but the program VimFrame starts; see <a href="#which-vim-is-used">Which Vim is used</a>.</p>
+<p>The settings <strong>Editor</strong> and <strong>Path to the editor</strong> are the first ones in the Vim part. They are not options of Vim but choose the program VimFrame starts; see <a href="#which-vim-is-used">Which Vim is used</a>.</p>
 <ul>
 <li>The check boxes show what Vim does for the active file. <code>:set</code> works as usual,
 and the page shows the result.</li>
@@ -958,7 +958,7 @@ folder in this window.</li>
 <tbody>
 <tr>
 <td><code>settings.json</code></td>
-<td>your choices in the menu: colors, numbers, cursor, contrast, mouse buttons, language, path to Vim</td>
+<td>your choices in the menu: colors, numbers, cursor, contrast, mouse buttons, language, editor and its path</td>
 </tr>
 <tr>
 <td><code>session.json</code></td>
@@ -977,10 +977,15 @@ folder in this window.</li>
 <p>If you want to start completely empty, delete <code>session.json</code> while VimFrame is
 not running.</p>
 <h3 id="which-vim-is-used">Which Vim is used</h3>
+<p>VimFrame runs Vim or Neovim, as chosen in the setting <strong>Editor</strong>. Both work the
+same way in the window; the rest of this manual says &quot;Vim&quot; for either. For Neovim
+the search below is the same, with these places: <code>Program Files\Neovim\bin</code> and
+<code>%LocalAppData%\Programs\Neovim\bin</code> (Windows), the Homebrew folders (macOS), and
+the search path (<code>nvim</code>). Each editor has its own saved path.</p>
 <p>VimFrame looks for Vim in this order:</p>
 <ol>
 <li>the environment variable <code>VIMFRAME_VIM</code> (full path to Vim)</li>
-<li>the path saved on the settings page (setting <strong>Path to Vim</strong>), if the file is
+<li>the path saved on the settings page (setting <strong>Path to the editor</strong>), if the file is
 still there</li>
 <li>Windows only: <code>Program Files\Vim</code>, then <code>Program Files (x86)\Vim</code>, each time
 the highest version</li>
@@ -991,15 +996,16 @@ a short <code>PATH</code> without Homebrew.</li>
 <li>the search path (<code>PATH</code>)</li>
 </ol>
 <p>Which Vim is running is shown in the window title. For another Vim, enter its
-path in the setting <strong>Path to Vim</strong> and restart VimFrame.</p>
-<p>The setting <strong>Path to Vim</strong> (<strong>Settings → Settings … → Vim</strong>):</p>
+path in the setting <strong>Path to the editor</strong> and restart VimFrame. To change between
+Vim and Neovim, choose the <strong>Editor</strong> and restart VimFrame.</p>
+<p>The settings <strong>Editor</strong> and <strong>Path to the editor</strong> (<strong>Settings → Settings … → Vim</strong>):</p>
 <ul>
 <li>The field is empty by default and shows what VimFrame finds on its own
 (&quot;Automatic: …&quot;). <strong>Browse …</strong> opens a file dialog.</li>
-<li>A path is checked with <code>--version</code> before it is saved. If it is not Vim, if the
-file does not exist or the program does not start, a message says so and
-nothing is saved. Neovim is not supported yet; it is refused with that message.</li>
-<li>The line below the field shows the version of Vim. If <code>VIMFRAME_VIM</code> is set, it
+<li>A path is checked with <code>--version</code> before it is saved. If it is not the chosen
+editor (for example Neovim while Vim is chosen), if the file does not exist or
+the program does not start, a message says so and nothing is saved.</li>
+<li>The line below the field shows the version of the editor. If <code>VIMFRAME_VIM</code> is set, it
 wins over the saved path, and the line says so.</li>
 <li><strong>Reset</strong> (or an empty field) goes back to the automatic search.</li>
 <li>The path applies after the next start of VimFrame; the line below the field
@@ -1020,7 +1026,7 @@ says so. It is kept in <code>settings.json</code>.</li>
 <tbody>
 <tr>
 <td>Vim is not found</td>
-<td>Install Vim or set <strong>Path to Vim</strong> in the settings (or <code>VIMFRAME_VIM</code>)</td>
+<td>Install Vim or Neovim or set <strong>Path to the editor</strong> in the settings (or <code>VIMFRAME_VIM</code>)</td>
 </tr>
 <tr>
 <td>The Vim help does not open</td>

@@ -9,7 +9,7 @@ Diese README nennt Menüs und Einstellungen mit ihren deutschen Namen.
 
 ## Funktionen
 
-- Startet dein installiertes Vim (die Konsolenversion) in einem eigenen Fenster.
+- Startet dein installiertes Vim oder Neovim (die Konsolenversion) in einem eigenen Fenster.
   Vim ist nicht dabei.
 - Deine vimrc bleibt unverändert.
 - Dateibaum: einen Ordner öffnen, Ordner auf- und zuklappen, eine Datei anklicken.
@@ -97,6 +97,9 @@ die Fehler in VimFrame gehören VimFrame, nicht ihnen: Bitte melde sie
   mit macOS kommt, ist nicht zu empfehlen: Mit ihm ging ein gespeichertes helles
   Farbschema beim nächsten Start verloren. VimFrame nimmt zuerst das Vim von
   Homebrew, wenn es installiert ist.
+
+Statt Vim kann VimFrame Neovim starten (getestet unter Windows mit 0.12); du
+installierst es selbst und wählst es in der Einstellung **Editor**.
 
 VimFrame wird am meisten unter Windows benutzt. Linux und macOS sind weniger
 getestet.
@@ -219,7 +222,7 @@ Liste, und Ordner, die im Moment nicht zu finden sind, auch nicht.
 ### Einstellungsseite
 
 Das Menü **Einstellungen** hat drei Einträge: **Einstellungen …** öffnet die
-Einstellungsseite, **vimrc öffnen** öffnet deine vimrc in einem Tab, und
+Einstellungsseite, **Konfiguration öffnen** öffnet deine vimrc (Neovim: init.lua) in einem Tab, und
 **Sprache** wechselt zwischen Englisch und Deutsch.
 
 Die Einstellungsseite öffnet sich in einem eigenen Tab, wie in VS Code. Sie hat
@@ -243,7 +246,8 @@ Wahl wird in `settings.json` gehalten.
 | Gross-/Kleinschreibung ignorieren, Smart Case, Treffer hervorheben | `ignorecase`, `smartcase`, `hlsearch` |
 | Rechtschreibung | `spell` und `spelllang` |
 | System-Zwischenablage verwenden | `clipboard=unnamedplus`, wenn dieses Vim die Zwischenablage nutzen kann |
-| Pfad zum Vim | Das Programm, das VimFrame startet, geprüft mit `--version`; leer heisst, dass VimFrame es selbst sucht. Gilt nach einem Neustart |
+| Editor | Vim oder Neovim: welcher von beiden von VimFrame gestartet wird. Gilt nach einem Neustart |
+| Pfad zum Editor | Das Programm, das VimFrame startet (Vim oder Neovim, je nach Wahl oben), geprüft mit `--version`; leer heisst, dass VimFrame es selbst sucht. Jeder Editor hat seinen eigenen Pfad. Gilt nach einem Neustart |
 
 ### Explorer und Tabs
 
@@ -493,9 +497,10 @@ selbst; andere Browser hängen vom System ab.
 
 - VimFrame zeichnet seine eigene Titelleiste: Ziehe sie, um das Fenster zu
   verschieben, ein Doppelklick maximiert es.
-- Um ein anderes Vim zu benutzen, gib seinen Pfad unter **Einstellungen →
-  Einstellungen … → Vim → Pfad zum Vim** ein (oder setze die Umgebungsvariable
-  `VIMFRAME_VIM`). Der Fenstertitel zeigt, welches Vim benutzt wird.
+- Um ein anderes Vim oder Neovim zu benutzen, wähle den **Editor** und gib seinen
+  Pfad unter **Einstellungen → Einstellungen … → Vim → Pfad zum Editor** ein (oder
+  setze die Umgebungsvariable `VIMFRAME_VIM`). Der Fenstertitel zeigt, welcher
+  Editor benutzt wird.
 - Auf manchen Linux-Desktops wird die Fensterposition womöglich nicht
   wiederhergestellt.
 
@@ -508,7 +513,7 @@ selbst; andere Browser hängen vom System ab.
 | macOS | `~/Library/Application Support/vimframe` |
 
 `settings.json` enthält die Wahl im Menü (Farben, Nummern, Cursor, Kontrast,
-Maustasten, Sprache, Pfad zum Vim), `session.json` den letzten Stand,
+Maustasten, Sprache, Editor und sein Pfad), `session.json` den letzten Stand,
 `recent.json` die Ordner für **Zuletzt geöffnet**, `help.json` die Einstellungen
 der Hilfeseite.
 

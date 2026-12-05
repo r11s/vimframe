@@ -55,11 +55,31 @@ Vim then reports the new state.
 1. `main()` in `main.go` creates the services and opens the window.
 2. The user interface (`app.js`, at the very bottom) sets the language, gets the
    last state and calls `Start`.
-3. `terminal.go` finds Vim and starts it in a pseudo terminal.
+3. `terminal.go` finds the editor (`findEditor`: Vim, or Neovim if the setting
+   «Editor» says so) and starts it in a pseudo terminal.
 4. `vim/vimframe.vim` connects back (`vimlink.go`) and proves itself with a
    secret word.
 5. VimFrame makes Vim open what was open last time (unless VimFrame was started
    with file names).
+
+### Vim and Neovim
+
+One program runs both. `vim/vimframe.vim` is the same script for either; only
+the part "The connection" differs (`has('nvim')`). Vim connects with `ch_open`
+in JSON mode. Neovim has no `ch_*` functions, so it connects with
+`sockconnect('tcp', …)` to the same server in `vimlink.go` and sends the same
+JSON, one line per message (`[0, {event}]`); `s:Open`, `s:IsOpen`, `s:Send`,
+`s:Received` and `s:Command` hide the difference, and `s:Command` carries out
+the three commands of the Go side ("ex", "redraw", "call") itself. Other
+differences the script handles: the second invisible editor that finds the color
+schemes is started with `jobstart` (Vim: `job_start`); `hlget` and `hlset` do not
+exist in Neovim (the cursor line adjustment is skipped); the event
+`SafeStateAgain` is only used if it exists; `:TOhtml` lives in an optional
+package (`s:LoadNvimTohtml`) and is not used for the page, see below; the
+configuration file is `init.lua` (`VimframeVimrc`). Neovim's own `default`
+color scheme is used as it is. The setting «Editor» (`settings.Editor`) and one
+path per editor (`VimPath`, `NvimPath`) are in `colors.go`; `findvim.go` has
+`findEditor`, `findVim` and `findNvim`.
 
 ### Pressing a key
 
@@ -229,8 +249,8 @@ for example `/usr_05.dex`.
 | `filesystem.go` | read folders for the file tree |
 | `fileedit.go`, `trash_*.go` | rename and delete in the file tree: never what Vim has open (`setBuffers` remembers the open files); delete goes to the trash of the system or, only after a second question, for good; the trash is per system in `trash_windows.go`, `trash_darwin.go`, `trash_other.go` |
 | `filemenu.go`, `filemenu_*.go` | right-click menu of the tree: full path, show in the file manager (the part that differs per system is in the `_windows`, `_darwin` and `_other` files) |
-| `findvim.go` | find the installed Vim: `VIMFRAME_VIM`, the saved path, then the usual places (on macOS the Homebrew folders first, before `PATH`) |
-| `vimpath.go`, `procattr_*.go` | the setting «Path to Vim»: run `--version` to check a path (Vim or Neovim), save it in `settings.json`, the file dialog; `hideWindow` keeps a console window from flashing on Windows |
+| `findvim.go` | find the installed editor: `findEditor` chooses Vim or Neovim by the setting; for each `VIMFRAME_VIM`, the saved path, then the usual places (on macOS the Homebrew folders first, before `PATH`) |
+| `vimpath.go`, `procattr_*.go` | the settings «Editor» and «Path to the editor»: run `--version` to check that a path is the chosen editor (Vim or Neovim), save it in `settings.json`, the file dialog; `hideWindow` keeps a console window from flashing on Windows |
 | `session.go` | save and restore the last state |
 | `recent.go` | the folders opened last, for the File menu |
 | `windowstate.go` | position and size of the window |

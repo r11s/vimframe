@@ -5,11 +5,9 @@ promise; it is a plan, and it can change.
 
 ## Next
 
-1. **Neovim.** One program for Vim and Neovim, not a second one. The steps:
-   Neovim in the terminal as a first look, a connection through msgpack-RPC
-   instead of Vim's channel, the script `vim/vimframe.vim` for Neovim, help,
-   `:TOhtml` and colors, and the documentation. We will support the current
-   stable release of Neovim.
+1. **Test Neovim on Ubuntu and macOS.** VimFrame runs Vim and Neovim in one
+   program (setting **Editor**); it works on Windows with Neovim 0.12. Still to
+   try: Ubuntu and macOS, and a Neovim with a clipboard tool installed.
 
 ## Ideas
 

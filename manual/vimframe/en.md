@@ -563,8 +563,8 @@ click on a file tab or opening a file from the explorer.
 - A setting you changed has a bar at its left edge and a **Reset** link that
   takes your choice back.
 - VimFrame remembers your choices in `settings.json`, and your vimrc stays
-  unchanged. **Open vimrc** (the button, and **Settings → Open vimrc**) opens it
-  in a tab, so you can edit it yourself. Without a choice the vimrc decides.
+  unchanged. **Open configuration** (the button, and **Settings → Open configuration**)
+  opens the vimrc (Neovim: `init.lua`) in a tab, so you can edit it yourself. Without a choice the vimrc decides.
 - **Settings → Language** is the same list as on the page.
 
 The settings of VimFrame:
@@ -598,7 +598,7 @@ The settings of Vim:
 | Spell Checking | `spell` and `spelllang` (off, English, German) |
 | Use System Clipboard | `clipboard=unnamedplus`, only if this Vim can use the clipboard |
 
-The setting **Path to Vim** is the first one in the Vim part. It is not an option of Vim but the program VimFrame starts; see [Which Vim is used](#which-vim-is-used).
+The settings **Editor** and **Path to the editor** are the first ones in the Vim part. They are not options of Vim but choose the program VimFrame starts; see [Which Vim is used](#which-vim-is-used).
 
 - The check boxes show what Vim does for the active file. `:set` works as usual,
   and the page shows the result.
@@ -702,7 +702,7 @@ Note:
 
 | File | Content |
 |---|---|
-| `settings.json` | your choices in the menu: colors, numbers, cursor, contrast, mouse buttons, language, path to Vim |
+| `settings.json` | your choices in the menu: colors, numbers, cursor, contrast, mouse buttons, language, editor and its path |
 | `session.json` | the last state |
 | `recent.json` | the folders for **File → Open Recent** |
 | `help.json` | the settings of the help page (background, language of the page, help language, font size, line height) |
@@ -712,10 +712,16 @@ not running.
 
 ### Which Vim is used
 
+VimFrame runs Vim or Neovim, as chosen in the setting **Editor**. Both work the
+same way in the window; the rest of this manual says "Vim" for either. For Neovim
+the search below is the same, with these places: `Program Files\Neovim\bin` and
+`%LocalAppData%\Programs\Neovim\bin` (Windows), the Homebrew folders (macOS), and
+the search path (`nvim`). Each editor has its own saved path.
+
 VimFrame looks for Vim in this order:
 
 1. the environment variable `VIMFRAME_VIM` (full path to Vim)
-2. the path saved on the settings page (setting **Path to Vim**), if the file is
+2. the path saved on the settings page (setting **Path to the editor**), if the file is
    still there
 3. Windows only: `Program Files\Vim`, then `Program Files (x86)\Vim`, each time
    the highest version
@@ -726,16 +732,17 @@ VimFrame looks for Vim in this order:
 5. the search path (`PATH`)
 
 Which Vim is running is shown in the window title. For another Vim, enter its
-path in the setting **Path to Vim** and restart VimFrame.
+path in the setting **Path to the editor** and restart VimFrame. To change between
+Vim and Neovim, choose the **Editor** and restart VimFrame.
 
-The setting **Path to Vim** (**Settings → Settings … → Vim**):
+The settings **Editor** and **Path to the editor** (**Settings → Settings … → Vim**):
 
 - The field is empty by default and shows what VimFrame finds on its own
   ("Automatic: …"). **Browse …** opens a file dialog.
-- A path is checked with `--version` before it is saved. If it is not Vim, if the
-  file does not exist or the program does not start, a message says so and
-  nothing is saved. Neovim is not supported yet; it is refused with that message.
-- The line below the field shows the version of Vim. If `VIMFRAME_VIM` is set, it
+- A path is checked with `--version` before it is saved. If it is not the chosen
+  editor (for example Neovim while Vim is chosen), if the file does not exist or
+  the program does not start, a message says so and nothing is saved.
+- The line below the field shows the version of the editor. If `VIMFRAME_VIM` is set, it
   wins over the saved path, and the line says so.
 - **Reset** (or an empty field) goes back to the automatic search.
 - The path applies after the next start of VimFrame; the line below the field
@@ -751,7 +758,7 @@ VimFrame and Vim talk over a connection that does not leave your computer
 
 | Problem | What to do |
 |---|---|
-| Vim is not found | Install Vim or set **Path to Vim** in the settings (or `VIMFRAME_VIM`) |
+| Vim is not found | Install Vim or Neovim or set **Path to the editor** in the settings (or `VIMFRAME_VIM`) |
 | The Vim help does not open | Check that your Vim comes with its help (`:help` in Vim) and that VimFrame is connected to Vim. If only the browser did not open, the address is in the message; open it by hand. |
 | "Show as HTML" says `:TOhtml` is missing | Your Vim has not loaded the standard plugin (for example it was started with `--noplugin`). Check in Vim whether `:TOhtml` works (only Vim; Neovim loads its converter itself). |
 | The browser shows nothing after "Show as HTML" | If the message has an address, open it by hand. Otherwise check that the browser of the system starts. |

@@ -9,7 +9,7 @@ German. This README uses the English names.
 
 ## Features
 
-- Runs your installed Vim (the console version) in its own window.
+- Runs your installed Vim or Neovim (the console version) in its own window.
   Vim is not included.
 - Your vimrc stays unchanged.
 - File tree: open a folder, expand and collapse folders, click a file.
@@ -93,6 +93,9 @@ VimFrame are VimFrame's own, not theirs: please report them
   that comes with macOS is not recommended: with it a saved light color scheme
   was lost at the next start. VimFrame uses the Homebrew Vim first if it is
   installed.
+
+Instead of Vim, VimFrame can run Neovim (tested on Windows with 0.12); you
+install it yourself and choose it in the setting **Editor**.
 
 VimFrame is used most on Windows. Linux and macOS are less tested.
 
@@ -209,7 +212,7 @@ are folders that cannot be found at the moment.
 ### Settings page
 
 The menu **Settings** has three entries: **Settings …** opens the settings page,
-**Open vimrc** opens your vimrc in a tab, and **Language** switches between English
+**Open configuration** opens your vimrc (Neovim: init.lua) in a tab, and **Language** switches between English
 and German.
 
 The settings page opens in a tab of its own, as in VS Code. It has a search box,
@@ -232,7 +235,8 @@ vimrc; the choices are kept in `settings.json`.
 | Ignore Case, Smart Case, Highlight Matches | `ignorecase`, `smartcase`, `hlsearch` |
 | Spell Checking | `spell` and `spelllang` |
 | Use System Clipboard | `clipboard=unnamedplus`, if this Vim can use the clipboard |
-| Path to Vim | The program VimFrame starts, checked with `--version`; empty means VimFrame searches for it. Applies after a restart |
+| Editor | Vim or Neovim: which one VimFrame starts. Applies after a restart |
+| Path to the editor | The program VimFrame starts (Vim or Neovim, as chosen above), checked with `--version`; empty means VimFrame searches for it. Each editor has its own path. Applies after a restart |
 
 ### Explorer and tabs
 
@@ -460,9 +464,9 @@ the system.
 
 - VimFrame draws its own title bar: drag it to move the window, double-click it
   to maximize.
-- To use a different Vim, enter its path in **Settings → Settings … → Vim → Path
-  to Vim** (or set the environment variable `VIMFRAME_VIM`). The window title
-  shows which Vim is used.
+- To use a different Vim, or Neovim, choose the **Editor** and enter its path in
+  **Settings → Settings … → Vim → Path to the editor** (or set the environment
+  variable `VIMFRAME_VIM`). The window title shows which editor is used.
 - On some Linux desktops the window position may not be restored.
 
 ### Where settings are stored
@@ -474,7 +478,7 @@ the system.
 | macOS | `~/Library/Application Support/vimframe` |
 
 `settings.json` holds the menu choices (colors, numbers, cursor,
-contrast, mouse buttons, language, path to Vim),
+contrast, mouse buttons, language, editor and its path),
 `session.json` the
 last state, `recent.json` the folders for **Open Recent**, `help.json` the
 settings of the help page.

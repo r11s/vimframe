@@ -5,11 +5,10 @@ Nichts davon ist ein Versprechen; es ist ein Plan, und er kann sich ändern.
 
 ## Als Nächstes
 
-1. **Neovim.** Ein Programm für Vim und Neovim, kein zweites. Die Schritte:
-   Neovim im Terminal als erster Blick, eine Verbindung über msgpack-RPC statt
-   über den Kanal von Vim, das Skript `vim/vimframe.vim` für Neovim, Hilfe,
-   `:TOhtml` und Farben, und die Dokumentation. Wir unterstützen die aktuelle
-   stabile Version von Neovim.
+1. **Neovim unter Ubuntu und macOS testen.** VimFrame führt Vim und Neovim in
+   einem Programm (Einstellung **Editor**); unter Windows läuft es mit Neovim
+   0.12. Noch zu prüfen: Ubuntu und macOS, und ein Neovim mit installiertem
+   Zwischenablage-Programm.
 
 ## Ideen
 
