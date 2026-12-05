@@ -504,6 +504,9 @@ settings of the help page.
 Code and images were made with the help of artificial intelligence.
 Ideas, decisions and testing: Rainer Strauss.
 
+Who does what, and who is responsible for what, is on the page
+[AI and the developer](AI.md).
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
