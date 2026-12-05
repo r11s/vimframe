@@ -2,7 +2,7 @@
 
 [English](../README.md)
 
-Vim in einem eigenen Fenster, mit Dateibaum, Tabs, gespeicherten Sitzungen und einer Leseansicht für Markdown, HTML und Bilder. Es läuft das installierte Vim selbst, nicht eine Nachbildung: vimrc, Befehle und Verhalten sind die von Vim. Für Windows, Linux und macOS.
+Vim oder Neovim in einem eigenen Fenster, mit Dateibaum, Tabs, gespeicherten Sitzungen und einer Leseansicht für Markdown, HTML und Bilder. Es läuft das installierte Vim oder Neovim selbst, nicht eine Nachbildung: vimrc (oder init.lua), Befehle und Verhalten sind die des Editors. Für Windows, Linux und macOS.
 
 VimFrame ist eine frühe Version. Die Oberfläche gibt es auf Englisch und Deutsch.
 Diese README nennt Menüs und Einstellungen mit ihren deutschen Namen.

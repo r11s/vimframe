@@ -22,12 +22,12 @@ itself; for that there is `:help` in Vim.
 
 ## What VimFrame is
 
-VimFrame shows your installed Vim in a window of its own and adds what is useful
+VimFrame shows your installed Vim or Neovim in a window of its own and adds what is useful
 around it: a file tree, tabs, a menu, a status bar and a reading view for
 Markdown, HTML, images and binary files. There is also a web server for your
 pages and a way to print code.
 
-The window runs ordinary Vim, the console version. Your vimrc and your plugins
+The window runs ordinary Vim or Neovim, the console version. Your vimrc (or init.lua) and your plugins
 apply as usual, and VimFrame does not change them. Everything you can do in Vim
 you can do here.
 

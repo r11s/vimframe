@@ -2,7 +2,7 @@
 
 [Deutsch](de/README.md)
 
-Vim in its own window, with a file tree, tabs, saved sessions and a reading view for Markdown, HTML and images. It runs your installed Vim itself, not an emulation: your vimrc, commands and behavior are Vim's own. For Windows, Linux and macOS.
+Vim or Neovim in its own window, with a file tree, tabs, saved sessions and a reading view for Markdown, HTML and images. It runs your installed Vim or Neovim itself, not an emulation: your vimrc (or init.lua), commands and behavior are the editor's own. For Windows, Linux and macOS.
 
 VimFrame is an early version. The user interface is available in English and
 German. This README uses the English names.

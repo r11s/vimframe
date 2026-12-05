@@ -22,13 +22,13 @@ erklärt, dafür gibt es in Vim `:help`.
 
 ## Was VimFrame ist
 
-VimFrame zeigt das installierte Vim in einem eigenen Fenster und ergänzt, was
+VimFrame zeigt das installierte Vim oder Neovim in einem eigenen Fenster und ergänzt, was
 rundherum nützlich ist: einen Dateibaum, Tabs, ein Menü, eine Statusleiste und
 eine Leseansicht für Markdown, HTML, Bilder und Binärdateien. Dazu kommen ein
 Webserver für eigene Seiten und ein Weg, Code zu drucken.
 
-Im Fenster läuft ganz normales Vim, in der Konsolen-Version. Die vimrc und die
-Plugins gelten wie gewohnt, VimFrame ändert sie nicht. Alles, was in Vim möglich
+Im Fenster läuft ganz normales Vim oder Neovim, in der Konsolen-Version. Die
+vimrc (oder init.lua) und die Plugins gelten wie gewohnt, VimFrame ändert sie nicht. Alles, was in Vim möglich
 ist, ist auch hier möglich.
 
 VimFrame läuft unter Windows, Linux und macOS. Am meisten wird es unter Windows

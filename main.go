@@ -1,4 +1,4 @@
-// VimFrame is Vim in its own window with a file tree, tabs and a reading view
+// VimFrame is Vim or Neovim in its own window with a file tree, tabs and a reading view
 // for Markdown, for Windows, Linux and macOS.
 //
 // The program has three parts: the user interface (frontend/, HTML and
