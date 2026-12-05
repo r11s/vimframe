@@ -478,8 +478,7 @@ settings of the help page.
 
 ## How it was made
 
-Code written with the help of AI (Claude), images and icons with the help of AI
-(OpenAI or Copilot).
+Code and images were made with the help of artificial intelligence.
 Ideas, decisions and testing on Windows: Rainer Strauss.
 
 ## License
