@@ -54,7 +54,7 @@ const licenseText = { en: "MIT license", de: "MIT-Lizenz (englisch)" };
 
 // The pages in the menu, in this order, with their name in each language.
 const menuItems = [
-  ["index", { en: "Home", de: "Start" }], ["windows", { en: "Windows", de: "Windows" }],
+  ["index", { en: "Home", de: "Home" }], ["windows", { en: "Windows", de: "Windows" }],
   ["linux", { en: "Linux", de: "Linux" }], ["macos", { en: "macOS", de: "macOS" }],
   ["readme", { en: "README", de: "README" }], ["manual", { en: "Manual", de: "Handbuch" }],
   ["essay", { en: "Essay", de: "Essay" }],
