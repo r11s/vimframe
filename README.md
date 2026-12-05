@@ -314,7 +314,7 @@ empty.
   The choice applies to all files, not to help windows.
 - **By Mode** shows a block in Normal mode, a bar in Insert mode and an
   underline in Replace mode.
-- With **By Mode** or **Always Block**, cursor shapes set in your vimrc
+- With **By Mode**, **Block**, **Bar** or **Underline**, cursor shapes set in your vimrc
   (`t_SI`, `t_EI`) are ignored.
 
 ### Color schemes

@@ -601,7 +601,7 @@ Die Einstellungen von vimframe:
 | Farbschema | das Schema von Vim; der Rahmen folgt seinen Farben |
 | Kontrast anpassen | Cursor und Cursorzeile gut sichtbar, von Anfang an eingeschaltet |
 | Attribute wie in gvim | fett, kursiv und unterstrichen des Schemas, von Anfang an eingeschaltet |
-| Cursor | Form: wie in der vimrc, je nach Modus oder immer Block |
+| Cursor | Form: wie in der vimrc, je nach Modus, Block, Balken oder Unterstrich |
 | Blinken | der Cursor blinkt (bei einer eigenen Form) |
 | Cursorfarbe | rot, orange, gelb, grün, blau oder violett |
 | Maus wie in Neovim | Rechtsklick öffnet ein Menü, von Anfang an eingeschaltet |
@@ -633,7 +633,7 @@ Unter **Cursor** gibt es:
 - **Wie in der vimrc**: vimframe mischt sich nicht ein.
 - **Je nach Modus**: Block im Normalmodus, senkrechter Strich im Einfügemodus,
   Unterstrich im Ersetzmodus.
-- **Immer Block**.
+- **Block**, **Balken** oder **Unterstrich**: in jedem Modus diese Form.
 - **Blinken**, zusammen mit einer der beiden eigenen Formen.
 
 Bei einer eigenen Form werden Cursorformen aus der vimrc (`t_SI`, `t_EI`) nicht

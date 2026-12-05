@@ -301,7 +301,9 @@ let vimView = { number: false, relativeNumber: false, cursorLine: false, mode: "
 // colors come from Vim, none means the defaults (a white cursor).
 function applyCursor() {
   const mode = view.cursor === "mode" ? vimView.mode : "";
-  const style = mode.startsWith("i") ? "bar" : mode.startsWith("R") ? "underline" : "block";
+  // A fixed shape of the choice, or the shape of the mode.
+  const fixed = ["block", "bar", "underline"].includes(view.cursor) ? view.cursor : "";
+  const style = fixed || (mode.startsWith("i") ? "bar" : mode.startsWith("R") ? "underline" : "block");
   const blink = !!view.cursor && !!view.cursorBlink;
   if (term.options.cursorStyle !== style) term.options.cursorStyle = style;
   if (term.options.cursorBlink !== blink) term.options.cursorBlink = blink;

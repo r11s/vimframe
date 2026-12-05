@@ -33,7 +33,7 @@ type ViewChoice struct {
 	Indent int `json:"indent,omitempty"`
 	// Spell is "" (as in the vimrc), "off" or a language for 'spelllang'.
 	Spell       string `json:"spell,omitempty"`
-	Cursor      string `json:"cursor,omitempty"`      // "", "mode" or "block"
+	Cursor      string `json:"cursor,omitempty"`      // "", "mode", "block", "bar" or "underline"
 	CursorBlink bool   `json:"cursorBlink,omitempty"` // only with an own cursor
 	// CursorColor is "" or "red", "orange", "yellow", "green", "blue", "violet".
 	CursorColor string `json:"cursorColor,omitempty"`

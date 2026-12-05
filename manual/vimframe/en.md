@@ -575,7 +575,7 @@ The settings of vimframe:
 | Color scheme | the scheme of Vim; the frame follows its colors |
 | Adjust Contrast | cursor and cursor line easy to see, on from the start |
 | Attributes as in gvim | bold, italic and underline of the scheme, on from the start |
-| Cursor | shape: as in vimrc, by mode or always a block |
+| Cursor | shape: as in vimrc, by mode, block, bar or underline |
 | Blink | the cursor blinks (with an own shape) |
 | Cursor Color | red, orange, yellow, green, blue or violet |
 | Mouse as in Neovim | right click opens a menu, on from the start |
@@ -607,7 +607,7 @@ Under **Cursor** there are:
 - **As in vimrc**: vimframe does not interfere.
 - **By Mode**: block in Normal mode, vertical bar in Insert mode, underline in
   Replace mode.
-- **Always Block**.
+- **Block**, **Bar** or **Underline**: this shape in every mode.
 - **Blink**, together with one of the two own shapes.
 
 With an own shape, cursor shapes from the vimrc (`t_SI`, `t_EI`) are ignored.

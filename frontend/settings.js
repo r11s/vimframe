@@ -75,7 +75,8 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
     { id: "cursorShape", cat: "vimframe", kind: "choice",
       options: () => [
         { value: "", label: t("cursorVimrc") }, { value: "mode", label: t("cursorByMode") },
-        { value: "block", label: t("cursorBlock") },
+        { value: "block", label: t("cursorBlock") }, { value: "bar", label: t("cursorBar") },
+        { value: "underline", label: t("cursorUnderline") },
       ],
       get: () => view().cursor || "",
       set: value => choose(value ? { ...view(), cursor: value } : without(view(), "cursor", "cursorBlink")),
