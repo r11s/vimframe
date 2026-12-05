@@ -75,16 +75,6 @@ go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
     <code>session.json</code> (letzter Stand). Lösche eine Datei, um neu zu
     beginnen.</p>
 
-  <h2>Fertiges Paket</h2>
-  <p>Ein fertiges Paket gibt es unter
-    <a href="https://github.com/r11s/vimframe/releases">Releases</a>, sobald es
-    eines gibt: ein Zip mit <code>vimframe.exe</code> und den Lizenztexten, dazu
-    eine <code>.sha256</code>-Datei mit der Prüfsumme. Die exe ist nicht signiert,
-    deshalb warnt Windows beim ersten Start möglicherweise.</p>
-  <p>Um den Download zu prüfen, lege beide Dateien in einen Ordner und vergleiche
-    den Hash, den dies ausgibt, mit dem in der <code>.sha256</code>-Datei:</p>
-  <pre><code>Get-FileHash vimframe-0.2.0-windows-amd64.zip</code></pre>
-
   <footer>
     <a href="../LICENSE.txt">MIT-Lizenz (englisch)</a>, Copyright (c) 2026 Rainer Strauss
   </footer>

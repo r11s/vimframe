@@ -93,16 +93,6 @@ go build -tags production -trimpath -ldflags "-w -s"</code></pre>
   <p><code>./build-macos.sh</code> kann die Zeile mit <code>go build</code>
     ersetzen.</p>
 
-  <h2>Fertiges Paket</h2>
-  <p>Ein fertiges Paket gibt es unter
-    <a href="https://github.com/r11s/vimframe/releases">Releases</a>, sobald es
-    eines gibt: ein Zip mit <code>vimframe.app</code> und den Lizenztexten, dazu
-    eine <code>.sha256</code>-Datei mit der Prüfsumme. So prüfst du den Download:</p>
-  <pre><code>shasum -a 256 -c vimframe-0.2.0-macos-arm64.zip.sha256</code></pre>
-  <p>Die App ist nicht notarisiert, deshalb lehnt macOS es anfangs möglicherweise
-    ab, sie zu öffnen. Die Einstellungen unter Datenschutz &amp; Sicherheit bieten
-    dann an, sie trotzdem zu öffnen.</p>
-
   <h2>Einstellungen</h2>
   <p>Die Einstellungen liegen in <code>~/Library/Application Support/vimframe</code>:
     <code>settings.json</code> (Farbschema, Sprache) und

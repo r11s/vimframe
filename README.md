@@ -106,27 +106,6 @@ Build it yourself. Step by step for each system:
 `build-windows.sh` (Git Bash), `build-linux.sh` and `build-macos.sh`.
 On Linux, `sh install-linux.sh` adds VimFrame to the application menu, with
 its icon.
-Ready-made packages for Windows, Linux and macOS will be under "Releases" once
-there are some. Each is one file (a zip, on Linux a tar.gz) with the program,
-`LICENSE` and `THIRD-PARTY-LICENSES.md`, next to a `.sha256` file with its
-checksum.
-
-### The programs are not signed
-
-Windows (SmartScreen) may therefore warn you on first start, macOS may refuse to
-open the app at first because it is not notarized (the Privacy & Security
-settings then offer to open it anyway), and virus scanners occasionally raise
-false alarms for programs like this. If you want to be sure, build it yourself.
-
-You can check a downloaded package with its SHA-256 checksum. Put the package
-and its `.sha256` file in one folder:
-
-    sha256sum -c vimframe-0.2.0-linux-amd64.tar.gz.sha256    # Linux
-    shasum -a 256 -c vimframe-0.2.0-macos-arm64.zip.sha256   # macOS
-    Get-FileHash vimframe-0.2.0-windows-amd64.zip            # Windows (PowerShell)
-
-The first two print `OK`. On Windows, compare the printed hash with the one in
-the `.sha256` file (upper or lower case does not matter).
 
 ## Usage
 

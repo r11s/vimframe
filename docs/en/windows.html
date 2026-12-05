@@ -74,16 +74,6 @@ go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
     <code>settings.json</code> (color scheme, language) and
     <code>session.json</code> (last state). Delete a file to start it fresh.</p>
 
-  <h2>Ready-made package</h2>
-  <p>A ready-made package will be under
-    <a href="https://github.com/r11s/vimframe/releases">Releases</a> once there is one:
-    a zip with <code>vimframe.exe</code> and the license texts, and a
-    <code>.sha256</code> file with its checksum. The exe is not signed, so Windows
-    may warn you on first start.</p>
-  <p>To check the download, put both files in one folder and compare the hash
-    that this prints with the one in the <code>.sha256</code> file:</p>
-  <pre><code>Get-FileHash vimframe-0.2.0-windows-amd64.zip</code></pre>
-
   <footer>
     <a href="../LICENSE.txt">MIT license</a>, Copyright (c) 2026 Rainer Strauss
   </footer>
