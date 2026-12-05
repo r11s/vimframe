@@ -207,7 +207,7 @@ number.
 | Close File | like `×` on the tab |
 | Close Folder | closes all files and the folder |
 | Open in Browser | shows the active file in the browser, at its address on the web server ([see below](#web-server)); grey unless the file is in the opened folder, and for files the browser cannot show (programs, archives) |
-| Show as HTML | Vim turns the active file into an HTML page with its colors (`:TOhtml`), the browser shows it, to print or as PDF ([see below](#web-server)) |
+| Show as HTML | Vim turns the active file into an HTML page with its colors, the browser shows it, to print or as PDF ([see below](#web-server)) |
 | Exit | quits VimFrame |
 
 Vim carries out the commands. So you can always use `:w`, `:e` or `:bd` as well.
@@ -449,7 +449,7 @@ and the message at the bottom shows the address.
 
 ### Printing code
 
-**File → Show as HTML** makes Vim convert the active file with `:TOhtml`. The
+**File → Show as HTML** makes Vim (or Neovim) convert the active file to HTML. The
 page has the colors and line numbers you see in VimFrame, and also changes that
 are not saved yet. It opens in the browser, where you print it or save it as PDF.
 This works for every file, and no opened folder is needed for it. Long
@@ -753,7 +753,7 @@ VimFrame and Vim talk over a connection that does not leave your computer
 |---|---|
 | Vim is not found | Install Vim or set **Path to Vim** in the settings (or `VIMFRAME_VIM`) |
 | The Vim help does not open | Check that your Vim comes with its help (`:help` in Vim) and that VimFrame is connected to Vim. If only the browser did not open, the address is in the message; open it by hand. |
-| "Show as HTML" says `:TOhtml` is missing | Your Vim has not loaded the standard plugin (for example it was started with `--noplugin`). Check in Vim whether `:TOhtml` works. |
+| "Show as HTML" says `:TOhtml` is missing | Your Vim has not loaded the standard plugin (for example it was started with `--noplugin`). Check in Vim whether `:TOhtml` works (only Vim; Neovim loads its converter itself). |
 | The browser shows nothing after "Show as HTML" | If the message has an address, open it by hand. Otherwise check that the browser of the system starts. |
 | The page sign is missing in the tab | It exists only for Markdown, HTML, images and binary files (for example the ending `.md`, `.html`, `.png`, `.svg` or the matching file type) |
 | The mouse is in the way | `set mouse=` in the vimrc |

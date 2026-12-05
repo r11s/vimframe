@@ -218,7 +218,7 @@ wurden seit diesem Commit geändert. Das fügen die Bau-Skripte an
 | Datei schliessen | wie `×` am Tab |
 | Ordner schliessen | schliesst alle Dateien und den Ordner |
 | Im Browser öffnen | zeigt die aktive Datei im Browser, an ihrer Adresse auf dem Webserver ([siehe unten](#webserver)); grau, wenn die Datei nicht im geöffneten Ordner liegt, und bei Dateien, die der Browser nicht zeigen kann (Programme, Archive) |
-| Als HTML anzeigen | Vim macht aus der aktiven Datei eine HTML-Seite mit ihren Farben (`:TOhtml`), der Browser zeigt sie, zum Drucken oder als PDF ([siehe unten](#webserver)) |
+| Als HTML anzeigen | Vim macht aus der aktiven Datei eine HTML-Seite mit ihren Farben, der Browser zeigt sie, zum Drucken oder als PDF ([siehe unten](#webserver)) |
 | Beenden | beendet VimFrame |
 
 Die Befehle führt Vim aus. Darum können jederzeit auch `:w`, `:e` oder `:bd`
@@ -472,7 +472,7 @@ bis 8099, die Meldung unten zeigt die Adresse.
 
 ### Code drucken
 
-Datei → **Als HTML anzeigen** lässt Vim die aktive Datei mit `:TOhtml` umwandeln.
+Datei → **Als HTML anzeigen** lässt Vim (oder Neovim) die aktive Datei in HTML umwandeln.
 Die Seite hat die Farben und Zeilennummern, die in VimFrame zu sehen sind, und
 auch Änderungen, die noch nicht gespeichert sind. Sie öffnet sich im Browser,
 dort wird sie gedruckt oder als PDF gespeichert. Das geht für jede Datei, und
@@ -782,7 +782,7 @@ Vim-Hilfe hört nur auf `127.0.0.1`.
 |---|---|
 | Vim wird nicht gefunden | Vim installieren oder in den Einstellungen den **Pfad zum Vim** setzen (oder `VIMFRAME_VIM`) |
 | Die Vim-Hilfe öffnet sich nicht | Prüfen, ob das Vim seine Hilfe mitbringt (`:help` in Vim) und ob VimFrame mit Vim verbunden ist. Ging nur der Browser nicht auf, steht die Adresse in der Meldung und ist von Hand zu öffnen. |
-| «Als HTML anzeigen» meldet, `:TOhtml` fehle | Das Vim hat das Standard-Plugin nicht geladen (zum Beispiel mit `--noplugin` gestartet). In Vim prüfen, ob `:TOhtml` geht. |
+| «Als HTML anzeigen» meldet, `:TOhtml` fehle | Das Vim hat das Standard-Plugin nicht geladen (zum Beispiel mit `--noplugin` gestartet). In Vim prüfen, ob `:TOhtml` geht (nur Vim, Neovim lädt seinen Umwandler selbst). |
 | Der Browser zeigt nach «Als HTML anzeigen» nichts | Steht in der Meldung eine Adresse, ist sie von Hand zu öffnen. Sonst prüfen, ob der Browser des Systems startet. |
 | Im Tab fehlt das Seitenzeichen | Es gibt es nur für Markdown, HTML, Bilder und Binärdateien (zum Beispiel Endung `.md`, `.html`, `.png`, `.svg` oder der passende Dateityp) |
 | Die Maus stört | `set mouse=` in die vimrc |

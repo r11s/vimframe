@@ -157,7 +157,7 @@ buttons away from Vim. VimFrame remembers the choice in `settings.json`.
 | Close File | Same as the `×` on its tab |
 | Close Folder | Closes all files and the folder (see below) |
 | Open in Browser | Shows the active file in the browser, at its address on the web server (see below); grey unless the file is in the opened folder, and for files the browser cannot show (programs, archives) |
-| Show as HTML | Vim turns the active file into an HTML page with its colors (`:TOhtml`) and the browser shows it, to print or save as PDF (see below) |
+| Show as HTML | Vim turns the active file into an HTML page with its colors and the browser shows it, to print or save as PDF (see below) |
 | Exit | Quits VimFrame |
 
 ### Edit
@@ -440,8 +440,8 @@ address. It ends with VimFrame.
 - The files are read from the disk, so unsaved changes do not show. Nothing is
   cached, so a saved change shows after a reload.
 
-**Print code:** File > **Show as HTML** has Vim convert the active file with
-`:TOhtml`, so the page has the colors and line numbers you see, and changes that
+**Print code:** File > **Show as HTML** has Vim (or Neovim) convert the active file to
+HTML, so the page has the colors and line numbers you see, and changes that
 are not saved yet. The page opens in the browser, where you print it or save it
 as PDF. It works for every file, and the web folder is not needed. Long lines
 wrap. For the printer the text is black on white; with a dark color scheme the

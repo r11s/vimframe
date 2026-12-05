@@ -164,7 +164,7 @@ diese zwei Tasten von Vim fernhalten. VimFrame merkt sich die Wahl in
 | Datei schliessen | Wie das `×` auf ihrem Tab |
 | Ordner schliessen | Schliesst alle Dateien und den Ordner (siehe unten) |
 | Im Browser öffnen | Zeigt die aktive Datei im Browser, unter ihrer Adresse auf dem Webserver (siehe unten); grau, wenn die Datei nicht im geöffneten Ordner liegt, und bei Dateien, die der Browser nicht zeigen kann (Programme, Archive) |
-| Als HTML anzeigen | Vim macht aus der aktiven Datei eine HTML-Seite mit ihren Farben (`:TOhtml`), und der Browser zeigt sie, zum Drucken oder Speichern als PDF (siehe unten) |
+| Als HTML anzeigen | Vim macht aus der aktiven Datei eine HTML-Seite mit ihren Farben, und der Browser zeigt sie, zum Drucken oder Speichern als PDF (siehe unten) |
 | Beenden | Beendet VimFrame |
 
 ### Bearbeiten
@@ -472,8 +472,8 @@ Adresse. Er endet mit VimFrame.
   also nicht. Nichts wird zwischengespeichert, eine gespeicherte Änderung erscheint
   also nach einem Neuladen.
 
-**Code drucken:** Datei > **Als HTML anzeigen** lässt Vim die aktive Datei mit
-`:TOhtml` umwandeln, sodass die Seite die Farben und Zeilennummern hat, die du
+**Code drucken:** Datei > **Als HTML anzeigen** lässt Vim (oder Neovim) die aktive Datei in
+HTML umwandeln, sodass die Seite die Farben und Zeilennummern hat, die du
 siehst, und auch Änderungen, die noch nicht gespeichert sind. Die Seite öffnet sich
 im Browser, wo du sie druckst oder als PDF speicherst. Es funktioniert für jede
 Datei, und der Webordner wird nicht gebraucht. Lange Zeilen werden umgebrochen. Für

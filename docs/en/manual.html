@@ -287,7 +287,7 @@ number.</p>
 </tr>
 <tr>
 <td>Show as HTML</td>
-<td>Vim turns the active file into an HTML page with its colors (<code>:TOhtml</code>), the browser shows it, to print or as PDF (<a href="#web-server">see below</a>)</td>
+<td>Vim turns the active file into an HTML page with its colors, the browser shows it, to print or as PDF (<a href="#web-server">see below</a>)</td>
 </tr>
 <tr>
 <td>Exit</td>
@@ -548,7 +548,7 @@ get the text.</li>
 nothing in a cache, so you see a saved change after a reload.</li>
 </ul>
 <h3 id="printing-code">Printing code</h3>
-<p><strong>File → Show as HTML</strong> makes Vim convert the active file with <code>:TOhtml</code>. The
+<p><strong>File → Show as HTML</strong> makes Vim (or Neovim) convert the active file to HTML. The
 page has the colors and line numbers you see in VimFrame, and also changes that
 are not saved yet. It opens in the browser, where you print it or save it as PDF.
 This works for every file, and no opened folder is needed for it. Long
@@ -1028,7 +1028,7 @@ says so. It is kept in <code>settings.json</code>.</li>
 </tr>
 <tr>
 <td>&quot;Show as HTML&quot; says <code>:TOhtml</code> is missing</td>
-<td>Your Vim has not loaded the standard plugin (for example it was started with <code>--noplugin</code>). Check in Vim whether <code>:TOhtml</code> works.</td>
+<td>Your Vim has not loaded the standard plugin (for example it was started with <code>--noplugin</code>). Check in Vim whether <code>:TOhtml</code> works (only Vim; Neovim loads its converter itself).</td>
 </tr>
 <tr>
 <td>The browser shows nothing after &quot;Show as HTML&quot;</td>

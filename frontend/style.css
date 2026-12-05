@@ -286,6 +286,13 @@ main { flex: 1; min-width: 0; display: flex; }
   align-self: center; min-width: 0; padding: 0 12px; color: var(--fg-soft);
   overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
 }
+/* The icon stands at the left edge, in front of the menu; it belongs to the
+   drag area of the window, so it takes no mouse events itself. */
+#app-icon {
+  position: absolute; left: 9px; top: 6px; width: 20px; height: 20px;
+  pointer-events: none;
+}
+body.inaktiv #app-icon { opacity: 0.6; }
 #window-buttons { justify-self: end; display: flex; }
 #window-buttons button {
   width: 46px; display: flex; align-items: center; justify-content: center;
@@ -311,7 +318,7 @@ body[style*="resize"] * { cursor: inherit !important; }
      menue-trenner  separator line      menue-pfeil    arrow of a submenu
      offen = open, aktiv = marked, gesperrt = disabled,
      mit-alt = after Alt, letters are underlined */
-#menubar { justify-self: start; display: flex; align-items: stretch; padding-left: 4px; font-size: 14px; }
+#menubar { justify-self: start; display: flex; align-items: stretch; margin-left: 34px; padding-left: 0; font-size: 14px; }
 .menue-haupt { position: relative; display: flex; }
 .menue-knopf {
   display: flex; align-items: center; margin: 3px 0; padding: 0 10px;

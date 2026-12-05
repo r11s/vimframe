@@ -282,7 +282,9 @@ request. What to keep in mind:
   the frontend (`fs.Sub(assets, "frontend/vendor")`).
 - Show as HTML (code files for printing): `webservice.go` makes a temporary folder
   (`vimframe-html-…`, removed at the end) and asks Vim (`VimframeHtml` in
-  `vimframe.vim`, `vimlink.go`). Vim runs `:TOhtml` on the active window, so the
+  `vimframe.vim`, `vimlink.go`). Vim runs `:TOhtml` on the active window (Neovim: the Lua module
+  `tohtml`, called directly, because its `:TOhtml` does not pass on the line
+  numbers), so the
   colors, the line numbers and unsaved changes are the ones on the screen, writes
   `<folder>/<key>/<name>.html` and answers with the message `html`. The key is
   the start of the hash of the path, so files of one name stay apart. The page is

@@ -298,7 +298,7 @@ wurden seit diesem Commit geändert. Das fügen die Bau-Skripte an
 </tr>
 <tr>
 <td>Als HTML anzeigen</td>
-<td>Vim macht aus der aktiven Datei eine HTML-Seite mit ihren Farben (<code>:TOhtml</code>), der Browser zeigt sie, zum Drucken oder als PDF (<a href="#webserver">siehe unten</a>)</td>
+<td>Vim macht aus der aktiven Datei eine HTML-Seite mit ihren Farben, der Browser zeigt sie, zum Drucken oder als PDF (<a href="#webserver">siehe unten</a>)</td>
 </tr>
 <tr>
 <td>Beenden</td>
@@ -571,7 +571,7 @@ sehen. Er speichert nichts zwischen, eine gespeicherte Änderung ist nach dem
 Neuladen zu sehen.</li>
 </ul>
 <h3 id="code-drucken">Code drucken</h3>
-<p>Datei → <strong>Als HTML anzeigen</strong> lässt Vim die aktive Datei mit <code>:TOhtml</code> umwandeln.
+<p>Datei → <strong>Als HTML anzeigen</strong> lässt Vim (oder Neovim) die aktive Datei in HTML umwandeln.
 Die Seite hat die Farben und Zeilennummern, die in VimFrame zu sehen sind, und
 auch Änderungen, die noch nicht gespeichert sind. Sie öffnet sich im Browser,
 dort wird sie gedruckt oder als PDF gespeichert. Das geht für jede Datei, und
@@ -1057,7 +1057,7 @@ Vim-Hilfe hört nur auf <code>127.0.0.1</code>.</p>
 </tr>
 <tr>
 <td>«Als HTML anzeigen» meldet, <code>:TOhtml</code> fehle</td>
-<td>Das Vim hat das Standard-Plugin nicht geladen (zum Beispiel mit <code>--noplugin</code> gestartet). In Vim prüfen, ob <code>:TOhtml</code> geht.</td>
+<td>Das Vim hat das Standard-Plugin nicht geladen (zum Beispiel mit <code>--noplugin</code> gestartet). In Vim prüfen, ob <code>:TOhtml</code> geht (nur Vim, Neovim lädt seinen Umwandler selbst).</td>
 </tr>
 <tr>
 <td>Der Browser zeigt nach «Als HTML anzeigen» nichts</td>
