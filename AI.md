@@ -47,5 +47,9 @@ It is how the project is made, and it is better to say so. It is not an excuse
 and it is not a boast. If you prefer to know how software is made before you use
 it, here is the answer.
 
+The questions behind it, such as who is the author, what understanding means and
+who is responsible, are treated at more length in a German essay,
+[Wer programmiert hier?](essay/wer-programmiert-hier.md).
+
 VimFrame uses the work of many others: Vim, Wails, xterm.js and more. See
 [Thanks](README.md#thanks).

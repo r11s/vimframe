@@ -4,6 +4,7 @@
 //   docs/readme.html    from README.md
 //   docs/manual.html    from manual/vimframe/en.md
 //   docs/handbuch.html  from manual/vimframe/de.md
+//   docs/essay.html     from essay/wer-programmiert-hier.md
 //
 // Run it from the project folder:
 //
@@ -26,7 +27,7 @@ const site = "https://r11s.github.io/vimframe/";
 const menu = [
   ["Home", "index.html"], ["Windows", "windows.html"], ["Linux", "linux.html"],
   ["macOS", "macos.html"], ["README", "readme.html"], ["Manual", "manual.html"],
-  ["Handbuch", "handbuch.html"],
+  ["Handbuch", "handbuch.html"], ["Essay", "essay.html"],
 ];
 
 // What is made. "drop" is a part of the text that the page does not need: the
@@ -58,6 +59,15 @@ const jobs = [
     dem <a href="${github}/blob/main/manual/vimframe/de.md">Handbuch auf GitHub</a>.
     Dasselbe auf Englisch: <a href="manual.html">Manual</a>.`,
     drop: [/^# .*\n+/, /^## Inhalt\n+(- .*\n)+\n/m],
+  },
+  {
+    source: "essay/wer-programmiert-hier.md", out: "essay.html", lang: "de", title: "Wer programmiert hier?",
+    heading: "Wer programmiert hier?",
+    description: "Eine Abhandlung über KI, Mensch und das Schreiben von Programmen: Urheberschaft, Absicht, Verstehen, Verantwortung.",
+    lead: `Diese Seite entsteht aus dem
+    <a href="${github}/blob/main/essay/wer-programmiert-hier.md">Text auf GitHub</a>.
+    Die kurze Fassung, wer was tut: <a href="${github}/blob/main/AI.md">AI.md</a>.`,
+    drop: [/^# .*\n+/],
   },
 ];
 
