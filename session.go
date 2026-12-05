@@ -171,7 +171,7 @@ func (s *SessionService) setOpen(open openFiles) {
 	s.open = &open
 }
 
-// save writes the state when Vim has ended. With several vimframe windows the
+// save writes the state when Vim has ended. With several VimFrame windows the
 // one closed last counts.
 func (s *SessionService) save() error {
 	if s.path == "" {

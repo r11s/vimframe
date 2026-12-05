@@ -72,7 +72,7 @@ func (m *windowMemory) current() (windowState, bool) {
 	return m.state, m.known
 }
 
-// usable reports whether the size fits a window of vimframe.
+// usable reports whether the size fits a window of VimFrame.
 func usable(w *windowState) bool {
 	return w != nil && w.Width >= minWidth && w.Height >= minHeight
 }

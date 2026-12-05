@@ -215,7 +215,7 @@ const chooseFolder = () => openFolder(backend.chooseFolder);
 // --- Folders opened last ---
 //
 // The menu is built at once, so the list is fetched in advance: after a change
-// of folder, and when the window gets the focus (another window of vimframe may
+// of folder, and when the window gets the focus (another window of VimFrame may
 // have changed it).
 let recent = [];
 function refreshRecent() {

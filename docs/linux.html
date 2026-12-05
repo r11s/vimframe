@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vimframe on Linux</title>
-<meta name="description" content="How to install, build, start and update vimframe on Ubuntu 24.04 or newer.">
+<title>VimFrame on Linux</title>
+<meta name="description" content="How to install, build, start and update VimFrame on Ubuntu 24.04 or newer.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
@@ -23,7 +23,7 @@
     <a href="handbuch.html">Handbuch</a>
   </nav>
 
-  <h1 class="page">vimframe on Linux</h1>
+  <h1 class="page">VimFrame on Linux</h1>
   <p class="lead">Described for Ubuntu 24.04 or newer. Less tested than Windows.</p>
 
   <h2>Requirements</h2>
@@ -57,14 +57,14 @@ cd vimframe
   <p>To start it from any folder, copy it to your personal program folder. You
     may need to log in again before the command is found.</p>
   <pre><code>install -D vimframe ~/.local/bin/vimframe</code></pre>
-  <p>vimframe uses the first <code>vim</code> on your search path. To use
+  <p>VimFrame uses the first <code>vim</code> on your search path. To use
     another one, set <code>VIMFRAME_VIM</code>:</p>
   <pre><code>VIMFRAME_VIM=/path/to/vim ./vimframe</code></pre>
   <p>The window title shows which Vim is used.</p>
 
   <h2>Application menu and icon</h2>
   <p>The window itself cannot set its icon under GTK 4. A small launcher file
-    does it, and it also puts vimframe into the application menu. In the
+    does it, and it also puts VimFrame into the application menu. In the
     <code>vimframe</code> folder, after the build:</p>
   <pre><code>sh install-linux.sh</code></pre>
   <p>It writes two files below <code>~/.local/share</code> and points the

@@ -1,11 +1,11 @@
 // vimlink.go: the second connection to Vim, for commands and messages.
 //
 // Vim can connect to another program by itself and exchange messages with it in
-// JSON format (a "channel", see ":help channel.txt" in Vim). vimframe listens on
+// JSON format (a "channel", see ":help channel.txt" in Vim). VimFrame listens on
 // 127.0.0.1, the script vim/vimframe.vim connects there.
 //
-//	command:  vimframe -> Vim   ["call", "VimframeOpen", ["C:\\a.txt"]]
-//	message:  Vim -> vimframe   [1, {"event": "file", "name": "C:\\a.txt"}]
+//	command:  VimFrame -> Vim   ["call", "VimframeOpen", ["C:\\a.txt"]]
+//	message:  Vim -> VimFrame   [1, {"event": "file", "name": "C:\\a.txt"}]
 //
 // So that no other program can pretend to be Vim, the first message must contain
 // a secret random word (the token).

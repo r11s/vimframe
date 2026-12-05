@@ -52,9 +52,9 @@ func setup(view ViewChoice) string {
 	return vimSetup
 }
 
-// terminalEnv returns the environment variables for Vim: those of vimframe,
+// terminalEnv returns the environment variables for Vim: those of VimFrame,
 // on Linux and macOS plus TERM. Vim's terminal is always xterm.js, no matter
-// where vimframe was started from. Windows does not need TERM.
+// where VimFrame was started from. Windows does not need TERM.
 func terminalEnv() []string {
 	env := os.Environ()
 	if runtime.GOOS != "windows" {
@@ -152,7 +152,7 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 		}
 	}
 	// The arguments in this order: settings before the vimrc, loading the script
-	// of vimframe, then those of the user (file names).
+	// of VimFrame, then those of the user (file names).
 	view := loadSettings(s.settings).View
 	args := []string{"--cmd", setup(view)}
 	// Without the connection Vim still runs, only without the extra functions.
@@ -291,7 +291,7 @@ func (s *TerminalService) send(b []byte) {
 	s.app.Event.Emit("vim:data", base64.StdEncoding.EncodeToString(b))
 }
 
-// wait waits for Vim to end and cleans up. If Vim ends normally, vimframe ends
+// wait waits for Vim to end and cleans up. If Vim ends normally, VimFrame ends
 // too. In this order:
 //
 //  1. Wait for Vim's last messages, close the connection.

@@ -2,7 +2,7 @@
 //
 // Order of the search (findvim.go): environment variable VIMFRAME_VIM, the saved
 // path, then the automatic search. A path is only saved after "--version" has
-// shown that it is a Vim. A new path applies at the next start of vimframe.
+// shown that it is a Vim. A new path applies at the next start of VimFrame.
 
 package main
 

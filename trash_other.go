@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// sandboxed reports whether vimframe runs as a Snap or a Flatpak. There the
+// sandboxed reports whether VimFrame runs as a Snap or a Flatpak. There the
 // trash of the system is out of reach: a Snap moves the entry into a folder of
 // its own that the user does not see (as VS Code does as a Snap).
 func sandboxed() bool {

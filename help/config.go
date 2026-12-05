@@ -1,5 +1,5 @@
 // config.go: the settings of the help page, a small file "help.json" in the
-// configuration folder of vimframe. What is missing or does not fit is taken
+// configuration folder of VimFrame. What is missing or does not fit is taken
 // from the defaults.
 
 package help

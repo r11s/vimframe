@@ -1,10 +1,10 @@
-" vimframe: the Vim side of the connection between Vim and the user interface.
-" vimframe loads this script when it starts Vim; the vimrc stays unchanged.
+" VimFrame: the Vim side of the connection between Vim and the user interface.
+" VimFrame loads this script when it starts Vim; the vimrc stays unchanged.
 "
 " It does two things:
 "   - it reports what changes in Vim (active file, open files, cursor, ...)
 "     with ch_sendexpr(). vimlink.go receives these messages.
-"   - it carries out commands. vimframe calls the functions whose names start
+"   - it carries out commands. VimFrame calls the functions whose names start
 "     with "Vimframe" through the channel.
 "
 " Parts of this file, from top to bottom:
@@ -24,11 +24,11 @@ let g:loaded_vimframe = 1
 let s:cpo_save = &cpo
 set cpo&vim
 
-" Color scheme chosen in the menu, remembered by vimframe ("": none).
+" Color scheme chosen in the menu, remembered by VimFrame ("": none).
 let s:choice = $VIMFRAME_COLORS
 let s:choice_background = $VIMFRAME_BACKGROUND
 
-" Language of vimframe, for the messages of this script.
+" Language of VimFrame, for the messages of this script.
 let s:german = $VIMFRAME_LANG ==# 'de'
 " The script themes.vim, and what it found out: which schemes look light or
 " dark (see s:FindThemes).
@@ -39,7 +39,7 @@ let s:themes = {}
 " s:ApplyView().
 let s:view = $VIMFRAME_VIEW !=# '' ? json_decode($VIMFRAME_VIEW) : {}
 
-" The last session of vimframe: folder, files, cursor (JSON), "" without.
+" The last session of VimFrame: folder, files, cursor (JSON), "" without.
 let s:restore = $VIMFRAME_RESTORE
 " Until the session is restored, Vim reports nothing when it quits: otherwise
 " the remembered session would be lost.
@@ -47,20 +47,20 @@ let s:restoring = s:restore !=# ''
 let s:cursor = {}    " cursor per buffer, remembered when leaving it
 let s:jump = {}      " where to jump when first shown
 
-" s:busy is 1 from a command of vimframe until Vim waits for input again,
+" s:busy is 1 from a command of VimFrame until Vim waits for input again,
 " s:failed is 1 if that command ended with an error (see s:Busy).
 let s:busy = 0
 let s:failed = 0
 
 " --- Connecting ---
 "
-" Connects to vimframe, sends the token as first message ("hello") and sets up
+" Connects to VimFrame, sends the token as first message ("hello") and sets up
 " the autocommands that report changes. Called once, at the end of this file.
 function! s:Connect(addr, token) abort
   let s:channel = ch_open(a:addr, {'mode': 'json', 'waittime': 2000})
   if ch_status(s:channel) !=# 'open'
     echohl WarningMsg
-    echomsg 'vimframe: ' . (s:german ? 'keine Verbindung' : 'no connection')
+    echomsg 'VimFrame: ' . (s:german ? 'keine Verbindung' : 'no connection')
     echohl None
     return
   endif
@@ -109,7 +109,7 @@ endfunction
 " Sends where Vim's help files are ("runtime"), for the Vim help in the browser:
 " the folder of Vim itself, the translations (files tags-xx in 'runtimepath', for
 " example in a package) and the option 'helplang'. Called at VimEnter and by
-" vimframe each time the help is opened, so a later change applies too.
+" VimFrame each time the help is opened, so a later change applies too.
 function! VimframeHelpInfo() abort
   if ch_status(s:channel) !=# 'open'
     return
@@ -121,7 +121,7 @@ endfunction
 
 " --- Last session ---
 "
-" Called by vimframe after the greeting (vimlink.go, serve). Not already at
+" Called by VimFrame after the greeting (vimlink.go, serve). Not already at
 " VimEnter: the greeting would otherwise overwrite a question about a swap
 " file.
 function! VimframeRestore() abort
@@ -190,7 +190,7 @@ function! s:Jump(nr) abort
 endfunction
 
 " Vim is quitting: sends the open files and their cursor positions for the
-" next start ("session"). vimframe saves them (session.go).
+" next start ("session"). VimFrame saves them (session.go).
 function! s:ReportSession() abort
   if s:restoring || ch_status(s:channel) !=# 'open'
     return
@@ -243,7 +243,7 @@ function! s:ReportState() abort
   endif
   call s:Report(s:Buffers())
   call s:Report(s:Status())
-  " Last, so that vimframe knows the new state by now.
+  " Last, so that VimFrame knows the new state by now.
   if s:busy
     let s:busy = 0
     call ch_sendexpr(s:channel,
@@ -259,9 +259,9 @@ function! s:ReportMode() abort
   endif
 endfunction
 
-" Tells vimframe that a command starts during which Vim may ask a question
+" Tells VimFrame that a command starts during which Vim may ask a question
 " ("busy"). "idle" follows when Vim waits for input again, which it does not
-" while a question is open. So vimframe knows when to uncover Vim, if the
+" while a question is open. So VimFrame knows when to uncover Vim, if the
 " reading view lies over it.
 function! s:Busy() abort
   if !s:busy && ch_status(s:channel) ==# 'open'
@@ -292,7 +292,7 @@ function! s:IsHTML(nr) abort
         \ || bufname(a:nr) =~? '\.\(html\|htm\|xhtml\)$')
 endfunction
 
-" Is buffer nr an image file? vimframe shows the file itself, so it must exist.
+" Is buffer nr an image file? VimFrame shows the file itself, so it must exist.
 function! s:IsImage(nr) abort
   return s:IsFile(a:nr) && bufname(a:nr) =~? '\.\(png\|jpe\?g\|gif\|webp\|bmp\|ico\|avif\)$'
         \ && filereadable(bufname(a:nr))
@@ -300,7 +300,7 @@ endfunction
 
 " Is buffer nr a binary file? Then its text has NUL bytes, which getbufline()
 " gives as "\n". The answer is found once after reading the file, so that editing,
-" for example with :%!xxd, does not change it. vimframe shows the file itself,
+" for example with :%!xxd, does not change it. VimFrame shows the file itself,
 " so it must exist.
 let s:binary = {}
 function! s:IsBinary(nr) abort
@@ -327,7 +327,7 @@ function! s:IsSVG(nr) abort
 endfunction
 
 " Sends the text of the Markdown, HTML or SVG file nr ("reading"), if Vim still
-" shows that file. Not for more than about 1 MB. Called by vimframe.
+" shows that file. Not for more than about 1 MB. Called by VimFrame.
 function! VimframeRead(nr) abort
   if a:nr != bufnr('%') || !(s:IsMarkdown(a:nr) || s:IsHTML(a:nr) || s:IsSVG(a:nr)) || ch_status(s:channel) !=# 'open'
     return
@@ -555,7 +555,7 @@ function! s:SchemesFor(theme) abort
 endfunction
 
 " Sends the lists and the choice for the menu ("colors"). save: the choice is
-" new and vimframe shall remember it.
+" new and VimFrame shall remember it.
 function! s:ReportColors(save) abort
   if ch_status(s:channel) ==# 'open'
     call ch_sendexpr(s:channel, {'event': 'colors',
@@ -603,7 +603,7 @@ endfunction
 " terminal has no such menu until menu.vim is loaded, and that one is big. This is
 " the small menu of Neovim: cut, copy, paste, delete, select all. Cut and copy
 " work on a Visual selection, so they are grey otherwise. A menu from the vimrc
-" is left alone. The words follow the language of vimframe at the start.
+" is left alone. The words follow the language of VimFrame at the start.
 "
 " Insert and Command-line mode need a detour: there Vim does not use the text
 " made for that mode. It types the text of Normal mode ahead, so an entry made
@@ -666,7 +666,7 @@ function! s:PopupMenu() abort
 endfunction
 
 " Pastes in Insert and Replace mode without typing keys ahead (as the Edit menu
-" does when vimframe calls in from outside): typed-ahead keys did not show up
+" does when VimFrame calls in from outside): typed-ahead keys did not show up
 " until the next key. The text goes into the lines directly and the cursor
 " moves behind it. A register of lines (linewise) is pasted as CTRL-R does: its
 " lines, each with a line break, in front of the rest of the line.
@@ -699,7 +699,7 @@ endfunction
 " The menu Edit, in the window and in the menu bar of macOS. what is one of
 " undo, redo, cut, copy, paste, delete, all. It does what the mouse menu above
 " does, for the mode Vim is in now. Cut, copy and delete need a selection and
-" do nothing without one (the menu shows them grey). Called by vimframe.
+" do nothing without one (the menu shows them grey). Called by VimFrame.
 function! VimframeEdit(what) abort
   let mode = mode()
   " Waiting for an answer (hit-enter prompt, confirm) or in a terminal window:
@@ -746,7 +746,7 @@ let s:mousemodel_own = ''
 let s:mouse_neovim = v:true
 
 " The mouse as in Neovim, on or off (s:view.neovimMouse, on unless false).
-" At the start vimframe has set 'mousemodel' already when it is on, so only the
+" At the start VimFrame has set 'mousemodel' already when it is on, so only the
 " menu is built; later the choice from the menu switches 'mousemodel' too.
 function! s:Mouse(start) abort
   let on = get(s:view, 'neovimMouse', v:true) ? v:true : v:false
@@ -853,7 +853,7 @@ function! s:Apply(name, background) abort
       execute 'colorscheme' a:name
     endif
   catch
-    echohl ErrorMsg | echomsg 'vimframe: ' . v:exception | echohl None
+    echohl ErrorMsg | echomsg 'VimFrame: ' . v:exception | echohl None
     return 0
   endtry
   return 1
@@ -876,7 +876,7 @@ endfunction
 
 " Color scheme from the menu, "" means: as in the vimrc. theme says from which
 " list ("light" or "dark") it was chosen. The mode of Vim stays. Called by
-" vimframe. Does nothing while Vim is asking a question.
+" VimFrame. Does nothing while Vim is asking a question.
 function! VimframeColors(name, theme) abort
   if mode(1)[0] ==# 'r'
     return
@@ -914,9 +914,9 @@ endfunction
 
 " --- Contrast ---
 "
-" The cursor is drawn by vimframe, which gets its colors from here. The color of
+" The cursor is drawn by VimFrame, which gets its colors from here. The color of
 " CursorLine is changed if it is hard to see or too strong. Both only with
-" 'termguicolors' (vimframe sets it before the vimrc) and unless the menu has
+" 'termguicolors' (VimFrame sets it before the vimrc) and unless the menu has
 " switched it off.
 
 " Contrast of the cursor line against the background (WCAG ratio, 1: the same),
@@ -1109,7 +1109,7 @@ let s:view_names = {'number': 'number', 'relativeNumber': 'relativenumber',
 " 'shiftwidth', "spell" is "off" or a language for 'spell' and 'spelllang'.
 let s:view_options = values(s:view_names) + ['tabstop', 'shiftwidth', 'spell', 'spelllang']
 let s:vimrc_view = {}    " the values the vimrc has set
-let s:view_values = {}   " options set by vimframe: option -> value
+let s:view_values = {}   " options set by VimFrame: option -> value
 let s:view_count = 0     " counts the changes of s:view_values
 " Vim remembers these options per window and buffer. So the buffers that existed
 " at the last change get the values once in every window that shows them
@@ -1241,7 +1241,7 @@ function! s:ViewSplit() abort
   let w:vimframe_view = copy(getwinvar(winnr('#'), 'vimframe_view', {}))
 endfunction
 
-" A new choice from the menu. Called by vimframe.
+" A new choice from the menu. Called by VimFrame.
 function! VimframeView(view) abort
   let s:view = a:view
   call s:ApplyView()
@@ -1256,7 +1256,7 @@ endfunction
 
 " --- Commands ---
 "
-" vimframe calls the Vimframe...() functions through the channel. Most of the
+" VimFrame calls the Vimframe...() functions through the channel. Most of the
 " commands below only store their arguments and then type one of the <Plug>
 " mappings, as if from Normal mode. So Vim can ask its usual questions
 " (unsaved changes, swap file).
@@ -1272,81 +1272,81 @@ function! s:FromNormalMode(keys) abort
   call feedkeys(a:keys, 'm')
 endfunction
 
-" Opens a file. Called by vimframe (file tree, Open File).
+" Opens a file. Called by VimFrame (file tree, Open File).
 function! VimframeOpen(path) abort
   let s:pending = fnamemodify(a:path, ':p')
   call s:FromNormalMode("\<Plug>(vimframe-open)")
 endfunction
 
-" Creates a new, empty file. Called by vimframe.
+" Creates a new, empty file. Called by VimFrame.
 function! VimframeNew() abort
   call s:FromNormalMode("\<Plug>(vimframe-new)")
 endfunction
 
 " Opens the vimrc (also if it does not exist yet: it is created when saved).
-" Called by vimframe.
+" Called by VimFrame.
 function! VimframeVimrc() abort
   let path = $MYVIMRC !=# '' ? $MYVIMRC
         \ : has('win32') ? expand('~/vimfiles/vimrc') : expand('~/.vimrc')
   call VimframeOpen(path)
 endfunction
 
-" Saves the active file. Called by vimframe.
+" Saves the active file. Called by VimFrame.
 function! VimframeSave() abort
   call s:FromNormalMode("\<Plug>(vimframe-save)")
 endfunction
 
-" Saves under a new name: asks vimframe for the dialog. Called by vimframe.
+" Saves under a new name: asks VimFrame for the dialog. Called by VimFrame.
 function! VimframeSaveAs() abort
   call s:FromNormalMode("\<Plug>(vimframe-save-as)")
 endfunction
 
-" The answer from that dialog: save buffer nr as path. Called by vimframe.
+" The answer from that dialog: save buffer nr as path. Called by VimFrame.
 function! VimframeWrite(nr, path) abort
   let s:target = a:nr
   let s:pending = a:path
   call s:FromNormalMode("\<Plug>(vimframe-write)")
 endfunction
 
-" Turns the active file into an HTML page in the folder dir. Called by vimframe.
+" Turns the active file into an HTML page in the folder dir. Called by VimFrame.
 function! VimframeHtml(dir) abort
   let s:pending = a:dir
   call s:FromNormalMode("\<Plug>(vimframe-html)")
 endfunction
 
-" Shows an open file. Called by vimframe (click on a tab).
+" Shows an open file. Called by VimFrame (click on a tab).
 function! VimframeShow(nr) abort
   let s:target = a:nr
   call s:FromNormalMode("\<Plug>(vimframe-show)")
 endfunction
 
-" Closes an open file. Called by vimframe (x on a tab).
+" Closes an open file. Called by VimFrame (x on a tab).
 function! VimframeClose(nr) abort
   let s:target = a:nr
   call s:FromNormalMode("\<Plug>(vimframe-close)")
 endfunction
 
-" Closes all open files but one. Called by vimframe (menu of a tab).
+" Closes all open files but one. Called by VimFrame (menu of a tab).
 function! VimframeCloseOthers(nr) abort
   let s:target = a:nr
   call s:FromNormalMode("\<Plug>(vimframe-close-others)")
 endfunction
 
 " Puts the cursor into line lnum of the file nr, if Vim shows that file. Called
-" by vimframe (double click in the reading view).
+" by VimFrame (double click in the reading view).
 function! VimframeGoTo(nr, lnum) abort
   let s:target = a:nr
   let s:line = a:lnum
   call s:FromNormalMode("\<Plug>(vimframe-goto)")
 endfunction
 
-" Another folder: close all files, then change there. Called by vimframe.
+" Another folder: close all files, then change there. Called by VimFrame.
 function! VimframeFolder(path) abort
   call s:LeaveFolder(a:path, a:path)
 endfunction
 
 " Close the folder: close all files, then change to the home folder, so nothing
-" stays in the old one. Called by vimframe.
+" stays in the old one. Called by VimFrame.
 function! VimframeCloseFolder(home) abort
   call s:LeaveFolder(a:home, '')
 endfunction
@@ -1411,8 +1411,8 @@ function! s:Save() abort
   endif
 endfunction
 
-" Asks vimframe for the "Save As" dialog ("saveas"), the console version of
-" Vim has none. vimframe answers with VimframeWrite().
+" Asks VimFrame for the "Save As" dialog ("saveas"), the console version of
+" Vim has none. VimFrame answers with VimframeWrite().
 function! s:SaveAs() abort
   call s:UseNormalWindow()
   call ch_sendexpr(s:channel, {'event': 'saveas', 'nr': bufnr('%'),
@@ -1460,7 +1460,7 @@ endfunction
 " Converts the active file with :TOhtml, as Vim shows it: the colors of the
 " window, line numbers if they are on, changes that are not saved. The page is
 " written to <folder>/<key>/<name>.html (the key keeps files of the same name
-" apart) and vimframe is told ("html"). The window stays as it was.
+" apart) and VimFrame is told ("html"). The window stays as it was.
 function! s:MakeHtml() abort
   if &buftype !=# ''
     throw 'Vim:' . (s:german ? 'Diese Ansicht kann nicht als HTML gezeigt werden'
@@ -1546,7 +1546,7 @@ function! s:Run(command) abort
   catch /:E\%(37\|516\):/
     redraw
   catch /^Vim/
-    " vimframe shall show the message, so it leaves the reading view. Not after
+    " VimFrame shall show the message, so it leaves the reading view. Not after
     " "Abort" in a question, then nothing has happened.
     let s:failed = v:exception !=# 'Vim:Interrupt'
     echohl ErrorMsg
@@ -1696,7 +1696,7 @@ function! s:CloseAll() abort
   return 1
 endfunction
 
-" Changes the working folder. Called by vimframe and by s:Folder.
+" Changes the working folder. Called by VimFrame and by s:Folder.
 function! VimframeCd(path) abort
   execute 'cd' fnameescape(a:path)
 endfunction

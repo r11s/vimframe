@@ -1,19 +1,19 @@
 # Roadmap
 
-What is planned for vimframe, in the order we intend to do it. Nothing here is a
+What is planned for VimFrame, in the order we intend to do it. Nothing here is a
 promise; it is a plan, and it can change.
 
 ## Next
 
 1. **AI and the developer.** A text about the roles: what the AI does in
-   vimframe and what the human does, and who is responsible for what. Honest
+   VimFrame and what the human does, and who is responsible for what. Honest
    about how the project is made.
 
 ## Then
 
-2. **vimframe and other editors.** A short, respectful text in the README about
-   how vimframe relates to VS Code and other editors. No rivalry, no ranking:
-   say what vimframe is for and that other tools suit other people.
+2. **VimFrame and other editors.** A short, respectful text in the README about
+   how VimFrame relates to VS Code and other editors. No rivalry, no ranking:
+   say what VimFrame is for and that other tools suit other people.
 3. **Neovim.** One program for Vim and Neovim, not a second one. The steps:
    Neovim in the terminal as a first look, a connection through msgpack-RPC
    instead of Vim's channel, the script `vim/vimframe.vim` for Neovim, help,

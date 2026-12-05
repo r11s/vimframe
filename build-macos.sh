@@ -1,5 +1,5 @@
 #!/bin/sh
-# build-macos.sh: builds vimframe on macOS. The results are ./vimframe and
+# build-macos.sh: builds VimFrame on macOS. The results are ./vimframe and
 # ./vimframe.app (the same program with its name and icon, for the Dock and
 # the Finder).
 set -e                # stop at the first error
@@ -8,7 +8,7 @@ cd "$(dirname "$0")"  # go to the script's folder
 export MACOSX_DEPLOYMENT_TARGET=13.0
 export CGO_CFLAGS="-O2 -g -mmacosx-version-min=13.0"
 export CGO_LDFLAGS="-O2 -g -mmacosx-version-min=13.0"
-. ./buildinfo.sh     # time and commit for Help > About vimframe
+. ./buildinfo.sh     # time and commit for Help > About VimFrame
 go build -tags production -trimpath -ldflags "-w -s $BUILDINFO"
 
 # --- vimframe.app ---
@@ -39,14 +39,14 @@ iconutil -c icns "$iconset" -o "$app/Contents/Resources/vimframe.icns"
 rm -rf "$work"
 
 # NSAppleEventsUsageDescription is the text of the question that macOS asks
-# the first time vimframe moves a file to the Trash (through the Finder).
+# the first time VimFrame moves a file to the Trash (through the Finder).
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>vimframe</string>
-  <key>CFBundleDisplayName</key><string>vimframe</string>
+  <key>CFBundleName</key><string>VimFrame</string>
+  <key>CFBundleDisplayName</key><string>VimFrame</string>
   <key>CFBundleIdentifier</key><string>io.github.r11s.vimframe</string>
   <key>CFBundleExecutable</key><string>vimframe</string>
   <key>CFBundleIconFile</key><string>vimframe</string>
@@ -55,7 +55,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleVersion</key><string>$version</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
   <key>NSHighResolutionCapable</key><true/>
-  <key>NSAppleEventsUsageDescription</key><string>vimframe moves files to the Trash through the Finder.</string>
+  <key>NSAppleEventsUsageDescription</key><string>VimFrame moves files to the Trash through the Finder.</string>
 </dict>
 </plist>
 PLIST

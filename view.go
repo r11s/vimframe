@@ -3,7 +3,7 @@
 // clipboard), cursor shape and color, contrast, the attributes of the color
 // scheme and the mouse.
 //
-// vimframe remembers the choice in the settings file, the vimrc stays unchanged.
+// VimFrame remembers the choice in the settings file, the vimrc stays unchanged.
 // The options of Vim are applied by Vim (vim/vimframe.vim). The
 // cursor is drawn by the user interface (app.js). Vim tells the colors for it,
 // since they depend on the color scheme, and for a good contrast adjusts the
@@ -76,7 +76,7 @@ func (s *TerminalService) SavedView() ViewChoice {
 // Called by the menu (app.js). Vim reports the result with "status".
 func (s *TerminalService) SetView(view ViewChoice) error {
 	saveErr := updateSettings(s.settings, func(saved *settings) { saved.View = view })
-	// Even if saving fails the choice applies until vimframe is closed.
+	// Even if saving fails the choice applies until VimFrame is closed.
 	if link, err := s.connection(); err == nil {
 		if err := link.view(view); err != nil {
 			return err

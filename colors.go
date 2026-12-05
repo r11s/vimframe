@@ -1,6 +1,6 @@
 // colors.go: color schemes and the settings file.
 //
-// Vim applies a color scheme, vimframe remembers the choice from the menu and
+// Vim applies a color scheme, VimFrame remembers the choice from the menu and
 // gives it to Vim at the next start. The same file also holds the language and
 // the choice for line numbers and cursor (view.go).
 

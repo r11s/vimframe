@@ -49,7 +49,7 @@ func findVim(saved string) (string, error) {
 }
 
 // homebrewVim is for macOS only. The Vim of the system does not do everything
-// that vimframe needs (a saved light color scheme was lost with it), so the
+// that VimFrame needs (a saved light color scheme was lost with it), so the
 // Vim of Homebrew comes first when there is one. Also, a program started from
 // the Dock or from the Finder gets a short PATH (/usr/bin:/bin:...) without
 // Homebrew and would find only the Vim of the system, or none.

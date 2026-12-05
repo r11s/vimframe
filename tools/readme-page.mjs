@@ -34,27 +34,27 @@ const menu = [
 // contents list is made again from the headings (manuals).
 const jobs = [
   {
-    source: "README.md", out: "readme.html", lang: "en", title: "vimframe README",
+    source: "README.md", out: "readme.html", lang: "en", title: "VimFrame README",
     heading: "README",
-    description: "How to use vimframe: menus, reading view, color schemes, settings and known limitations.",
-    lead: `Everything about using vimframe. This page is made from the
+    description: "How to use VimFrame: menus, reading view, color schemes, settings and known limitations.",
+    lead: `Everything about using VimFrame. This page is made from the
     <a href="${github}/blob/main/README.md">README on GitHub</a>.`,
     drop: [/^# .*\n+/, /<p align="center">[\s\S]*?<\/p>\n+/],
   },
   {
-    source: "manual/vimframe/en.md", out: "manual.html", lang: "en", title: "vimframe manual",
+    source: "manual/vimframe/en.md", out: "manual.html", lang: "en", title: "VimFrame manual",
     heading: "Manual",
-    description: "The vimframe manual: windows, files and folders, reading view, web server, printing code, settings.",
-    lead: `How you work with vimframe, step by step. This page is made from the
+    description: "The VimFrame manual: windows, files and folders, reading view, web server, printing code, settings.",
+    lead: `How you work with VimFrame, step by step. This page is made from the
     <a href="${github}/blob/main/manual/vimframe/en.md">manual on GitHub</a>.
     The same in German: <a href="handbuch.html">Handbuch</a>.`,
     drop: [/^# .*\n+/, /^## Contents\n+(- .*\n)+\n/m],
   },
   {
-    source: "manual/vimframe/de.md", out: "handbuch.html", lang: "de", title: "vimframe Handbuch",
+    source: "manual/vimframe/de.md", out: "handbuch.html", lang: "de", title: "VimFrame Handbuch",
     heading: "Handbuch",
-    description: "Das Handbuch von vimframe: Fenster, Dateien und Ordner, Leseansicht, Webserver, Code drucken, Einstellungen.",
-    lead: `Die Arbeit mit vimframe, Schritt für Schritt. Diese Seite entsteht aus
+    description: "Das Handbuch von VimFrame: Fenster, Dateien und Ordner, Leseansicht, Webserver, Code drucken, Einstellungen.",
+    lead: `Die Arbeit mit VimFrame, Schritt für Schritt. Diese Seite entsteht aus
     dem <a href="${github}/blob/main/manual/vimframe/de.md">Handbuch auf GitHub</a>.
     Dasselbe auf Englisch: <a href="manual.html">Manual</a>.`,
     drop: [/^# .*\n+/, /^## Inhalt\n+(- .*\n)+\n/m],

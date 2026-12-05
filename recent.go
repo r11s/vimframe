@@ -1,7 +1,7 @@
 // recent.go: the folders opened last, for the menu File → Open Recent. They are
 // kept in recent.json next to the settings, the newest first.
 //
-// A folder is noted as soon as it is opened, not only when vimframe ends. So the
+// A folder is noted as soon as it is opened, not only when VimFrame ends. So the
 // list does not depend on how a window was closed.
 
 package main

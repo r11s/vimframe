@@ -1,4 +1,4 @@
-# Building vimframe
+# Building VimFrame
 
 Step by step for each system:
 [Windows](https://r11s.github.io/vimframe/windows.html),
@@ -32,7 +32,7 @@ GTK causes in a library.
 
 All three scripts source `buildinfo.sh`, which gives the linker the time of the
 build and the commit (with a `+` if files were changed since). Help > About
-vimframe shows them after the version number. A plain `go build` works too; it
+VimFrame shows them after the version number. A plain `go build` works too; it
 shows only the number.
 
 `build-macos.sh` builds for macOS 13 or newer. Setting that one version for
@@ -50,7 +50,7 @@ The commands work in PowerShell and in Git Bash:
     go build -tags production -trimpath -ldflags "-w -s -H windowsgui"
     ./vimframe.exe file.txt
 
-Go cannot overwrite the exe while vimframe is running. Close it first.
+Go cannot overwrite the exe while VimFrame is running. Close it first.
 
 ## Linux
 
@@ -65,7 +65,7 @@ Ubuntu 24.04 or newer:
 The small `vim` that Ubuntu preinstalls is not enough. With Go 1.26 or newer
 already on the search path, plain `go build` works too.
 
-To get vimframe into the application menu, with its icon, run this in the
+To get VimFrame into the application menu, with its icon, run this in the
 `vimframe` folder after the build (`./install-linux.sh remove` takes it out
 again):
 
@@ -115,5 +115,5 @@ the icon into `~/.local/share`.
 
 ## Colors and mouse
 
-vimframe starts Vim with `termguicolors` and `mouse=a`. If you don't want
+VimFrame starts Vim with `termguicolors` and `mouse=a`. If you don't want
 that, put `set notermguicolors` or `set mouse=` in your vimrc.

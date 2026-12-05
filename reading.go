@@ -14,7 +14,7 @@ type Reading struct {
 	Text   string `json:"text"`
 }
 
-// Busy says whether Vim is carrying out a command of vimframe. While it does,
+// Busy says whether Vim is carrying out a command of VimFrame. While it does,
 // it may ask a question, and then the reading view has to uncover Vim.
 type Busy struct {
 	Busy bool `json:"busy"`

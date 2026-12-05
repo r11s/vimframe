@@ -1,4 +1,4 @@
-# vimframe
+# VimFrame
 
 <p align="center">
   <img src="images/vimframe.png" alt="vimframe artwork: a golden frame floating above the clouds" width="420">
@@ -6,7 +6,7 @@
 
 Vim in its own window, with a file tree. For Windows, Linux and macOS.
 
-vimframe is an early version. The user interface is available in English and
+VimFrame is an early version. The user interface is available in English and
 German. This README uses the English names.
 
 ## Features
@@ -32,15 +32,15 @@ German. This README uses the English names.
 - User interface in English and German.
 - Folder, open files and window come back on the next start.
 
-The connection between vimframe and Vim stays on your machine (`127.0.0.1`,
+The connection between VimFrame and Vim stays on your machine (`127.0.0.1`,
 with a one-time token). The help server and the web server (see below) listen
 there too; the web server only after the first **Open in Browser**.
 
 ## Thanks
 
-vimframe is not an editor of its own. The editing is done by Vim, and much of
+VimFrame is not an editor of its own. The editing is done by Vim, and much of
 the rest stands on software that other people wrote and gave away. Each of them
-deserves to be named, with what they make possible. What vimframe adds is the
+deserves to be named, with what they make possible. What VimFrame adds is the
 way these parts are put together: the file tree, the tabs, the reading view,
 Vim's help and a web server in the browser, the menus, and the many small things
 that make Vim feel at home in a window.
@@ -53,12 +53,12 @@ charityware: if it is useful to you, see `:help uganda` in Vim.
 
 **The window.** [Wails](https://github.com/wailsapp/wails), by Lea Anthony and
 its contributors, gives a Go program a native window with a web view on Windows,
-Linux and macOS. Without it vimframe would be three separate programs. Wails and
-vimframe are written in [Go](https://go.dev), thank you to The Go Authors.
+Linux and macOS. Without it VimFrame would be three separate programs. Wails and
+VimFrame are written in [Go](https://go.dev), thank you to The Go Authors.
 
 **The terminal.** [xterm.js](https://github.com/xtermjs/xterm.js), by its
 authors, draws Vim's screen in the window and takes your keys. Vim runs in a
-terminal that vimframe provides: [go-pty](https://github.com/aymanbagabas/go-pty)
+terminal that VimFrame provides: [go-pty](https://github.com/aymanbagabas/go-pty)
 by Ayman Bagabas does this on all three systems, with
 [creack/pty](https://github.com/creack/pty) by Keith Rarick underneath on Linux
 and macOS.
@@ -79,9 +79,9 @@ cleans the HTML so that a file you only want to read cannot run anything.
 The names, versions and license texts are in
 [THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
 
-If vimframe is useful to you, these projects deserve your thanks first. A kind
+If VimFrame is useful to you, these projects deserve your thanks first. A kind
 bug report or a few words to their authors cost nothing. And the mistakes in
-vimframe are vimframe's own, not theirs: please report them
+VimFrame are VimFrame's own, not theirs: please report them
 [here](https://github.com/r11s/vimframe/issues), not to them.
 
 ## Requirements
@@ -93,10 +93,10 @@ vimframe are vimframe's own, not theirs: please report them
   and Vim
 - **macOS** 13 or newer, with Vim from Homebrew (`brew install vim`). The Vim
   that comes with macOS is not recommended: with it a saved light color scheme
-  was lost at the next start. vimframe uses the Homebrew Vim first if it is
+  was lost at the next start. VimFrame uses the Homebrew Vim first if it is
   installed.
 
-vimframe is used most on Windows. Linux and macOS are less tested.
+VimFrame is used most on Windows. Linux and macOS are less tested.
 
 ## Installation
 
@@ -106,7 +106,7 @@ Build it yourself. Step by step for each system:
 [macOS](https://r11s.github.io/vimframe/macos.html), or in short in
 [BUILD.md](BUILD.md). There is a build script for each system:
 `build-windows.sh` (Git Bash), `build-linux.sh` and `build-macos.sh`.
-On Linux, `sh install-linux.sh` adds vimframe to the application menu, with
+On Linux, `sh install-linux.sh` adds VimFrame to the application menu, with
 its icon.
 A ready-made `vimframe.exe` for Windows will be under
 "Releases" once there is one.
@@ -132,22 +132,22 @@ Arguments are passed on to Vim.
 
 ### Vim comes first
 
-- vimframe adds no keyboard shortcuts of its own. `Alt` plus a letter goes to
+- VimFrame adds no keyboard shortcuts of its own. `Alt` plus a letter goes to
   Vim.
 - Open the menu with the mouse, or press and release `Alt` alone, then use `F`,
   `V`, `H` (German: `D`, `A`, `H`) or the arrow keys.
 
 ### Mouse
 
-vimframe turns Vim's mouse support on (`mouse=a`) before your vimrc is read:
+VimFrame turns Vim's mouse support on (`mouse=a`) before your vimrc is read:
 click to place the cursor, drag to select, use the wheel to scroll. Your vimrc
 has the last word. To turn the mouse off, put `set mouse=` there.
 
 The mouse works as in Neovim (switch: the setting **Mouse as in Neovim**, on by
-default; see [Settings page](#settings-page)). vimframe also sets `mousemodel=popup_setpos`, so
+default; see [Settings page](#settings-page)). VimFrame also sets `mousemodel=popup_setpos`, so
 a right click opens a small menu in Vim (Cut, Copy, Paste, Delete, Select All)
 at the click, and the middle button pastes. Copy and Paste use the system
-clipboard if your Vim can reach it. The menu is in the language of vimframe,
+clipboard if your Vim can reach it. The menu is in the language of VimFrame,
 read when Vim starts. Your vimrc has the last word here too, for example
 `set mousemodel=extend` for the right button to extend the selection. The menu
 of the web view never opens over the terminal. On a tab, the middle button
@@ -156,7 +156,7 @@ closes the file.
 With **Mouse as in Neovim** off, Vim uses its own mouse model (`popup` on
 Windows, `extend` elsewhere) and has no menu of its own for the right button.
 With the setting **Block Middle and Right Mouse Button** you can keep these two
-buttons away from Vim. vimframe remembers the choice in `settings.json`.
+buttons away from Vim. VimFrame remembers the choice in `settings.json`.
 
 ### File
 
@@ -173,7 +173,7 @@ buttons away from Vim. vimframe remembers the choice in `settings.json`.
 | Close Folder | Closes all files and the folder (see below) |
 | Open in Browser | Shows the active file in the browser, at its address on the web server (see below); grey unless the file is in the opened folder, and for files the browser cannot show (programs, archives) |
 | Show as HTML | Vim turns the active file into an HTML page with its colors (`:TOhtml`) and the browser shows it, to print or save as PDF (see below) |
-| Exit | Quits vimframe |
+| Exit | Quits VimFrame |
 
 ### Edit
 
@@ -201,15 +201,15 @@ for them in the window; on macOS the keys `Cmd+Z`, `Cmd+Shift+Z`, `Cmd+X`,
 | Refresh | Refresh the file tree (it also does this by itself, see Explorer and tabs) |
 | Hex View | Show the file as a table of bytes |
 
-**Help** has two entries: **Vim Help** (see [Vim help](#vim-help)) and **About vimframe**,
+**Help** has two entries: **Vim Help** (see [Vim help](#vim-help)) and **About VimFrame**,
 which also shows the version number and which build it is, for example
 `0.2.0 · 2026-12-04 14:32 · 27c3251+` (time of the build and commit; a `+` means
 files were changed since that commit). The build scripts add this; a plain
 `go build` shows only the number.
 
-On first start, vimframe uses German if your system is set to German, otherwise
+On first start, VimFrame uses German if your system is set to German, otherwise
 English. A choice under **Settings → Language** applies at once and is remembered.
-Vim's own messages and questions follow Vim's language, not vimframe's.
+Vim's own messages and questions follow Vim's language, not VimFrame's.
 
 When you switch from one folder to another, all open files are closed first.
 Vim asks about unsaved changes. If you cancel there, you stay in the old
@@ -247,7 +247,7 @@ vimrc; the choices are kept in `settings.json`.
 | Ignore Case, Smart Case, Highlight Matches | `ignorecase`, `smartcase`, `hlsearch` |
 | Spell Checking | `spell` and `spelllang` |
 | Use System Clipboard | `clipboard=unnamedplus`, if this Vim can use the clipboard |
-| Path to Vim | The program vimframe starts, checked with `--version`; empty means vimframe searches for it. Applies after a restart |
+| Path to Vim | The program VimFrame starts, checked with `--version`; empty means VimFrame searches for it. Applies after a restart |
 
 ### Explorer and tabs
 
@@ -271,7 +271,7 @@ vimrc; the choices are kept in `settings.json`.
   while a file in it is open), because Vim would not know that it moved or
   vanished. **Delete** moves the entry to the trash of the system after one
   question (Windows recycle bin, macOS Trash through the Finder, on Linux `gio
-  trash` or `trash-put`). If the trash fails, vimframe shows the error and asks
+  trash` or `trash-put`). If the trash fails, VimFrame shows the error and asks
   whether to delete for good. As a Snap or Flatpak, or without such a tool, it
   says that there is no trash and asks about deleting for good. Nothing is ever
   deleted for good without that question.
@@ -284,7 +284,7 @@ vimrc; the choices are kept in `settings.json`.
 
 ### Last session
 
-When you close vimframe, it remembers:
+When you close VimFrame, it remembers:
 
 - the open folder
 - the open files in the order of their tabs, and the active file
@@ -294,12 +294,12 @@ When you close vimframe, it remembers:
 
 The next start restores all of this.
 
-- If you start vimframe with files (`vimframe.exe file.txt`), only these are
+- If you start VimFrame with files (`vimframe.exe file.txt`), only these are
   opened. The remembered folder and tabs stay as they were, unless you open a
   folder in that window.
 - Files that no longer exist are skipped.
-- Unsaved text is not kept. vimframe asks when you close it, as before.
-- With several vimframe windows, the one closed last wins.
+- Unsaved text is not kept. VimFrame asks when you close it, as before.
+- With several VimFrame windows, the one closed last wins.
 - Split windows in Vim, expanded subfolders and the reading view are not
   restored.
 
@@ -311,7 +311,7 @@ empty.
 
 - The check boxes show what Vim does with the active file. `:set` works as
   always.
-- vimframe remembers your choice in `settings.json`, your vimrc stays unchanged.
+- VimFrame remembers your choice in `settings.json`, your vimrc stays unchanged.
   The choice applies to all files, not to help windows.
 - **By Mode** shows a block in Normal mode, a bar in Insert mode and an
   underline in Replace mode.
@@ -324,16 +324,16 @@ empty.
   apart. Schemes with both a light and a dark variant appear in both groups. To sort them, a second,
   invisible Vim runs for a moment.
 - The scheme `default` has a light and a dark look, as in gvim: black on white
-  or white on black. (Vim's own file resets `'background'`, so vimframe loads
+  or white on black. (Vim's own file resets `'background'`, so VimFrame loads
   it itself.) The same goes for any scheme that sets no colors for `Normal`.
-- vimframe remembers your choice in `settings.json`. It then takes precedence
+- VimFrame remembers your choice in `settings.json`. It then takes precedence
   over the scheme from your vimrc. **Colors as in vimrc** undoes this.
 - Title bar, explorer, tabs, status bar and menus take their colors from the
   scheme (surfaces as steps from its background towards its text color, the
   accent from the scheme, text lightened or darkened until it can be read).
   The active tab and the reading view have exactly Vim's background. Without
   `termguicolors` the frame keeps fixed light and dark colors.
-- vimframe starts Vim with `termguicolors`. To turn this off, put
+- VimFrame starts Vim with `termguicolors`. To turn this off, put
   `set notermguicolors` in your vimrc.
 - With **Adjust Contrast** the cursor has the text color of the scheme. The
   color of the cursor line is changed if it is hard to see or too strong. This
@@ -342,7 +342,7 @@ empty.
 - With **Attributes as in gvim** every color scheme looks like in gvim. Some
   schemes, `default` among them, set attributes such as bold tag names and
   attributes in HTML only for the GUI, and a terminal with `termguicolors` takes
-  attributes from `cterm=` only. vimframe copies the GUI attributes there. Your
+  attributes from `cterm=` only. VimFrame copies the GUI attributes there. Your
   vimrc and the scheme files stay unchanged; without the check mark you get the
   plain terminal look of Vim.
 - Under **Cursor** you can give the cursor a color of its own: red, orange,
@@ -413,14 +413,14 @@ topics.
   your browser and makes the text as large as a line of 81 characters fits into
   the window, between 10 and 20 pixels, so it follows the width of the window and
   the zoom of the page. With Fixed the size you enter (10 to 28) always applies.
-- The help comes from the Vim that vimframe runs, so it fits its version.
+- The help comes from the Vim that VimFrame runs, so it fits its version.
 - **Help language** appears if your Vim has a translation, for example the German
   help as a package (`tags-de` in a folder `doc` of your `vimfiles` or `~/.vim`).
   Automatic does what `:help` does and follows `'helplang'` in Vim. You can also
   choose English or the translation. A topic that is not translated stays in
   English.
 - `:help` inside Vim stays as it is.
-- The server starts when you first open the help and ends with vimframe. It
+- The server starts when you first open the help and ends with VimFrame. It
   listens on `127.0.0.1` only, usually on port 8467, so bookmarks keep working.
   If another program uses that port, a free one is taken.
 - It only reads: the help files of Vim and the `doc` folders of its `runtimepath`
@@ -430,9 +430,9 @@ topics.
 
 A small web server for your own site, like the one at a hoster. The first
 **File → Open in Browser** starts it, and the message at the bottom gives its
-address. It ends with vimframe.
+address. It ends with VimFrame.
 
-- The folder is the one you have open in vimframe. If you open another folder,
+- The folder is the one you have open in VimFrame. If you open another folder,
   a running web server shows it at once. With no folder open there is no web
   server, and **Open in Browser** is grey.
 - The folder itself is at `http://localhost:8080/`. If that port is taken, the
@@ -462,7 +462,7 @@ as PDF. It works for every file, and the web folder is not needed. Long lines
 wrap. For the printer the text is black on white; with a dark color scheme the
 syntax colors are left out too, because they are made for a dark background (a
 light scheme keeps them). The page is a copy: show it again after a change. The
-pages are kept in a temporary folder that vimframe removes when it quits, so
+pages are kept in a temporary folder that VimFrame removes when it quits, so
 your project stays clean.
 
 It is a file server: no PHP, no `.htaccess`, no HTTPS. Files and folders whose
@@ -473,7 +473,7 @@ the system.
 
 ### Window
 
-- vimframe draws its own title bar: drag it to move the window, double-click it
+- VimFrame draws its own title bar: drag it to move the window, double-click it
   to maximize.
 - To use a different Vim, enter its path in **Settings → Settings … → Vim → Path
   to Vim** (or set the environment variable `VIMFRAME_VIM`). The window title

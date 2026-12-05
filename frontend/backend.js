@@ -29,7 +29,7 @@ export const start = (cols, rows) => Call.ByName(service + "Start", cols, rows);
 export const write = data => queue("Write", data);
 // Reports a new size.
 export const resize = (cols, rows) => queue("Resize", cols, rows);
-// The version number of vimframe (version.go).
+// The version number of VimFrame (version.go).
 export const version = () => Call.ByName(service + "Version");
 // Menu "Quit": Vim asks about changes first.
 export const quit = () => Call.ByName(service + "Quit");
@@ -86,7 +86,7 @@ export const setVimPath = path => Call.ByName(service + "SetVimPath", path);
 export const chooseVim = () => Call.ByName(files + "ChooseVim");
 // Saves under a new name.
 export const saveAs = () => Call.ByName(files + "SaveAs");
-// The macOS menu bar asks for the dialog "About vimframe".
+// The macOS menu bar asks for the dialog "About VimFrame".
 export const onAbout = fn => Events.On("vim:about", () => fn());
 // Vim has saved under a new name: the tree may have changed.
 export const onWritten = fn => Events.On("vim:written", () => fn());

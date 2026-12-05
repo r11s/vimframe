@@ -1,5 +1,5 @@
-// menu.js: the menu bar, drawn by vimframe itself (like VS Code). Taken over
-// from the HTML editor (js/menueleiste.js) and adapted to vimframe.
+// menu.js: the menu bar, drawn by VimFrame itself (like VS Code). Taken over
+// from the HTML editor (js/menueleiste.js) and adapted to VimFrame.
 // Use: click, hover, arrow keys, Enter, Esc. Alt alone activates the bar, then
 // a letter chooses a menu.
 // Vim comes first: Alt + letter belongs to Vim.

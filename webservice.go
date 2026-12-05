@@ -1,8 +1,8 @@
 // webservice.go: the local web server for the files of one folder (menu File >
 // Open in Browser). The server itself is in the folder web/. Here it is
-// connected to vimframe: the web folder is the folder opened in vimframe, the
+// connected to VimFrame: the web folder is the folder opened in VimFrame, the
 // first "Open in Browser" starts the server, and a file is shown in the browser
-// at its address. The server ends with vimframe.
+// at its address. The server ends with VimFrame.
 
 package main
 
@@ -21,7 +21,7 @@ import (
 // methods can be called from JavaScript (backend.js).
 type WebService struct {
 	server *web.Server
-	// openFolder gives the folder opened in vimframe, "" if none. Nil in tests.
+	// openFolder gives the folder opened in VimFrame, "" if none. Nil in tests.
 	openFolder func() string
 	// askHtml makes Vim write the HTML page of the active file into dir; the
 	// answer comes to htmlReady. showError shows an error that has no waiting
@@ -50,7 +50,7 @@ func newWebService(vendor fs.FS) *WebService {
 	return s
 }
 
-// folder returns the web folder: the folder opened in vimframe, "" if none. It
+// folder returns the web folder: the folder opened in VimFrame, "" if none. It
 // is asked at every request, so the server follows a change of the opened folder
 // at once.
 func (s *WebService) folder() string {

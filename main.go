@@ -1,4 +1,4 @@
-// vimframe is Vim in its own window with a file tree, tabs and a reading view
+// VimFrame is Vim in its own window with a file tree, tabs and a reading view
 // for Markdown, for Windows, Linux and macOS.
 //
 // The program has three parts: the user interface (frontend/, HTML and
@@ -97,13 +97,13 @@ func main() {
 	setAppMenu(app) // macOS menu bar, nothing on other systems
 
 	options := application.WebviewWindowOptions{
-		Title:     "vimframe",
+		Title:     "VimFrame",
 		Width:     standardWidth,
 		Height:    standardHeight,
 		MinWidth:  minWidth,
 		MinHeight: minHeight,
 		URL:       "/",
-		// No Windows title bar: vimframe draws its own, together with the menu.
+		// No Windows title bar: VimFrame draws its own, together with the menu.
 		Frameless: true,
 		// Windows then handles dragging and double click on that bar.
 		Windows: application.WindowsWindow{NonClientRegionSupport: true},
@@ -274,7 +274,7 @@ func isDir(path string) bool {
 }
 
 // windowTitle builds the window title, for example
-// "notes.txt - vimframe - C:\Program Files\Vim\vim91\vim.exe".
+// "notes.txt - VimFrame - C:\Program Files\Vim\vim91\vim.exe".
 type windowTitle struct {
 	show func(string)
 
@@ -313,7 +313,7 @@ func (t *windowTitle) refresh() {
 
 // update builds the title and shows it. The caller holds the lock.
 func (t *windowTitle) update() {
-	text := "vimframe - " + t.vim
+	text := "VimFrame - " + t.vim
 	if t.reported {
 		name := t.file
 		if name == "" {

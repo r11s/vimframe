@@ -388,7 +388,7 @@ export function createReading({ panel, body, frame, box, table, read, image, sec
       }
     },
 
-    // busy: a command of vimframe starts. Otherwise Vim waits for input again;
+    // busy: a command of VimFrame starts. Otherwise Vim waits for input again;
     // failed: with an error message.
     setBusy({ busy: started, failed }) {
       if (started) {
@@ -415,7 +415,7 @@ export function createReading({ panel, body, frame, box, table, read, image, sec
       hex.redraw();
       if (!doc) return;
       if (doc.tooBig) return hint(t("tooBig"));
-      if (doc.kind !== "markdown") return; // nothing else of vimframe's own
+      if (doc.kind !== "markdown") return; // nothing else of VimFrame's own
       const scroll = panel.scrollTop;
       view.show(doc);
       panel.scrollTop = scroll;

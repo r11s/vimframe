@@ -1,8 +1,8 @@
 // helpservice.go: the Vim help in the browser (menu Help > Vim Help).
 //
 // The help itself is in the folder help/. It is a small web server that shows
-// the help files of the installed Vim. Here it is connected to vimframe: it
-// starts the first time the help is opened and ends with vimframe.
+// the help files of the installed Vim. Here it is connected to VimFrame: it
+// starts the first time the help is opened and ends with VimFrame.
 
 package main
 

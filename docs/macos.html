@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>vimframe on macOS</title>
-<meta name="description" content="How to install, build, start and update vimframe on macOS.">
+<title>VimFrame on macOS</title>
+<meta name="description" content="How to install, build, start and update VimFrame on macOS.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="style.css">
 <script src="theme.js"></script>
@@ -23,7 +23,7 @@
     <a href="handbuch.html">Handbuch</a>
   </nav>
 
-  <h1 class="page">vimframe on macOS</h1>
+  <h1 class="page">VimFrame on macOS</h1>
   <p class="lead">Tried on an Apple Silicon Mac (M1). Less tested than Windows.</p>
 
   <h2>Requirements</h2>
@@ -45,7 +45,7 @@
   <pre><code>brew install vim</code></pre>
   <p>The Vim that comes with macOS (<code>/usr/bin/vim</code>) is not
     recommended: with it a saved light color scheme was lost at the next start.</p>
-  <p>vimframe looks into <code>/opt/homebrew/bin</code> and
+  <p>VimFrame looks into <code>/opt/homebrew/bin</code> and
     <code>/usr/local/bin</code> first, so the Vim from Homebrew wins even when it
     comes later on your search path. A program started from the Dock or the
     Finder gets a short search path without Homebrew, which is another reason
@@ -76,7 +76,7 @@ go build -tags production -trimpath -ldflags "-w -s"</code></pre>
   <p>The menu bar at the top of the screen only has the entries About, Hide and
     Quit. The menus File, View and Help are in the window, as on the other
     systems.</p>
-  <p>The first time vimframe moves a file to the Trash, macOS asks whether it may
+  <p>The first time VimFrame moves a file to the Trash, macOS asks whether it may
     control the Finder. Allow it, or deleting falls back to the question about
     deleting for good.</p>
 

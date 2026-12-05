@@ -43,7 +43,7 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
     reset: () => choose(without(view(), name)),
     ...more,
   });
-  // A setting of vimframe that is on unless switched off.
+  // A setting of VimFrame that is on unless switched off.
   const onFlag = (id, name) => ({
     id, cat: "vimframe", kind: "flag",
     get: () => view()[name] !== false,

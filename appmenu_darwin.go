@@ -2,7 +2,7 @@
 //
 // macOS always shows a menu with the name of the program at the top of the
 // screen. Wails fills it with its default menus (File, Edit, View, Window,
-// Help), most of which do nothing useful here: vimframe draws its own menu in
+// Help), most of which do nothing useful here: VimFrame draws its own menu in
 // the window. So this is the smallest menu that macOS expects: About, Hide and
 // Quit, with their usual keys.
 //
@@ -17,7 +17,7 @@ import "github.com/wailsapp/wails/v3/pkg/application"
 // the texts come from tr.
 func setAppMenu(app *application.App) {
 	menu := application.NewMenu()
-	sub := menu.AddSubmenu("vimframe")
+	sub := menu.AddSubmenu("VimFrame")
 	// The dialog is part of the window, so the user interface opens it.
 	sub.Add(tr("macAbout")).OnClick(func(*application.Context) {
 		app.Event.Emit("vim:about")

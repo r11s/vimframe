@@ -56,7 +56,7 @@ type Server struct {
 // exportPrefix is the part of the address in front of those pages.
 const exportPrefix = reserved + "export/"
 
-// SetExports sets the folder with the HTML pages that vimframe has made of code
+// SetExports sets the folder with the HTML pages that VimFrame has made of code
 // files. They are served under /__vimframe/export/, on every site. Nothing else
 // of the folder is reachable.
 func (s *Server) SetExports(dir string) {

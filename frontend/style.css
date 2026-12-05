@@ -1,4 +1,4 @@
-/* style.css: the look of the window (index.html). vimframe
+/* style.css: the look of the window (index.html). VimFrame
    draws only the frame around Vim; the colors inside the terminal are Vim's own.
 
    Order: colors, page and editor (with the reading view), explorer, tabs,
@@ -97,7 +97,7 @@ main { flex: 1; min-width: 0; display: flex; }
 #reading-image p { margin: 6px 0 0; text-align: center; color: var(--fg-dim); font-size: 12px; min-height: 1.55em; }
 /* Short lines are easier to read. */
 #reading-body { max-width: 860px; margin: 0 auto; }
-/* Error messages of vimframe. */
+/* Error messages of VimFrame. */
 #message { flex: none; padding: 4px 8px; background: var(--error-bg); color: var(--error); overflow-wrap: anywhere; }
 #message.info { background: var(--bar); color: var(--fg-soft); }
 #message:empty { display: none; }
@@ -343,7 +343,7 @@ body[style*="resize"] * { cursor: inherit !important; }
 .menue-pfeil { margin-left: 12px; width: 10px; text-align: center; color: var(--fg-soft); font-size: 16px; }
 .menue-trenner { height: 1px; margin: 4px 6px; background: var(--menu-line); }
 
-/* "About vimframe" dialog */
+/* "About VimFrame" dialog */
 dialog {
   border: 1px solid var(--line); border-radius: 8px; padding: 16px 24px; font-size: 14px;
   background: var(--menu); color: var(--fg);

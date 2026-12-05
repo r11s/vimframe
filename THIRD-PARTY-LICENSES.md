@@ -1,10 +1,10 @@
 # Third-party licenses
 
-vimframe itself is under the MIT license (see [LICENSE](LICENSE)). The program
+VimFrame itself is under the MIT license (see [LICENSE](LICENSE)). The program
 contains the parts listed here. Each has its own license. Thank you to all the
 authors, see the chapter *Thanks* in the [README](README.md).
 
-Vim is not part of vimframe. It is installed separately and has its own license
+Vim is not part of VimFrame. It is installed separately and has its own license
 (see `:help license` in Vim).
 
 ## In the program, written in Go

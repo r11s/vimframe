@@ -1,8 +1,8 @@
 // Package help shows Vim's own help in the browser. It reads the help files of
 // the installed Vim and serves them as web pages on this computer only.
 //
-// help.go: the server as vimframe uses it. It starts when the help is first
-// wanted and ends together with vimframe.
+// help.go: the server as VimFrame uses it. It starts when the help is first
+// wanted and ends together with VimFrame.
 package help
 
 import (

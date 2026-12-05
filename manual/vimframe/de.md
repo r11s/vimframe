@@ -1,11 +1,11 @@
-# vimframe: Handbuch
+# VimFrame: Handbuch
 
-Dieses Handbuch beschreibt die Arbeit mit vimframe. Vim selbst wird darin nicht
+Dieses Handbuch beschreibt die Arbeit mit VimFrame. Vim selbst wird darin nicht
 erklärt, dafür gibt es in Vim `:help`.
 
 ## Inhalt
 
-- [Was vimframe ist](#was-vimframe-ist)
+- [Was VimFrame ist](#was-vimframe-ist)
 - [Der erste Start](#der-erste-start)
 - [Vim hat Vorrang](#vim-hat-vorrang)
 - [Das Fenster](#das-fenster)
@@ -20,23 +20,23 @@ erklärt, dafür gibt es in Vim `:help`.
 - [Einstellungen](#einstellungen)
 - [Wenn etwas nicht geht](#wenn-etwas-nicht-geht)
 
-## Was vimframe ist
+## Was VimFrame ist
 
-vimframe zeigt das installierte Vim in einem eigenen Fenster und ergänzt, was
+VimFrame zeigt das installierte Vim in einem eigenen Fenster und ergänzt, was
 rundherum nützlich ist: einen Dateibaum, Tabs, ein Menü, eine Statusleiste und
 eine Leseansicht für Markdown, HTML, Bilder und Binärdateien. Dazu kommen ein
 Webserver für eigene Seiten und ein Weg, Code zu drucken.
 
 Im Fenster läuft ganz normales Vim, in der Konsolen-Version. Die vimrc und die
-Plugins gelten wie gewohnt, vimframe ändert sie nicht. Alles, was in Vim möglich
+Plugins gelten wie gewohnt, VimFrame ändert sie nicht. Alles, was in Vim möglich
 ist, ist auch hier möglich.
 
-vimframe läuft unter Windows, Linux und macOS. Am meisten wird es unter Windows
+VimFrame läuft unter Windows, Linux und macOS. Am meisten wird es unter Windows
 benutzt, Linux und macOS sind weniger getestet.
 
 ## Der erste Start
 
-vimframe wird wie jedes Programm gestartet. Aus einem Terminal können auch
+VimFrame wird wie jedes Programm gestartet. Aus einem Terminal können auch
 Dateien mitgegeben werden:
 
 ```
@@ -60,7 +60,7 @@ Englisch. Geändert wird sie unter **Einstellungen → Sprache**.
 
 ### Tasten
 
-vimframe hat keine eigenen Tastenkürzel. Alle Tasten gehen an Vim, auch `Alt`
+VimFrame hat keine eigenen Tastenkürzel. Alle Tasten gehen an Vim, auch `Alt`
 mit einem Buchstaben. Nach einem Klick auf den Explorer, einen Tab oder das
 Menü bleibt die Tastatur bei Vim oder kommt wieder zu ihm. Die einzige Ausnahme
 ist die [Leseansicht](#leseansicht): Solange sie zu sehen ist, geht keine Taste
@@ -84,21 +84,21 @@ In der englischen Oberfläche sind die Buchstaben `F`, `E`, `V` und `H`.
 Rechts neben vielen Einträgen steht grau der Vim-Befehl, der dasselbe bewirkt,
 zum Beispiel `:w` bei **Speichern** oder `:set number` bei **Zeilennummern**.
 So werden die Befehle beim Benutzen gelernt. Es ist nur ein Hinweis: Einträge,
-die es nur in vimframe gibt, wie **Ordner öffnen**, haben keinen.
+die es nur in VimFrame gibt, wie **Ordner öffnen**, haben keinen.
 
 ### Maus
 
-vimframe schaltet die Maus in Vim ein (`mouse=a`): Klicken setzt den Cursor,
+VimFrame schaltet die Maus in Vim ein (`mouse=a`): Klicken setzt den Cursor,
 Ziehen markiert, das Rad rollt. Das geschieht vor der vimrc, sie hat also das
 letzte Wort. Soll die Maus nicht benutzt werden, gehört `set mouse=` in die
 vimrc.
 
-Die Maus verhält sich wie in Neovim (Einstellung **Maus wie in Neovim**, von Anfang an eingeschaltet). vimframe setzt dazu `mousemodel=popup_setpos`:
+Die Maus verhält sich wie in Neovim (Einstellung **Maus wie in Neovim**, von Anfang an eingeschaltet). VimFrame setzt dazu `mousemodel=popup_setpos`:
 Ein Rechtsklick öffnet in Vim an der Klickstelle ein kleines Menü mit
 Ausschneiden, Kopieren, Einfügen, Löschen und Alles markieren. Die mittlere
 Taste fügt ein. Kopieren und Einfügen nutzen die Zwischenablage des Systems,
 wenn Vim sie erreicht, sonst das eigene Register von Vim. Das Menü hat die
-Sprache von vimframe; Vim liest sie beim Start. Die vimrc hat auch hier das
+Sprache von VimFrame; Vim liest sie beim Start. Die vimrc hat auch hier das
 letzte Wort, zum Beispiel `set mousemodel=extend`, wenn die rechte Taste die
 Auswahl erweitern soll. Das Menü des Webviews öffnet sich nie über dem
 Terminal. Auf einem Tab schliesst die mittlere Taste die Datei weiterhin.
@@ -108,7 +108,7 @@ Ist **Maus wie in Neovim** ausgeschaltet, gilt das eigene Mausmodell von Vim
 
 Mit der Einstellung **Mittlere und rechte Maustaste sperren** (siehe
 [Die Einstellungsseite](#die-einstellungsseite)) halten Sie diese zwei
-Tasten von Vim fern. Es ist von Anfang an ausgeschaltet. vimframe merkt sich die
+Tasten von Vim fern. Es ist von Anfang an ausgeschaltet. VimFrame merkt sich die
 Wahl.
 
 ## Das Fenster
@@ -134,11 +134,11 @@ markiert.
 - Ausgeblendet sind der Ordner `.git` sowie Swap-, Sicherungs- und
   Undo-Dateien.
 - Der Baum aktualisiert sich selbst: wenn Vim eine Datei speichert oder einen
-  Shell-Befehl (`:!…`) ausführt und wenn das Fenster von vimframe den Fokus
+  Shell-Befehl (`:!…`) ausführt und wenn das Fenster von VimFrame den Fokus
   wieder bekommt, zum Beispiel nach einem Wechsel zu Git Bash oder zum Explorer.
   Neu gezeichnet wird nur, was sich geändert hat; aufgeklappte Ordner und
   Auswahl bleiben. Ein Programm, das im Hintergrund Dateien anlegt, während
-  vimframe den Fokus hat, zeigt sich erst dann. **Ansicht → Aktualisieren**
+  VimFrame den Fokus hat, zeigt sich erst dann. **Ansicht → Aktualisieren**
   lädt den Baum jederzeit neu.
 
 Ein Rechtsklick im Explorer öffnet ein Menü zu dem, worauf geklickt wurde.
@@ -162,11 +162,11 @@ Endung vorgewählt; der Eintrag bleibt im selben Ordner.
 
 **Löschen** fragt einmal und verschiebt den Eintrag dann in den Papierkorb des
 Systems: unter Windows in den Papierkorb, unter macOS in den Papierkorb über den
-Finder (beim ersten Mal fragt macOS, ob vimframe den Finder steuern darf), unter
-Linux mit `gio trash` oder `trash-put`. Klappt das nicht, zeigt vimframe die
+Finder (beim ersten Mal fragt macOS, ob VimFrame den Finder steuern darf), unter
+Linux mit `gio trash` oder `trash-put`. Klappt das nicht, zeigt VimFrame die
 Fehlermeldung und fragt, ob stattdessen **endgültig** gelöscht werden soll. Als
 Snap oder Flatpak und ohne eines dieser Werkzeuge gibt es keinen Papierkorb, den
-vimframe benutzen kann; dann sagt die Frage das und fragt nach dem endgültigen
+VimFrame benutzen kann; dann sagt die Frage das und fragt nach dem endgültigen
 Löschen. Ohne diese Frage wird nichts endgültig gelöscht. In der Frage hat
 **Abbrechen** den Fokus, die Eingabetaste allein löscht also nichts.
 
@@ -195,7 +195,7 @@ Dateityp. Unter **Ansicht → Statusleiste** wird sie ausgeblendet.
 
 ### Welche Version läuft
 
-**Hilfe → Über vimframe** zeigt die Versionsnummer und, welcher Bau es ist:
+**Hilfe → Über VimFrame** zeigt die Versionsnummer und, welcher Bau es ist:
 Datum und Uhrzeit des Baus und den Commit, aus dem gebaut wurde, zum Beispiel
 `0.2.0 · 2026-12-04 14:32 · 27c3251+`. Ein `+` hinter dem Commit heisst: Dateien
 wurden seit diesem Commit geändert. Das fügen die Bau-Skripte an
@@ -219,7 +219,7 @@ wurden seit diesem Commit geändert. Das fügen die Bau-Skripte an
 | Ordner schliessen | schliesst alle Dateien und den Ordner |
 | Im Browser öffnen | zeigt die aktive Datei im Browser, an ihrer Adresse auf dem Webserver ([siehe unten](#webserver)); grau, wenn die Datei nicht im geöffneten Ordner liegt, und bei Dateien, die der Browser nicht zeigen kann (Programme, Archive) |
 | Als HTML anzeigen | Vim macht aus der aktiven Datei eine HTML-Seite mit ihren Farben (`:TOhtml`), der Browser zeigt sie, zum Drucken oder als PDF ([siehe unten](#webserver)) |
-| Beenden | beendet vimframe |
+| Beenden | beendet VimFrame |
 
 Die Befehle führt Vim aus. Darum können jederzeit auch `:w`, `:e` oder `:bd`
 verwendet werden.
@@ -230,7 +230,7 @@ Gibt es nicht gespeicherte Änderungen oder eine Swap-Datei, fragt Vim wie
 gewohnt. Die Frage erscheint im Vim-Bereich und wird dort mit der Tastatur
 beantwortet.
 
-Ist eine Datei schon in einem geteilten Fenster sichtbar, springt vimframe
+Ist eine Datei schon in einem geteilten Fenster sichtbar, springt VimFrame
 dorthin, statt sie neu zu laden.
 
 ### Ordner wechseln
@@ -254,7 +254,7 @@ geöffnet.
 
 ### Beenden
 
-vimframe wird beendet mit dem `×` oben rechts, mit **Datei → Beenden** oder in
+VimFrame wird beendet mit dem `×` oben rechts, mit **Datei → Beenden** oder in
 Vim selbst, zum Beispiel mit `:qa`. Bei Änderungen fragt Vim. Wird abgebrochen,
 bleibt alles offen.
 
@@ -411,7 +411,7 @@ den Themen. `:help` in Vim bleibt unverändert.
   und dem Zoom der Seite. Bei Fest gilt die eingegebene Grösse (10 bis 28) immer,
   in jeder Fensterbreite. Eine Mindestschriftgrösse, die im Browser
   eingestellt ist, hat immer Vorrang.
-- Die Hilfe stammt aus dem Vim, das vimframe startet, sie passt also zu dessen
+- Die Hilfe stammt aus dem Vim, das VimFrame startet, sie passt also zu dessen
   Version.
 - **Sprache der Hilfe** gibt es nur, wenn das Vim eine Übersetzung hat, zum
   Beispiel die deutsche Hilfe als Paket (`tags-de` in einem Ordner `doc` in
@@ -423,18 +423,18 @@ den Themen. `:help` in Vim bleibt unverändert.
   Suchpfad (`runtimepath`), in denen eine Datei `tags-xx` liegt. Sie schreibt
   nur ihre Einstellungen in `help.json`.
 - Der Server startet, wenn die Hilfe zum ersten Mal geöffnet wird, und endet mit
-  vimframe. Er hört nur auf `127.0.0.1`, meistens am Port 8467, damit
+  VimFrame. Er hört nur auf `127.0.0.1`, meistens am Port 8467, damit
   Lesezeichen weiter gehen. Ist der Port besetzt, nimmt er einen freien.
 
 ## Webserver
 
 Ein kleiner Webserver für eigene Seiten, wie beim Hoster. Das erste **Datei →
 Im Browser öffnen** startet ihn, und die Meldung unten nennt seine Adresse. Mit
-vimframe hört er auf.
+VimFrame hört er auf.
 
 ### Der Ordner
 
-- Der Webserver zeigt den Ordner, der in vimframe geöffnet ist. Wird ein anderer
+- Der Webserver zeigt den Ordner, der in VimFrame geöffnet ist. Wird ein anderer
   Ordner geöffnet, zeigt ein laufender Webserver sofort diesen. Ist kein Ordner
   geöffnet, gibt es keinen Webserver, und **Im Browser öffnen** ist grau.
 - Die Dateien liegen dort: HTML, JS, CSS, Bilder und so weiter, auch in
@@ -450,7 +450,7 @@ vimframe hört er auf.
 
 Jeder Unterordner ist eine Seite für sich. Für den Browser ist `shop` die
 Wurzel, darum zeigt `/css/style.css` auf `<Ordner>/shop/css/style.css`, genau wie
-später beim Hoster. Ist der Port 8080 besetzt, nimmt vimframe den nächsten freien
+später beim Hoster. Ist der Port 8080 besetzt, nimmt VimFrame den nächsten freien
 bis 8099, die Meldung unten zeigt die Adresse.
 
 - Ein Ordner zeigt seine `index.html` (oder `index.htm`). Es gibt keine
@@ -473,7 +473,7 @@ bis 8099, die Meldung unten zeigt die Adresse.
 ### Code drucken
 
 Datei → **Als HTML anzeigen** lässt Vim die aktive Datei mit `:TOhtml` umwandeln.
-Die Seite hat die Farben und Zeilennummern, die in vimframe zu sehen sind, und
+Die Seite hat die Farben und Zeilennummern, die in VimFrame zu sehen sind, und
 auch Änderungen, die noch nicht gespeichert sind. Sie öffnet sich im Browser,
 dort wird sie gedruckt oder als PDF gespeichert. Das geht für jede Datei, und
 einen geöffneten Ordner braucht es dafür nicht. Lange Zeilen werden umgebrochen.
@@ -482,7 +482,7 @@ einen geöffneten Ordner braucht es dafür nicht. Lange Zeilen werden umgebroche
   entfallen auch die Farben der Syntax, weil sie für einen dunklen Hintergrund
   gemacht sind. Ein helles Schema behält sie.
 - Die Seite ist eine Kopie. Nach einer Änderung wird sie neu angezeigt.
-- Die Seiten liegen in einem temporären Ordner, den vimframe beim Beenden
+- Die Seiten liegen in einem temporären Ordner, den VimFrame beim Beenden
   entfernt. Das Projekt bleibt sauber.
 
 ### Was er nicht ist
@@ -493,11 +493,11 @@ und antwortet nur auf die Namen `localhost`, `127.0.0.1` und `*.localhost`.
 
 Chrome, Edge und Firefox kennen `*.localhost` von sich aus. Bei anderen
 Browsern hängt es vom System ab. Geht es nicht, hilft es, den Ordner der Seite
-selbst in vimframe zu öffnen, dann reicht `http://localhost:8080/`.
+selbst in VimFrame zu öffnen, dann reicht `http://localhost:8080/`.
 
 ## Bearbeiten in Vim
 
-Die wichtigsten Befehle zum Bearbeiten, nur zum Nachschlagen: vimframe ändert
+Die wichtigsten Befehle zum Bearbeiten, nur zum Nachschlagen: VimFrame ändert
 daran nichts, es sind die Befehle von Vim. Sie werden im Normal-Modus eingegeben.
 Mit `Esc` geht es dorthin zurück.
 
@@ -581,19 +581,19 @@ sie, ebenso ein Klick auf den Tab einer Datei oder das Öffnen einer Datei im
 Explorer.
 
 - Das Suchfeld oben findet Einstellungen über ihren Titel, die Erklärung oder
-  den Namen der Option. Die zwei Namen links (vimframe, Vim) springen zu ihrem
+  den Namen der Option. Die zwei Namen links (VimFrame, Vim) springen zu ihrem
   Teil.
 - Jede Einstellung hat einen Titel, eine kurze Erklärung und ihr Bedienelement,
   ein Kästchen oder eine Liste.
 - Eine Einstellung, die geändert wurde, hat einen Balken am linken Rand und den
   Link **Zurücksetzen**, der die Wahl aufhebt.
-- vimframe merkt sich die Wahl in `settings.json`, die vimrc bleibt unverändert.
+- VimFrame merkt sich die Wahl in `settings.json`, die vimrc bleibt unverändert.
   **vimrc öffnen** (der Knopf und **Einstellungen → vimrc öffnen**) öffnet sie
   in einem Tab, damit sie selbst bearbeitet werden kann. Ohne Wahl entscheidet
   die vimrc.
 - **Einstellungen → Sprache** ist dieselbe Liste wie auf der Seite.
 
-Die Einstellungen von vimframe:
+Die Einstellungen von VimFrame:
 
 | Einstellung | Wirkung |
 |---|---|
@@ -624,7 +624,7 @@ Die Einstellungen von Vim:
 | Rechtschreibung | `spell` und `spelllang` (aus, Englisch, Deutsch) |
 | System-Zwischenablage verwenden | `clipboard=unnamedplus`, nur wenn dieses Vim die Zwischenablage nutzen kann |
 
-Die Einstellung **Pfad zum Vim** steht als erste im Teil Vim. Sie ist keine Option von Vim, sondern das Programm, das vimframe startet; siehe [Welches Vim benutzt wird](#welches-vim-benutzt-wird).
+Die Einstellung **Pfad zum Vim** steht als erste im Teil Vim. Sie ist keine Option von Vim, sondern das Programm, das VimFrame startet; siehe [Welches Vim benutzt wird](#welches-vim-benutzt-wird).
 
 - Die Kästchen zeigen, was Vim bei der aktiven Datei macht. `:set` geht wie
   gewohnt, die Seite zeigt das Ergebnis.
@@ -632,7 +632,7 @@ Die Einstellung **Pfad zum Vim** steht als erste im Teil Vim. Sie ist keine Opti
 
 Unter **Cursor** gibt es:
 
-- **Wie in der vimrc**: vimframe mischt sich nicht ein.
+- **Wie in der vimrc**: VimFrame mischt sich nicht ein.
 - **Je nach Modus**: Block im Normalmodus, senkrechter Strich im Einfügemodus,
   Unterstrich im Ersetzmodus.
 - **Block**, **Balken** oder **Unterstrich**: in jedem Modus diese Form.
@@ -659,7 +659,7 @@ Die Farben von Cursor und Cursorzeile stehen unter [Kontrast](#kontrast).
 - Das Schema `default` gibt es hell und dunkel wie in gvim: schwarz auf weiss
   oder weiss auf schwarz. Dasselbe gilt für jedes Schema, das keine Farben für
   `Normal` setzt.
-- vimframe merkt sich die Wahl. Sie gilt dann vor dem Schema aus der vimrc.
+- VimFrame merkt sich die Wahl. Sie gilt dann vor dem Schema aus der vimrc.
 - **Farben wie in der vimrc** hebt die Wahl wieder auf.
 - Titelleiste, Explorer, Tabs, Statusleiste und Menüs übernehmen ihre Farben
   aus dem Schema: die Flächen sind Stufen von seinem Hintergrund Richtung
@@ -668,7 +668,7 @@ Die Farben von Cursor und Cursorzeile stehen unter [Kontrast](#kontrast).
   lesbar ist. Der aktive Tab und die Leseansicht haben genau den Hintergrund von
   Vim. Ohne `termguicolors` behält der Rahmen feste helle und dunkle Farben.
 
-vimframe startet Vim mit `termguicolors`. Soll das nicht sein, gehört
+VimFrame startet Vim mit `termguicolors`. Soll das nicht sein, gehört
 `set notermguicolors` in die vimrc.
 
 ### Kontrast
@@ -678,7 +678,7 @@ Die Einstellung **Kontrast anpassen** ist von Anfang an eingeschaltet:
 - Der Cursor hat die Textfarbe des Farbschemas. Auf hellem Grund ist er dunkel,
   auf dunklem hell.
 - Die Cursorzeile behält die Farbe des Schemas, wenn sie gut passt. Ist sie zu
-  schwach oder zu stark, passt vimframe sie an.
+  schwach oder zu stark, passt VimFrame sie an.
 
 Ohne das Häkchen ist der Cursor weiss und die Cursorzeile wie im Schema. Die
 vimrc bleibt unverändert. Ohne `termguicolors` wird nichts angepasst.
@@ -687,7 +687,7 @@ Die Einstellung **Attribute wie in gvim** ist ebenfalls von Anfang an eingeschal
 Manche Farbschemas, darunter `default` (auch wenn die vimrc keines wählt), setzen
 einige Attribute nur für die GUI, zum Beispiel Fettschrift bei Tag-Namen und
 Attributen in HTML. Ein Terminal mit `termguicolors` nimmt Attribute nur aus
-`cterm=`. vimframe kopiert die GUI-Attribute dorthin, damit jedes Farbschema so
+`cterm=`. VimFrame kopiert die GUI-Attribute dorthin, damit jedes Farbschema so
 aussieht wie in gvim. Die vimrc und die Schemadateien bleiben unverändert. Ohne
 das Häkchen gilt die schlichte Terminaldarstellung von Vim.
 
@@ -695,7 +695,7 @@ das Häkchen gilt die schlichte Terminaldarstellung von Vim.
 
 Die Einstellung **Sprache** (auch **Einstellungen → Sprache**) schaltet zwischen
 Deutsch und Englisch um. Die Wahl gilt sofort und bleibt gespeichert. Die Meldungen und Fragen von Vim selbst folgen
-der Sprache von Vim, nicht der von vimframe.
+der Sprache von Vim, nicht der von VimFrame.
 
 ## Was beim nächsten Start wiederkommt
 
@@ -712,11 +712,11 @@ aufbewahrt, darum fragt Vim beim Beenden.
 
 Dabei gilt:
 
-- Wird vimframe mit Dateien gestartet (`vimframe.exe datei.txt`), werden nur
+- Wird VimFrame mit Dateien gestartet (`vimframe.exe datei.txt`), werden nur
   diese geöffnet. Der gemerkte Ordner und die Tabs bleiben, wie sie waren,
   ausser in diesem Fenster wird ein Ordner geöffnet.
 - Dateien, die es nicht mehr gibt, werden übersprungen.
-- Bei mehreren Fenstern von vimframe gewinnt das zuletzt geschlossene.
+- Bei mehreren Fenstern von VimFrame gewinnt das zuletzt geschlossene.
 
 ## Einstellungen
 
@@ -736,11 +736,11 @@ Dabei gilt:
 | `help.json` | die Einstellungen der Hilfeseite (Hintergrund, Sprache der Seite, Sprache der Hilfe, Schriftgrösse, Zeilenabstand) |
 
 Soll ganz leer gestartet werden, wird `session.json` gelöscht, während
-vimframe nicht läuft.
+VimFrame nicht läuft.
 
 ### Welches Vim benutzt wird
 
-vimframe sucht Vim in dieser Reihenfolge:
+VimFrame sucht Vim in dieser Reihenfolge:
 
 1. die Umgebungsvariable `VIMFRAME_VIM` (voller Pfad zu Vim)
 2. der Pfad, der auf der Einstellungsseite gespeichert ist (Einstellung **Pfad
@@ -754,11 +754,11 @@ vimframe sucht Vim in dieser Reihenfolge:
 5. den Suchpfad (`PATH`)
 
 Welches Vim läuft, steht im Fenstertitel. Für ein anderes Vim wird sein Pfad in
-der Einstellung **Pfad zum Vim** eingetragen und vimframe neu gestartet.
+der Einstellung **Pfad zum Vim** eingetragen und VimFrame neu gestartet.
 
 Die Einstellung **Pfad zum Vim** (**Einstellungen → Einstellungen … → Vim**):
 
-- Das Feld ist von Anfang an leer und zeigt, was vimframe selbst findet
+- Das Feld ist von Anfang an leer und zeigt, was VimFrame selbst findet
   («Automatisch: …»). **Durchsuchen …** öffnet einen Dateidialog.
 - Ein Pfad wird vor dem Speichern mit `--version` geprüft. Ist es kein Vim, gibt
   es die Datei nicht oder startet das Programm nicht, sagt eine Meldung es, und
@@ -767,12 +767,12 @@ Die Einstellung **Pfad zum Vim** (**Einstellungen → Einstellungen … → Vim*
 - Die Zeile unter dem Feld zeigt die Version von Vim. Ist `VIMFRAME_VIM` gesetzt,
   gilt es vor dem gespeicherten Pfad, und die Zeile sagt es.
 - **Zurücksetzen** (oder ein leeres Feld) kehrt zur automatischen Suche zurück.
-- Der Pfad gilt ab dem nächsten Start von vimframe; die Zeile unter dem Feld
+- Der Pfad gilt ab dem nächsten Start von VimFrame; die Zeile unter dem Feld
   sagt es. Er steht in `settings.json`.
 
 ### Verbindung zu Vim
 
-vimframe und Vim sprechen über eine Verbindung, die den Rechner nicht
+VimFrame und Vim sprechen über eine Verbindung, die den Rechner nicht
 verlässt (`127.0.0.1`, mit einem einmaligen Schlüssel). Auch der Server der
 Vim-Hilfe hört nur auf `127.0.0.1`.
 
@@ -781,7 +781,7 @@ Vim-Hilfe hört nur auf `127.0.0.1`.
 | Problem | Was tun |
 |---|---|
 | Vim wird nicht gefunden | Vim installieren oder in den Einstellungen den **Pfad zum Vim** setzen (oder `VIMFRAME_VIM`) |
-| Die Vim-Hilfe öffnet sich nicht | Prüfen, ob das Vim seine Hilfe mitbringt (`:help` in Vim) und ob vimframe mit Vim verbunden ist. Ging nur der Browser nicht auf, steht die Adresse in der Meldung und ist von Hand zu öffnen. |
+| Die Vim-Hilfe öffnet sich nicht | Prüfen, ob das Vim seine Hilfe mitbringt (`:help` in Vim) und ob VimFrame mit Vim verbunden ist. Ging nur der Browser nicht auf, steht die Adresse in der Meldung und ist von Hand zu öffnen. |
 | «Als HTML anzeigen» meldet, `:TOhtml` fehle | Das Vim hat das Standard-Plugin nicht geladen (zum Beispiel mit `--noplugin` gestartet). In Vim prüfen, ob `:TOhtml` geht. |
 | Der Browser zeigt nach «Als HTML anzeigen» nichts | Steht in der Meldung eine Adresse, ist sie von Hand zu öffnen. Sonst prüfen, ob der Browser des Systems startet. |
 | Im Tab fehlt das Seitenzeichen | Es gibt es nur für Markdown, HTML, Bilder und Binärdateien (zum Beispiel Endung `.md`, `.html`, `.png`, `.svg` oder der passende Dateityp) |

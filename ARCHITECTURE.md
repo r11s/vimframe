@@ -1,7 +1,7 @@
-# How vimframe is built
+# How VimFrame is built
 
-This file explains how the parts of vimframe work together, so you can read the
-code. How to use vimframe is described in [README.md](README.md), how to build
+This file explains how the parts of VimFrame work together, so you can read the
+code. How to use VimFrame is described in [README.md](README.md), how to build
 it in [BUILD.md](BUILD.md).
 
 ## The three parts
@@ -58,7 +58,7 @@ Vim then reports the new state.
 3. `terminal.go` finds Vim and starts it in a pseudo terminal.
 4. `vim/vimframe.vim` connects back (`vimlink.go`) and proves itself with a
    secret word.
-5. vimframe makes Vim open what was open last time (unless vimframe was started
+5. VimFrame makes Vim open what was open last time (unless VimFrame was started
    with file names).
 
 ### Pressing a key
@@ -68,7 +68,7 @@ xterm.js -> app.js -> backend.js -> Write (terminal.go) -> Vim
 Vim -> read (terminal.go) -> event "vim:data" -> app.js -> xterm.js
 ```
 
-vimframe does not interpret the keys. All of them go to Vim.
+VimFrame does not interpret the keys. All of them go to Vim.
 
 The mouse goes the same way and works as in Neovim. At start `terminal.go`
 sets `mouse=a` (`vimSetup`) and, unless Settings > Mouse as in Neovim is off,
@@ -154,7 +154,7 @@ wrong place until the next key.
    shown formatted, lays its panel over the terminal and takes the keyboard.
 2. It asks for the text (`ReadBuffer` in `reading.go`); `vim/vimframe.vim`
    answers with "reading".
-3. Before a command of vimframe, Vim sends "busy", and "idle" once it waits for
+3. Before a command of VimFrame, Vim sends "busy", and "idle" once it waits for
    input again. While Vim asks a question, "idle" does not come. If it takes
    longer than a moment, the panel uncovers Vim and returns after "idle".
 4. Markdown is turned into HTML by `markdown.js`.
@@ -207,7 +207,7 @@ and the option `'helplang'`. It runs at `VimEnter`, because the packages are in
 (`HelpService.refresh` asks and waits up to one second), so a change in Vim
 counts at once. `vimlink.go` passes it to `HelpService.setRuntime`, which makes a
 `help.Info` of it. Only files called `tags-xx` count. So the help always fits the
-Vim that vimframe runs, and no second Vim has to be started.
+Vim that VimFrame runs, and no second Vim has to be started.
 
 The topic index (`docs.go`, `index`) is built like Vim does it: the tags files in
 the order of the languages, the first language that has a topic wins, English
@@ -261,7 +261,7 @@ Vim's help files as pages. It uses the standard library only.
 
 The folder `web/` is a second Go package: a small file server for the web folder
 (`server.go`, standard library only), started by `webservice.go` at the first
-"Open in Browser" and stopped with vimframe. The folder is the opened folder
+"Open in Browser" and stopped with VimFrame. The folder is the opened folder
 (`openFolder`, filled in `main.go`), none without one; it is read at every
 request. What to keep in mind:
 
@@ -299,7 +299,7 @@ request. What to keep in mind:
   download. The menu entry Open in Browser (`inBrowser` in `app.js`) is on for
   text, images and a few binary types (PDF, audio, video).
 - The server is separate from the one of Wails and the help server, so a page of
-  a site cannot call vimframe.
+  a site cannot call VimFrame.
 
 ### Vim scripts
 
@@ -369,7 +369,7 @@ go doc -cmd -u TerminalService.wait
 go doc -cmd -u vimLink.serve
 ```
 
-(`-cmd` because vimframe is a program and not a library, `-u` so internal names
+(`-cmd` because VimFrame is a program and not a library, `-u` so internal names
 are shown too.)
 
 ## A few Go terms

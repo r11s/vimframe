@@ -1,6 +1,6 @@
 # Sample files
 
-Files for trying out vimframe. Open this folder with **File → Open Folder**.
+Files for trying out VimFrame. Open this folder with **File → Open Folder**.
 
 ## What to try
 

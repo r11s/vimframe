@@ -1,5 +1,5 @@
 #!/bin/sh
-# install-linux.sh: puts vimframe into the application menu of the current
+# install-linux.sh: puts VimFrame into the application menu of the current
 # user, with its icon. Run it in this folder after build-linux.sh.
 # To take it out again: ./install-linux.sh remove
 set -e                # stop at the first error
@@ -37,7 +37,7 @@ cp icon/vimframe.png "$icon"
 cat > "$launcher" <<EOF
 [Desktop Entry]
 Type=Application
-Name=vimframe
+Name=VimFrame
 Comment=Vim in its own window, with a file tree
 Exec="$PWD/vimframe" %F
 Icon=vimframe
@@ -46,4 +46,4 @@ Categories=Utility;TextEditor;Development;
 StartupWMClass=vimframe
 EOF
 refresh
-echo "Done. vimframe is now in the application menu."
+echo "Done. VimFrame is now in the application menu."

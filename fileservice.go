@@ -126,7 +126,7 @@ func (f *FileService) ask(path string) {
 }
 
 // folderSwitched is called when Vim is in the new folder, with an empty path
-// when the folder is closed. It only accepts what vimframe asked for.
+// when the folder is closed. It only accepts what VimFrame asked for.
 func (f *FileService) folderSwitched(path string) {
 	f.mu.Lock()
 	if !f.asked[path] {

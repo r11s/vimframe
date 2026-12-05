@@ -4,7 +4,7 @@ package main
 
 import "strings"
 
-// version is the version number of vimframe, it is only here.
+// version is the version number of VimFrame, it is only here.
 const version = "0.2.0"
 
 // built is the date and time of the build and commit the commit it was built
@@ -26,6 +26,6 @@ func describe(version, built, commit string) string {
 	return strings.Join(parts, " · ")
 }
 
-// Version is shown by the dialog "About vimframe": the version number, and
+// Version is shown by the dialog "About VimFrame": the version number, and
 // which build it is.
 func (s *TerminalService) Version() string { return describe(version, built, commit) }

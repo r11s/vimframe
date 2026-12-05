@@ -11,7 +11,7 @@
   <!-- Own files only: nothing from the net, no scripts inside the page. -->
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>vimframe</title>
+  <title>VimFrame</title>
   <link rel="stylesheet" href="vendor/xterm.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -20,7 +20,7 @@
        top-edge keeps a strip free for resizing the window. -->
   <header id="titlebar">
     <div id="menubar" role="menubar" data-i18n-label="menu"></div>
-    <div id="title">vimframe</div>
+    <div id="title">VimFrame</div>
     <div id="window-buttons">
       <button id="win-min" tabindex="-1" data-i18n-title="minimise">
         <svg viewBox="0 0 10 10"><path d="M0 5.5H10"/></svg>
@@ -86,7 +86,7 @@
       </div>
     </main>
   </div>
-  <!-- Error messages of vimframe; hidden while empty. -->
+  <!-- Error messages of VimFrame; hidden while empty. -->
   <div id="message"></div>
   <!-- What Vim reports about the current file (statusbar.js). -->
   <footer id="statusbar" data-i18n-label="statusBar">
@@ -98,7 +98,7 @@
   </footer>
   <!-- Help > About, opened by app.js. -->
   <dialog id="about">
-    <h1>vimframe</h1>
+    <h1>VimFrame</h1>
     <p data-i18n="aboutText"></p>
     <p id="about-version"></p>
     <p><span data-i18n="license"></span><br>Copyright (c) 2026 Rainer Strauss</p>

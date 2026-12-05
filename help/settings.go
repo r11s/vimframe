@@ -52,7 +52,7 @@ func newToken() string { return rand.Text() }
 func (s *server) current() settings {
 	v, err := s.config.load()
 	if err != nil {
-		log.Println("vimframe help:", err)
+		log.Println("VimFrame help:", err)
 	}
 	return v
 }
@@ -120,7 +120,7 @@ func (s *server) showSettings(w http.ResponseWriter, r *http.Request, status int
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(status)
 	if err := settingsPage.Execute(w, v); err != nil {
-		log.Println("vimframe help:", err)
+		log.Println("VimFrame help:", err)
 	}
 }
 
@@ -172,7 +172,7 @@ func (s *server) saveSettings(w http.ResponseWriter, r *http.Request) {
 	}
 	words := s.words(r)
 	if subtle.ConstantTimeCompare([]byte(r.PostForm.Get("token")), []byte(s.token)) != 1 {
-		// Mostly vimframe was restarted while the page was open.
+		// Mostly VimFrame was restarted while the page was open.
 		s.showSettings(w, r, http.StatusForbidden, words.Expired)
 		return
 	}
