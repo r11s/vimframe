@@ -31,7 +31,7 @@
     <li>macOS 13 Ventura or newer</li>
     <li>Xcode Command Line Tools (they include Git and the C compiler)</li>
     <li><a href="https://go.dev/dl/">Go</a> 1.26 or newer, stable release</li>
-    <li>Vim: the one that comes with macOS, or the one from Homebrew</li>
+    <li>Vim from Homebrew (<code>brew install vim</code>)</li>
   </ul>
 
   <h2>Install the tools</h2>
@@ -41,24 +41,19 @@
   <pre><code>brew install go</code></pre>
 
   <h2>Vim</h2>
-  <p>Both work:</p>
-  <ul>
-    <li>The built-in <code>/usr/bin/vim</code>. Nothing to install.</li>
-    <li>The newer Vim from Homebrew: <code>brew install vim</code></li>
-  </ul>
-  <p>vimframe uses the first <code>vim</code> on your search path;
-    <code>which vim</code> shows which one that is. Started from the Dock or
-    the Finder, it also looks into <code>/opt/homebrew/bin</code> and
-    <code>/usr/local/bin</code> first, because those programs get a short search
-    path without Homebrew. To choose one yourself, set
-    <code>VIMFRAME_VIM</code>:</p>
-  <p>Built-in Vim:</p>
-  <pre><code>VIMFRAME_VIM=/usr/bin/vim ./vimframe</code></pre>
-  <p>Homebrew Vim:</p>
+  <p>Install the Vim from Homebrew:</p>
+  <pre><code>brew install vim</code></pre>
+  <p>The Vim that comes with macOS (<code>/usr/bin/vim</code>) is not
+    recommended: with it a saved light color scheme was lost at the next start.</p>
+  <p>vimframe looks into <code>/opt/homebrew/bin</code> and
+    <code>/usr/local/bin</code> first, so the Vim from Homebrew wins even when it
+    comes later on your search path. A program started from the Dock or the
+    Finder gets a short search path without Homebrew, which is another reason
+    for this. To choose a Vim yourself, set <code>VIMFRAME_VIM</code>:</p>
   <pre><code>VIMFRAME_VIM="$(brew --prefix)/bin/vim" ./vimframe</code></pre>
   <p>To keep the choice, add a line such as
-    <code>export VIMFRAME_VIM=/usr/bin/vim</code> to <code>~/.zshrc</code>.
-    The window title shows which Vim is used.</p>
+    <code>export VIMFRAME_VIM="$(brew --prefix)/bin/vim"</code> to
+    <code>~/.zshrc</code>. The window title shows which Vim is used.</p>
 
   <h2>Build</h2>
   <pre><code>git clone https://github.com/r11s/vimframe.git

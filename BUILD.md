@@ -73,8 +73,9 @@ again):
 
 ## macOS
 
-Install the Xcode Command Line Tools (`xcode-select --install`) and Go. Both
-the built-in Vim and the one from Homebrew work.
+Install the Xcode Command Line Tools (`xcode-select --install`), Go and Vim
+from Homebrew (`brew install vim`). The built-in Vim of macOS is not
+recommended: with it a saved light color scheme was lost at the next start.
 
     go build -tags production -trimpath -ldflags "-w -s"
     ./vimframe file.txt
@@ -91,8 +92,9 @@ Quit (`appmenu_darwin.go`).
 1. Environment variable `VIMFRAME_VIM` (full path to Vim)
 2. Windows only: `Program Files\Vim`, then `Program Files (x86)\Vim`, highest
    version
-3. macOS only: `/opt/homebrew/bin` and `/usr/local/bin`, if `PATH` does not
-   have them (`homebrewVim` in `findvim.go`)
+3. macOS only: `/opt/homebrew/bin` and `/usr/local/bin`, before `PATH`, so the
+   Vim of Homebrew wins over the one of the system (`homebrewVim` in
+   `findvim.go`)
 4. Search path (`PATH`)
 
 The window title shows which Vim is used.

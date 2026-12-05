@@ -91,7 +91,10 @@ vimframe are vimframe's own, not theirs: please report them
   Microsoft Edge WebView2 (already part of Windows 11)
 - **Linux**, described for Ubuntu 24.04 or newer, with GTK 4, WebKitGTK 6.0
   and Vim
-- **macOS** 13 or newer, with the built-in Vim or the one from Homebrew
+- **macOS** 13 or newer, with Vim from Homebrew (`brew install vim`). The Vim
+  that comes with macOS is not recommended: with it a saved light color scheme
+  was lost at the next start. vimframe uses the Homebrew Vim first if it is
+  installed.
 
 vimframe is used most on Windows. Linux and macOS are less tested.
 

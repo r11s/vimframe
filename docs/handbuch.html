@@ -919,9 +919,10 @@ vimframe nicht läuft.</p>
 <li>die Umgebungsvariable <code>VIMFRAME_VIM</code> (voller Pfad zu Vim)</li>
 <li>nur Windows: <code>Program Files\Vim</code>, dann <code>Program Files (x86)\Vim</code>, jeweils die
 höchste Version</li>
-<li>nur macOS: <code>/opt/homebrew/bin</code> und <code>/usr/local/bin</code> (Homebrew), wenn <code>PATH</code>
-sie nicht enthält. Ein Programm, das aus dem Dock oder dem Finder gestartet
-wird, erhält einen kurzen <code>PATH</code> ohne Homebrew.</li>
+<li>nur macOS: <code>/opt/homebrew/bin</code> und <code>/usr/local/bin</code> (Homebrew), vor <code>PATH</code>.
+Das Vim von Homebrew wird dem von macOS vorgezogen, das ein gespeichertes
+helles Farbschema verliert. Ein Programm, das aus dem Dock oder dem Finder
+gestartet wird, erhält einen kurzen <code>PATH</code> ohne Homebrew.</li>
 <li>den Suchpfad (<code>PATH</code>)</li>
 </ol>
 <p>Welches Vim läuft, steht im Fenstertitel. Für ein anderes Vim wird

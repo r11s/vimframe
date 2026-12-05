@@ -79,6 +79,7 @@ function! s:Connect(addr, token) abort
     autocmd VimEnter * call VimframeHelpInfo()
     autocmd ColorScheme * call s:FillNormal() | call s:GuiAttrs() | call s:AdjustCursorLine()
     autocmd OptionSet background,termguicolors call s:GuiAttrs() | call s:AdjustCursorLine()
+    autocmd OptionSet background call s:GuardBackground()
     autocmd BufWinEnter * call s:Jump(str2nr(expand('<abuf>')))
     autocmd BufReadPost * call s:Reread(str2nr(expand('<abuf>')))
     autocmd BufEnter * call s:ViewShown(str2nr(expand('<abuf>')))
@@ -408,9 +409,44 @@ function! s:StartColors() abort
   let s:vimrc_background = &background
   if s:choice !=# ''
     call s:Apply(s:choice, s:choice_background)
+    " The terminal answers Vim's question for its background color after this
+    " (xterm.js says dark). Some versions of Vim then change 'background' and
+    " load the scheme again, which gives back the dark look of "default". So
+    " for a short time the choice is set again if that happens.
+    let s:guard = v:true
+    call timer_start(3000, {-> s:GuardOff()})
   endif
   call s:ReportColors(v:false)
   call s:FindThemes()
+endfunction
+
+" True for the first seconds after the start, see s:StartColors.
+let s:guard = v:false
+
+function! s:GuardOff() abort
+  let s:guard = v:false
+endfunction
+
+" OptionSet for 'background': while the guard is on and Vim has changed it to
+" something else than the choice, sets the choice again (after this option is
+" set, therefore in a timer). Setting it ourselves gives the wanted value, so
+" this does not repeat.
+function! s:GuardBackground() abort
+  if !s:guard || s:choice ==# '' || s:choice_background ==# ''
+        \ || v:option_new ==# s:choice_background
+    return
+  endif
+  call timer_start(0, {-> s:ReapplyChoice()})
+endfunction
+
+function! s:ReapplyChoice() abort
+  if s:choice ==# '' || &background ==# s:choice_background
+    return
+  endif
+  call s:Apply(s:choice, s:choice_background)
+  call s:ReportColors(v:true)
+  call s:AdjustCursorLine()
+  call s:Redraw(v:true)
 endfunction
 
 " Starts a second, invisible Vim in the background that runs themes.vim and

@@ -678,9 +678,10 @@ vimframe looks for Vim in this order:
 1. the environment variable `VIMFRAME_VIM` (full path to Vim)
 2. Windows only: `Program Files\Vim`, then `Program Files (x86)\Vim`, each time
    the highest version
-3. macOS only: `/opt/homebrew/bin` and `/usr/local/bin` (Homebrew), if `PATH`
-   does not have them. A program started from the Dock or the Finder gets a
-   short `PATH` without Homebrew.
+3. macOS only: `/opt/homebrew/bin` and `/usr/local/bin` (Homebrew), before
+   `PATH`. The Vim of Homebrew is preferred to the one of macOS, which loses a
+   saved light color scheme. A program started from the Dock or the Finder gets
+   a short `PATH` without Homebrew.
 4. the search path (`PATH`)
 
 Which Vim is running is shown in the window title. For another Vim, set
