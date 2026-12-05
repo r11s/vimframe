@@ -10,16 +10,23 @@ import (
 	"runtime"
 )
 
-// findVim looks for the installed Vim. Order:
+// findVim looks for the installed Vim. saved is the path chosen on the settings
+// page, "" if there is none. Order:
 //  1. environment variable VIMFRAME_VIM
-//  2. installation under "Program Files\Vim" (highest version), on Windows
-//  3. on macOS: the Homebrew folders (see below)
-//  4. PATH, this is the usual case on Linux
+//  2. the saved path, if the file is still there
+//  3. installation under "Program Files\Vim" (highest version), on Windows
+//  4. on macOS: the Homebrew folders (see below)
+//  5. PATH, this is the usual case on Linux
 //
 // On Windows PATH comes last, because in Git Bash it contains the Vim of Git.
-func findVim() (string, error) {
+func findVim(saved string) (string, error) {
 	if p := os.Getenv("VIMFRAME_VIM"); p != "" {
 		return filepath.Abs(p)
+	}
+	if saved != "" {
+		if info, err := os.Stat(saved); err == nil && !info.IsDir() {
+			return saved, nil
+		}
 	}
 	for _, env := range []string{"ProgramFiles", "ProgramFiles(x86)"} {
 		root := os.Getenv(env)

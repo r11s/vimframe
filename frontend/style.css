@@ -190,6 +190,20 @@ main { flex: 1; min-width: 0; display: flex; }
 .set-flag { display: flex; align-items: flex-start; gap: 8px; margin-top: 3px; color: var(--fg-dim); line-height: 1.45; }
 .set-flag input { flex: none; margin: 2px 0 0; accent-color: var(--accent); }
 .set select { min-width: 220px; }
+.set-path { display: flex; gap: 8px; max-width: 560px; }
+.set-path input {
+  flex: 1; min-width: 0; box-sizing: border-box; font: inherit; padding: 4px 8px;
+  background: var(--menu); color: var(--fg); border: 1px solid var(--line); border-radius: 4px;
+}
+.set-path input:focus { outline: 1px solid var(--accent); outline-offset: -1px; }
+.set-browse {
+  flex: none; font: inherit; padding: 4px 10px; background: var(--menu); color: var(--fg);
+  border: 1px solid var(--line); border-radius: 4px;
+}
+.set-browse:hover { background: var(--hover); }
+.set-status { margin: 4px 0 0; color: var(--fg-dim); overflow-wrap: anywhere; }
+.set-status:empty { display: none; }
+.set-status.error { color: var(--error); }
 .set select:disabled, .set-flag input:disabled { opacity: 0.5; }
 
 /* Tabs: the files open in Vim. The height is fixed, so that Vim does not change

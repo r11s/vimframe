@@ -5,19 +5,16 @@ promise; it is a plan, and it can change.
 
 ## Next
 
-1. **Path to the editor** in the settings: the path to `vim` or `nvim`, checked
-   with `--version`. Order: `VIMFRAME_VIM`, the saved path, the automatic
-   search.
-2. **AI and the developer.** A text about the roles: what the AI does in
+1. **AI and the developer.** A text about the roles: what the AI does in
    vimframe and what the human does, and who is responsible for what. Honest
    about how the project is made.
 
 ## Then
 
-3. **vimframe and other editors.** A short, respectful text in the README about
+2. **vimframe and other editors.** A short, respectful text in the README about
    how vimframe relates to VS Code and other editors. No rivalry, no ranking:
    say what vimframe is for and that other tools suit other people.
-4. **Neovim.** One program for Vim and Neovim, not a second one. The steps:
+3. **Neovim.** One program for Vim and Neovim, not a second one. The steps:
    Neovim in the terminal as a first look, a connection through msgpack-RPC
    instead of Vim's channel, the script `vim/vimframe.vim` for Neovim, help,
    `:TOhtml` and colors, and the documentation. We will support the current
@@ -30,4 +27,5 @@ Not decided.
 - Move and copy files by drag and drop in the explorer.
 - More entries in the menu of a tab: close all, close to the right, copy path.
 - On macOS, `Cmd+,` for the settings.
+- The path to `nvim` in the same field, once Neovim is supported.
 - Release 0.2.0, after testing on macOS and Ubuntu.

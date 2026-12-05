@@ -79,6 +79,11 @@ export const edit = what => Call.ByName(files + "Edit", what);
 // The macOS menu bar has chosen an entry of the menu Edit.
 // Opens the vimrc of Vim in a tab.
 export const openVimrc = () => Call.ByName(files + "OpenVimrc");
+// The path to Vim (settings page): what starts, checks and saves a path, the file
+// dialog for it.
+export const vimInfo = () => Call.ByName(service + "VimInfo");
+export const setVimPath = path => Call.ByName(service + "SetVimPath", path);
+export const chooseVim = () => Call.ByName(files + "ChooseVim");
 // Saves under a new name.
 export const saveAs = () => Call.ByName(files + "SaveAs");
 // The macOS menu bar asks for the dialog "About vimframe".

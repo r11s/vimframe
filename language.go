@@ -46,6 +46,10 @@ var texts = map[string]map[string]string{
 		"nameExists":     "Es gibt schon eine Datei oder einen Ordner mit diesem Namen",
 		"webOutside":     "Die Datei liegt nicht im Webserver-Ordner",
 		"webSiteName":    "Der Ordnername passt nicht in eine Adresse (erlaubt: Buchstaben, Ziffern, . _ -)",
+		"vimPathMissing": "Die Datei gibt es nicht",
+		"vimPathFails":   "Das Programm lässt sich nicht starten",
+		"vimPathNotVim":  "Das ist kein Vim (\"--version\" meldet etwas anderes)",
+		"vimNvimSoon":    "Neovim wird noch nicht unterstützt",
 	},
 	"en": {
 		"openFolder":     "Open Folder",
@@ -83,6 +87,10 @@ var texts = map[string]map[string]string{
 		"nameExists":     "A file or folder with this name already exists",
 		"webOutside":     "The file is not in the web server folder",
 		"webSiteName":    "The folder name does not fit in an address (allowed: letters, digits, . _ -)",
+		"vimPathMissing": "The file does not exist",
+		"vimPathFails":   "The program cannot be started",
+		"vimPathNotVim":  "This is not Vim (\"--version\" says something else)",
+		"vimNvimSoon":    "Neovim is not supported yet",
 	},
 }
 

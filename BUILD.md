@@ -90,12 +90,14 @@ Quit (`appmenu_darwin.go`).
 ## Which Vim is used
 
 1. Environment variable `VIMFRAME_VIM` (full path to Vim)
-2. Windows only: `Program Files\Vim`, then `Program Files (x86)\Vim`, highest
+2. The path saved on the settings page (`vimPath` in `settings.json`), if the
+   file is still there
+3. Windows only: `Program Files\Vim`, then `Program Files (x86)\Vim`, highest
    version
-3. macOS only: `/opt/homebrew/bin` and `/usr/local/bin`, before `PATH`, so the
+4. macOS only: `/opt/homebrew/bin` and `/usr/local/bin`, before `PATH`, so the
    Vim of Homebrew wins over the one of the system (`homebrewVim` in
    `findvim.go`)
-4. Search path (`PATH`)
+5. Search path (`PATH`)
 
 The window title shows which Vim is used.
 

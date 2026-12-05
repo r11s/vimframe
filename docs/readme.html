@@ -387,6 +387,10 @@ vimrc; the choices are kept in <code>settings.json</code>.</p>
 <td>Use System Clipboard</td>
 <td><code>clipboard=unnamedplus</code>, if this Vim can use the clipboard</td>
 </tr>
+<tr>
+<td>Path to Vim</td>
+<td>The program vimframe starts, checked with <code>--version</code>; empty means vimframe searches for it. Applies after a restart</td>
+</tr>
 </tbody>
 </table>
 <h3 id="explorer-and-tabs">Explorer and tabs</h3>
@@ -603,8 +607,9 @@ the system.</p>
 <ul>
 <li>vimframe draws its own title bar: drag it to move the window, double-click it
 to maximize.</li>
-<li>To use a different Vim, set the environment variable <code>VIMFRAME_VIM</code> to its
-full path. The window title shows which Vim is used.</li>
+<li>To use a different Vim, enter its path in <strong>Settings → Settings … → Vim → Path
+to Vim</strong> (or set the environment variable <code>VIMFRAME_VIM</code>). The window title
+shows which Vim is used.</li>
 <li>On some Linux desktops the window position may not be restored.</li>
 </ul>
 <h3 id="where-settings-are-stored">Where settings are stored</h3>
@@ -631,7 +636,7 @@ full path. The window title shows which Vim is used.</li>
 </tbody>
 </table>
 <p><code>settings.json</code> holds the menu choices (colors, numbers, cursor,
-contrast, mouse buttons, language),
+contrast, mouse buttons, language, path to Vim),
 <code>session.json</code> the
 last state, <code>recent.json</code> the folders for <strong>Open Recent</strong>, <code>help.json</code> the
 settings of the help page.</p>

@@ -229,7 +229,8 @@ for example `/usr_05.dex`.
 | `filesystem.go` | read folders for the file tree |
 | `fileedit.go`, `trash_*.go` | rename and delete in the file tree: never what Vim has open (`setBuffers` remembers the open files); delete goes to the trash of the system or, only after a second question, for good; the trash is per system in `trash_windows.go`, `trash_darwin.go`, `trash_other.go` |
 | `filemenu.go`, `filemenu_*.go` | right-click menu of the tree: full path, show in the file manager (the part that differs per system is in the `_windows`, `_darwin` and `_other` files) |
-| `findvim.go` | find the installed Vim (on macOS the Homebrew folders first, before `PATH`) |
+| `findvim.go` | find the installed Vim: `VIMFRAME_VIM`, the saved path, then the usual places (on macOS the Homebrew folders first, before `PATH`) |
+| `vimpath.go`, `procattr_*.go` | the setting «Path to Vim»: run `--version` to check a path (Vim or Neovim), save it in `settings.json`, the file dialog; `hideWindow` keeps a console window from flashing on Windows |
 | `session.go` | save and restore the last state |
 | `recent.go` | the folders opened last, for the File menu |
 | `windowstate.go` | position and size of the window |

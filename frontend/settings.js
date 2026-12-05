@@ -26,9 +26,10 @@ const without = (view, ...names) => {
 //   setColors(name, look)      chooses a color scheme
 //   setLanguage(code)          chooses the language
 //   openVimrc()                opens the vimrc in a tab
+//   vim                        { info(), set(path), choose() }: the path to Vim
 //   run(action)                runs an action that gives a promise, shows errors
 //   onChange(visible)          the page was shown or hidden
-export function createSettings({ panel, state, choose, setColors, setLanguage, openVimrc, run, onChange }) {
+export function createSettings({ panel, state, choose, setColors, setLanguage, openVimrc, vim: vimPath, run, onChange }) {
   const view = () => state().view;
   const vim = () => state().vimView;
 
@@ -102,6 +103,7 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
       changed: () => !!view().blockButtons,
       reset: () => choose(without(view(), "blockButtons")) },
 
+    { id: "vimPath", cat: "vim", kind: "path", load: vimPath.info, set: vimPath.set, choose: vimPath.choose },
     vimFlag("lineNumbers", "number", ":set number"),
     vimFlag("relativeNumbers", "relativeNumber", ":set relativenumber"),
     vimFlag("cursorLine", "cursorLine", ":set cursorline"),
@@ -153,6 +155,11 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
     const description = t("d_" + def.id);
     let control;
     let update;
+    // The path to Vim only: what Go reports, the last message, how to load and to reset.
+    let info = null;
+    let message = null;
+    let load = null;
+    let onReset = () => act(() => def.reset());
     if (def.kind === "flag") {
       const label = element("label", "set-flag");
       control = element("input");
@@ -161,6 +168,50 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
       root.append(label);
       control.addEventListener("change", () => act(() => def.set(control.checked)));
       update = () => { control.checked = !!def.get(); };
+    } else if (def.kind === "path") {
+      // The path to Vim: a field, a button for the file dialog and a line that
+      // says which Vim it is. It is checked and saved when the field is left or
+      // Enter is pressed; Go says if it is no Vim.
+      root.append(element("p", "set-desc", description));
+      const line = element("div", "set-path");
+      control = element("input");
+      control.type = "text";
+      control.spellcheck = false;
+      const browse = element("button", "set-browse", t("browse"));
+      browse.type = "button";
+      line.append(control, browse);
+      const status = element("p", "set-status");
+      root.append(line, status);
+      const commit = async value => {
+        try {
+          info = await def.set(value);
+          control.value = info.saved;
+          message = { text: info.saved ? t("vimPathSaved") : t("vimPathCleared"), error: false };
+        } catch (err) {
+          message = { text: String(err.message || err), error: true };
+        }
+        refresh();
+      };
+      control.addEventListener("change", () => commit(control.value));
+      browse.addEventListener("click", () => run(async () => {
+        const path = await def.choose();
+        if (path) await commit(path);
+      }));
+      onReset = () => commit("");
+      load = async () => {
+        try { info = await def.load(); } catch (err) { message = { text: String(err.message || err), error: true }; }
+        refresh();
+      };
+      update = () => {
+        control.placeholder = info && info.path ? t("vimPathAuto", info.path) : t("vimPathNone");
+        if (document.activeElement !== control) control.value = info ? info.saved : "";
+        let text = "";
+        if (message) text = message.text;
+        else if (info && info.path) text = info.version || info.path;
+        if (info && info.env && !(message && message.error)) text += (text ? " " : "") + t("vimPathEnv", info.path);
+        status.textContent = text;
+        status.classList.toggle("error", !!message && message.error);
+      };
     } else {
       root.append(element("p", "set-desc", description));
       control = element("select");
@@ -204,16 +255,16 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
         control.value = value;
       };
     }
-    reset.addEventListener("click", () => act(() => def.reset()));
+    reset.addEventListener("click", () => onReset());
 
     const refresh = () => {
       update();
       control.disabled = def.enabled ? !def.enabled() : false;
-      const changed = def.changed ? def.changed() : false;
+      const changed = def.kind === "path" ? !!(info && info.saved) : def.changed ? def.changed() : false;
       root.classList.toggle("changed", changed);
       reset.hidden = !changed;
     };
-    return { def, root, refresh, haystack: [titleOf(def), description, def.hint || ""].join(" ").toLowerCase() };
+    return { def, root, refresh, load: () => load && load(), haystack: [titleOf(def), description, def.hint || ""].join(" ").toLowerCase() };
   }
   // A change: run it, then show the values.
   const act = action => run(async () => { await action(); refresh(); });
@@ -269,6 +320,7 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
     search.value = before;
     refresh();
     filter();
+    if (visible) for (const row of rows) row.load();
   }
 
   // Shows the current values; cheap, so it can run with every status of Vim.
@@ -289,6 +341,7 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
     visible = true;
     panel.hidden = false;
     refresh();
+    for (const row of rows) row.load();
     onChange(true);
   }
   function hide() {

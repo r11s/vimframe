@@ -136,7 +136,8 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 	if s.running {
 		return "", errors.New(tr("vimRunning"))
 	}
-	path, err := findVim()
+	// The settings are read once more below for the view.
+	path, err := findVim(loadSettings(s.settings).VimPath)
 	if err != nil {
 		return "", err
 	}

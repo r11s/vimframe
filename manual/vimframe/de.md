@@ -624,6 +624,8 @@ Die Einstellungen von Vim:
 | Rechtschreibung | `spell` und `spelllang` (aus, Englisch, Deutsch) |
 | System-Zwischenablage verwenden | `clipboard=unnamedplus`, nur wenn dieses Vim die Zwischenablage nutzen kann |
 
+Die Einstellung **Pfad zum Vim** steht als erste im Teil Vim. Sie ist keine Option von Vim, sondern das Programm, das vimframe startet; siehe [Welches Vim benutzt wird](#welches-vim-benutzt-wird).
+
 - Die Kästchen zeigen, was Vim bei der aktiven Datei macht. `:set` geht wie
   gewohnt, die Seite zeigt das Ergebnis.
 - Eine Wahl gilt für alle Dateien, nicht für Hilfefenster.
@@ -728,7 +730,7 @@ Dabei gilt:
 
 | Datei | Inhalt |
 |---|---|
-| `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Maustasten, Sprache |
+| `settings.json` | die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Maustasten, Sprache, Pfad zum Vim |
 | `session.json` | der letzte Stand |
 | `recent.json` | die Ordner für **Datei → Zuletzt geöffnet** |
 | `help.json` | die Einstellungen der Hilfeseite (Hintergrund, Sprache der Seite, Sprache der Hilfe, Schriftgrösse, Zeilenabstand) |
@@ -741,16 +743,32 @@ vimframe nicht läuft.
 vimframe sucht Vim in dieser Reihenfolge:
 
 1. die Umgebungsvariable `VIMFRAME_VIM` (voller Pfad zu Vim)
-2. nur Windows: `Program Files\Vim`, dann `Program Files (x86)\Vim`, jeweils die
+2. der Pfad, der auf der Einstellungsseite gespeichert ist (Einstellung **Pfad
+   zum Vim**), wenn die Datei noch da ist
+3. nur Windows: `Program Files\Vim`, dann `Program Files (x86)\Vim`, jeweils die
    höchste Version
-3. nur macOS: `/opt/homebrew/bin` und `/usr/local/bin` (Homebrew), vor `PATH`.
+4. nur macOS: `/opt/homebrew/bin` und `/usr/local/bin` (Homebrew), vor `PATH`.
    Das Vim von Homebrew wird dem von macOS vorgezogen, das ein gespeichertes
    helles Farbschema verliert. Ein Programm, das aus dem Dock oder dem Finder
    gestartet wird, erhält einen kurzen `PATH` ohne Homebrew.
-4. den Suchpfad (`PATH`)
+5. den Suchpfad (`PATH`)
 
-Welches Vim läuft, steht im Fenstertitel. Für ein anderes Vim wird
-`VIMFRAME_VIM` gesetzt und vimframe neu gestartet.
+Welches Vim läuft, steht im Fenstertitel. Für ein anderes Vim wird sein Pfad in
+der Einstellung **Pfad zum Vim** eingetragen und vimframe neu gestartet.
+
+Die Einstellung **Pfad zum Vim** (**Einstellungen → Einstellungen … → Vim**):
+
+- Das Feld ist von Anfang an leer und zeigt, was vimframe selbst findet
+  («Automatisch: …»). **Durchsuchen …** öffnet einen Dateidialog.
+- Ein Pfad wird vor dem Speichern mit `--version` geprüft. Ist es kein Vim, gibt
+  es die Datei nicht oder startet das Programm nicht, sagt eine Meldung es, und
+  nichts wird gespeichert. Neovim wird noch nicht unterstützt und mit dieser
+  Meldung abgelehnt.
+- Die Zeile unter dem Feld zeigt die Version von Vim. Ist `VIMFRAME_VIM` gesetzt,
+  gilt es vor dem gespeicherten Pfad, und die Zeile sagt es.
+- **Zurücksetzen** (oder ein leeres Feld) kehrt zur automatischen Suche zurück.
+- Der Pfad gilt ab dem nächsten Start von vimframe; die Zeile unter dem Feld
+  sagt es. Er steht in `settings.json`.
 
 ### Verbindung zu Vim
 
@@ -762,7 +780,7 @@ Vim-Hilfe hört nur auf `127.0.0.1`.
 
 | Problem | Was tun |
 |---|---|
-| Vim wird nicht gefunden | Vim installieren oder `VIMFRAME_VIM` setzen |
+| Vim wird nicht gefunden | Vim installieren oder in den Einstellungen den **Pfad zum Vim** setzen (oder `VIMFRAME_VIM`) |
 | Die Vim-Hilfe öffnet sich nicht | Prüfen, ob das Vim seine Hilfe mitbringt (`:help` in Vim) und ob vimframe mit Vim verbunden ist. Ging nur der Browser nicht auf, steht die Adresse in der Meldung und ist von Hand zu öffnen. |
 | «Als HTML anzeigen» meldet, `:TOhtml` fehle | Das Vim hat das Standard-Plugin nicht geladen (zum Beispiel mit `--noplugin` gestartet). In Vim prüfen, ob `:TOhtml` geht. |
 | Der Browser zeigt nach «Als HTML anzeigen» nichts | Steht in der Meldung eine Adresse, ist sie von Hand zu öffnen. Sonst prüfen, ob der Browser des Systems startet. |

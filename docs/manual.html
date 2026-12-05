@@ -842,6 +842,7 @@ in a tab, so you can edit it yourself. Without a choice the vimrc decides.</li>
 </tr>
 </tbody>
 </table>
+<p>The setting <strong>Path to Vim</strong> is the first one in the Vim part. It is not an option of Vim but the program vimframe starts; see <a href="#which-vim-is-used">Which Vim is used</a>.</p>
 <ul>
 <li>The check boxes show what Vim does for the active file. <code>:set</code> works as usual,
 and the page shows the result.</li>
@@ -956,7 +957,7 @@ folder in this window.</li>
 <tbody>
 <tr>
 <td><code>settings.json</code></td>
-<td>your choices in the menu: colors, numbers, cursor, contrast, mouse buttons, language</td>
+<td>your choices in the menu: colors, numbers, cursor, contrast, mouse buttons, language, path to Vim</td>
 </tr>
 <tr>
 <td><code>session.json</code></td>
@@ -978,6 +979,8 @@ not running.</p>
 <p>vimframe looks for Vim in this order:</p>
 <ol>
 <li>the environment variable <code>VIMFRAME_VIM</code> (full path to Vim)</li>
+<li>the path saved on the settings page (setting <strong>Path to Vim</strong>), if the file is
+still there</li>
 <li>Windows only: <code>Program Files\Vim</code>, then <code>Program Files (x86)\Vim</code>, each time
 the highest version</li>
 <li>macOS only: <code>/opt/homebrew/bin</code> and <code>/usr/local/bin</code> (Homebrew), before
@@ -986,8 +989,21 @@ saved light color scheme. A program started from the Dock or the Finder gets
 a short <code>PATH</code> without Homebrew.</li>
 <li>the search path (<code>PATH</code>)</li>
 </ol>
-<p>Which Vim is running is shown in the window title. For another Vim, set
-<code>VIMFRAME_VIM</code> and restart vimframe.</p>
+<p>Which Vim is running is shown in the window title. For another Vim, enter its
+path in the setting <strong>Path to Vim</strong> and restart vimframe.</p>
+<p>The setting <strong>Path to Vim</strong> (<strong>Settings → Settings … → Vim</strong>):</p>
+<ul>
+<li>The field is empty by default and shows what vimframe finds on its own
+(&quot;Automatic: …&quot;). <strong>Browse …</strong> opens a file dialog.</li>
+<li>A path is checked with <code>--version</code> before it is saved. If it is not Vim, if the
+file does not exist or the program does not start, a message says so and
+nothing is saved. Neovim is not supported yet; it is refused with that message.</li>
+<li>The line below the field shows the version of Vim. If <code>VIMFRAME_VIM</code> is set, it
+wins over the saved path, and the line says so.</li>
+<li><strong>Reset</strong> (or an empty field) goes back to the automatic search.</li>
+<li>The path applies after the next start of vimframe; the line below the field
+says so. It is kept in <code>settings.json</code>.</li>
+</ul>
 <h3 id="connection-to-vim">Connection to Vim</h3>
 <p>vimframe and Vim talk over a connection that does not leave your computer
 (<code>127.0.0.1</code>, with a one-time key). The server of the Vim help also listens on
@@ -1003,7 +1019,7 @@ a short <code>PATH</code> without Homebrew.</li>
 <tbody>
 <tr>
 <td>Vim is not found</td>
-<td>Install Vim or set <code>VIMFRAME_VIM</code></td>
+<td>Install Vim or set <strong>Path to Vim</strong> in the settings (or <code>VIMFRAME_VIM</code>)</td>
 </tr>
 <tr>
 <td>The Vim help does not open</td>

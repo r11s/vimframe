@@ -247,6 +247,7 @@ vimrc; the choices are kept in `settings.json`.
 | Ignore Case, Smart Case, Highlight Matches | `ignorecase`, `smartcase`, `hlsearch` |
 | Spell Checking | `spell` and `spelllang` |
 | Use System Clipboard | `clipboard=unnamedplus`, if this Vim can use the clipboard |
+| Path to Vim | The program vimframe starts, checked with `--version`; empty means vimframe searches for it. Applies after a restart |
 
 ### Explorer and tabs
 
@@ -474,8 +475,9 @@ the system.
 
 - vimframe draws its own title bar: drag it to move the window, double-click it
   to maximize.
-- To use a different Vim, set the environment variable `VIMFRAME_VIM` to its
-  full path. The window title shows which Vim is used.
+- To use a different Vim, enter its path in **Settings → Settings … → Vim → Path
+  to Vim** (or set the environment variable `VIMFRAME_VIM`). The window title
+  shows which Vim is used.
 - On some Linux desktops the window position may not be restored.
 
 ### Where settings are stored
@@ -487,7 +489,7 @@ the system.
 | macOS | `~/Library/Application Support/vimframe` |
 
 `settings.json` holds the menu choices (colors, numbers, cursor,
-contrast, mouse buttons, language),
+contrast, mouse buttons, language, path to Vim),
 `session.json` the
 last state, `recent.json` the folders for **Open Recent**, `help.json` the
 settings of the help page.

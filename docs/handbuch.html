@@ -868,6 +868,7 @@ die vimrc.</li>
 </tr>
 </tbody>
 </table>
+<p>Die Einstellung <strong>Pfad zum Vim</strong> steht als erste im Teil Vim. Sie ist keine Option von Vim, sondern das Programm, das vimframe startet; siehe <a href="#welches-vim-benutzt-wird">Welches Vim benutzt wird</a>.</p>
 <ul>
 <li>Die Kästchen zeigen, was Vim bei der aktiven Datei macht. <code>:set</code> geht wie
 gewohnt, die Seite zeigt das Ergebnis.</li>
@@ -984,7 +985,7 @@ ausser in diesem Fenster wird ein Ordner geöffnet.</li>
 <tbody>
 <tr>
 <td><code>settings.json</code></td>
-<td>die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Maustasten, Sprache</td>
+<td>die Wahl im Menü: Farben, Nummern, Cursor, Kontrast, Maustasten, Sprache, Pfad zum Vim</td>
 </tr>
 <tr>
 <td><code>session.json</code></td>
@@ -1006,6 +1007,8 @@ vimframe nicht läuft.</p>
 <p>vimframe sucht Vim in dieser Reihenfolge:</p>
 <ol>
 <li>die Umgebungsvariable <code>VIMFRAME_VIM</code> (voller Pfad zu Vim)</li>
+<li>der Pfad, der auf der Einstellungsseite gespeichert ist (Einstellung <strong>Pfad
+zum Vim</strong>), wenn die Datei noch da ist</li>
 <li>nur Windows: <code>Program Files\Vim</code>, dann <code>Program Files (x86)\Vim</code>, jeweils die
 höchste Version</li>
 <li>nur macOS: <code>/opt/homebrew/bin</code> und <code>/usr/local/bin</code> (Homebrew), vor <code>PATH</code>.
@@ -1014,8 +1017,22 @@ helles Farbschema verliert. Ein Programm, das aus dem Dock oder dem Finder
 gestartet wird, erhält einen kurzen <code>PATH</code> ohne Homebrew.</li>
 <li>den Suchpfad (<code>PATH</code>)</li>
 </ol>
-<p>Welches Vim läuft, steht im Fenstertitel. Für ein anderes Vim wird
-<code>VIMFRAME_VIM</code> gesetzt und vimframe neu gestartet.</p>
+<p>Welches Vim läuft, steht im Fenstertitel. Für ein anderes Vim wird sein Pfad in
+der Einstellung <strong>Pfad zum Vim</strong> eingetragen und vimframe neu gestartet.</p>
+<p>Die Einstellung <strong>Pfad zum Vim</strong> (<strong>Einstellungen → Einstellungen … → Vim</strong>):</p>
+<ul>
+<li>Das Feld ist von Anfang an leer und zeigt, was vimframe selbst findet
+(«Automatisch: …»). <strong>Durchsuchen …</strong> öffnet einen Dateidialog.</li>
+<li>Ein Pfad wird vor dem Speichern mit <code>--version</code> geprüft. Ist es kein Vim, gibt
+es die Datei nicht oder startet das Programm nicht, sagt eine Meldung es, und
+nichts wird gespeichert. Neovim wird noch nicht unterstützt und mit dieser
+Meldung abgelehnt.</li>
+<li>Die Zeile unter dem Feld zeigt die Version von Vim. Ist <code>VIMFRAME_VIM</code> gesetzt,
+gilt es vor dem gespeicherten Pfad, und die Zeile sagt es.</li>
+<li><strong>Zurücksetzen</strong> (oder ein leeres Feld) kehrt zur automatischen Suche zurück.</li>
+<li>Der Pfad gilt ab dem nächsten Start von vimframe; die Zeile unter dem Feld
+sagt es. Er steht in <code>settings.json</code>.</li>
+</ul>
 <h3 id="verbindung-zu-vim">Verbindung zu Vim</h3>
 <p>vimframe und Vim sprechen über eine Verbindung, die den Rechner nicht
 verlässt (<code>127.0.0.1</code>, mit einem einmaligen Schlüssel). Auch der Server der
@@ -1031,7 +1048,7 @@ Vim-Hilfe hört nur auf <code>127.0.0.1</code>.</p>
 <tbody>
 <tr>
 <td>Vim wird nicht gefunden</td>
-<td>Vim installieren oder <code>VIMFRAME_VIM</code> setzen</td>
+<td>Vim installieren oder in den Einstellungen den <strong>Pfad zum Vim</strong> setzen (oder <code>VIMFRAME_VIM</code>)</td>
 </tr>
 <tr>
 <td>Die Vim-Hilfe öffnet sich nicht</td>

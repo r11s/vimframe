@@ -28,6 +28,7 @@ type settings struct {
 	ColorScheme string     `json:"colorScheme,omitempty"`
 	Background  string     `json:"background,omitempty"`
 	Language    string     `json:"language,omitempty"`
+	VimPath     string     `json:"vimPath,omitempty"` // chosen on the settings page
 	View        ViewChoice `json:"view,omitzero"`
 }
 
