@@ -17,6 +17,7 @@ import { createTabs } from "./tabs.js";
 import { showPopup } from "./popup.js";
 import { createReading } from "./reading.js";
 import { createStatusBar } from "./statusbar.js";
+import { frameColors } from "./frame.js";
 import { language, languages, systemLanguage, t, useLanguage } from "./i18n.js";
 
 // First the language of the system; a saved one follows shortly (startLanguage).
@@ -382,6 +383,28 @@ function setTheme(theme) {
 }
 try { setTheme(localStorage.getItem("thema") || "light"); } catch {}
 
+// setFrameColors draws the frame in the colors of Vim's color scheme (frame.js).
+// Without them the fixed colors of style.css apply. Status arrives with every
+// move of the cursor, so only a change is applied.
+let frameKey = "";
+let frameNames = [];
+function setFrameColors(frame, theme) {
+  const key = JSON.stringify([frame, theme]);
+  if (key === frameKey) return;
+  frameKey = key;
+  const root = document.documentElement.style;
+  for (const name of frameNames) root.removeProperty(name);
+  const colors = frameColors(frame, theme);
+  frameNames = colors ? Object.keys(colors) : [];
+  for (const [name, value] of Object.entries(colors || {})) root.setProperty(name, value);
+  try { localStorage.setItem("rahmen", colors ? key : ""); } catch {}
+}
+// At the start, until Vim has reported: the colors of the last time.
+try {
+  const saved = localStorage.getItem("rahmen");
+  if (saved) setFrameColors(...JSON.parse(saved));
+} catch {}
+
 // --- Status from Vim ---
 const statusBar = createStatusBar($("statusbar"));
 backend.onStatus(status => {
@@ -392,6 +415,7 @@ backend.onStatus(status => {
   vimView = status;
   applyCursor();
   setTheme(theme);
+  setFrameColors(status.frame, theme);
   // Color for the rest beside Vim's lines and columns (see style.css).
   const root = document.documentElement.style;
   if (status.background) root.setProperty("--vim-background", status.background);

@@ -4,9 +4,13 @@
    Order: colors, page and editor (with the reading view), explorer, tabs,
    formatted Markdown, status bar, title bar, menu bar, "About" dialog. */
 
-/* Colors of the frame. Light or dark follows Vim (app.js). */
+/* Colors of the frame. Light or dark follows Vim (app.js). These are the fixed
+   colors. With the colors of the scheme, frame.js sets all of them anew on the
+   page; --side, --tabbar and --chrome are the surfaces of the explorer, the tabs
+   and the two bars, which have the same color here. */
 :root {
   color-scheme: light;
+  --side: var(--bar); --tabbar: var(--bar); --chrome: var(--bar);
   --fg: #222; --fg-soft: #444; --fg-dim: #666; --fg-faint: #888; --fg-off: #999;
   --bar: #f3f3f3; --line: #ccc; --line-soft: #ddd; --active: #fff; --accent: #0067c0;
   --hover: #e4e4e4; --selected: #cfe3ff; --press: #e0e0e0;
@@ -102,7 +106,7 @@ main { flex: 1; min-width: 0; display: flex; }
 #sidebar {
   flex: none; min-width: 120px; max-width: calc(100% - 200px); box-sizing: border-box;
   display: flex; flex-direction: column;
-  background: var(--bar); border-right: 1px solid var(--line); user-select: none;
+  background: var(--side); border-right: 1px solid var(--line); user-select: none;
 }
 #sidebar[hidden], #sidebar[hidden] + #sash { display: none; }
 #explorer-title {
@@ -113,7 +117,7 @@ main { flex: 1; min-width: 0; display: flex; }
 #explorer-toggle {
   order: -1; flex: none; display: flex; align-items: flex-start; justify-content: center;
   width: 16px; padding: 6px 0 0; border: 0; border-right: 1px solid var(--line);
-  background: var(--bar); color: var(--fg-soft); font: 15px/1 "Segoe UI", system-ui, sans-serif;
+  background: var(--side); color: var(--fg-soft); font: 15px/1 "Segoe UI", system-ui, sans-serif;
 }
 #explorer-toggle:hover { background: var(--hover); color: var(--fg); }
 /* Divider to drag, lies over the border between explorer and Vim.
@@ -143,7 +147,7 @@ main { flex: 1; min-width: 0; display: flex; }
    its size with the first tab. */
 #tabs {
   flex: none; height: 35px; display: flex; overflow-x: auto; overflow-y: hidden;
-  background: var(--bar); user-select: none; cursor: default; scrollbar-width: none;
+  background: var(--tabbar); user-select: none; cursor: default; scrollbar-width: none;
 }
 .tab {
   flex: none; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 12px;
@@ -192,7 +196,7 @@ main { flex: 1; min-width: 0; display: flex; }
 /* Status bar. Fixed height, so Vim does not change its size with the first value. */
 #statusbar {
   flex: none; height: 22px; display: flex; justify-content: flex-end; padding-right: 8px;
-  background: var(--bar); border-top: 1px solid var(--line); font-size: 12px; color: var(--fg-soft);
+  background: var(--chrome); border-top: 1px solid var(--line); font-size: 12px; color: var(--fg-soft);
   overflow: hidden; white-space: nowrap; user-select: none; cursor: default;
 }
 #statusbar[hidden] { display: none; }
@@ -209,7 +213,7 @@ main { flex: 1; min-width: 0; display: flex; }
 #titlebar {
   flex: none; display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; height: 32px;
   position: relative; z-index: 100; /* menu lists lie over the terminal */
-  background: var(--bar); border-bottom: 1px solid var(--line); user-select: none; cursor: default;
+  background: var(--chrome); border-bottom: 1px solid var(--line); user-select: none; cursor: default;
   -webkit-app-region: drag; app-region: drag; --wails-draggable: drag;
 }
 #menubar, #window-buttons, #top-edge, body.menue-offen #titlebar {

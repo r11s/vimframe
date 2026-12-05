@@ -69,6 +69,8 @@ type Status struct {
 	Background string `json:"background"`
 	Scheme     string `json:"scheme"` // active color scheme, "" without
 	Theme      string `json:"theme"`  // "light" or "dark", for the frame
+	// Colors of the scheme for the frame, "#rrggbb"; empty without them.
+	Frame FrameColors `json:"frame"`
 	// For the check marks in the menu: how Vim shows the active file.
 	Number         bool `json:"number"`
 	RelativeNumber bool `json:"relativeNumber"`
@@ -79,6 +81,13 @@ type Status struct {
 	// the defaults of the terminal.
 	CursorColor string `json:"cursorColor"`
 	CursorText  string `json:"cursorText"`
+}
+
+// FrameColors are the colors the frame around Vim is drawn from (frame.js).
+type FrameColors struct {
+	Back   string `json:"back"`   // background of Normal
+	Text   string `json:"text"`   // text of Normal
+	Accent string `json:"accent"` // "" if the scheme has none that can be seen
 }
 
 // SaveRequest is Vim's request for the "Save As" dialog. The console version

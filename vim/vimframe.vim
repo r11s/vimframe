@@ -377,6 +377,7 @@ function! s:Status() abort
         \ ? v:true : v:false
   let status.cursorLine = (file ? &l:cursorline : &g:cursorline) ? v:true : v:false
   let [status.cursorColor, status.cursorText] = s:CursorColors()
+  let status.frame = s:FrameColors()
   if &buftype ==# 'terminal'
     return status
   endif
@@ -386,6 +387,44 @@ function! s:Status() abort
         \ 'encoding': &fileencoding ==# '' ? &encoding : &fileencoding,
         \ 'bom': &bomb ? v:true : v:false,
         \ 'format': &fileformat, 'filetype': &filetype})
+endfunction
+
+" The colors the frame around Vim is drawn from (frame.js): background and text of
+" Normal and an accent. Empty without 'termguicolors'; the frame then keeps its
+" fixed colors.
+function! s:FrameColors() abort
+  if !&termguicolors
+    return {}
+  endif
+  let [back, text] = s:NormalColors()
+  " The accent: the first of these that can be seen on the background. Like
+  " the colors of a theme for VS Code made from the scheme.
+  let accent = ''
+  for [group, what] in [['StatusLine', 'bg'], ['Title', 'fg'], ['Statement', 'fg'],
+        \ ['Constant', 'fg'], ['Identifier', 'fg']]
+    let color = s:GroupColor(group, what, back, text)
+    if !empty(color) && s:Ratio(color, back) >= 3
+      let accent = s:Hex(color)
+      break
+    endif
+  endfor
+  return {'back': s:Hex(back), 'text': s:Hex(text), 'accent': accent}
+endfunction
+
+" A color of a group as [r, g, b], [] if it has none. With the attribute reverse
+" (StatusLine in many schemes) background and text change places.
+function! s:GroupColor(group, what, back, text) abort
+  let id = synIDtrans(hlID(a:group))
+  let reverse = synIDattr(id, 'reverse', 'gui') ==# '1' || synIDattr(id, 'inverse', 'gui') ==# '1'
+  if !reverse
+    return s:Color(a:group, a:what)
+  endif
+  if a:what ==# 'bg'
+    let color = s:Color(a:group, 'fg')
+    return empty(color) ? a:text : color
+  endif
+  let color = s:Color(a:group, 'bg')
+  return empty(color) ? a:back : color
 endfunction
 
 " --- Color schemes ---

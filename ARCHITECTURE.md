@@ -307,9 +307,20 @@ same work without that line.
 
 ### User interface
 
+The frame around Vim takes its colors from the color scheme. `s:FrameColors` in
+`vimframe.vim` sends background and text of `Normal` and an accent (the first of
+`StatusLine`, `Title`, `Statement`, `Constant`, `Identifier` that can be seen on the
+background) with every status (`Status.Frame`). `frame.js` makes the surfaces of the
+frame as steps from the background towards the text, picks the accent, moves text
+colors until they can be read, and `app.js` sets the result as CSS variables on the
+page (`setFrameColors`, only when something changed). The method is that of the
+VS Code theme VimSem. Without `termguicolors` there are no such colors, and the fixed
+colors of `style.css` apply.
+
 | File in `frontend/` | Purpose |
 |---|---|
-| `index.html`, `style.css` | structure and looks |
+| `index.html`, `style.css` | structure and looks (fixed light and dark colors as variables) |
+| `frame.js` | the colors of the frame (explorer, tabs, bars, menus) made from the colors of Vim's scheme; see below |
 | `app.js` | connects all parts of the interface, terminal, menu entries |
 | `backend.js` | all calls to and events from the Go program |
 | `menu.js`, `titlebar.js` | menu and own title bar |
