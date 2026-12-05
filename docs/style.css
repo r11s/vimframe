@@ -90,6 +90,9 @@ nav {
   gap: 18px;
   margin-bottom: 28px;
 }
+nav { align-items: center; }
+nav a.logo { display: flex; }
+nav a.logo img { display: block; }
 nav a { text-decoration: none; }
 nav a:hover { text-decoration: underline; }
 nav a.lang {

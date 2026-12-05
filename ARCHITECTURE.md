@@ -359,7 +359,8 @@ The website is in `docs/` (GitHub Pages) and has two languages: English in
 `docs/en/`, German in `docs/de/`, with the same file names in both. `docs/index.html`
 only sends the visitor to the language of the browser (the list `languages` in it
 holds the languages that have a website). Style and scripts (`style.css`, `theme.js`,
-`copy.js`), the favicon and the picture are shared and stay in `docs/`.
+`copy.js`), the favicon (it is also the icon in the menu) and the picture on the start pages
+are shared and stay in `docs/`.
 
 Most pages are not written by hand. `node tools/readme-page.mjs` makes them from
 Markdown with markdown-it from `frontend/vendor/` (the list `jobs` in the script):

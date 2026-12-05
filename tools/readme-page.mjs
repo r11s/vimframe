@@ -71,7 +71,7 @@ const jobs = [
     heading: "README",
     description: "How to use VimFrame: menus, reading view, color schemes, settings and known limitations.",
     lead: "Everything about using VimFrame.",
-    drop: [/^# .*\n+/, /^\[(Deutsch|English)\]\([^)]*\)\n+/, /<p align="center">[\s\S]*?<\/p>\n+/],
+    drop: [/^# .*\n+/, /^\[(Deutsch|English)\]\([^)]*\)\n+/],
   },
   {
     id: "manual", lang: "en", source: "manual/vimframe/en.md", title: "VimFrame manual",
@@ -108,7 +108,7 @@ const jobs = [
     heading: "README",
     description: "So benutzt du VimFrame: Menüs, Leseansicht, Farbschemas, Einstellungen und bekannte Einschränkungen.",
     lead: "Alles zur Benutzung von VimFrame.",
-    drop: [/^# .*\n+/, /^\[(Deutsch|English)\]\([^)]*\)\n+/, /<p align="center">[\s\S]*?<\/p>\n+/],
+    drop: [/^# .*\n+/, /^\[(Deutsch|English)\]\([^)]*\)\n+/],
   },
   {
     id: "ai", lang: "en", source: "AI.md", title: "AI and the developer",
@@ -181,6 +181,8 @@ for (const [from, to] of Object.entries(copies)) copyFileSync(from, `docs/${to}`
 function nav(lang, id) {
   const items = menuItems.filter(([page]) => exists(lang, page)).map(([page, names]) =>
     `    <a href="${page}.html"${page === id ? ' aria-current="page"' : ""}>${names[lang]}</a>`);
+  // The icon stands first and leads to the start page.
+  items.unshift(`    <a class="logo" href="index.html" aria-label="VimFrame"><img src="../favicon.png" alt="" width="28" height="28"></a>`);
   const other = langs.find(l => l !== lang);
   if (exists(other, id)) {
     items.push(`    <a class="lang" href="../${other}/${id}.html" lang="${other}" hreflang="${other}">${langName[other]}</a>`);

@@ -2,10 +2,6 @@
 
 [English](../README.md)
 
-<p align="center">
-  <img src="../images/vimframe.png" alt="VimFrame-Bild: ein goldener Rahmen schwebt über den Wolken" width="420">
-</p>
-
 Vim in einem eigenen Fenster, mit Dateibaum, Tabs, gespeicherten Sitzungen und einer Leseansicht für Markdown, HTML und Bilder. Es läuft das installierte Vim selbst, nicht eine Nachbildung: vimrc, Befehle und Verhalten sind die von Vim. Für Windows, Linux und macOS.
 
 VimFrame ist eine frühe Version. Die Oberfläche gibt es auf Englisch und Deutsch.
