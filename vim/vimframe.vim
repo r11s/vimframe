@@ -3,7 +3,7 @@
 "
 " It does two things:
 "   - it reports what changes in Vim (active file, open files, cursor, ...)
-"     with ch_sendexpr(). vimlink.go receives these messages.
+"     with s:Send(). vimlink.go receives these messages.
 "   - it carries out commands. VimFrame calls the functions whose names start
 "     with "Vimframe" through the channel.
 "
@@ -14,7 +14,7 @@
 " Without a connection address (a Vim started in the normal way) it does
 " nothing.
 
-if exists('g:loaded_vimframe') || !has('channel') || empty($VIMFRAME_ADDR)
+if exists('g:loaded_vimframe') || !(has('channel') || has('nvim')) || empty($VIMFRAME_ADDR)
   finish
 endif
 let g:loaded_vimframe = 1
@@ -52,19 +52,109 @@ let s:jump = {}      " where to jump when first shown
 let s:busy = 0
 let s:failed = 0
 
+" --- The connection ---
+"
+" Vim has channels (ch_open() and others), Neovim has not. Vim connects with
+" ch_open() in JSON mode. Neovim connects with sockconnect() and speaks the
+" same JSON, one message per line: VimFrame sends ["ex", ...], ["redraw", ...]
+" and ["call", ...] (s:Command carries them out), this script sends
+" [0, {event}] (what ch_sendexpr() sends in Vim). Everything else in this file
+" only uses s:Open(), s:IsOpen() and s:Send(); for Vim they do what the plain
+" calls did.
+let s:nvim = has('nvim')
+let s:nvim_open = 0    " Neovim: the connection is open
+let s:nvim_rest = ['']  " Neovim: what was received, the last item may be partial
+
+" Connects to VimFrame. Returns 1 if that worked.
+function! s:Open(addr) abort
+  if !s:nvim
+    let s:channel = ch_open(a:addr, {'mode': 'json', 'waittime': 2000})
+    return ch_status(s:channel) ==# 'open'
+  endif
+  let id = 0
+  try
+    let id = sockconnect('tcp', a:addr, {'on_data': function('s:Received')})
+  catch
+    let id = 0
+  endtry
+  let s:channel = id
+  let s:nvim_open = id > 0
+  return s:nvim_open
+endfunction
+
+" Is the connection open?
+function! s:IsOpen() abort
+  if s:nvim
+    return s:nvim_open
+  endif
+  return ch_status(s:channel) ==# 'open'
+endfunction
+
+" Sends a message to VimFrame.
+function! s:Send(message) abort
+  if !s:nvim
+    call ch_sendexpr(s:channel, a:message)
+    return
+  endif
+  try
+    call chansend(s:channel, json_encode([0, a:message]) . "\n")
+  catch
+    let s:nvim_open = 0
+  endtry
+endfunction
+
+" Neovim only: data came in. The data is a list of pieces split at the line
+" breaks, the first and the last may be partial; ['']  means the end.
+function! s:Received(id, data, name) abort
+  if a:data ==# ['']
+    let s:nvim_open = 0
+    return
+  endif
+  let s:nvim_rest[-1] .= a:data[0]
+  call extend(s:nvim_rest, a:data[1:])
+  while len(s:nvim_rest) > 1
+    let line = remove(s:nvim_rest, 0)
+    if line !=# ''
+      call s:Command(line)
+    endif
+  endwhile
+endfunction
+
+" Neovim only: carries out one command of VimFrame, as Vim does for its channel.
+function! s:Command(line) abort
+  try
+    let message = json_decode(a:line)
+    let kind = message[0]
+    if kind ==# 'ex'
+      execute message[1]
+    elseif kind ==# 'redraw'
+      if get(message, 1, '') ==# 'force'
+        redraw!
+      else
+        redraw
+      endif
+    elseif kind ==# 'call'
+      call call(message[1], get(message, 2, []))
+    endif
+  catch
+    echohl ErrorMsg
+    echomsg v:exception
+    echohl None
+  endtry
+endfunction
+
 " --- Connecting ---
 "
 " Connects to VimFrame, sends the token as first message ("hello") and sets up
 " the autocommands that report changes. Called once, at the end of this file.
 function! s:Connect(addr, token) abort
-  let s:channel = ch_open(a:addr, {'mode': 'json', 'waittime': 2000})
-  if ch_status(s:channel) !=# 'open'
+  if !s:Open(a:addr)
     echohl WarningMsg
     echomsg 'VimFrame: ' . (s:german ? 'keine Verbindung' : 'no connection')
     echohl None
     return
   endif
-  call ch_sendexpr(s:channel, {'event': 'hello', 'token': a:token})
+  call s:Send({'event': 'hello', 'token': a:token})
 
   augroup vimframe
     autocmd!
@@ -98,7 +188,10 @@ function! s:Connect(addr, token) abort
     autocmd BufWritePost,ShellCmdPost * call s:TreeChanged()
     " Every time Vim waits for input: so tabs and status bar miss no change, not
     " even of 'modified' (Vim has no event for that).
-    autocmd SafeState,SafeStateAgain * call s:ReportState()
+    autocmd SafeState * call s:ReportState()
+    if exists('##SafeStateAgain')
+      autocmd SafeStateAgain * call s:ReportState()
+    endif
     " Before :qall asks about changes.
     autocmd ExitPre * call s:Busy()
   augroup END
@@ -111,10 +204,10 @@ endfunction
 " example in a package) and the option 'helplang'. Called at VimEnter and by
 " VimFrame each time the help is opened, so a later change applies too.
 function! VimframeHelpInfo() abort
-  if ch_status(s:channel) !=# 'open'
+  if !s:IsOpen()
     return
   endif
-  call ch_sendexpr(s:channel, {'event': 'runtime', 'dir': $VIMRUNTIME,
+  call s:Send({'event': 'runtime', 'dir': $VIMRUNTIME,
         \ 'tags': globpath(&runtimepath, 'doc/tags-??', 0, 1),
         \ 'lang': exists('&helplang') ? &helplang : ''})
 endfunction
@@ -192,7 +285,7 @@ endfunction
 " Vim is quitting: sends the open files and their cursor positions for the
 " next start ("session"). VimFrame saves them (session.go).
 function! s:ReportSession() abort
-  if s:restoring || ch_status(s:channel) !=# 'open'
+  if s:restoring || !s:IsOpen()
     return
   endif
   let files = []
@@ -214,15 +307,15 @@ function! s:ReportSession() abort
       break
     endif
   endfor
-  call ch_sendexpr(s:channel, {'event': 'session', 'files': files, 'active': active})
+  call s:Send({'event': 'session', 'files': files, 'active': active})
 endfunction
 
 " --- Reports ---
 "
 " Reports the active file ("file"): for the title and the file tree.
 function! s:ReportFile() abort
-  if ch_status(s:channel) ==# 'open'
-    call ch_sendexpr(s:channel, {'event': 'file', 'name': expand('%:p')})
+  if s:IsOpen()
+    call s:Send({'event': 'file', 'name': expand('%:p')})
   endif
 endfunction
 
@@ -238,7 +331,7 @@ let s:reported = {}
 " Reports open files and cursor, but only what has changed. Runs whenever Vim
 " waits for input.
 function! s:ReportState() abort
-  if ch_status(s:channel) !=# 'open'
+  if !s:IsOpen()
     return
   endif
   call s:Report(s:Buffers())
@@ -246,7 +339,7 @@ function! s:ReportState() abort
   " Last, so that VimFrame knows the new state by now.
   if s:busy
     let s:busy = 0
-    call ch_sendexpr(s:channel,
+    call s:Send(
           \ {'event': 'idle', 'failed': s:failed ? v:true : v:false})
   endif
 endfunction
@@ -254,7 +347,7 @@ endfunction
 " Vim has changed the mode: report it, but nothing else. (s:ReportState would
 " also end a running command, see s:Busy.)
 function! s:ReportMode() abort
-  if ch_status(s:channel) ==# 'open'
+  if s:IsOpen()
     call s:Report(s:Status())
   endif
 endfunction
@@ -264,10 +357,10 @@ endfunction
 " while a question is open. So VimFrame knows when to uncover Vim, if the
 " reading view lies over it.
 function! s:Busy() abort
-  if !s:busy && ch_status(s:channel) ==# 'open'
+  if !s:busy && s:IsOpen()
     let s:busy = 1
     let s:failed = 0
-    call ch_sendexpr(s:channel, {'event': 'busy'})
+    call s:Send({'event': 'busy'})
   endif
 endfunction
 
@@ -329,7 +422,7 @@ endfunction
 " Sends the text of the Markdown, HTML or SVG file nr ("reading"), if Vim still
 " shows that file. Not for more than about 1 MB. Called by VimFrame.
 function! VimframeRead(nr) abort
-  if a:nr != bufnr('%') || !(s:IsMarkdown(a:nr) || s:IsHTML(a:nr) || s:IsSVG(a:nr)) || ch_status(s:channel) !=# 'open'
+  if a:nr != bufnr('%') || !(s:IsMarkdown(a:nr) || s:IsHTML(a:nr) || s:IsSVG(a:nr)) || !s:IsOpen()
     return
   endif
   let message = {'event': 'reading', 'buffer': a:nr}
@@ -338,7 +431,7 @@ function! VimframeRead(nr) abort
   else
     let message.text = join(getline(1, '$'), "\n")
   endif
-  call ch_sendexpr(s:channel, message)
+  call s:Send(message)
 endfunction
 
 " Sends message only if it differs from the last one of its kind.
@@ -346,7 +439,7 @@ function! s:Report(message) abort
   let state = json_encode(a:message)
   if state !=# get(s:reported, a:message.event, '')
     let s:reported[a:message.event] = state
-    call ch_sendexpr(s:channel, a:message)
+    call s:Send(a:message)
   endif
 endfunction
 
@@ -524,10 +617,19 @@ endfunction
 " Starts a second, invisible Vim in the background that runs themes.vim and
 " writes its result to a temporary file. So the visible Vim stays untouched.
 function! s:FindThemes() abort
-  if !has('job') || s:themes_script ==# ''
+  if !(has('job') || s:nvim) || s:themes_script ==# ''
     return
   endif
   let result = tempname()
+  if s:nvim
+    " Neovim has no job_start(); jobstart() does the same. "-es" runs the
+    " script without a screen.
+    call jobstart([v:progpath, '-es', '-u', 'NONE', '-i', 'NONE', '-S', s:themes_script], {
+          \ 'env': {'VIMFRAME_RESULT': result,
+          \         'VIMFRAME_RTP': &runtimepath, 'VIMFRAME_PP': &packpath},
+          \ 'on_exit': {job, status, event -> s:ThemesFound(result)}})
+    return
+  endif
   call job_start([v:progpath, '-N', '-es', '-u', 'NONE', '-i', 'NONE', '-S', s:themes_script], {
         \ 'in_io': 'null', 'out_io': 'null', 'err_io': 'null',
         \ 'env': {'VIMFRAME_RESULT': result,
@@ -557,8 +659,8 @@ endfunction
 " Sends the lists and the choice for the menu ("colors"). save: the choice is
 " new and VimFrame shall remember it.
 function! s:ReportColors(save) abort
-  if ch_status(s:channel) ==# 'open'
-    call ch_sendexpr(s:channel, {'event': 'colors',
+  if s:IsOpen()
+    call s:Send({'event': 'colors',
           \ 'light': s:SchemesFor('light'), 'dark': s:SchemesFor('dark'),
           \ 'choice': s:choice,
           \ 'choiceBackground': s:choice_background, 'save': a:save})
@@ -799,6 +901,10 @@ let s:attrs_saved = {}
 " was set here goes back when the choice is off. A group that has another value
 " is new: Vim has reset it.
 function! s:GuiAttrs() abort
+  " Neovim takes the attributes from "gui=" with 'termguicolors' by itself.
+  if s:nvim
+    return
+  endif
   let on = get(s:view, 'guiAttrs', v:true) && &termguicolors
   if !on
     for [name, saved] in items(s:attrs_saved)
@@ -847,7 +953,8 @@ function! s:Apply(name, background) abort
       unlet! g:colors_name
       let &background = a:background
     endif
-    if a:name ==# 'default' && a:background !=# ''
+    " In Neovim "default" is its own scheme, which sets all its colors.
+    if a:name ==# 'default' && a:background !=# '' && !s:nvim
       call s:LoadDefault()
     else
       execute 'colorscheme' a:name
@@ -1286,8 +1393,13 @@ endfunction
 " Opens the vimrc (also if it does not exist yet: it is created when saved).
 " Called by VimFrame.
 function! VimframeVimrc() abort
-  let path = $MYVIMRC !=# '' ? $MYVIMRC
-        \ : has('win32') ? expand('~/vimfiles/vimrc') : expand('~/.vimrc')
+  if s:nvim
+    " Neovim: its init file; init.lua in the config folder if there is none yet.
+    let path = $MYVIMRC !=# '' ? $MYVIMRC : stdpath('config') . '/init.lua'
+  else
+    let path = $MYVIMRC !=# '' ? $MYVIMRC
+          \ : has('win32') ? expand('~/vimfiles/vimrc') : expand('~/.vimrc')
+  endif
   call VimframeOpen(path)
 endfunction
 
@@ -1415,7 +1527,7 @@ endfunction
 " Vim has none. VimFrame answers with VimframeWrite().
 function! s:SaveAs() abort
   call s:UseNormalWindow()
-  call ch_sendexpr(s:channel, {'event': 'saveas', 'nr': bufnr('%'),
+  call s:Send({'event': 'saveas', 'nr': bufnr('%'),
         \ 'dir': bufname('%') ==# '' ? getcwd() : expand('%:p:h'),
         \ 'name': expand('%:t')})
 endfunction
@@ -1440,14 +1552,14 @@ function! s:Write() abort
     endfor
   endif
   " For the file tree: a file may have been added.
-  call ch_sendexpr(s:channel, {'event': 'written'})
+  call s:Send({'event': 'written'})
 endfunction
 
 " For the file tree: files may have been added or removed. Vim has saved a file
 " or run a shell command (":!").
 function! s:TreeChanged() abort
-  if exists('s:channel') && ch_status(s:channel) ==# 'open'
-    call ch_sendexpr(s:channel, {'event': 'written'})
+  if exists('s:channel') && s:IsOpen()
+    call s:Send({'event': 'written'})
   endif
 endfunction
 
@@ -1455,6 +1567,22 @@ endfunction
 function! s:Html() abort
   call s:UseNormalWindow()
   call s:Run('call s:MakeHtml()')
+endfunction
+
+" Neovim has :TOhtml in an optional package that is not loaded at the start.
+" Its plugin does nothing when g:loaded_2html_plugin is set, so that goes first.
+" If 'packpath' does not lead to the package, its folder in the runtime is added.
+function! s:LoadNvimTohtml() abort
+  silent! unlet g:loaded_2html_plugin
+  silent! packadd nvim.tohtml
+  if exists(':TOhtml')
+    return
+  endif
+  let dir = $VIMRUNTIME . '/pack/dist/opt/nvim.tohtml'
+  if isdirectory(dir)
+    let &runtimepath .= ',' . escape(dir, ',')
+    silent! runtime plugin/tohtml.lua
+  endif
 endfunction
 
 " Converts the active file with :TOhtml, as Vim shows it: the colors of the
@@ -1467,7 +1595,11 @@ function! s:MakeHtml() abort
           \ : 'This window cannot be shown as HTML')
   endif
   if !exists(':TOhtml')
-    runtime plugin/tohtml.vim
+    if s:nvim
+      call s:LoadNvimTohtml()
+    else
+      runtime plugin/tohtml.vim
+    endif
   endif
   if !exists(':TOhtml')
     throw 'Vim:' . (s:german ? ':TOhtml fehlt in diesem Vim' : ':TOhtml is missing in this Vim')
@@ -1493,12 +1625,19 @@ function! s:MakeHtml() abort
       let saved[key] = get(g:, key, v:null)
       let g:[key] = value
     endfor
-    TOhtml
-    let page = bufnr('%')
-    if page == source
-      throw 'Vim:TOhtml'
+    if s:nvim
+      " The command :TOhtml of Neovim does not pass the option for line
+      " numbers on, so the converter is called directly.
+      let lines = luaeval("require('tohtml').tohtml(0, {number_lines = _A})",
+            \ &number || &relativenumber ? v:true : v:false)
+    else
+      TOhtml
+      let page = bufnr('%')
+      if page == source
+        throw 'Vim:TOhtml'
+      endif
+      let lines = getline(1, '$')
     endif
-    let lines = getline(1, '$')
     " The page is UTF-8 whatever Vim uses inside; the address bar and the
     " title show the name of the file, not its folder.
     if &encoding !=# 'utf-8'
@@ -1532,7 +1671,7 @@ function! s:MakeHtml() abort
     endif
     call win_gotoid(window)
   endtry
-  call ch_sendexpr(s:channel, {'event': 'html', 'name': out})
+  call s:Send({'event': 'html', 'name': out})
 endfunction
 
 " Runs a command during which Vim may ask a question. Shows an error as Vim
@@ -1680,7 +1819,7 @@ function! s:Folder() abort
   if folder.dir !=# ''
     call VimframeCd(folder.dir)
   endif
-  call ch_sendexpr(s:channel, {'event': 'folder', 'name': folder.name})
+  call s:Send({'event': 'folder', 'name': folder.name})
 endfunction
 
 " Closes all files, the modified ones first: if that is cancelled for one of

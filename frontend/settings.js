@@ -26,12 +26,20 @@ const without = (view, ...names) => {
 //   setColors(name, look)      chooses a color scheme
 //   setLanguage(code)          chooses the language
 //   openVimrc()                opens the vimrc in a tab
-//   vim                        { info(), set(path), choose() }: the path to Vim
+//   vim                        { info(), set(path), choose(), setEditor(editor) }: the editor (Vim or
+//                              Neovim) and the path to it
 //   run(action)                runs an action that gives a promise, shows errors
 //   onChange(visible)          the page was shown or hidden
 export function createSettings({ panel, state, choose, setColors, setLanguage, openVimrc, vim: vimPath, run, onChange }) {
   const view = () => state().view;
   const vim = () => state().vimView;
+  let editorInfo = null; // what Go said last about the chosen editor (see "editor" below)
+  // Chooses Vim or Neovim; the path row then shows the path of that editor.
+  const chooseEditor = async value => {
+    editorInfo = await vimPath.setEditor(value);
+    const pathRow = rows.find(row => row.def.id === "vimPath");
+    if (pathRow) await pathRow.load();
+  };
 
   // A setting that is on or off, read from what Vim reports and set by a choice
   // of the same name.
@@ -103,7 +111,21 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
       changed: () => !!view().blockButtons,
       reset: () => choose(without(view(), "blockButtons")) },
 
-    { id: "vimPath", cat: "vim", kind: "path", load: vimPath.info, set: vimPath.set, choose: vimPath.choose },
+    // Vim or Neovim. The path below belongs to the one that is chosen here.
+    { id: "editor", cat: "vim", kind: "choice",
+      options: () => [{ value: "vim", label: "Vim" }, { value: "nvim", label: "Neovim" }],
+      get: () => (editorInfo ? editorInfo.editor : "vim"),
+      set: chooseEditor,
+      changed: () => !!editorInfo && editorInfo.editor === "nvim",
+      reset: () => chooseEditor("vim") },
+    { id: "vimPath", cat: "vim", kind: "path",
+      load: async () => {
+        editorInfo = await vimPath.info();
+        // The choice of the editor shows what is saved only now.
+        refresh();
+        return editorInfo;
+      },
+      set: vimPath.set, choose: vimPath.choose },
     vimFlag("lineNumbers", "number", ":set number"),
     vimFlag("relativeNumbers", "relativeNumber", ":set relativenumber"),
     vimFlag("cursorLine", "cursorLine", ":set cursorline"),

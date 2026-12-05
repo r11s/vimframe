@@ -83,6 +83,7 @@ export const openVimrc = () => Call.ByName(files + "OpenVimrc");
 // dialog for it.
 export const vimInfo = () => Call.ByName(service + "VimInfo");
 export const setVimPath = path => Call.ByName(service + "SetVimPath", path);
+export const setEditor = editor => Call.ByName(service + "SetEditor", editor);
 export const chooseVim = () => Call.ByName(files + "ChooseVim");
 // Saves under a new name.
 export const saveAs = () => Call.ByName(files + "SaveAs");

@@ -48,6 +48,62 @@ func findVim(saved string) (string, error) {
 	return "", errors.New(tr("vimNotFound"))
 }
 
+// findEditor finds the program the settings ask for: Neovim if they say "nvim",
+// otherwise Vim.
+func findEditor(s settings) (string, error) {
+	if s.Editor == "nvim" {
+		return findNvim(s.NvimPath)
+	}
+	return findVim(s.VimPath)
+}
+
+// editorName says which editor the settings ask for: "nvim" or "vim".
+func editorName(s settings) string {
+	if s.Editor == "nvim" {
+		return "nvim"
+	}
+	return "vim"
+}
+
+// findNvim looks for the installed Neovim. saved is the path chosen on the
+// settings page, "" if there is none. Order:
+//  1. environment variable VIMFRAME_VIM (it names the program for either editor)
+//  2. the saved path, if the file is still there
+//  3. Windows: "Program Files\Neovim" and "%LocalAppData%\Programs\Neovim"
+//  4. on macOS: the Homebrew folders
+//  5. PATH
+func findNvim(saved string) (string, error) {
+	if p := os.Getenv("VIMFRAME_VIM"); p != "" {
+		return filepath.Abs(p)
+	}
+	if saved != "" {
+		if info, err := os.Stat(saved); err == nil && !info.IsDir() {
+			return saved, nil
+		}
+	}
+	var candidates []string
+	for _, env := range []string{"ProgramFiles", "ProgramFiles(x86)"} {
+		if root := os.Getenv(env); root != "" {
+			candidates = append(candidates, filepath.Join(root, "Neovim", "bin", "nvim.exe"))
+		}
+	}
+	if root := os.Getenv("LOCALAPPDATA"); root != "" {
+		candidates = append(candidates, filepath.Join(root, "Programs", "Neovim", "bin", "nvim.exe"))
+	}
+	if runtime.GOOS == "darwin" {
+		candidates = append(candidates, "/opt/homebrew/bin/nvim", "/usr/local/bin/nvim")
+	}
+	for _, p := range candidates {
+		if info, err := os.Stat(p); err == nil && !info.IsDir() {
+			return p, nil
+		}
+	}
+	if p, err := exec.LookPath("nvim"); err == nil {
+		return filepath.Abs(p)
+	}
+	return "", errors.New(tr("nvimNotFound"))
+}
+
 // homebrewVim is for macOS only. The Vim of the system does not do everything
 // that VimFrame needs (a saved light color scheme was lost with it), so the
 // Vim of Homebrew comes first when there is one. Also, a program started from

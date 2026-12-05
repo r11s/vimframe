@@ -66,7 +66,8 @@ for s:name in getcompletion('', 'color')
       unlet! g:colors_name
       highlight clear
       let &background = s:background
-      if s:name ==# 'default'
+      " In Neovim "default" is its own scheme (colorscheme default).
+      if s:name ==# 'default' && !has('nvim')
         call s:LoadDefault()
       else
         execute 'colorscheme' s:name

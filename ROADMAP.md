@@ -17,4 +17,5 @@ Not decided.
 
 - Move and copy files by drag and drop in the explorer.
 - More entries in the menu of a tab: close all, close to the right, copy path.
-- The path to `nvim` in the same field, once Neovim is supported.
+- In the settings, a switch between Vim and Neovim with a path field for each,
+  once Neovim is supported.

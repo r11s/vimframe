@@ -340,7 +340,7 @@ const settings = createSettings({
   setColors: backend.setColors,
   setLanguage: backend.chooseLanguage,
   openVimrc: backend.openVimrc,
-  vim: { info: backend.vimInfo, set: backend.setVimPath, choose: backend.chooseVim },
+  vim: { info: backend.vimInfo, set: backend.setVimPath, choose: backend.chooseVim, setEditor: backend.setEditor },
   run: action => call(action)(),
   onChange: () => { drawTabs(); focusEditor(); },
 });

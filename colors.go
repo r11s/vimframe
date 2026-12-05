@@ -28,7 +28,9 @@ type settings struct {
 	ColorScheme string     `json:"colorScheme,omitempty"`
 	Background  string     `json:"background,omitempty"`
 	Language    string     `json:"language,omitempty"`
-	VimPath     string     `json:"vimPath,omitempty"` // chosen on the settings page
+	VimPath     string     `json:"vimPath,omitempty"`  // chosen on the settings page
+	Editor      string     `json:"editor,omitempty"`   // "nvim": Neovim runs; empty: Vim
+	NvimPath    string     `json:"nvimPath,omitempty"` // path to Neovim, chosen on the settings page
 	View        ViewChoice `json:"view,omitzero"`
 }
 

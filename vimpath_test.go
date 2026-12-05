@@ -41,3 +41,20 @@ func TestFindVimSaved(t *testing.T) {
 		t.Errorf("VIMFRAME_VIM: got %q", got)
 	}
 }
+
+func TestFindEditor(t *testing.T) {
+	dir := t.TempDir()
+	nvim := filepath.Join(dir, "nvim")
+	if err := os.WriteFile(nvim, []byte("x"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("VIMFRAME_VIM", "")
+	// With "nvim" chosen the path of Neovim counts, not that of Vim.
+	got, err := findEditor(settings{Editor: "nvim", NvimPath: nvim, VimPath: filepath.Join(dir, "vim")})
+	if err != nil || got != nvim {
+		t.Errorf("Neovim: got %q, %v", got, err)
+	}
+	if editorName(settings{}) != "vim" || editorName(settings{Editor: "nvim"}) != "nvim" {
+		t.Error("editorName")
+	}
+}

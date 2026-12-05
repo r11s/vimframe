@@ -18,4 +18,5 @@ Nicht entschieden.
 - Dateien im Explorer per Ziehen und Ablegen verschieben und kopieren.
 - Mehr Einträge im Menü eines Tabs: alle schliessen, rechts davon schliessen,
   Pfad kopieren.
-- Der Pfad zu `nvim` im selben Feld, sobald Neovim unterstützt wird.
+- In den Einstellungen ein Schalter zwischen Vim und Neovim mit je einem
+  Pfadfeld, sobald Neovim unterstützt wird.

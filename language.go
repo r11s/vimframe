@@ -49,7 +49,10 @@ var texts = map[string]map[string]string{
 		"vimPathMissing": "Die Datei gibt es nicht",
 		"vimPathFails":   "Das Programm lässt sich nicht starten",
 		"vimPathNotVim":  "Das ist kein Vim (\"--version\" meldet etwas anderes)",
-		"vimNvimSoon":    "Neovim wird noch nicht unterstützt",
+		"vimPathNotNvim": "Das ist kein Neovim (\"--version\" meldet etwas anderes)",
+		"vimPathIsNvim":  "Das ist Neovim, kein Vim. Wähle oben Neovim als Editor.",
+		"editorUnknown":  "Unbekannter Editor",
+		"nvimNotFound":   "Neovim nicht gefunden, bitte VIMFRAME_VIM setzen",
 	},
 	"en": {
 		"openFolder":     "Open Folder",
@@ -90,7 +93,10 @@ var texts = map[string]map[string]string{
 		"vimPathMissing": "The file does not exist",
 		"vimPathFails":   "The program cannot be started",
 		"vimPathNotVim":  "This is not Vim (\"--version\" says something else)",
-		"vimNvimSoon":    "Neovim is not supported yet",
+		"vimPathNotNvim": "This is not Neovim (\"--version\" says something else)",
+		"vimPathIsNvim":  "This is Neovim, not Vim. Choose Neovim as the editor above.",
+		"editorUnknown":  "Unknown editor",
+		"nvimNotFound":   "Neovim not found, please set VIMFRAME_VIM",
 	},
 }
 

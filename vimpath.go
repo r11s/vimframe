@@ -18,6 +18,7 @@ import (
 
 // VimInfo is what the settings page shows about the Vim.
 type VimInfo struct {
+	Editor  string `json:"editor"`  // "vim" or "nvim": the editor the settings ask for
 	Path    string `json:"path"`    // the Vim that starts now, "" if none is found
 	Saved   string `json:"saved"`   // the saved path, "" for the automatic search
 	Env     bool   `json:"env"`     // VIMFRAME_VIM is set and wins over the saved path
@@ -60,9 +61,13 @@ func versionOf(path string) (line, kind string, err error) {
 //
 // Called by the settings page (app.js).
 func (s *TerminalService) VimInfo() VimInfo {
-	saved := loadSettings(s.settings).VimPath
-	info := VimInfo{Saved: saved, Env: os.Getenv("VIMFRAME_VIM") != ""}
-	path, err := findVim(saved)
+	st := loadSettings(s.settings)
+	saved := st.VimPath
+	if editorName(st) == "nvim" {
+		saved = st.NvimPath
+	}
+	info := VimInfo{Editor: editorName(st), Saved: saved, Env: os.Getenv("VIMFRAME_VIM") != ""}
+	path, err := findEditor(st)
 	if err != nil {
 		return info
 	}
@@ -93,11 +98,41 @@ func (s *TerminalService) SetVimPath(path string) (VimInfo, error) {
 		if err != nil {
 			return VimInfo{}, err
 		}
-		if kind == "nvim" {
-			return VimInfo{}, errors.New(tr("vimNvimSoon"))
+		// The path belongs to the editor that is chosen: Vim or Neovim.
+		switch want := editorName(loadSettings(s.settings)); {
+		case want == "nvim" && kind != "nvim":
+			return VimInfo{}, errors.New(tr("vimPathNotNvim"))
+		case want == "vim" && kind == "nvim":
+			return VimInfo{}, errors.New(tr("vimPathIsNvim"))
 		}
 	}
-	if err := updateSettings(s.settings, func(saved *settings) { saved.VimPath = path }); err != nil {
+	err := updateSettings(s.settings, func(saved *settings) {
+		if editorName(*saved) == "nvim" {
+			saved.NvimPath = path
+		} else {
+			saved.VimPath = path
+		}
+	})
+	if err != nil {
+		return VimInfo{}, err
+	}
+	return s.VimInfo(), nil
+}
+
+// SetEditor chooses the editor that VimFrame starts: "vim" or "nvim". It
+// applies at the next start of VimFrame. The result is that of VimInfo, for the
+// editor that is now chosen.
+//
+// Called by the settings page (app.js).
+func (s *TerminalService) SetEditor(editor string) (VimInfo, error) {
+	if editor != "vim" && editor != "nvim" {
+		return VimInfo{}, errors.New(tr("editorUnknown"))
+	}
+	value := ""
+	if editor == "nvim" {
+		value = "nvim"
+	}
+	if err := updateSettings(s.settings, func(saved *settings) { saved.Editor = value }); err != nil {
 		return VimInfo{}, err
 	}
 	return s.VimInfo(), nil
@@ -109,7 +144,7 @@ func (s *TerminalService) SetVimPath(path string) (VimInfo, error) {
 // Called by the settings page (app.js).
 func (f *FileService) ChooseVim() (string, error) {
 	dir := ""
-	if path, err := findVim(loadSettings(f.term.settings).VimPath); err == nil {
+	if path, err := findEditor(loadSettings(f.term.settings)); err == nil {
 		dir = filepath.Dir(path)
 	}
 	return f.chooseFile(dir)
