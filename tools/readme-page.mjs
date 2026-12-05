@@ -88,6 +88,14 @@ const jobs = [
     drop: [/^# .*\n+/, /^## Inhalt\n+(- .*\n)+\n/m],
   },
   {
+    id: "essay", lang: "en", source: "essay/who-programs-here.md", title: "Who programs here?",
+    heading: "Who programs here?",
+    description: "An essay on AI, humans and the writing of programs: authorship, intention, understanding, responsibility.",
+    lead: `The short version, who does what, is on the page
+    <a href="ai.html">AI and the developer</a>.`,
+    drop: [/^# .*\n+/],
+  },
+  {
     id: "essay", lang: "de", source: "essay/wer-programmiert-hier.md", title: "Wer programmiert hier?",
     heading: "Wer programmiert hier?",
     description: "Eine Abhandlung über KI, Mensch und das Schreiben von Programmen: Urheberschaft, Absicht, Verstehen, Verantwortung.",
