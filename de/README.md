@@ -115,19 +115,29 @@ Baue es selbst. Schritt für Schritt für jedes System:
 `build-windows.sh` (Git Bash), `build-linux.sh` und `build-macos.sh`.
 Unter Linux nimmt `sh install-linux.sh` VimFrame mit seinem Symbol ins
 Anwendungsmenü auf.
-Eine fertige `vimframe.exe` für Windows gibt es unter «Releases», sobald es eine
-gibt.
+Fertige Pakete für Windows, Linux und macOS gibt es unter «Releases», sobald es
+welche gibt. Jedes ist eine Datei (ein Zip, unter Linux ein tar.gz) mit dem
+Programm, `LICENSE` und `THIRD-PARTY-LICENSES.md`, daneben eine `.sha256`-Datei mit
+ihrer Prüfsumme.
 
-### Die exe ist nicht signiert
+### Die Programme sind nicht signiert
 
-Deshalb warnt Windows (SmartScreen) beim ersten Start möglicherweise, und
-Virenscanner schlagen bei Programmen wie diesem gelegentlich fälschlich Alarm. Wenn
-du sicher sein willst, baue es selbst.
+Deshalb warnt Windows (SmartScreen) beim ersten Start möglicherweise, macOS lehnt
+es anfangs möglicherweise ab, die App zu öffnen, weil sie nicht notarisiert ist (die
+Einstellungen unter Datenschutz & Sicherheit bieten dann an, sie trotzdem zu
+öffnen), und Virenscanner schlagen bei Programmen wie diesen gelegentlich
+fälschlich Alarm. Wenn du sicher sein willst, baue es selbst.
 
-Du kannst eine heruntergeladene Datei mit der SHA-256-Prüfsumme vergleichen, die
-GitHub für die Release zeigt (PowerShell):
+Du kannst ein heruntergeladenes Paket mit seiner SHA-256-Prüfsumme prüfen. Lege das
+Paket und seine `.sha256`-Datei in einen Ordner:
 
-    Get-FileHash vimframe.exe
+    sha256sum -c vimframe-0.2.0-linux-amd64.tar.gz.sha256    # Linux
+    shasum -a 256 -c vimframe-0.2.0-macos-arm64.zip.sha256   # macOS
+    Get-FileHash vimframe-0.2.0-windows-amd64.zip            # Windows (PowerShell)
+
+Die ersten beiden schreiben `OK`. Unter Windows vergleichst du den ausgegebenen
+Hash mit dem in der `.sha256`-Datei (Gross- oder Kleinschreibung spielt keine
+Rolle).
 
 ## Benutzung
 

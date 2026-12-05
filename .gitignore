@@ -16,3 +16,6 @@ temp/
 # Created by macOS
 .DS_Store
 
+
+# Files of a release (release.sh)
+/dist/

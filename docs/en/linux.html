@@ -81,6 +81,16 @@ cd vimframe
     If you copied the program to <code>~/.local/bin</code>, run the
     <code>install</code> command again.</p>
 
+  <h2>Ready-made package</h2>
+  <p>A ready-made package will be under
+    <a href="https://github.com/r11s/vimframe/releases">Releases</a> once there is one:
+    a <code>tar.gz</code> with the program, <code>install-linux.sh</code> and the
+    license texts, and a <code>.sha256</code> file with its checksum. You still need
+    GTK 4, WebKitGTK 6.0 and Vim (the packages above, without the compiler). To check
+    the download and unpack it:</p>
+  <pre><code>sha256sum -c vimframe-0.2.0-linux-amd64.tar.gz.sha256
+tar -xzf vimframe-0.2.0-linux-amd64.tar.gz</code></pre>
+
   <h2>Settings</h2>
   <p>Settings are stored in <code>~/.config/vimframe</code>:
     <code>settings.json</code> (color scheme, language) and

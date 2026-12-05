@@ -116,6 +116,25 @@ dafür keinen Weg. Dort kommt das Symbol aus einer Starter-Datei, die
 `install-linux.sh` zusammen mit einer Kopie des Symbols nach `~/.local/share`
 schreibt.
 
+## Release-Pakete
+
+`./release.sh` macht die Datei für eine Release auf dem System, auf dem es läuft,
+denn das Programm wird auf dem System gebaut, für das es ist: ein Zip mit
+`vimframe.exe` unter Windows (in Git Bash), ein `tar.gz` unter Linux, ein Zip mit
+`vimframe.app` unter macOS. Committe zuerst: Das Skript bricht ab, wenn seit dem
+letzten Commit Dateien geändert wurden (oder benutze `--allow-dirty`).
+
+    ./release.sh                 # bauen und packen
+    ./release.sh --no-build      # packen, was schon gebaut ist
+
+Jedes Paket enthält das Programm, `LICENSE` und `THIRD-PARTY-LICENSES.md` (die
+Lizenzen der Bibliotheken verlangen, dass ihr Text mit dem Programm kommt), unter
+Linux dazu `install-linux.sh` mit seinem Symbol. Daneben schreibt das Skript eine
+`.sha256`-Datei mit der SHA-256-Prüfsumme, die `sha256sum -c` liest. Die Dateien
+liegen in `dist/`, das nicht zum Repository gehört. Führe das Skript auf jedem
+System aus und hänge dann die Pakete und die `.sha256`-Dateien an die Release auf
+GitHub.
+
 ## Farben und Maus
 
 VimFrame startet Vim mit `termguicolors` und `mouse=a`. Wenn du das nicht willst,

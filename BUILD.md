@@ -113,6 +113,24 @@ program also sets the Dock icon itself, from `icon/vimframe.png`
 from a launcher file, which `install-linux.sh` writes together with a copy of
 the icon into `~/.local/share`.
 
+## Release packages
+
+`./release.sh` makes the file for a release on the system it runs on, because
+the program is built on the system it is for: a zip with `vimframe.exe` on
+Windows (in Git Bash), a `tar.gz` on Linux, a zip with `vimframe.app` on macOS.
+Commit first: the script stops if files were changed since the last commit (or
+use `--allow-dirty`).
+
+    ./release.sh                 # build and pack
+    ./release.sh --no-build      # pack what is already built
+
+Each package holds the program, `LICENSE` and `THIRD-PARTY-LICENSES.md` (the
+licenses of the libraries say that their text comes with the program), and on
+Linux `install-linux.sh` with its icon. Next to it the script writes a `.sha256`
+file with the SHA-256 checksum that `sha256sum -c` reads. The files are in
+`dist/`, which is not part of the repository. Run the script on each system, then
+attach the packages and the `.sha256` files to the release on GitHub.
+
 ## Colors and mouse
 
 VimFrame starts Vim with `termguicolors` and `mouse=a`. If you don't want

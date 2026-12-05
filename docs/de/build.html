@@ -33,6 +33,7 @@
     <a href="#macos">macOS</a>
     <a href="#welches-vim-benutzt-wird">Welches Vim benutzt wird</a>
     <a href="#symbol">Symbol</a>
+    <a href="#release-pakete">Release-Pakete</a>
     <a href="#farben-und-maus">Farben und Maus</a>
   </p>
 
@@ -128,6 +129,22 @@ Programm setzt das Dock-Symbol auch selbst, aus <code>icon/vimframe.png</code>
 dafür keinen Weg. Dort kommt das Symbol aus einer Starter-Datei, die
 <code>install-linux.sh</code> zusammen mit einer Kopie des Symbols nach <code>~/.local/share</code>
 schreibt.</p>
+<h2 id="release-pakete">Release-Pakete</h2>
+<p><code>./release.sh</code> macht die Datei für eine Release auf dem System, auf dem es läuft,
+denn das Programm wird auf dem System gebaut, für das es ist: ein Zip mit
+<code>vimframe.exe</code> unter Windows (in Git Bash), ein <code>tar.gz</code> unter Linux, ein Zip mit
+<code>vimframe.app</code> unter macOS. Committe zuerst: Das Skript bricht ab, wenn seit dem
+letzten Commit Dateien geändert wurden (oder benutze <code>--allow-dirty</code>).</p>
+<pre><code>./release.sh                 # bauen und packen
+./release.sh --no-build      # packen, was schon gebaut ist
+</code></pre>
+<p>Jedes Paket enthält das Programm, <code>LICENSE</code> und <code>THIRD-PARTY-LICENSES.md</code> (die
+Lizenzen der Bibliotheken verlangen, dass ihr Text mit dem Programm kommt), unter
+Linux dazu <code>install-linux.sh</code> mit seinem Symbol. Daneben schreibt das Skript eine
+<code>.sha256</code>-Datei mit der SHA-256-Prüfsumme, die <code>sha256sum -c</code> liest. Die Dateien
+liegen in <code>dist/</code>, das nicht zum Repository gehört. Führe das Skript auf jedem
+System aus und hänge dann die Pakete und die <code>.sha256</code>-Dateien an die Release auf
+GitHub.</p>
 <h2 id="farben-und-maus">Farben und Maus</h2>
 <p>VimFrame startet Vim mit <code>termguicolors</code> und <code>mouse=a</code>. Wenn du das nicht willst,
 schreibe <code>set notermguicolors</code> oder <code>set mouse=</code> in deine vimrc.</p>

@@ -33,6 +33,7 @@
     <a href="#macos">macOS</a>
     <a href="#which-vim-is-used">Which Vim is used</a>
     <a href="#icon">Icon</a>
+    <a href="#release-packages">Release packages</a>
     <a href="#colors-and-mouse">Colors and mouse</a>
   </p>
 
@@ -125,6 +126,21 @@ program also sets the Dock icon itself, from <code>icon/vimframe.png</code>
 (<code>icon_darwin.go</code>), which is what a plain <code>./vimframe</code> uses. On Linux, GTK 4 has no way to do that. There the icon comes
 from a launcher file, which <code>install-linux.sh</code> writes together with a copy of
 the icon into <code>~/.local/share</code>.</p>
+<h2 id="release-packages">Release packages</h2>
+<p><code>./release.sh</code> makes the file for a release on the system it runs on, because
+the program is built on the system it is for: a zip with <code>vimframe.exe</code> on
+Windows (in Git Bash), a <code>tar.gz</code> on Linux, a zip with <code>vimframe.app</code> on macOS.
+Commit first: the script stops if files were changed since the last commit (or
+use <code>--allow-dirty</code>).</p>
+<pre><code>./release.sh                 # build and pack
+./release.sh --no-build      # pack what is already built
+</code></pre>
+<p>Each package holds the program, <code>LICENSE</code> and <code>THIRD-PARTY-LICENSES.md</code> (the
+licenses of the libraries say that their text comes with the program), and on
+Linux <code>install-linux.sh</code> with its icon. Next to it the script writes a <code>.sha256</code>
+file with the SHA-256 checksum that <code>sha256sum -c</code> reads. The files are in
+<code>dist/</code>, which is not part of the repository. Run the script on each system, then
+attach the packages and the <code>.sha256</code> files to the release on GitHub.</p>
 <h2 id="colors-and-mouse">Colors and mouse</h2>
 <p>VimFrame starts Vim with <code>termguicolors</code> and <code>mouse=a</code>. If you don't want
 that, put <code>set notermguicolors</code> or <code>set mouse=</code> in your vimrc.</p>
