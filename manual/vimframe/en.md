@@ -186,7 +186,7 @@ character encoding, the line ending (LF, CRLF or CR) and the file type. Under
 
 **Help → About VimFrame** shows the version number and which build it is: the
 date and time of the build and the commit it was built from, for example
-`0.2.0 · 2026-12-04 14:32 · 27c3251+`. A `+` after the commit means that files
+`0.3.0 · 2026-12-05 14:32 · 27c3251+`. A `+` after the commit means that files
 were changed since that commit. The build scripts add this (`build-windows.sh`,
 `build-linux.sh`, `build-macos.sh`). A plain `go build` shows only the version
 number.

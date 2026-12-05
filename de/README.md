@@ -98,7 +98,7 @@ die Fehler in VimFrame gehören VimFrame, nicht ihnen: Bitte melde sie
   Farbschema beim nächsten Start verloren. VimFrame nimmt zuerst das Vim von
   Homebrew, wenn es installiert ist.
 
-Statt Vim kann VimFrame Neovim starten (getestet unter Windows mit 0.12); du
+Statt Vim kann VimFrame Neovim starten (getestet unter Windows, Ubuntu und macOS); du
 installierst es selbst und wählst es in der Einstellung **Editor**.
 
 VimFrame wird am meisten unter Windows benutzt. Linux und macOS sind weniger
@@ -199,7 +199,7 @@ Menü Bearbeiten).
 
 **Hilfe** hat zwei Einträge: **Vim-Hilfe** (siehe [Vim-Hilfe](#vim-hilfe)) und
 **Über VimFrame**, der auch die Versionsnummer zeigt und welcher Build es ist, zum
-Beispiel `0.2.0 · 2026-12-04 14:32 · 27c3251+` (Zeit des Builds und Commit; ein
+Beispiel `0.3.0 · 2026-12-05 14:32 · 27c3251+` (Zeit des Builds und Commit; ein
 `+` heisst, dass seither Dateien geändert wurden). Die Build-Skripte fügen das
 hinzu; ein einfaches `go build` zeigt nur die Nummer.
 

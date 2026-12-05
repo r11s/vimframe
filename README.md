@@ -94,7 +94,7 @@ VimFrame are VimFrame's own, not theirs: please report them
   was lost at the next start. VimFrame uses the Homebrew Vim first if it is
   installed.
 
-Instead of Vim, VimFrame can run Neovim (tested on Windows with 0.12); you
+Instead of Vim, VimFrame can run Neovim (tested on Windows, Ubuntu and macOS); you
 install it yourself and choose it in the setting **Editor**.
 
 VimFrame is used most on Windows. Linux and macOS are less tested.
@@ -191,7 +191,7 @@ for them in the window; on macOS the keys `Cmd+Z`, `Cmd+Shift+Z`, `Cmd+X`,
 
 **Help** has two entries: **Vim Help** (see [Vim help](#vim-help)) and **About VimFrame**,
 which also shows the version number and which build it is, for example
-`0.2.0 · 2026-12-04 14:32 · 27c3251+` (time of the build and commit; a `+` means
+`0.3.0 · 2026-12-05 14:32 · 27c3251+` (time of the build and commit; a `+` means
 files were changed since that commit). The build scripts add this; a plain
 `go build` shows only the number.
 

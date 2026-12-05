@@ -197,7 +197,7 @@ Dateityp. Unter **Ansicht → Statusleiste** wird sie ausgeblendet.
 
 **Hilfe → Über VimFrame** zeigt die Versionsnummer und, welcher Bau es ist:
 Datum und Uhrzeit des Baus und den Commit, aus dem gebaut wurde, zum Beispiel
-`0.2.0 · 2026-12-04 14:32 · 27c3251+`. Ein `+` hinter dem Commit heisst: Dateien
+`0.3.0 · 2026-12-05 14:32 · 27c3251+`. Ein `+` hinter dem Commit heisst: Dateien
 wurden seit diesem Commit geändert. Das fügen die Bau-Skripte an
 (`build-windows.sh`, `build-linux.sh`, `build-macos.sh`). Ein einfaches
 `go build` zeigt nur die Versionsnummer.
