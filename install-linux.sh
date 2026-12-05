@@ -38,7 +38,7 @@ cat > "$launcher" <<EOF
 [Desktop Entry]
 Type=Application
 Name=VimFrame
-Comment=Vim in its own window, with a file tree
+Comment=Vim in its own window, with a file tree and tabs
 Exec="$PWD/vimframe" %F
 Icon=vimframe
 Terminal=false

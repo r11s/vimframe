@@ -6,7 +6,7 @@
   <img src="images/vimframe.png" alt="VimFrame artwork: a golden frame floating above the clouds" width="420">
 </p>
 
-Vim in its own window, with a file tree. For Windows, Linux and macOS.
+Vim in its own window, with a file tree, tabs, saved sessions and a reading view for Markdown, HTML and images. It runs your installed Vim itself, not an emulation: your vimrc, commands and behavior are Vim's own. For Windows, Linux and macOS.
 
 VimFrame is an early version. The user interface is available in English and
 German. This README uses the English names.

@@ -353,6 +353,7 @@ dialog h1 { font-size: 18px; margin: 0 0 4px; }
 .about-head { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
 .about-head img { flex: none; }
 .about-head p { margin: 0; }
+#about { max-width: 460px; }
 dialog form { text-align: right; }
 dialog button { font: inherit; min-width: 80px; }
 /* Dialog asking for a name */
