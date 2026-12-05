@@ -342,15 +342,21 @@ colors of `style.css` apply.
 
 ### Website
 
-The website is in `docs/` (GitHub Pages). Four pages are not written by hand:
+The website is in `docs/` (GitHub Pages). Eight pages are not written by hand:
 `node tools/readme-page.mjs` makes `docs/readme.html` from `README.md`,
 `docs/manual.html` from `manual/vimframe/en.md`, `docs/handbuch.html` from
-`manual/vimframe/de.md` and `docs/essay.html` from `essay/wer-programmiert-hier.md`,
-with markdown-it from `frontend/vendor/`. Run it after
-every change of one of these files and commit the results. The menu of the
-website is the list `menu` in the script and is written by hand in `index.html`,
-`windows.html`, `linux.html` and `macos.html`: a new page needs a line in all of
-them. The two manuals are kept in step by hand (same headings, same tables).
+`manual/vimframe/de.md`, `docs/essay.html` from `essay/wer-programmiert-hier.md`,
+`docs/ai.html` from `AI.md`, `docs/build.html` from `BUILD.md`, `docs/roadmap.html`
+from `ROADMAP.md` and `docs/licenses.html` from `THIRD-PARTY-LICENSES.md`, with
+markdown-it from `frontend/vendor/`. It also copies `LICENSE` and the license texts
+of the libraries into `docs/`. Run it after every change of one of these files and
+commit the results. Nothing on the website leads to GitHub except the link to the
+repository: a link to another file of the project in one of these Markdown files
+needs a page or a copy (the lists `pages` and `copies` in the script), otherwise the
+script stops with an error. The menu of the website is the list `menu` in the script
+(the last four pages are not in it, they are reached by links) and is written by hand
+in `index.html`, `windows.html`, `linux.html` and `macos.html`: a new page in the menu
+needs a line in all of them. The two manuals are kept in step by hand (same headings, same tables).
 
 ## Reading order
 

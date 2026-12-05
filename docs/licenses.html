@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VimFrame third-party licenses</title>
+<meta name="description" content="The licenses of the software VimFrame uses.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<button id="theme" type="button" hidden></button>
+<main>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="windows.html">Windows</a>
+    <a href="linux.html">Linux</a>
+    <a href="macos.html">macOS</a>
+    <a href="readme.html">README</a>
+    <a href="manual.html">Manual</a>
+    <a href="handbuch.html">Handbuch</a>
+    <a href="essay.html">Essay</a>
+  </nav>
+
+  <h1 class="page">Third-party licenses</h1>
+
+  <p class="contents">
+    <a href="#in-the-program-written-in-go">In the program, written in Go</a>
+    <a href="#in-the-user-interface-in-frontendvendor">In the user interface, in frontend/vendor/</a>
+  </p>
+
+  <div class="readme">
+<p>VimFrame itself is under the MIT license (see <a href="LICENSE.txt">LICENSE</a>). The program
+contains the parts listed here. Each has its own license. Thank you to all the
+authors, see the chapter <em>Thanks</em> in the <a href="readme.html">README</a>.</p>
+<p>Vim is not part of VimFrame. It is installed separately and has its own license
+(see <code>:help license</code> in Vim).</p>
+<h2 id="in-the-program-written-in-go">In the program, written in Go</h2>
+<p>The Go language and its standard library (BSD 3-Clause, The Go Authors) are
+compiled into the program as well. Their license text is the same as the one
+for <code>golang.org/x/sys</code> below.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Version</th>
+<th>Where it is used</th>
+<th>License</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/wailsapp/wails">Wails</a></td>
+<td>v3.1.0</td>
+<td>All systems. The native window and the web view.</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td><a href="https://github.com/aymanbagabas/go-pty">go-pty</a></td>
+<td>v0.2.3</td>
+<td>All systems. Starts Vim in a pseudo-terminal.</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td><a href="https://github.com/creack/pty">creack/pty</a></td>
+<td>v1.1.24</td>
+<td>Linux and macOS (used by go-pty).</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td><a href="https://github.com/go-ole/go-ole">go-ole</a></td>
+<td>v1.3.0</td>
+<td>Windows only (used by Wails).</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td><a href="https://github.com/godbus/dbus">godbus/dbus</a></td>
+<td>v5.2.2</td>
+<td>Linux only (used by Wails).</td>
+<td>BSD 2-Clause</td>
+</tr>
+<tr>
+<td><a href="https://github.com/u-root/u-root">u-root</a></td>
+<td>v0.16.0</td>
+<td>Linux and macOS (used by go-pty).</td>
+<td>BSD 3-Clause</td>
+</tr>
+<tr>
+<td><a href="https://pkg.go.dev/golang.org/x/crypto">golang.org/x/crypto</a></td>
+<td>v0.57.0</td>
+<td>All systems (used by go-pty and Wails).</td>
+<td>BSD 3-Clause</td>
+</tr>
+<tr>
+<td><a href="https://pkg.go.dev/golang.org/x/sys">golang.org/x/sys</a></td>
+<td>v0.48.0</td>
+<td>All systems.</td>
+<td>BSD 3-Clause</td>
+</tr>
+</tbody>
+</table>
+<p>The license texts follow.</p>
+<h3 id="wails-v310">Wails v3.1.0</h3>
+<p>MIT. https://github.com/wailsapp/wails</p>
+<pre><code class="language-text">MIT License
+
+Copyright (c) 2018-Present Lea Anthony
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</code></pre>
+<h3 id="go-pty-v023">go-pty v0.2.3</h3>
+<p>MIT. https://github.com/aymanbagabas/go-pty</p>
+<pre><code class="language-text">MIT License
+
+Copyright (c) 2023 Ayman Bagabas
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the &quot;Software&quot;), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</code></pre>
+<h3 id="creackpty-v1124">creack/pty v1.1.24</h3>
+<p>MIT. https://github.com/creack/pty</p>
+<pre><code class="language-text">Copyright (c) 2011 Keith Rarick
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated
+documentation files (the &quot;Software&quot;), to deal in the
+Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+
+The above copyright notice and this permission notice shall
+be included in all copies or substantial portions of the
+Software.
+
+THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS
+OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR
+OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+</code></pre>
+<h3 id="go-ole-v130">go-ole v1.3.0</h3>
+<p>MIT. https://github.com/go-ole/go-ole</p>
+<pre><code class="language-text">The MIT License (MIT)
+
+Copyright © 2013-2017 Yasuhiro Matsumoto, &lt;mattn.jp@gmail.com&gt;
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the “Software”), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</code></pre>
+<h3 id="godbusdbus-v522">godbus/dbus v5.2.2</h3>
+<p>BSD 2-Clause. https://github.com/godbus/dbus</p>
+<pre><code class="language-text">Copyright (c) 2013, Georg Reinke (&lt;guelfey at gmail dot com&gt;), Google
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+this list of conditions and the following disclaimer.
+
+2. Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the
+documentation and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+&quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+</code></pre>
+<h3 id="u-root-v0160">u-root v0.16.0</h3>
+<p>BSD 3-Clause. https://github.com/u-root/u-root</p>
+<pre><code class="language-text">BSD 3-Clause License
+
+Copyright (c) 2012-2019, u-root Authors
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice,
+  this list of conditions and the following disclaimer in the documentation
+  and/or other materials provided with the distribution.
+
+* Neither the name of the copyright holder nor the names of its
+  contributors may be used to endorse or promote products derived from
+  this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS &quot;AS IS&quot;
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
+FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
+CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
+OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+</code></pre>
+<h3 id="golangorgxcrypto-v0570">golang.org/x/crypto v0.57.0</h3>
+<p>BSD 3-Clause. https://pkg.go.dev/golang.org/x/crypto</p>
+<pre><code class="language-text">Copyright 2009 The Go Authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+&quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+</code></pre>
+<h3 id="golangorgxsys-v0480">golang.org/x/sys v0.48.0</h3>
+<p>BSD 3-Clause. https://pkg.go.dev/golang.org/x/sys</p>
+<pre><code class="language-text">Copyright 2009 The Go Authors.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * Neither the name of Google LLC nor the names of its
+contributors may be used to endorse or promote products derived from
+this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+&quot;AS IS&quot; AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+</code></pre>
+<h2 id="in-the-user-interface-in-frontendvendor">In the user interface, in <code>frontend/vendor/</code></h2>
+<p>These files are copied as they are. Each one is shipped with its license text
+in the same folder.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Version</th>
+<th>License text</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/xtermjs/xterm.js">xterm.js</a> and its addon-fit</td>
+<td>6.0.0 and 0.11.0</td>
+<td><a href="licenses/LICENSE.xterm.txt">LICENSE.xterm.txt</a> (MIT)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/markdown-it/markdown-it">markdown-it</a> with mdurl, uc.micro, entities, linkify-it and punycode.js</td>
+<td>15.0.3</td>
+<td><a href="licenses/LICENSE.markdown-it.txt">LICENSE.markdown-it.txt</a> (MIT)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cure53/DOMPurify">DOMPurify</a></td>
+<td>3.5.1</td>
+<td><a href="licenses/LICENSE.dompurify.txt">LICENSE.dompurify.txt</a> (Apache 2.0; DOMPurify is dual-licensed, Apache 2.0 or MPL 2.0)</td>
+</tr>
+</tbody>
+</table>
+
+  </div>
+
+  <footer>
+    <a href="LICENSE.txt">MIT license</a>, Copyright (c) 2026 Rainer Strauss
+  </footer>
+</main>
+</body>
+</html>

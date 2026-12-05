@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VimFrame roadmap</title>
+<meta name="description" content="What is planned for VimFrame, in the order we intend to do it.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<button id="theme" type="button" hidden></button>
+<main>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="windows.html">Windows</a>
+    <a href="linux.html">Linux</a>
+    <a href="macos.html">macOS</a>
+    <a href="readme.html">README</a>
+    <a href="manual.html">Manual</a>
+    <a href="handbuch.html">Handbuch</a>
+    <a href="essay.html">Essay</a>
+  </nav>
+
+  <h1 class="page">Roadmap</h1>
+
+  <p class="contents">
+    <a href="#next">Next</a>
+    <a href="#ideas">Ideas</a>
+  </p>
+
+  <div class="readme">
+<p>What is planned for VimFrame, in the order we intend to do it. Nothing here is a
+promise; it is a plan, and it can change.</p>
+<h2 id="next">Next</h2>
+<ol>
+<li><strong>VimFrame and other editors.</strong> A short, respectful text in the README about
+how VimFrame relates to VS Code and other editors. No rivalry, no ranking:
+say what VimFrame is for and that other tools suit other people.</li>
+<li><strong>Neovim.</strong> One program for Vim and Neovim, not a second one. The steps:
+Neovim in the terminal as a first look, a connection through msgpack-RPC
+instead of Vim's channel, the script <code>vim/vimframe.vim</code> for Neovim, help,
+<code>:TOhtml</code> and colors, and the documentation. We will support the current
+stable release of Neovim.</li>
+</ol>
+<h2 id="ideas">Ideas</h2>
+<p>Not decided.</p>
+<ul>
+<li>Move and copy files by drag and drop in the explorer.</li>
+<li>More entries in the menu of a tab: close all, close to the right, copy path.</li>
+<li>On macOS, <code>Cmd+,</code> for the settings.</li>
+<li>The path to <code>nvim</code> in the same field, once Neovim is supported.</li>
+<li>Release 0.2.0, after testing on macOS and Ubuntu.</li>
+</ul>
+
+  </div>
+
+  <footer>
+    <a href="LICENSE.txt">MIT license</a>, Copyright (c) 2026 Rainer Strauss
+  </footer>
+</main>
+</body>
+</html>

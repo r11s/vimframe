@@ -5,6 +5,15 @@
 //   docs/manual.html    from manual/vimframe/en.md
 //   docs/handbuch.html  from manual/vimframe/de.md
 //   docs/essay.html     from essay/wer-programmiert-hier.md
+//   docs/ai.html        from AI.md
+//   docs/build.html     from BUILD.md
+//   docs/roadmap.html   from ROADMAP.md
+//   docs/licenses.html  from THIRD-PARTY-LICENSES.md
+//
+// It also copies LICENSE and the license texts of the libraries into docs/ (the
+// list "copies" below). Nothing on the website leads to GitHub except the link to
+// the repository itself: a link in a Markdown file to another file of the project
+// must have a page or a copy here, otherwise the script stops with an error.
 //
 // Run it from the project folder:
 //
@@ -15,12 +24,11 @@
 // (The name is from the time when README.md was the only one.)
 
 import { createRequire } from "node:module";
-import { readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const require = createRequire(import.meta.url);
 const markdownit = require("../frontend/vendor/markdown-it.min.js");
 
-const github = "https://github.com/r11s/vimframe";
 const site = "https://r11s.github.io/vimframe/";
 
 // The pages in the menu of the website, in this order.
@@ -38,16 +46,14 @@ const jobs = [
     source: "README.md", out: "readme.html", lang: "en", title: "VimFrame README",
     heading: "README",
     description: "How to use VimFrame: menus, reading view, color schemes, settings and known limitations.",
-    lead: `Everything about using VimFrame. This page is made from the
-    <a href="${github}/blob/main/README.md">README on GitHub</a>.`,
+    lead: "Everything about using VimFrame.",
     drop: [/^# .*\n+/, /<p align="center">[\s\S]*?<\/p>\n+/],
   },
   {
     source: "manual/vimframe/en.md", out: "manual.html", lang: "en", title: "VimFrame manual",
     heading: "Manual",
     description: "The VimFrame manual: windows, files and folders, reading view, web server, printing code, settings.",
-    lead: `How you work with VimFrame, step by step. This page is made from the
-    <a href="${github}/blob/main/manual/vimframe/en.md">manual on GitHub</a>.
+    lead: `How you work with VimFrame, step by step.
     The same in German: <a href="handbuch.html">Handbuch</a>.`,
     drop: [/^# .*\n+/, /^## Contents\n+(- .*\n)+\n/m],
   },
@@ -55,8 +61,7 @@ const jobs = [
     source: "manual/vimframe/de.md", out: "handbuch.html", lang: "de", title: "VimFrame Handbuch",
     heading: "Handbuch",
     description: "Das Handbuch von VimFrame: Fenster, Dateien und Ordner, Leseansicht, Webserver, Code drucken, Einstellungen.",
-    lead: `Die Arbeit mit VimFrame, Schritt für Schritt. Diese Seite entsteht aus
-    dem <a href="${github}/blob/main/manual/vimframe/de.md">Handbuch auf GitHub</a>.
+    lead: `Die Arbeit mit VimFrame, Schritt für Schritt.
     Dasselbe auf Englisch: <a href="manual.html">Manual</a>.`,
     drop: [/^# .*\n+/, /^## Inhalt\n+(- .*\n)+\n/m],
   },
@@ -64,12 +69,52 @@ const jobs = [
     source: "essay/wer-programmiert-hier.md", out: "essay.html", lang: "de", title: "Wer programmiert hier?",
     heading: "Wer programmiert hier?",
     description: "Eine Abhandlung über KI, Mensch und das Schreiben von Programmen: Urheberschaft, Absicht, Verstehen, Verantwortung.",
-    lead: `Diese Seite entsteht aus dem
-    <a href="${github}/blob/main/essay/wer-programmiert-hier.md">Text auf GitHub</a>.
-    Die kurze Fassung, wer was tut: <a href="${github}/blob/main/AI.md">AI.md</a>.`,
+    lead: `Die kurze Fassung, wer was tut, steht auf der Seite
+    <a href="ai.html">AI and the developer</a> (englisch).`,
+    drop: [/^# .*\n+/],
+  },
+  {
+    source: "AI.md", out: "ai.html", lang: "en", title: "AI and the developer",
+    heading: "AI and the developer",
+    description: "Who does what in VimFrame, the human or the AI, and who is responsible.",
+    drop: [/^# .*\n+/],
+  },
+  {
+    source: "BUILD.md", out: "build.html", lang: "en", title: "Building VimFrame",
+    heading: "Building VimFrame",
+    description: "How to build VimFrame from the source, step by step for each system.",
+    drop: [/^# .*\n+/],
+  },
+  {
+    source: "ROADMAP.md", out: "roadmap.html", lang: "en", title: "VimFrame roadmap",
+    heading: "Roadmap",
+    description: "What is planned for VimFrame, in the order we intend to do it.",
+    drop: [/^# .*\n+/],
+  },
+  {
+    source: "THIRD-PARTY-LICENSES.md", out: "licenses.html", lang: "en", title: "VimFrame third-party licenses",
+    heading: "Third-party licenses",
+    description: "The licenses of the software VimFrame uses.",
     drop: [/^# .*\n+/],
   },
 ];
+
+// Files of the project that a page of the website may link to: Markdown files that
+// have a page here, and files that are copied into docs/.
+const pages = {
+  "README.md": "readme.html", "AI.md": "ai.html", "BUILD.md": "build.html",
+  "ROADMAP.md": "roadmap.html", "THIRD-PARTY-LICENSES.md": "licenses.html",
+  "essay/wer-programmiert-hier.md": "essay.html",
+  "manual/vimframe/en.md": "manual.html", "manual/vimframe/de.md": "handbuch.html",
+};
+const copies = {
+  "LICENSE": "LICENSE.txt",
+  "frontend/vendor/LICENSE.dompurify.txt": "licenses/LICENSE.dompurify.txt",
+  "frontend/vendor/LICENSE.markdown-it.txt": "licenses/LICENSE.markdown-it.txt",
+  "frontend/vendor/LICENSE.xterm.txt": "licenses/LICENSE.xterm.txt",
+};
+mkdirSync("docs/licenses", { recursive: true });
+for (const [from, to] of Object.entries(copies)) copyFileSync(from, `docs/${to}`);
 
 function build(job) {
   let text = readFileSync(job.source, "utf8").replace(/\r\n/g, "\n");
@@ -95,13 +140,19 @@ function build(job) {
       token.attrSet("id", slug(label));
       if (token.tag === "h2") headings.push({ id: token.attrGet("id"), label });
     });
-    // Links: the website's own pages are relative, files of the project are on GitHub.
+    // Links: the website's own pages are relative; a link to a file of the project
+    // goes to its page or its copy in docs/. Only the repository itself is on GitHub.
     for (const token of tokens) {
       for (const child of token.children || []) {
         if (child.type !== "link_open") continue;
         let href = child.attrGet("href");
         if (href.startsWith(site)) href = href.slice(site.length);
-        else if (!/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(href)) href = `${github}/blob/main/${href}`;
+        else if (!/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(href)) {
+          const [file, fragment] = href.split("#");
+          const target = pages[file] || copies[file];
+          if (!target) throw new Error(`${job.out}: the link to ${href} has no page or copy in docs/`);
+          href = fragment ? `${target}#${fragment}` : target;
+        }
         child.attrSet("href", href);
       }
     }
@@ -138,7 +189,7 @@ ${nav}
   </nav>
 
   <h1 class="page">${job.heading}</h1>
-  <p class="lead">${job.lead}</p>
+${job.lead ? `  <p class="lead">${job.lead}</p>\n` : ""}
   <p class="contents">
     ${contents}
   </p>
@@ -148,7 +199,7 @@ ${body}
   </div>
 
   <footer>
-    MIT license, Copyright (c) 2026 Rainer Strauss
+    <a href="LICENSE.txt">MIT license</a>, Copyright (c) 2026 Rainer Strauss
   </footer>
 </main>
 </body>

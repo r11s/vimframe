@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building VimFrame</title>
+<meta name="description" content="How to build VimFrame from the source, step by step for each system.">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+<script src="theme.js"></script>
+</head>
+<body>
+<button id="theme" type="button" hidden></button>
+<main>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="windows.html">Windows</a>
+    <a href="linux.html">Linux</a>
+    <a href="macos.html">macOS</a>
+    <a href="readme.html">README</a>
+    <a href="manual.html">Manual</a>
+    <a href="handbuch.html">Handbuch</a>
+    <a href="essay.html">Essay</a>
+  </nav>
+
+  <h1 class="page">Building VimFrame</h1>
+
+  <p class="contents">
+    <a href="#getting-the-source">Getting the source</a>
+    <a href="#build-scripts">Build scripts</a>
+    <a href="#windows">Windows</a>
+    <a href="#linux">Linux</a>
+    <a href="#macos">macOS</a>
+    <a href="#which-vim-is-used">Which Vim is used</a>
+    <a href="#icon">Icon</a>
+    <a href="#colors-and-mouse">Colors and mouse</a>
+  </p>
+
+  <div class="readme">
+<p>Step by step for each system:
+<a href="windows.html">Windows</a>,
+<a href="linux.html">Linux</a>,
+<a href="macos.html">macOS</a>.</p>
+<p>All systems need <a href="https://go.dev/dl/">Go</a> 1.26 or newer (stable release) and
+the console version of Vim. Node.js is not needed.</p>
+<h2 id="getting-the-source">Getting the source</h2>
+<pre><code>git clone https://github.com/r11s/vimframe.git
+cd vimframe
+</code></pre>
+<p>Or download the ZIP from GitHub, unpack it and change into the folder.</p>
+<p>The first build downloads the required modules from the internet and checks
+them against the checksums in <code>go.sum</code>. The result is in the same folder.</p>
+<h2 id="build-scripts">Build scripts</h2>
+<p>One script for each system runs the build command shown below:</p>
+<pre><code>./build-windows.sh    # Windows, in Git Bash
+./build-linux.sh      # Linux
+./build-macos.sh      # macOS
+</code></pre>
+<p><code>build-linux.sh</code> expects Go in <code>/usr/lib/go-1.26/bin</code> (change the path in the
+script if yours is elsewhere) and hides the deprecation warnings that a newer
+GTK causes in a library.</p>
+<p>All three scripts source <code>buildinfo.sh</code>, which gives the linker the time of the
+build and the commit (with a <code>+</code> if files were changed since). Help &gt; About
+VimFrame shows them after the version number. A plain <code>go build</code> works too; it
+shows only the number.</p>
+<p><code>build-macos.sh</code> builds for macOS 13 or newer. Setting that one version for
+compiling and linking avoids the linker warning about a newer macOS version.</p>
+<h2 id="windows">Windows</h2>
+<p>Requirements: Windows 10 or 11,
+<a href="https://www.vim.org/download.php">Vim for Windows</a> with <code>vim.exe</code> (tested
+with 9.2), Microsoft Edge WebView2 (already part of Windows 11). A C compiler
+is not needed.</p>
+<p>The commands work in PowerShell and in Git Bash:</p>
+<pre><code>go build -tags production -trimpath -ldflags &quot;-w -s -H windowsgui&quot;
+./vimframe.exe file.txt
+</code></pre>
+<p>Go cannot overwrite the exe while VimFrame is running. Close it first.</p>
+<h2 id="linux">Linux</h2>
+<p>Ubuntu 24.04 or newer:</p>
+<pre><code>sudo apt update
+sudo apt install git golang-1.26-go build-essential pkg-config \
+    libgtk-4-dev libwebkitgtk-6.0-dev vim-gtk3
+/usr/lib/go-1.26/bin/go build -tags production -trimpath -ldflags &quot;-w -s&quot;
+./vimframe file.txt
+</code></pre>
+<p>The small <code>vim</code> that Ubuntu preinstalls is not enough. With Go 1.26 or newer
+already on the search path, plain <code>go build</code> works too.</p>
+<p>To get VimFrame into the application menu, with its icon, run this in the
+<code>vimframe</code> folder after the build (<code>./install-linux.sh remove</code> takes it out
+again):</p>
+<pre><code>sh install-linux.sh
+</code></pre>
+<h2 id="macos">macOS</h2>
+<p>Install the Xcode Command Line Tools (<code>xcode-select --install</code>), Go and Vim
+from Homebrew (<code>brew install vim</code>). The built-in Vim of macOS is not
+recommended: with it a saved light color scheme was lost at the next start.</p>
+<pre><code>go build -tags production -trimpath -ldflags &quot;-w -s&quot;
+./vimframe file.txt
+</code></pre>
+<p><code>./build-macos.sh</code> runs the same build and also makes <code>vimframe.app</code> (app
+bundle with <code>Info.plist</code> and the icon as <code>.icns</code>, made from <code>icon/vimframe.png</code>
+with <code>sips</code> and <code>iconutil</code>, signed ad hoc with <code>codesign</code>). Open it with
+<code>open vimframe.app</code> or a double click. Started that way it gets a short <code>PATH</code>
+without Homebrew, see below. The menu bar of macOS has only About, Hide and
+Quit (<code>appmenu_darwin.go</code>).</p>
+<h2 id="which-vim-is-used">Which Vim is used</h2>
+<ol>
+<li>Environment variable <code>VIMFRAME_VIM</code> (full path to Vim)</li>
+<li>The path saved on the settings page (<code>vimPath</code> in <code>settings.json</code>), if the
+file is still there</li>
+<li>Windows only: <code>Program Files\Vim</code>, then <code>Program Files (x86)\Vim</code>, highest
+version</li>
+<li>macOS only: <code>/opt/homebrew/bin</code> and <code>/usr/local/bin</code>, before <code>PATH</code>, so the
+Vim of Homebrew wins over the one of the system (<code>homebrewVim</code> in
+<code>findvim.go</code>)</li>
+<li>Search path (<code>PATH</code>)</li>
+</ol>
+<p>The window title shows which Vim is used.</p>
+<h2 id="icon">Icon</h2>
+<p>The Windows icon is in <code>rsrc_windows_amd64.syso</code>. <code>go build</code> picks the file up
+automatically. It was created from <code>icon/vimframe.ico</code> with <code>windres</code> (command
+in <code>icon/vimframe.rc</code>).</p>
+<p>On macOS the app bundle <code>vimframe.app</code> carries the icon (<code>build-macos.sh</code>). The
+program also sets the Dock icon itself, from <code>icon/vimframe.png</code>
+(<code>icon_darwin.go</code>), which is what a plain <code>./vimframe</code> uses. On Linux, GTK 4 has no way to do that. There the icon comes
+from a launcher file, which <code>install-linux.sh</code> writes together with a copy of
+the icon into <code>~/.local/share</code>.</p>
+<h2 id="colors-and-mouse">Colors and mouse</h2>
+<p>VimFrame starts Vim with <code>termguicolors</code> and <code>mouse=a</code>. If you don't want
+that, put <code>set notermguicolors</code> or <code>set mouse=</code> in your vimrc.</p>
+
+  </div>
+
+  <footer>
+    <a href="LICENSE.txt">MIT license</a>, Copyright (c) 2026 Rainer Strauss
+  </footer>
+</main>
+</body>
+</html>
