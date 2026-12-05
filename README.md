@@ -512,7 +512,7 @@ settings of the help page.
 ## How it was made
 
 Code and images were made with the help of artificial intelligence.
-Ideas, decisions and testing: Rainer Strauss.
+Ideas, decisions and testing: the developer.
 
 Who does what, and who is responsible for what, is on the page
 [AI and the developer](AI.md).

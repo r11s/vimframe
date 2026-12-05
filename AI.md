@@ -5,7 +5,7 @@ what, so that nobody has to guess.
 
 ## What the human does
 
-Rainer Strauss
+The developer
 
 - has the idea and sets the direction: what VimFrame is for and what comes next
   (see [ROADMAP.md](ROADMAP.md)).
@@ -25,18 +25,18 @@ Rainer Strauss
 - tests what it can in its own environment, a Linux system: unit tests, a real
   Vim and the window itself.
 - says what it did, and what it could not test.
-- works only in the folders that Rainer shares with it.
+- works only in the folders that the developer shares with it.
 
 ## What the AI cannot do
 
 - It cannot run VimFrame on Windows or macOS. Those systems are tested by
-  Rainer.
+  the developer.
 - It can be wrong, and it can sound sure when it is wrong. That is why the
   decisions and the tests are made by a person.
 
 ## Responsibility
 
-The project, its decisions and its mistakes are Rainer's, not the AI's. If
+The project, its decisions and its mistakes are the developer's, not the AI's. If
 something does not work, please open an issue on GitHub. A mistake is found and
 decided on by the human and fixed with the AI, the same way as the rest of the
 work.
