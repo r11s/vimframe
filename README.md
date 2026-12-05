@@ -36,6 +36,54 @@ The connection between vimframe and Vim stays on your machine (`127.0.0.1`,
 with a one-time token). The help server and the web server (see below) listen
 there too; the web server only after the first **Open in Browser**.
 
+## Thanks
+
+vimframe is not an editor of its own. The editing is done by Vim, and much of
+the rest stands on software that other people wrote and gave away. Each of them
+deserves to be named, with what they make possible. What vimframe adds is the
+way these parts are put together: the file tree, the tabs, the reading view,
+Vim's help and a web server in the browser, the menus, and the many small things
+that make Vim feel at home in a window.
+
+**Vim.** Everything you edit is edited by Vim, with its commands, your plugins
+and your own vimrc. Thank you to Bram Moolenaar, who created Vim and looked after
+it for more than thirty years, and who died in August 2023. Thank you to the
+people who carry it on, among them Christian Brabandt and Ken Takata. Vim is
+charityware: if it is useful to you, see `:help uganda` in Vim.
+
+**The window.** [Wails](https://github.com/wailsapp/wails), by Lea Anthony and
+its contributors, gives a Go program a native window with a web view on Windows,
+Linux and macOS. Without it vimframe would be three separate programs. Wails and
+vimframe are written in [Go](https://go.dev), thank you to The Go Authors.
+
+**The terminal.** [xterm.js](https://github.com/xtermjs/xterm.js), by its
+authors, draws Vim's screen in the window and takes your keys. Vim runs in a
+terminal that vimframe provides: [go-pty](https://github.com/aymanbagabas/go-pty)
+by Ayman Bagabas does this on all three systems, with
+[creack/pty](https://github.com/creack/pty) by Keith Rarick underneath on Linux
+and macOS.
+
+**The reading view.** [markdown-it](https://github.com/markdown-it/markdown-it),
+by Vitaly Puzrin, Alex Kocharin and contributors, turns Markdown into a page,
+together with its small helper libraries (mdurl, linkify-it, entities, uc.micro,
+punycode.js; thank you also to Felix Böhm and Mathias Bynens).
+[DOMPurify](https://github.com/cure53/DOMPurify), by Cure53 and contributors,
+cleans the HTML so that a file you only want to read cannot run anything.
+
+**Behind the scenes.** Smaller libraries do their work quietly:
+[go-ole](https://github.com/go-ole/go-ole) (Yasuhiro Matsumoto),
+[godbus/dbus](https://github.com/godbus/dbus),
+[u-root](https://github.com/u-root/u-root) and the Go packages
+`golang.org/x/sys` and `golang.org/x/crypto`.
+
+The names, versions and license texts are in
+[THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md).
+
+If vimframe is useful to you, these projects deserve your thanks first. A kind
+bug report or a few words to their authors cost nothing. And the mistakes in
+vimframe are vimframe's own, not theirs: please report them
+[here](https://github.com/r11s/vimframe/issues), not to them.
+
 ## Requirements
 
 - **Windows** 10 or 11,
@@ -438,13 +486,6 @@ Ideas, decisions and testing on Windows: Rainer Strauss.
 
 MIT, see [LICENSE](LICENSE).
 
-The libraries used have their own licenses, among them:
-
-- [Wails](https://github.com/wailsapp/wails)
-- [go-pty](https://github.com/aymanbagabas/go-pty)
-- [xterm.js](https://github.com/xtermjs/xterm.js)
-  ([license](frontend/vendor/LICENSE.xterm.txt))
-- [markdown-it](https://github.com/markdown-it/markdown-it)
-  ([license](frontend/vendor/LICENSE.markdown-it.txt))
-- [DOMPurify](https://github.com/cure53/DOMPurify)
-  ([license](frontend/vendor/LICENSE.dompurify.txt))
+The libraries used have their own licenses. See [Thanks](#thanks) and
+[THIRD-PARTY-LICENSES.md](THIRD-PARTY-LICENSES.md). The copies in
+`frontend/vendor/` come with their license texts.

@@ -27,6 +27,7 @@
     <a href="https://github.com/r11s/vimframe/blob/main/README.md">README on GitHub</a>.</p>
   <p class="contents">
     <a href="#features">Features</a>
+    <a href="#thanks">Thanks</a>
     <a href="#requirements">Requirements</a>
     <a href="#installation">Installation</a>
     <a href="#usage">Usage</a>
@@ -65,6 +66,45 @@ and line numbers, to print or save as PDF in the browser.</li>
 <p>The connection between vimframe and Vim stays on your machine (<code>127.0.0.1</code>,
 with a one-time token). The help server and the web server (see below) listen
 there too; the web server only after the first <strong>Open in Browser</strong>.</p>
+<h2 id="thanks">Thanks</h2>
+<p>vimframe is not an editor of its own. The editing is done by Vim, and much of
+the rest stands on software that other people wrote and gave away. Each of them
+deserves to be named, with what they make possible. What vimframe adds is the
+way these parts are put together: the file tree, the tabs, the reading view,
+Vim's help and a web server in the browser, the menus, and the many small things
+that make Vim feel at home in a window.</p>
+<p><strong>Vim.</strong> Everything you edit is edited by Vim, with its commands, your plugins
+and your own vimrc. Thank you to Bram Moolenaar, who created Vim and looked after
+it for more than thirty years, and who died in August 2023. Thank you to the
+people who carry it on, among them Christian Brabandt and Ken Takata. Vim is
+charityware: if it is useful to you, see <code>:help uganda</code> in Vim.</p>
+<p><strong>The window.</strong> <a href="https://github.com/wailsapp/wails">Wails</a>, by Lea Anthony and
+its contributors, gives a Go program a native window with a web view on Windows,
+Linux and macOS. Without it vimframe would be three separate programs. Wails and
+vimframe are written in <a href="https://go.dev">Go</a>, thank you to The Go Authors.</p>
+<p><strong>The terminal.</strong> <a href="https://github.com/xtermjs/xterm.js">xterm.js</a>, by its
+authors, draws Vim's screen in the window and takes your keys. Vim runs in a
+terminal that vimframe provides: <a href="https://github.com/aymanbagabas/go-pty">go-pty</a>
+by Ayman Bagabas does this on all three systems, with
+<a href="https://github.com/creack/pty">creack/pty</a> by Keith Rarick underneath on Linux
+and macOS.</p>
+<p><strong>The reading view.</strong> <a href="https://github.com/markdown-it/markdown-it">markdown-it</a>,
+by Vitaly Puzrin, Alex Kocharin and contributors, turns Markdown into a page,
+together with its small helper libraries (mdurl, linkify-it, entities, uc.micro,
+punycode.js; thank you also to Felix Böhm and Mathias Bynens).
+<a href="https://github.com/cure53/DOMPurify">DOMPurify</a>, by Cure53 and contributors,
+cleans the HTML so that a file you only want to read cannot run anything.</p>
+<p><strong>Behind the scenes.</strong> Smaller libraries do their work quietly:
+<a href="https://github.com/go-ole/go-ole">go-ole</a> (Yasuhiro Matsumoto),
+<a href="https://github.com/godbus/dbus">godbus/dbus</a>,
+<a href="https://github.com/u-root/u-root">u-root</a> and the Go packages
+<code>golang.org/x/sys</code> and <code>golang.org/x/crypto</code>.</p>
+<p>The names, versions and license texts are in
+<a href="https://github.com/r11s/vimframe/blob/main/THIRD-PARTY-LICENSES.md">THIRD-PARTY-LICENSES.md</a>.</p>
+<p>If vimframe is useful to you, these projects deserve your thanks first. A kind
+bug report or a few words to their authors cost nothing. And the mistakes in
+vimframe are vimframe's own, not theirs: please report them
+<a href="https://github.com/r11s/vimframe/issues">here</a>, not to them.</p>
 <h2 id="requirements">Requirements</h2>
 <ul>
 <li><strong>Windows</strong> 10 or 11,
@@ -578,17 +618,9 @@ settings of the help page.</p>
 Ideas, decisions and testing on Windows: Rainer Strauss.</p>
 <h2 id="license">License</h2>
 <p>MIT, see <a href="https://github.com/r11s/vimframe/blob/main/LICENSE">LICENSE</a>.</p>
-<p>The libraries used have their own licenses, among them:</p>
-<ul>
-<li><a href="https://github.com/wailsapp/wails">Wails</a></li>
-<li><a href="https://github.com/aymanbagabas/go-pty">go-pty</a></li>
-<li><a href="https://github.com/xtermjs/xterm.js">xterm.js</a>
-(<a href="https://github.com/r11s/vimframe/blob/main/frontend/vendor/LICENSE.xterm.txt">license</a>)</li>
-<li><a href="https://github.com/markdown-it/markdown-it">markdown-it</a>
-(<a href="https://github.com/r11s/vimframe/blob/main/frontend/vendor/LICENSE.markdown-it.txt">license</a>)</li>
-<li><a href="https://github.com/cure53/DOMPurify">DOMPurify</a>
-(<a href="https://github.com/r11s/vimframe/blob/main/frontend/vendor/LICENSE.dompurify.txt">license</a>)</li>
-</ul>
+<p>The libraries used have their own licenses. See <a href="#thanks">Thanks</a> and
+<a href="https://github.com/r11s/vimframe/blob/main/THIRD-PARTY-LICENSES.md">THIRD-PARTY-LICENSES.md</a>. The copies in
+<code>frontend/vendor/</code> come with their license texts.</p>
 
   </div>
 
