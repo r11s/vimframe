@@ -84,6 +84,9 @@ func main() {
 			Handler:    application.AssetFileServerFS(assets),
 			Middleware: guardRuntime, // page.go
 		},
+		// Quitting from outside the window (Cmd+Q and the Quit item of the Dock on
+		// macOS) goes through Vim too: it asks about unsaved changes itself.
+		ShouldQuit: term.requestClose,
 		OnShutdown: func() {
 			term.shutdown()
 			helpService.close()
