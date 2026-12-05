@@ -89,9 +89,9 @@ Who programs here? Both, in different ways. And one of the two answers for it.
 
 The following works were looked up for this essay.
 
-- Frederick P. Brooks Jr.: *No Silver Bullet: Essence and Accidents of Software Engineering*. In: Information Processing 1986 (IFIP), 1986, pp. 1069–1076. Reprinted in IEEE Computer 20 (4), 1987.
+- Frederick P. Brooks Jr.: *No Silver Bullet: Essence and Accidents of Software Engineering*. In: Information Processing 1986 (IFIP), 1986, pp. 1069–1076. Reprinted in IEEE Computer 20 (4), 1987, pp. 10–19.
 - Donald E. Knuth: *Literate Programming*. The Computer Journal 27 (2), 1984, pp. 97–111. https://doi.org/10.1093/comjnl/27.2.97
-- Peter Naur: *Programming as Theory Building*. Microprocessing and Microprogramming 15, 1985, pp. 253–261.
+- Peter Naur: *Programming as Theory Building*. Microprocessing and Microprogramming 15 (5), 1985, pp. 253–261. https://doi.org/10.1016/0165-6074(85)90032-8
 - Plato: *Phaedrus*, 274c–275b (the myth of Theuth and Thamus).
-- John R. Searle: *Minds, Brains, and Programs*. Behavioral and Brain Sciences 3 (3), 1980, pp. 417–457.
+- John R. Searle: *Minds, Brains, and Programs*. Behavioral and Brain Sciences 3 (3), 1980, pp. 417–424 (with the commentaries and the reply up to p. 457).
 - Dennis F. Thompson: *Moral Responsibility of Public Officials: The Problem of Many Hands*. American Political Science Review 74 (4), 1980, pp. 905–916.
