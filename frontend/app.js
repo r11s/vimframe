@@ -472,7 +472,22 @@ async function fieldEdit(field, what) {
     document.execCommand(what);   // undo, redo
   }
 }
-backend.onEdit(editEntry);
+// On macOS the keys Cmd+Z, Cmd+Shift+Z, Cmd+X, Cmd+C, Cmd+V and Cmd+A do the same as
+// the entries of the menu Edit. The menu bar of macOS has no Edit menu, so the window
+// takes these keys itself. Vim does not use the Cmd key, so nothing is taken from it.
+if (/Mac/.test(navigator.platform)) {
+  const cmdEdit = { z: "undo", x: "cut", c: "copy", v: "paste", a: "all" };
+  document.addEventListener("keydown", e => {
+    if (!e.metaKey || e.ctrlKey || e.altKey) return;
+    const key = e.key.toLowerCase();
+    if (e.shiftKey && key !== "z") return;
+    const what = key === "z" && e.shiftKey ? "redo" : cmdEdit[key];
+    if (!what) return;
+    e.preventDefault();
+    e.stopPropagation();
+    editEntry(what);
+  }, true);
+}
 const menuBar = createMenuBar($("menubar"), () => [
   { text: t("menuFile"), mnemonic: t("menuFileKey"), items: [
     { text: t("newFile"), hint: ":enew", run: call(backend.newFile) },

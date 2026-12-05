@@ -4,12 +4,10 @@
 // screen. Wails fills it with its default menus (File, Edit, View, Window,
 // Help), most of which do nothing useful here: vimframe draws its own menu in
 // the window. So this is the smallest menu that macOS expects: About, Hide and
-// Quit, with their usual keys, and Edit.
+// Quit, with their usual keys.
 //
-// Edit has the same entries as the menu Edit in the window. Cmd+C, Cmd+V and
-// the others belong to the menu bar: without an entry for them the web view
-// would not get them. A click only tells the user interface (event "vim:edit"),
-// which decides what to do: Vim, a text field, or text selected in a page.
+// There is no Edit menu here: it made trouble. Cmd+C, Cmd+V and the other keys
+// of Edit are taken by the window itself (see "Cmd" in frontend/app.js).
 
 package main
 
@@ -32,29 +30,5 @@ func setAppMenu(app *application.App) {
 	sub.Add(tr("macQuit")).SetAccelerator("CmdOrCtrl+Q").OnClick(func(*application.Context) {
 		app.Quit()
 	})
-	edit := menu.AddSubmenu(tr("macEdit"))
-	for _, entry := range []struct{ what, text, keys string }{
-		{"undo", "macUndo", "CmdOrCtrl+Z"},
-		{"redo", "macRedo", "CmdOrCtrl+Shift+Z"},
-		{"", "", ""},
-		{"cut", "macCut", "CmdOrCtrl+X"},
-		{"copy", "macCopy", "CmdOrCtrl+C"},
-		{"paste", "macPaste", "CmdOrCtrl+V"},
-		{"delete", "macDelete", ""},
-		{"", "", ""},
-		{"all", "macAll", "CmdOrCtrl+A"},
-	} {
-		if entry.what == "" {
-			edit.AddSeparator()
-			continue
-		}
-		what := entry.what
-		item := edit.Add(tr(entry.text)).OnClick(func(*application.Context) {
-			app.Event.Emit("vim:edit", what)
-		})
-		if entry.keys != "" {
-			item.SetAccelerator(entry.keys)
-		}
-	}
 	app.Menu.Set(menu)
 }

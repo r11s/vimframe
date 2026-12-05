@@ -264,10 +264,9 @@ In the [reading view](#reading-view) only **Copy** works, for text you have
 selected there. In a text field of a dialog, the entries work on that text.
 
 There are no keys for these entries in the window, they would take keys from
-Vim. On macOS the menu bar has the same menu **Edit**, with `Cmd+Z`,
-`Cmd+Shift+Z`, `Cmd+X`, `Cmd+C`, `Cmd+V` and `Cmd+A`. Vim does not use the `Cmd`
-key, so nothing is taken from it. Beside that menu, the menu bar has only About,
-Hide and Quit.
+Vim. On macOS the keys `Cmd+Z`, `Cmd+Shift+Z`, `Cmd+X`, `Cmd+C`, `Cmd+V` and
+`Cmd+A` do the same. Vim does not use the `Cmd` key, so nothing is taken from it.
+The menu bar of macOS has no menu Edit, only About, Hide and Quit.
 
 ## Reading view
 

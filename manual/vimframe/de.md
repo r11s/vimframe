@@ -278,10 +278,10 @@ In der [Leseansicht](#leseansicht) wirkt nur **Kopieren**, für dort markierten
 Text. In einem Textfeld eines Dialogs wirken die Einträge auf den Text dort.
 
 Im Fenster gibt es für diese Einträge keine Tasten, sie würden Vim Tasten
-wegnehmen. Auf macOS hat die Menüleiste dasselbe Menü **Bearbeiten**, mit
-`Cmd+Z`, `Cmd+Umschalt+Z`, `Cmd+X`, `Cmd+C`, `Cmd+V` und `Cmd+A`. Vim verwendet
-die Taste `Cmd` nicht, ihm wird also nichts weggenommen. Ausser diesem Menü hat
-die Menüleiste nur Über, Ausblenden und Beenden.
+wegnehmen. Auf macOS tun `Cmd+Z`, `Cmd+Umschalt+Z`, `Cmd+X`, `Cmd+C`, `Cmd+V` und
+`Cmd+A` dasselbe. Vim verwendet die Taste `Cmd` nicht, ihm wird also nichts
+weggenommen. Die Menüleiste von macOS hat kein Menü Bearbeiten, nur Über,
+Ausblenden und Beenden.
 
 ## Leseansicht
 

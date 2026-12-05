@@ -189,8 +189,8 @@ buttons away from Vim. vimframe remembers the choice in `settings.json`.
 
 The entries do what the right-click menu does (see [Mouse](#mouse)), in the mode Vim is
 in. Without a clipboard in Vim they use its unnamed register. There are no keys
-for them in the window; on macOS the menu bar has the same menu with `Cmd+Z`,
-`Cmd+Shift+Z`, `Cmd+X`, `Cmd+C`, `Cmd+V` and `Cmd+A`.
+for them in the window; on macOS the keys `Cmd+Z`, `Cmd+Shift+Z`, `Cmd+X`,
+`Cmd+C`, `Cmd+V` and `Cmd+A` do the same (the menu bar of macOS has no Edit menu).
 
 ### View
 
