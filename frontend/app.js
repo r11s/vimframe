@@ -485,7 +485,24 @@ if (/Mac/.test(navigator.platform)) {
     if (!what) return;
     e.preventDefault();
     e.stopPropagation();
-    editEntry(what);
+    if (what === "paste") cmdPaste(); else editEntry(what);
+  }, true);
+  // Pasting can also arrive as a paste event (the web view does that for Cmd+V
+  // without a menu). The terminal would send the text to Vim as typed text, which
+  // Vim shows only after Esc in Insert mode. So the text goes the same way as from
+  // the menu. Both ways can happen for one key press: the second one is ignored.
+  let lastPaste = 0;
+  const cmdPaste = () => {
+    const now = performance.now();
+    if (now - lastPaste < 400) return;
+    lastPaste = now;
+    editEntry("paste");
+  };
+  document.addEventListener("paste", e => {
+    if (textField()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    cmdPaste();
   }, true);
 }
 const menuBar = createMenuBar($("menubar"), () => [
