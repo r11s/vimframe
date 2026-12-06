@@ -89,9 +89,8 @@ VimFrame are VimFrame's own, not theirs: please report them
   Microsoft Edge WebView2 (already part of Windows 11)
 - **Linux**, described for Ubuntu 24.04 or newer, with GTK 4, WebKitGTK 6.0
   and Vim
-- **macOS** 13 or newer, with Vim from Homebrew (`brew install vim`). The Vim
-  that comes with macOS is not recommended: with it a saved light color scheme
-  was lost at the next start. VimFrame uses the Homebrew Vim first if it is
+- **macOS** 13 or newer. The Vim that comes with macOS is enough; a Vim from
+  Homebrew is optional, and VimFrame uses it first if it is
   installed.
 
 Instead of Vim, VimFrame can run Neovim (tested on Windows, Ubuntu and macOS); you

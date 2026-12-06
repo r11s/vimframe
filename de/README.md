@@ -93,10 +93,9 @@ die Fehler in VimFrame gehören VimFrame, nicht ihnen: Bitte melde sie
   Microsoft Edge WebView2 (bei Windows 11 schon dabei)
 - **Linux**, beschrieben für Ubuntu 24.04 oder neuer, mit GTK 4, WebKitGTK 6.0
   und Vim
-- **macOS** 13 oder neuer, mit Vim von Homebrew (`brew install vim`). Das Vim, das
-  mit macOS kommt, ist nicht zu empfehlen: Mit ihm ging ein gespeichertes helles
-  Farbschema beim nächsten Start verloren. VimFrame nimmt zuerst das Vim von
-  Homebrew, wenn es installiert ist.
+- **macOS** 13 oder neuer. Das Vim, das mit macOS kommt, genügt; ein Vim von
+  Homebrew ist optional, und VimFrame nimmt es zuerst, wenn
+  es installiert ist.
 
 Statt Vim kann VimFrame Neovim starten (getestet unter Windows, Ubuntu und macOS); du
 installierst es selbst und wählst es in der Einstellung **Editor**.

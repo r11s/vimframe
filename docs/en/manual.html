@@ -32,9 +32,7 @@
     <a href="windows.html">Windows</a>
     <a href="linux.html">Linux</a>
     <a href="macos.html">macOS</a>
-    <a href="readme.html">README</a>
     <a href="manual.html" aria-current="page">Manual</a>
-    <a href="essay.html">Essay</a>
     <a class="lang" href="../de/manual.html" lang="de" hreflang="de">Deutsch</a>
   </nav>
 
@@ -119,7 +117,7 @@ stays with Vim or goes back to it. The only exception is the
 </tr>
 </tbody>
 </table>
-<p>In the German user interface the letters are <code>D</code>, <code>B</code>, <code>A</code> and <code>H</code>.</p>
+<p>In the German user interface the letters are <code>D</code>, <code>B</code>, <code>A</code>, <code>E</code> and <code>H</code>.</p>
 <h3 id="vim-commands-in-the-menu">Vim commands in the menu</h3>
 <p>To the right of many entries a gray Vim command shows what does the same, for
 example <code>:w</code> for <strong>Save</strong> or <code>:set number</code> for <strong>Line Numbers</strong>. This way you
@@ -250,7 +248,7 @@ language of the window.</p>
 date and time of the build and the commit it was built from, for example
 <code>0.3.0 · 2026-12-05 14:32 · 27c3251+</code>. A <code>+</code> after the commit means that files
 were changed since that commit. The build scripts add this (<code>build-windows.sh</code>,
-<code>build-linux.sh</code>, <code>build-macos.sh</code>). A plain <code>go build</code> shows only the version
+<code>build-windows.ps1</code>, <code>build-linux.sh</code>, <code>build-macos.sh</code>). A plain <code>go build</code> shows only the version
 number.</p>
 <h2 id="files-and-folders">Files and folders</h2>
 <h3 id="file-menu">File menu</h3>
@@ -1008,8 +1006,7 @@ still there</li>
 <li>Windows only: <code>Program Files\Vim</code>, then <code>Program Files (x86)\Vim</code>, each time
 the highest version</li>
 <li>macOS only: <code>/opt/homebrew/bin</code> and <code>/usr/local/bin</code> (Homebrew), before
-<code>PATH</code>. The Vim of Homebrew is preferred to the one of macOS, which loses a
-saved light color scheme. A program started from the Dock or the Finder gets
+<code>PATH</code>. The Vim of Homebrew is preferred to the one of macOS. A program started from the Dock or the Finder gets
 a short <code>PATH</code> without Homebrew.</li>
 <li>the search path (<code>PATH</code>)</li>
 </ol>
@@ -1084,14 +1081,10 @@ says so. It is kept in <code>settings.json</code>.</li>
 <ul>
 <li><code>Ctrl+Shift+6</code> does not reach Vim, use <code>Ctrl+6</code>.</li>
 <li><code>Ctrl+Tab</code> arrives as <code>Tab</code>.</li>
-<li>On some Linux desktops the position of the window does not come back.</li>
+<li>On some Linux desktops the position of the window does not come back. Under Wayland a program may not place its own window; the desktop decides.</li>
 </ul>
 
   </div>
-
-  <footer>
-    <a href="../LICENSE.txt">MIT license</a>, Copyright (c) 2026 Rainer Strauss
-  </footer>
 </main>
 </body>
 </html>

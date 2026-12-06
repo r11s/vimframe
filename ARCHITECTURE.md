@@ -386,11 +386,10 @@ are shared and stay in `docs/`.
 
 Most pages are not written by hand. `node tools/readme-page.mjs` makes them from
 Markdown with markdown-it from `frontend/vendor/` (the list `jobs` in the script):
-`readme` from `README.md` / `de/README.md`, `manual` from `manual/vimframe/en.md` /
-`de.md`, `essay` from `essay/who-programs-here.md` / `wer-programmiert-hier.md`, `ai`
-from `AI.md` / `de/AI.md`, `build` from `BUILD.md` / `de/BUILD.md`, `roadmap` from
-`ROADMAP.md` / `de/ROADMAP.md`. The pages written by hand are `index`, `windows`, `linux` and `macos` in each
-language; the script writes their menu and footer. The menu has the pages that exist
+`manual` from `manual/vimframe/en.md` / `de.md`, `build` from `BUILD.md` / `de/BUILD.md`, `roadmap` from
+`ROADMAP.md` / `de/ROADMAP.md`. The README, the essay and `AI.md` have no page; links to them go to GitHub
+(list `repoFiles`). The pages written by hand are `index`, `windows`, `linux` and `macos` in each
+language; the script writes their menu. The menu has the pages that exist
 in that language (list `menuItems`) and a link to the same page in the other language,
 if there is one. A page that exists in one language only is therefore simply not
 offered in the other, and the script prints a warning about it. It also warns when

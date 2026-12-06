@@ -90,10 +90,9 @@ Danach wird der Ordner `vimframe` nicht mehr gebraucht.
 
 ## macOS
 
-Installiere die Xcode Command Line Tools (`xcode-select --install`), Go und Vim
-von Homebrew (`brew install vim`). Das eingebaute Vim von macOS ist nicht zu
-empfehlen: Mit ihm ging ein gespeichertes helles Farbschema beim nächsten Start
-verloren.
+Installiere die Xcode Command Line Tools (`xcode-select --install`) und Go. Das
+Vim, das mit macOS kommt, genügt; ein Vim von Homebrew ist
+optional, und VimFrame nimmt es lieber, wenn es installiert ist.
 
     go build -tags production -trimpath -ldflags "-w -s"
     ./vimframe datei.txt

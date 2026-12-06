@@ -88,9 +88,9 @@ longer needed.
 
 ## macOS
 
-Install the Xcode Command Line Tools (`xcode-select --install`), Go and Vim
-from Homebrew (`brew install vim`). The built-in Vim of macOS is not
-recommended: with it a saved light color scheme was lost at the next start.
+Install the Xcode Command Line Tools (`xcode-select --install`) and Go. The Vim
+that comes with macOS is enough; a Vim from Homebrew is
+optional, and VimFrame prefers it when it is installed.
 
     go build -tags production -trimpath -ldflags "-w -s"
     ./vimframe file.txt

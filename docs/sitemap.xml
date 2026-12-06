@@ -1,16 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://r11s.github.io/vimframe/en/readme.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://r11s.github.io/vimframe/en/readme.html"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://r11s.github.io/vimframe/de/readme.html"/>
-  </url>
-  <url>
-    <loc>https://r11s.github.io/vimframe/de/readme.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://r11s.github.io/vimframe/en/readme.html"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://r11s.github.io/vimframe/de/readme.html"/>
-  </url>
-  <url>
     <loc>https://r11s.github.io/vimframe/en/manual.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://r11s.github.io/vimframe/en/manual.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://r11s.github.io/vimframe/de/manual.html"/>
@@ -19,26 +9,6 @@
     <loc>https://r11s.github.io/vimframe/de/manual.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://r11s.github.io/vimframe/en/manual.html"/>
     <xhtml:link rel="alternate" hreflang="de" href="https://r11s.github.io/vimframe/de/manual.html"/>
-  </url>
-  <url>
-    <loc>https://r11s.github.io/vimframe/en/essay.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://r11s.github.io/vimframe/en/essay.html"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://r11s.github.io/vimframe/de/essay.html"/>
-  </url>
-  <url>
-    <loc>https://r11s.github.io/vimframe/de/essay.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://r11s.github.io/vimframe/en/essay.html"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://r11s.github.io/vimframe/de/essay.html"/>
-  </url>
-  <url>
-    <loc>https://r11s.github.io/vimframe/en/ai.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://r11s.github.io/vimframe/en/ai.html"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://r11s.github.io/vimframe/de/ai.html"/>
-  </url>
-  <url>
-    <loc>https://r11s.github.io/vimframe/de/ai.html</loc>
-    <xhtml:link rel="alternate" hreflang="en" href="https://r11s.github.io/vimframe/en/ai.html"/>
-    <xhtml:link rel="alternate" hreflang="de" href="https://r11s.github.io/vimframe/de/ai.html"/>
   </url>
   <url>
     <loc>https://r11s.github.io/vimframe/en/build.html</loc>

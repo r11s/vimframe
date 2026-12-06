@@ -104,11 +104,10 @@ func findNvim(saved string) (string, error) {
 	return "", errors.New(tr("nvimNotFound"))
 }
 
-// homebrewVim is for macOS only. The Vim of the system does not do everything
-// that VimFrame needs (a saved light color scheme was lost with it), so the
-// Vim of Homebrew comes first when there is one. Also, a program started from
-// the Dock or from the Finder gets a short PATH (/usr/bin:/bin:...) without
-// Homebrew and would find only the Vim of the system, or none.
+// homebrewVim is for macOS only. The Vim of Homebrew comes first when there
+// is one. Also, a program started from the Dock or from the Finder gets a
+// short PATH (/usr/bin:/bin:...) without Homebrew and would find only the Vim
+// of the system, or none.
 func homebrewVim() string {
 	if runtime.GOOS != "darwin" {
 		return ""

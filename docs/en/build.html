@@ -32,9 +32,7 @@
     <a href="windows.html">Windows</a>
     <a href="linux.html">Linux</a>
     <a href="macos.html">macOS</a>
-    <a href="readme.html">README</a>
     <a href="manual.html">Manual</a>
-    <a href="essay.html">Essay</a>
     <a class="lang" href="../de/build.html" lang="de" hreflang="de">Deutsch</a>
   </nav>
 
@@ -121,9 +119,9 @@ into the application menu with its icon and, if you want, a launcher on the
 desktop. Run it again to update or remove. Afterwards the <code>vimframe</code> folder is no
 longer needed.</p>
 <h2 id="macos">macOS</h2>
-<p>Install the Xcode Command Line Tools (<code>xcode-select --install</code>), Go and Vim
-from Homebrew (<code>brew install vim</code>). The built-in Vim of macOS is not
-recommended: with it a saved light color scheme was lost at the next start.</p>
+<p>Install the Xcode Command Line Tools (<code>xcode-select --install</code>) and Go. The Vim
+that comes with macOS is enough; a Vim from Homebrew is
+optional, and VimFrame prefers it when it is installed.</p>
 <pre><code>go build -tags production -trimpath -ldflags &quot;-w -s&quot;
 ./vimframe file.txt
 </code></pre>
@@ -197,10 +195,6 @@ attach the packages and the <code>.sha256</code> files to the release on GitHub.
 that, put <code>set notermguicolors</code> or <code>set mouse=</code> in your vimrc.</p>
 
   </div>
-
-  <footer>
-    <a href="../LICENSE.txt">MIT license</a>, Copyright (c) 2026 Rainer Strauss
-  </footer>
 </main>
 </body>
 </html>

@@ -32,9 +32,7 @@
     <a href="windows.html">Windows</a>
     <a href="linux.html">Linux</a>
     <a href="macos.html">macOS</a>
-    <a href="readme.html">README</a>
     <a href="manual.html">Handbuch</a>
-    <a href="essay.html">Essay</a>
     <a class="lang" href="../en/build.html" lang="en" hreflang="en">English</a>
   </nav>
 
@@ -123,10 +121,9 @@ es mit seinem Symbol ins Anwendungsmenü auf und, wenn du willst, legt einen Sta
 auf den Desktop. Führe es nochmals aus, um zu aktualisieren oder zu entfernen.
 Danach wird der Ordner <code>vimframe</code> nicht mehr gebraucht.</p>
 <h2 id="macos">macOS</h2>
-<p>Installiere die Xcode Command Line Tools (<code>xcode-select --install</code>), Go und Vim
-von Homebrew (<code>brew install vim</code>). Das eingebaute Vim von macOS ist nicht zu
-empfehlen: Mit ihm ging ein gespeichertes helles Farbschema beim nächsten Start
-verloren.</p>
+<p>Installiere die Xcode Command Line Tools (<code>xcode-select --install</code>) und Go. Das
+Vim, das mit macOS kommt, genügt; ein Vim von Homebrew ist
+optional, und VimFrame nimmt es lieber, wenn es installiert ist.</p>
 <pre><code>go build -tags production -trimpath -ldflags &quot;-w -s&quot;
 ./vimframe datei.txt
 </code></pre>
@@ -205,10 +202,6 @@ GitHub.</p>
 schreibe <code>set notermguicolors</code> oder <code>set mouse=</code> in deine vimrc.</p>
 
   </div>
-
-  <footer>
-    <a href="../LICENSE.txt">MIT-Lizenz (englisch)</a>, Copyright (c) 2026 Rainer Strauss
-  </footer>
 </main>
 </body>
 </html>

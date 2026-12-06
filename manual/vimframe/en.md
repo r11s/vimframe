@@ -75,7 +75,7 @@ Press `Alt` alone and let go. Then you choose:
 | `Enter` | choose an entry |
 | `Esc` | one level back, at the end leave the menu |
 
-In the German user interface the letters are `D`, `B`, `A` and `H`.
+In the German user interface the letters are `D`, `B`, `A`, `E` and `H`.
 
 ### Vim commands in the menu
 
@@ -193,7 +193,7 @@ language of the window.
 date and time of the build and the commit it was built from, for example
 `0.3.0 · 2026-12-05 14:32 · 27c3251+`. A `+` after the commit means that files
 were changed since that commit. The build scripts add this (`build-windows.sh`,
-`build-linux.sh`, `build-macos.sh`). A plain `go build` shows only the version
+`build-windows.ps1`, `build-linux.sh`, `build-macos.sh`). A plain `go build` shows only the version
 number.
 
 ## Files and folders
@@ -732,8 +732,7 @@ VimFrame looks for Vim in this order:
 3. Windows only: `Program Files\Vim`, then `Program Files (x86)\Vim`, each time
    the highest version
 4. macOS only: `/opt/homebrew/bin` and `/usr/local/bin` (Homebrew), before
-   `PATH`. The Vim of Homebrew is preferred to the one of macOS, which loses a
-   saved light color scheme. A program started from the Dock or the Finder gets
+   `PATH`. The Vim of Homebrew is preferred to the one of macOS. A program started from the Dock or the Finder gets
    a short `PATH` without Homebrew.
 5. the search path (`PATH`)
 
@@ -778,4 +777,4 @@ VimFrame and Vim talk over a connection that does not leave your computer
 
 - `Ctrl+Shift+6` does not reach Vim, use `Ctrl+6`.
 - `Ctrl+Tab` arrives as `Tab`.
-- On some Linux desktops the position of the window does not come back.
+- On some Linux desktops the position of the window does not come back. Under Wayland a program may not place its own window; the desktop decides.

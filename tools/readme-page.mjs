@@ -2,17 +2,14 @@
 // other pages. The website has two languages, English in docs/en/ and German in
 // docs/de/, with the same file names in both. Made from Markdown files:
 //
-//   en/readme.html     README.md                         de/readme.html    de/README.md
 //   en/manual.html     manual/vimframe/en.md             de/manual.html    manual/vimframe/de.md
-//   en/essay.html      essay/who-programs-here.md        de/essay.html     essay/wer-programmiert-hier.md
-//   en/ai.html         AI.md                             de/ai.html        de/AI.md
 //   en/build.html      BUILD.md                          de/build.html     de/BUILD.md
 //   en/roadmap.html    ROADMAP.md                        de/roadmap.html   de/ROADMAP.md
 //
 // (A page is made when its entry is in the list "jobs" below; the German pages that
 // are not written yet are not in it.) It also
 //
-//   - writes the menu (<nav>) and the footer of the pages written by hand
+//   - writes the menu (<nav>) of the pages written by hand
 //     (index, windows, linux, macos in each language): the menu has the pages that
 //     exist, and a link to the same page in the other language, if there is one;
 //   - copies LICENSE into docs/ (list "copies"). The license is English only, the
@@ -55,14 +52,12 @@ const site = "https://r11s.github.io/vimframe/";
 const langs = ["en", "de"];
 // The name of each language, in that language (the link to switch to it).
 const langName = { en: "English", de: "Deutsch" };
-const licenseText = { en: "MIT license", de: "MIT-Lizenz (englisch)" };
 
 // The pages in the menu, in this order, with their name in each language.
 const menuItems = [
   ["index", { en: "Home", de: "Home" }], ["windows", { en: "Windows", de: "Windows" }],
   ["linux", { en: "Linux", de: "Linux" }], ["macos", { en: "macOS", de: "macOS" }],
-  ["readme", { en: "README", de: "README" }], ["manual", { en: "Manual", de: "Handbuch" }],
-  ["essay", { en: "Essay", de: "Essay" }],
+  ["manual", { en: "Manual", de: "Handbuch" }],
 ];
 // The pages written by hand.
 const handwritten = ["index", "windows", "linux", "macos"];
@@ -71,13 +66,6 @@ const handwritten = ["index", "windows", "linux", "macos"];
 // title and the centered picture are already on the home page (README), the
 // contents list is made again from the headings (manuals).
 const jobs = [
-  {
-    id: "readme", lang: "en", source: "README.md", title: "VimFrame README",
-    heading: "README",
-    description: "How to use VimFrame: menus, reading view, color schemes, settings and known limitations.",
-    lead: "Everything about using VimFrame.",
-    drop: [/^# .*\n+/, /^\[(Deutsch|English)\]\([^)]*\)\n+/],
-  },
   {
     id: "manual", lang: "en", source: "manual/vimframe/en.md", title: "VimFrame manual",
     heading: "Manual",
@@ -91,41 +79,6 @@ const jobs = [
     description: "Das Handbuch von VimFrame: Fenster, Dateien und Ordner, Leseansicht, Webserver, Code drucken, Einstellungen.",
     lead: "Die Arbeit mit VimFrame, Schritt für Schritt.",
     drop: [/^# .*\n+/, /^## Inhalt\n+(- .*\n)+\n/m],
-  },
-  {
-    id: "essay", lang: "en", source: "essay/who-programs-here.md", title: "Who programs here?",
-    heading: "Who programs here?",
-    description: "An essay on AI, humans and the writing of programs: authorship, intention, understanding, responsibility.",
-    lead: `The short version, who does what, is on the page
-    <a href="ai.html">AI and the developer</a>.`,
-    drop: [/^# .*\n+/],
-  },
-  {
-    id: "essay", lang: "de", source: "essay/wer-programmiert-hier.md", title: "Wer programmiert hier?",
-    heading: "Wer programmiert hier?",
-    description: "Eine Abhandlung über KI, Mensch und das Schreiben von Programmen: Urheberschaft, Absicht, Verstehen, Verantwortung.",
-    lead: `Die kurze Fassung, wer was tut, steht auf der Seite
-    <a href="ai.html">KI und Entwickler</a>.`,
-    drop: [/^# .*\n+/],
-  },
-  {
-    id: "readme", lang: "de", source: "de/README.md", title: "VimFrame README",
-    heading: "README",
-    description: "So benutzt du VimFrame: Menüs, Leseansicht, Farbschemas, Einstellungen und bekannte Einschränkungen.",
-    lead: "Alles zur Benutzung von VimFrame.",
-    drop: [/^# .*\n+/, /^\[(Deutsch|English)\]\([^)]*\)\n+/],
-  },
-  {
-    id: "ai", lang: "en", source: "AI.md", title: "AI and the developer",
-    heading: "AI and the developer",
-    description: "Who does what in VimFrame, the human or the AI, and who is responsible.",
-    drop: [/^# .*\n+/],
-  },
-  {
-    id: "ai", lang: "de", source: "de/AI.md", title: "KI und Entwickler",
-    heading: "KI und Entwickler",
-    description: "Wer in VimFrame was tut, der Mensch oder die KI, und wer die Verantwortung trägt.",
-    drop: [/^# .*\n+/],
   },
   {
     id: "build", lang: "en", source: "BUILD.md", title: "Building VimFrame",
@@ -160,23 +113,24 @@ const exists = (lang, id) =>
 // Files of the project that a page of the website may link to: Markdown files that
 // have a page here (language, page), and files that are copied into docs/.
 const pageFiles = {
-  "README.md": ["en", "readme"], "de/README.md": ["de", "readme"],
-  "AI.md": ["en", "ai"], "de/AI.md": ["de", "ai"],
   "BUILD.md": ["en", "build"], "de/BUILD.md": ["de", "build"],
   "ROADMAP.md": ["en", "roadmap"], "de/ROADMAP.md": ["de", "roadmap"],
-  "essay/who-programs-here.md": ["en", "essay"], "essay/wer-programmiert-hier.md": ["de", "essay"],
   "manual/vimframe/en.md": ["en", "manual"], "manual/vimframe/de.md": ["de", "manual"],
 };
 const copies = { "LICENSE": "LICENSE.txt" };
 // Files that stay on GitHub, with the address (the license texts of the libraries).
 const repoFiles = {
+  "essay/who-programs-here.md": "https://github.com/r11s/vimframe/blob/main/essay/who-programs-here.md",
+  "essay/wer-programmiert-hier.md": "https://github.com/r11s/vimframe/blob/main/essay/wer-programmiert-hier.md",
+  "README.md": "https://github.com/r11s/vimframe/blob/main/README.md",
+  "de/README.md": "https://github.com/r11s/vimframe/blob/main/de/README.md",
   "THIRD-PARTY-LICENSES.md": "https://github.com/r11s/vimframe/blob/main/THIRD-PARTY-LICENSES.md",
 };
 // The addresses from before the two languages: page -> where it is now.
 const moved = {
-  windows: "en/windows", linux: "en/linux", macos: "en/macos", readme: "en/readme",
-  manual: "en/manual", ai: "en/ai", build: "en/build", roadmap: "en/roadmap",
-  handbuch: "de/manual", essay: "de/essay",
+  windows: "en/windows", linux: "en/linux", macos: "en/macos",
+  manual: "en/manual", build: "en/build", roadmap: "en/roadmap",
+  handbuch: "de/manual",
 };
 
 for (const lang of langs) mkdirSync(`docs/${lang}`, { recursive: true });
@@ -232,9 +186,6 @@ function withSeo(page, block) {
   if (!found) throw new Error("no description to put the lines for search engines behind");
   return page.replace(found[0], () => found[0] + block + "\n");
 }
-
-const footer = lang =>
-  `<footer>\n    <a href="../LICENSE.txt">${licenseText[lang]}</a>, Copyright (c) 2026 Rainer Strauss\n  </footer>`;
 
 // A link in a Markdown file: to a page or copy of the website, relative to this page.
 function link(href, job) {
@@ -329,8 +280,6 @@ ${job.lead ? `  <p class="lead">${job.lead}</p>\n` : ""}
   <div class="readme">
 ${body}
   </div>
-
-  ${footer(job.lang)}
 </main>
 </body>
 </html>
@@ -341,22 +290,23 @@ ${body}
 
 for (const job of jobs) build(job);
 
-// The pages written by hand: only the menu and the footer are made here.
+// The pages written by hand: only the menu is made here. A footer, if one is
+// left in a page, is taken out.
 for (const lang of langs) {
   for (const id of handwritten) {
     const file = `docs/${lang}/${id}.html`;
     if (!existsSync(file)) continue;
     let page = readFileSync(file, "utf8");
-    if (!/<nav>[\s\S]*?<\/nav>/.test(page) || !/<footer>[\s\S]*?<\/footer>/.test(page)) {
-      throw new Error(`${file}: no <nav> or no <footer> to fill in`);
+    if (!/<nav>[\s\S]*?<\/nav>/.test(page)) {
+      throw new Error(`${file}: no <nav> to fill in`);
     }
     const title = page.match(/<title>([^<]*)<\/title>/)[1];
     const description = page.match(/<meta name="description" content="([^"]*)"/)[1];
     page = withSeo(page, seoFor(lang, id, title, description));
     page = page.replace(/<nav>[\s\S]*?<\/nav>/, () => nav(lang, id));
-    page = page.replace(/<footer>[\s\S]*?<\/footer>/, () => footer(lang));
+    page = page.replace(/[ \t]*<footer>[\s\S]*?<\/footer>\n?/, "");
     writeFileSync(file, page);
-    console.log(`docs/${lang}/${id}.html: menu and footer`);
+    console.log(`docs/${lang}/${id}.html: menu`);
   }
 }
 

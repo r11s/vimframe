@@ -77,7 +77,7 @@ an Vim.
 | `Enter` | Eintrag wählen |
 | `Esc` | eine Ebene zurück, am Ende Menü verlassen |
 
-In der englischen Oberfläche sind die Buchstaben `F`, `E`, `V` und `H`.
+In der englischen Oberfläche sind die Buchstaben `F`, `E`, `V`, `S` und `H`.
 
 ### Vim-Befehle im Menü
 
@@ -204,7 +204,7 @@ Sprache des Fensters.
 Datum und Uhrzeit des Baus und den Commit, aus dem gebaut wurde, zum Beispiel
 `0.3.0 · 2026-12-05 14:32 · 27c3251+`. Ein `+` hinter dem Commit heisst: Dateien
 wurden seit diesem Commit geändert. Das fügen die Bau-Skripte an
-(`build-windows.sh`, `build-linux.sh`, `build-macos.sh`). Ein einfaches
+(`build-windows.sh`, `build-windows.ps1`, `build-linux.sh`, `build-macos.sh`). Ein einfaches
 `go build` zeigt nur die Versionsnummer.
 
 ## Dateien und Ordner
@@ -761,8 +761,7 @@ VimFrame sucht Vim in dieser Reihenfolge:
 3. nur Windows: `Program Files\Vim`, dann `Program Files (x86)\Vim`, jeweils die
    höchste Version
 4. nur macOS: `/opt/homebrew/bin` und `/usr/local/bin` (Homebrew), vor `PATH`.
-   Das Vim von Homebrew wird dem von macOS vorgezogen, das ein gespeichertes
-   helles Farbschema verliert. Ein Programm, das aus dem Dock oder dem Finder
+   Das Vim von Homebrew wird dem von macOS vorgezogen. Ein Programm, das aus dem Dock oder dem Finder
    gestartet wird, erhält einen kurzen `PATH` ohne Homebrew.
 5. den Suchpfad (`PATH`)
 
@@ -809,4 +808,4 @@ Vim-Hilfe hört nur auf `127.0.0.1`.
 
 - `Ctrl+Shift+6` kommt nicht in Vim an, stattdessen `Ctrl+6` benutzen.
 - `Ctrl+Tab` kommt als `Tab` an.
-- Auf manchen Linux-Desktops kommt die Position des Fensters nicht zurück.
+- Auf manchen Linux-Desktops kommt die Position des Fensters nicht zurück. Unter Wayland darf ein Programm sein Fenster nicht selbst platzieren; das entscheidet der Desktop.

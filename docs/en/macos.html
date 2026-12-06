@@ -33,9 +33,7 @@
     <a href="windows.html">Windows</a>
     <a href="linux.html">Linux</a>
     <a href="macos.html" aria-current="page">macOS</a>
-    <a href="readme.html">README</a>
     <a href="manual.html">Manual</a>
-    <a href="essay.html">Essay</a>
     <a class="lang" href="../de/macos.html" lang="de" hreflang="de">Deutsch</a>
   </nav>
 
@@ -47,7 +45,7 @@
     <li>macOS 13 Ventura or newer</li>
     <li>Xcode Command Line Tools (they include Git and the C compiler)</li>
     <li><a href="https://go.dev/dl/">Go</a> 1.26 or newer, stable release</li>
-    <li>Vim from Homebrew (<code>brew install vim</code>)</li>
+    <li>Vim: the one that comes with macOS is enough; one from Homebrew is optional</li>
   </ul>
 
   <h2>Install the tools</h2>
@@ -57,25 +55,21 @@
   <pre><code>brew install go</code></pre>
 
   <h2>Vim</h2>
-  <p>Install the Vim from Homebrew:</p>
-  <pre><code>brew install vim</code></pre>
-  <p>The Vim that comes with macOS (<code>/usr/bin/vim</code>) is not
-    recommended: with it a saved light color scheme was lost at the next start.</p>
-  <p>VimFrame looks into <code>/opt/homebrew/bin</code> and
-    <code>/usr/local/bin</code> first, so the Vim from Homebrew wins even when it
-    comes later on your search path. A program started from the Dock or the
-    Finder gets a short search path without Homebrew, which is another reason
-    for this. To choose a Vim yourself, set <code>VIMFRAME_VIM</code>:</p>
-  <pre><code>VIMFRAME_VIM="$(brew --prefix)/bin/vim" ./vimframe</code></pre>
-  <p>To keep the choice, add a line such as
-    <code>export VIMFRAME_VIM="$(brew --prefix)/bin/vim"</code> to
-    <code>~/.zshrc</code>. The window title shows which Vim is used.</p>
+  <p>VimFrame can run these editors:</p>
+  <ul>
+    <li>the Vim of macOS (<code>/usr/bin/vim</code>), which is already there</li>
+    <li>a Vim from Homebrew (<code>/opt/homebrew/bin/vim</code> or
+      <code>/usr/local/bin/vim</code>)</li>
+    <li>Neovim (<code>/opt/homebrew/bin/nvim</code> or
+      <code>/usr/local/bin/nvim</code>)</li>
+  </ul>
 
   <h2 id="build">Build</h2>
   <pre><code>git clone https://github.com/r11s/vimframe.git
 cd vimframe
 go build -tags production -trimpath -ldflags "-w -s"</code></pre>
-  <p>The first build downloads the required modules and can take a few minutes.</p>
+  <p>The first build downloads the required modules and can take a few minutes.
+    The result is <code>vimframe</code> in the same folder.</p>
   <p>The build script runs the same command. It also sets macOS 13.0 as the
     minimum version, which avoids a linker warning about a newer macOS
     version:</p>
@@ -86,7 +80,8 @@ go build -tags production -trimpath -ldflags "-w -s"</code></pre>
 
   <h2 id="install">Install</h2>
   <p>The build makes <code>vimframe.app</code> in the <code>vimframe</code> folder.
-    The install script puts it in place for you. In Terminal, in the
+    The install script puts it in place for you, so that you do not have to
+    start it from there. In Terminal, in the
     <code>vimframe</code> folder, after the build:</p>
   <pre><code>sh install-macos.sh</code></pre>
   <p>The script asks for</p>
@@ -117,7 +112,7 @@ go build -tags production -trimpath -ldflags "-w -s"</code></pre>
     control the Finder. Allow it, or deleting falls back to the question about
     deleting for good.</p>
 
-  <h2>Delete the clone</h2>
+  <h2 id="delete-clone">Delete the clone</h2>
   <p>After installing, the <code>vimframe</code> folder is no longer needed: the
     alias points to the installed copy. Go one level up and delete it:</p>
   <pre><code>cd ..
@@ -141,23 +136,12 @@ sh install-macos.sh</code></pre>
     script (nothing is built for this):</p>
   <pre><code>curl -O https://raw.githubusercontent.com/r11s/vimframe/main/install-macos.sh
 sh install-macos.sh</code></pre>
-  <p>The script finds the installation and asks: Update, Remove or Cancel. Choose
-    Remove, then delete the downloaded file. Update needs the built
-    <code>vimframe.app</code> next to the script and stops without it.</p>
-  <p>By hand: drag <code>vimframe.app</code> from <code>~/Applications</code> (or
-    the folder you chose) to the Trash, and the alias <code>VimFrame</code> from
-    the desktop. Your settings in
-    <code>~/Library/Application Support/vimframe</code> are separate; delete them
-    too if you want everything gone.</p>
 
   <h2>Settings</h2>
   <p>Settings are stored in <code>~/Library/Application Support/vimframe</code>:
     <code>settings.json</code> (color scheme, language) and
-    <code>session.json</code> (last state). Delete a file to start it fresh.</p>
+    <code>session.json</code> (last state).</p>
 
-  <footer>
-    <a href="../LICENSE.txt">MIT license</a>, Copyright (c) 2026 Rainer Strauss
-  </footer>
 </main>
 </body>
 </html>

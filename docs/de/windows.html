@@ -33,9 +33,7 @@
     <a href="windows.html" aria-current="page">Windows</a>
     <a href="linux.html">Linux</a>
     <a href="macos.html">macOS</a>
-    <a href="readme.html">README</a>
     <a href="manual.html">Handbuch</a>
-    <a href="essay.html">Essay</a>
     <a class="lang" href="../en/windows.html" lang="en" hreflang="en">English</a>
   </nav>
 
@@ -52,6 +50,14 @@
     <li>Microsoft Edge WebView2 (bei Windows 11 schon dabei)</li>
   </ul>
   <p>Node.js und ein C-Compiler werden nicht gebraucht.</p>
+
+  <h2>Vim</h2>
+  <p>VimFrame kann diese Editoren starten:</p>
+  <ul>
+    <li>Vim (<code>Program Files\Vim</code> oder <code>Program Files (x86)\Vim</code>)</li>
+    <li>Neovim (<code>Program Files\Neovim\bin\nvim.exe</code> oder
+      <code>%LocalAppData%\Programs\Neovim\bin\nvim.exe</code>)</li>
+  </ul>
 
   <h2 id="build">Bauen</h2>
   <p>Die Befehle funktionieren in PowerShell und in Git Bash.</p>
@@ -99,7 +105,7 @@ go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
   </ol>
   <p>Der Fenstertitel zeigt, welche <code>vim.exe</code> benutzt wird.</p>
 
-  <h2>Den Klon löschen</h2>
+  <h2 id="delete-clone">Klon löschen</h2>
   <p>Nach dem Installieren wird der Ordner <code>vimframe</code> nicht mehr
     gebraucht: Der Eintrag im Startmenü und die Verknüpfung zeigen auf die
     installierte Kopie. Gehe eine Ebene höher und lösche ihn (in PowerShell):</p>
@@ -124,26 +130,12 @@ git pull
     (dafür wird nichts gebaut):</p>
   <pre><code>irm https://raw.githubusercontent.com/r11s/vimframe/main/install-windows.ps1 -OutFile install-windows.ps1
 .\install-windows.ps1</code></pre>
-  <p>(<code>irm</code> ist die Kurzform von <code>Invoke-RestMethod</code>; es speichert
-    nur die Datei.) Das Skript findet die Installation und fragt: Aktualisieren,
-    Entfernen oder Abbrechen. Wähle Entfernen und lösche danach die heruntergeladene
-    Datei. Aktualisieren braucht das gebaute <code>vimframe.exe</code> neben dem
-    Skript und bricht ohne es ab.</p>
-  <p>Von Hand: lösche den Ordner <code>%LocalAppData%\Programs\VimFrame</code> (oder
-    den, den du gewählt hast), den Eintrag <code>VimFrame</code> im Startmenü und die
-    Verknüpfung auf dem Desktop. Deine Einstellungen in
-    <code>%AppData%\vimframe</code> sind getrennt; lösche sie auch, wenn alles weg
-    sein soll.</p>
 
   <h2>Einstellungen</h2>
   <p>Die Einstellungen liegen in <code>%AppData%\vimframe</code>:
     <code>settings.json</code> (Farbschema, Sprache) und
-    <code>session.json</code> (letzter Stand). Lösche eine Datei, um neu zu
-    beginnen.</p>
+    <code>session.json</code> (letzter Stand).</p>
 
-  <footer>
-    <a href="../LICENSE.txt">MIT-Lizenz (englisch)</a>, Copyright (c) 2026 Rainer Strauss
-  </footer>
 </main>
 </body>
 </html>

@@ -32,9 +32,7 @@
     <a href="windows.html">Windows</a>
     <a href="linux.html">Linux</a>
     <a href="macos.html">macOS</a>
-    <a href="readme.html">README</a>
     <a href="manual.html" aria-current="page">Handbuch</a>
-    <a href="essay.html">Essay</a>
     <a class="lang" href="../en/manual.html" lang="en" hreflang="en">English</a>
   </nav>
 
@@ -121,7 +119,7 @@ an Vim.</p>
 </tr>
 </tbody>
 </table>
-<p>In der englischen Oberfläche sind die Buchstaben <code>F</code>, <code>E</code>, <code>V</code> und <code>H</code>.</p>
+<p>In der englischen Oberfläche sind die Buchstaben <code>F</code>, <code>E</code>, <code>V</code>, <code>S</code> und <code>H</code>.</p>
 <h3 id="vim-befehle-im-menü">Vim-Befehle im Menü</h3>
 <p>Rechts neben vielen Einträgen steht grau der Vim-Befehl, der dasselbe bewirkt,
 zum Beispiel <code>:w</code> bei <strong>Speichern</strong> oder <code>:set number</code> bei <strong>Zeilennummern</strong>.
@@ -261,7 +259,7 @@ Sprache des Fensters.</p>
 Datum und Uhrzeit des Baus und den Commit, aus dem gebaut wurde, zum Beispiel
 <code>0.3.0 · 2026-12-05 14:32 · 27c3251+</code>. Ein <code>+</code> hinter dem Commit heisst: Dateien
 wurden seit diesem Commit geändert. Das fügen die Bau-Skripte an
-(<code>build-windows.sh</code>, <code>build-linux.sh</code>, <code>build-macos.sh</code>). Ein einfaches
+(<code>build-windows.sh</code>, <code>build-windows.ps1</code>, <code>build-linux.sh</code>, <code>build-macos.sh</code>). Ein einfaches
 <code>go build</code> zeigt nur die Versionsnummer.</p>
 <h2 id="dateien-und-ordner">Dateien und Ordner</h2>
 <h3 id="menü-datei">Menü Datei</h3>
@@ -1037,8 +1035,7 @@ zum Editor</strong>), wenn die Datei noch da ist</li>
 <li>nur Windows: <code>Program Files\Vim</code>, dann <code>Program Files (x86)\Vim</code>, jeweils die
 höchste Version</li>
 <li>nur macOS: <code>/opt/homebrew/bin</code> und <code>/usr/local/bin</code> (Homebrew), vor <code>PATH</code>.
-Das Vim von Homebrew wird dem von macOS vorgezogen, das ein gespeichertes
-helles Farbschema verliert. Ein Programm, das aus dem Dock oder dem Finder
+Das Vim von Homebrew wird dem von macOS vorgezogen. Ein Programm, das aus dem Dock oder dem Finder
 gestartet wird, erhält einen kurzen <code>PATH</code> ohne Homebrew.</li>
 <li>den Suchpfad (<code>PATH</code>)</li>
 </ol>
@@ -1115,14 +1112,10 @@ Vim-Hilfe hört nur auf <code>127.0.0.1</code>.</p>
 <ul>
 <li><code>Ctrl+Shift+6</code> kommt nicht in Vim an, stattdessen <code>Ctrl+6</code> benutzen.</li>
 <li><code>Ctrl+Tab</code> kommt als <code>Tab</code> an.</li>
-<li>Auf manchen Linux-Desktops kommt die Position des Fensters nicht zurück.</li>
+<li>Auf manchen Linux-Desktops kommt die Position des Fensters nicht zurück. Unter Wayland darf ein Programm sein Fenster nicht selbst platzieren; das entscheidet der Desktop.</li>
 </ul>
 
   </div>
-
-  <footer>
-    <a href="../LICENSE.txt">MIT-Lizenz (englisch)</a>, Copyright (c) 2026 Rainer Strauss
-  </footer>
 </main>
 </body>
 </html>
