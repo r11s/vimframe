@@ -72,7 +72,8 @@ go build -tags production -trimpath -ldflags "-w -s"</code></pre>
     dauern. Das Ergebnis ist <code>vimframe</code> im selben Ordner.</p>
   <p>Das Build-Skript führt denselben Befehl aus. Es setzt ausserdem macOS 13.0 als
     Mindestversion, was eine Linker-Warnung über eine neuere macOS-Version
-    vermeidet:</p>
+    vermeidet. Vorher prüft es die Version des Systems und hält mit einer klaren
+    Meldung an, wenn dein Mac ein älteres macOS hat:</p>
   <pre><code>./build-macos.sh</code></pre>
   <p>Das Skript macht auch <code>vimframe.app</code>: dasselbe Programm mit
     Symbol und Namen. Es braucht die Werkzeuge, die mit macOS kommen

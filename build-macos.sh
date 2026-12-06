@@ -4,10 +4,21 @@
 # the Finder).
 set -e                # stop at the first error
 cd "$(dirname "$0")"  # go to the script's folder
+# The oldest macOS that VimFrame is built for. If this Mac is older, say so
+# plainly instead of leaving it to an error message of the linker.
+minimum=13
+current=$(sw_vers -productVersion 2>/dev/null || true)
+case "${current%%.*}" in
+  ''|*[!0-9]*) ;;   # version not known: build anyway
+  *) if [ "${current%%.*}" -lt "$minimum" ]; then
+       echo "VimFrame needs macOS $minimum or newer; this Mac has macOS $current." >&2
+       exit 1
+     fi ;;
+esac
 # Same minimum version for compiling and linking, otherwise the linker warns.
-export MACOSX_DEPLOYMENT_TARGET=13.0
-export CGO_CFLAGS="-O2 -g -mmacosx-version-min=13.0"
-export CGO_LDFLAGS="-O2 -g -mmacosx-version-min=13.0"
+export MACOSX_DEPLOYMENT_TARGET=$minimum.0
+export CGO_CFLAGS="-O2 -g -mmacosx-version-min=$minimum.0"
+export CGO_LDFLAGS="-O2 -g -mmacosx-version-min=$minimum.0"
 . ./buildinfo.sh     # time and commit for Help > About VimFrame
 go build -tags production -trimpath -ldflags "-w -s $BUILDINFO"
 
@@ -53,7 +64,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>$version</string>
   <key>CFBundleVersion</key><string>$version</string>
-  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>LSMinimumSystemVersion</key><string>$minimum.0</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSAppleEventsUsageDescription</key><string>VimFrame moves files to the Trash through the Finder.</string>
 </dict>
