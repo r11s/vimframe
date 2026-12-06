@@ -377,18 +377,15 @@ colors of `style.css` apply.
 | `i18n.js` | texts of the interface |
 | `vendor/` | third party libraries, among them xterm.js |
 
-### Release packages
+### Licenses of the libraries
 
-`release.sh` runs on each system (Git Bash on Windows, Linux, macOS), calls the
-build script of that system and packs the result into `dist/`:
-`vimframe-<version>-<system>-<arch>.zip` (`.tar.gz` on Linux), and next to it a
-`.sha256` file with the checksum. The version comes from `version.go`. The script
-stops if files were changed since the last commit, so that a release can be found
-again by its commit. The licenses of the libraries (MIT, BSD) say that their text
-comes with the program, so `LICENSE` and `THIRD-PARTY-LICENSES.md` are in every
-package. When a library is added or changes its version, update
-`THIRD-PARTY-LICENSES.md`; `go version -m vimframe.exe` lists the modules that are
-in the program (checked on 5 December 2026: they match the table for Windows).
+The licenses of the libraries (MIT, BSD) say that their text comes with the
+program. `LICENSE` and `THIRD-PARTY-LICENSES.md` are in the repository. When a
+library is added or changes its version, update `THIRD-PARTY-LICENSES.md`;
+`go version -m vimframe.exe` lists the modules that are in the program (checked on
+5 December 2026: they match the table for Windows). There are no release packages:
+everybody builds VimFrame on the own system with the build script (`release.sh`,
+which packed them, was removed on 6 December 2026).
 
 ### Website
 
