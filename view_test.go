@@ -110,3 +110,20 @@ func TestStatusMessage(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// The scroll bar of the explorer is on unless the choice says false.
+func TestViewChoiceExplorerScrollbar(t *testing.T) {
+	data, err := json.Marshal(ViewChoice{})
+	if err != nil || string(data) != "{}" {
+		t.Fatalf("empty choice: %s, %v", data, err)
+	}
+	off := false
+	data, err = json.Marshal(ViewChoice{ExplorerScrollbar: &off})
+	if err != nil || !strings.Contains(string(data), `"explorerScrollbar":false`) {
+		t.Fatalf("choice: %s, %v", data, err)
+	}
+	var back ViewChoice
+	if err := json.Unmarshal(data, &back); err != nil || back.ExplorerScrollbar == nil || *back.ExplorerScrollbar {
+		t.Fatalf("round trip: %+v, %v", back, err)
+	}
+}

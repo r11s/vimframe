@@ -115,6 +115,25 @@ func (s *HelpService) Open() error {
 	return nil
 }
 
+// HelpLanguage tells the saved language of the help texts and the translations
+// that Vim has (settings page of VimFrame). It asks Vim first, so that a new
+// package counts.
+func (s *HelpService) HelpLanguage() help.LanguageChoice {
+	s.refresh()
+	return s.server.Language()
+}
+
+// SetHelpLanguage saves the language of the help texts, "auto", "en" or the code
+// of a translation, and gives back what HelpLanguage gives. The help applies it
+// with its next page. It is the setting that the settings page of the help
+// shows too.
+func (s *HelpService) SetHelpLanguage(code string) (help.LanguageChoice, error) {
+	if err := s.server.SetLanguage(code); err != nil {
+		return s.server.Language(), err
+	}
+	return s.server.Language(), nil
+}
+
 // websiteBase is the address of the website of VimFrame. It has one part for each
 // language, "en/" and "de/".
 const websiteBase = "https://r11s.github.io/vimframe/"

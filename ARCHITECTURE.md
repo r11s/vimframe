@@ -236,6 +236,15 @@ is read from the folder of the tags file that names it, and only files that a
 tags file names are served. The pages of a translation are named by their file,
 for example `/usr_05.dex`.
 
+The language of the help texts has two places to be set, the settings page of the
+help and the settings page of VimFrame (`frontend/settings.js`, setting
+`helpLanguage`), but only one place where it is kept: `help.json`. VimFrame's page
+goes through `HelpService.HelpLanguage` and `SetHelpLanguage`, which call
+`help.Server.Language` and `SetLanguage` (they share the `store` of the web server
+and change nothing but `helpLanguage`). `HelpLanguage` asks Vim first, so that a
+new package counts. Without translation the list is empty and the setting is
+greyed out.
+
 ## The files
 
 ### Go
@@ -258,7 +267,7 @@ for example `/usr_05.dex`.
 | `page.go` | HTML view: files beside the page, guard for calls |
 | `image.go` | read an image file |
 | `hex.go` | read a section of a binary file |
-| `helpservice.go` | menu Help > Vim Help: starts the help server, opens the browser; menu Help > VimFrame Website opens the website in the language of the window (`OpenWebsite`) |
+| `helpservice.go` | menu Help > Vim Help: starts the help server, opens the browser; menu Help > VimFrame Website opens the website in the language of the window (`OpenWebsite`); `HelpLanguage` and `SetHelpLanguage` for the setting "Help language" of the settings page |
 | `manual.go` | the manual inside the program: `manual/vimframe/de.md` and `en.md` embedded (`go:embed`), `manualTexts`, `manualLanguage` |
 | `webservice.go` | menu Help > Manual (`OpenManual`: starts the server without a web folder, opens the manual page); menu File > Open in Browser and Show as HTML: web folder (the opened folder), starting the server at the first use, show a file in the browser, show a file as HTML |
 | `colors.go` | color scheme and settings file |

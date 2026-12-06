@@ -181,6 +181,10 @@ export const setLayout = (explorer, statusBar) => Call.ByName(session + "SetLayo
 //
 // Starts the help server if needed and opens the help in the system browser.
 export const openHelp = () => Call.ByName("main.HelpService.Open");
+// The language of the help texts (settings page): { choice, options } with the
+// translations that Vim has, and saving a choice ("auto", "en" or a code).
+export const helpLanguage = () => Call.ByName("main.HelpService.HelpLanguage");
+export const setHelpLanguage = code => Call.ByName("main.HelpService.SetHelpLanguage", code);
 
 // Opens the website of VimFrame in the system browser, in the given language
 // ("en" or "de").

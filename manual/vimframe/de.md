@@ -611,6 +611,7 @@ Die Einstellungen von VimFrame:
 | Einstellung | Wirkung |
 |---|---|
 | Sprache | Deutsch oder Englisch |
+| Sprache der Hilfe | die Sprache der Vim-Hilfe: automatisch (wie in Vim), Englisch oder eine Übersetzung, die Vim kennt; ohne Übersetzung ausgegraut, die Hilfeseite hat dieselbe Einstellung |
 | Farbschema | das Schema von Vim; der Rahmen folgt seinen Farben |
 | Kontrast anpassen | Cursor und Cursorzeile gut sichtbar, von Anfang an eingeschaltet |
 | Attribute wie in gvim | fett, kursiv und unterstrichen des Schemas, von Anfang an eingeschaltet; nur für Vim, Neovim zeigt sie von selbst |
@@ -619,6 +620,7 @@ Die Einstellungen von VimFrame:
 | Cursorfarbe | rot, orange, gelb, grün, blau oder violett |
 | Maus wie in Neovim | Rechtsklick öffnet ein Menü, von Anfang an eingeschaltet; nur für Vim, Neovim verhält sich ohnehin so |
 | Mittlere und rechte Maustaste sperren | von Anfang an ausgeschaltet: diese Tasten gehen an Vim |
+| Scrollbalken im Explorer | von Anfang an eingeschaltet; ausgeschaltet: kein senkrechter Balken in der Dateiliste, das Mausrad scrollt weiter |
 
 Die Einstellungen von Vim:
 

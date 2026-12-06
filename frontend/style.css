@@ -130,6 +130,9 @@ main { flex: 1; min-width: 0; display: flex; }
 #folder-name.empty { font-weight: normal; color: var(--fg-dim); white-space: normal; cursor: pointer; }
 #folder-name, .row { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #tree { flex: 1; overflow: auto; }
+/* Setting "Scroll bar in the explorer" off: no bar, the wheel still scrolls. */
+#tree.no-scrollbar { scrollbar-width: none; }
+#tree.no-scrollbar::-webkit-scrollbar { display: none; }
 #sidebar ul { list-style: none; margin: 0; padding: 0; }
 #sidebar ul ul { padding-left: 12px; }
 .row {

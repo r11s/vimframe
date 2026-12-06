@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"sync"
 	"time"
@@ -35,8 +36,8 @@ type Info struct {
 
 // Server is the web server of the help.
 type Server struct {
-	info   func() (Info, error) // where the help files are, as Vim reports it
-	config string               // path of help.json, empty: settings are not saved
+	info  func() (Info, error) // where the help files are, as Vim reports it
+	store *store               // help.json (empty path: settings are not saved), shared with the web server
 
 	mu      sync.Mutex
 	address string // empty as long as the server is not running
@@ -48,7 +49,7 @@ type Server struct {
 // so that a new answer applies at once; config is the file for the settings of
 // the help page.
 func New(info func() (Info, error), config string) *Server {
-	return &Server{info: info, config: config}
+	return &Server{info: info, store: &store{path: config}}
 }
 
 // Address returns the address of the help start page, like
@@ -76,7 +77,7 @@ func (s *Server) Address() (string, error) {
 	}
 	port := listener.Addr().(*net.TCPAddr).Port
 	s.http = &http.Server{
-		Handler:           newServer(s.info, &store{path: s.config}, port),
+		Handler:           newServer(s.info, s.store, port),
 		ReadHeaderTimeout: 5 * time.Second,
 		IdleTimeout:       time.Minute,
 	}
@@ -102,4 +103,57 @@ func (s *Server) Close() {
 		_ = s.http.Close()
 		s.http, s.address = nil, ""
 	}
+}
+
+// LanguageOption is one translation of the help that Vim has found.
+type LanguageOption struct {
+	Code string `json:"code"` // such as "de"
+	Name string `json:"name"` // as the language calls itself, such as "Deutsch"
+}
+
+// LanguageChoice is what the settings of VimFrame show for the language of the
+// help texts: the saved choice and the translations to choose from.
+type LanguageChoice struct {
+	// Choice is "auto" (the option 'helplang' of Vim), "en" or the code of a
+	// translation.
+	Choice string `json:"choice"`
+	// Options are the translations that Vim has, sorted by code. Empty if there
+	// is none, then the choice changes nothing. A saved choice that is not found
+	// any more stays in the list until it is changed.
+	Options []LanguageOption `json:"options"`
+}
+
+// Language returns the saved choice and the translations of the help. It is the
+// same choice as on the settings page of the help (help.json).
+func (s *Server) Language() LanguageChoice {
+	v, _ := s.store.load() // an unreadable file: the defaults apply, as in the help
+	choice := LanguageChoice{Choice: v.HelpLanguage, Options: []LanguageOption{}}
+	info, err := s.info()
+	if err != nil || len(info.Translations) == 0 {
+		return choice
+	}
+	codes := make([]string, 0, len(info.Translations)+1)
+	for code := range info.Translations {
+		codes = append(codes, code)
+	}
+	if v.HelpLanguage != "auto" && v.HelpLanguage != "en" && !slices.Contains(codes, v.HelpLanguage) {
+		codes = append(codes, v.HelpLanguage)
+	}
+	slices.Sort(codes)
+	for _, code := range codes {
+		choice.Options = append(choice.Options, LanguageOption{Code: code, Name: languageName(code)})
+	}
+	return choice
+}
+
+// SetLanguage saves the language of the help texts: "auto", "en" or the code of
+// a translation. The other settings of the help stay as they are.
+func (s *Server) SetLanguage(code string) error {
+	if !validHelpLanguage(code) {
+		return fmt.Errorf("help language %q: not \"auto\" or two small letters", code)
+	}
+	// A file that cannot be read is ignored by the help as well; saving replaces it.
+	v, _ := s.store.load()
+	v.HelpLanguage = code
+	return s.store.save(v)
 }

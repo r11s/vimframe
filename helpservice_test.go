@@ -52,3 +52,30 @@ func TestWebsiteAddress(t *testing.T) {
 		}
 	}
 }
+
+func TestHelpLanguage(t *testing.T) {
+	s := newHelpService(filepath.Join(t.TempDir(), "settings.json"))
+	// Vim has not reported: automatic, nothing to choose.
+	if got := s.HelpLanguage(); got.Choice != "auto" || len(got.Options) != 0 {
+		t.Errorf("before the report: %+v", got)
+	}
+	s.setRuntime(RuntimeInfo{
+		Dir:  "/usr/share/vim/vim91",
+		Tags: []string{"/home/u/.vim/doc/tags-de"},
+		Lang: "de",
+	})
+	got := s.HelpLanguage()
+	if got.Choice != "auto" || len(got.Options) != 1 || got.Options[0].Code != "de" || got.Options[0].Name != "Deutsch" {
+		t.Errorf("with a translation: %+v", got)
+	}
+	got, err := s.SetHelpLanguage("de")
+	if err != nil || got.Choice != "de" {
+		t.Errorf("SetHelpLanguage(de): %+v, %v", got, err)
+	}
+	if got := s.HelpLanguage(); got.Choice != "de" {
+		t.Errorf("not remembered: %+v", got)
+	}
+	if got, err := s.SetHelpLanguage("german"); err == nil || got.Choice != "de" {
+		t.Errorf("SetHelpLanguage(german): %+v, %v", got, err)
+	}
+}

@@ -15,7 +15,7 @@ import "encoding/json"
 
 // ViewChoice is the user's own choice from the menu. A field that is not set
 // means: as in the vimrc. Contrast, GuiAttrs and NeovimMouse are on unless set
-// to false. The middle and the right mouse button go to Vim unless BlockButtons
+// to false, so is ExplorerScrollbar. The middle and the right mouse button go to Vim unless BlockButtons
 // is set.
 type ViewChoice struct {
 	Number         *bool `json:"number,omitempty"`
@@ -44,6 +44,10 @@ type ViewChoice struct {
 	// NeovimMouse sets 'mousemodel' to "popup_setpos" and gives Vim the small
 	// menu of Neovim for the right button. Not set: on. Off: Vim's own way.
 	NeovimMouse *bool `json:"neovimMouse,omitempty"`
+	// ExplorerScrollbar shows the vertical scroll bar of the file tree. Not set:
+	// on. Off: no bar, the tree still scrolls with the wheel. Only the user
+	// interface (app.js) uses it, Vim ignores it.
+	ExplorerScrollbar *bool `json:"explorerScrollbar,omitempty"`
 	// BlockButtons keeps the middle and the right mouse button from Vim. Not
 	// set: they go to Vim (paste, menu). Only the user interface (app.js) uses
 	// it, Vim ignores it. Before 4 December the buttons were blocked unless

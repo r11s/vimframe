@@ -26,14 +26,19 @@ const without = (view, ...names) => {
 //   setColors(name, look)      chooses a color scheme
 //   setLanguage(code)          chooses the language
 //   openVimrc()                opens the vimrc in a tab
+//   helpLanguage               { info(), set(code) }: the language of the Vim help texts
 //   vim                        { info(), set(path), choose(), setEditor(editor) }: the editor (Vim or
 //                              Neovim) and the path to it
 //   run(action)                runs an action that gives a promise, shows errors
 //   onChange(visible)          the page was shown or hidden
-export function createSettings({ panel, state, choose, setColors, setLanguage, openVimrc, vim: vimPath, run, onChange }) {
+export function createSettings({ panel, state, choose, setColors, setLanguage, openVimrc, helpLanguage: helpApi, vim: vimPath, run, onChange }) {
   const view = () => state().view;
   const vim = () => state().vimView;
   let editorInfo = null; // what Go said last about the chosen editor (see "editor" below)
+  // What Go said last about the language of the help: the choice and the
+  // translations Vim has (loaded when the page is shown, see "helpLanguage").
+  let helpChoice = { choice: "auto", options: [] };
+  const setHelpChoice = async code => { helpChoice = await helpApi.set(code); };
   // Chooses Vim or Neovim; the path row then shows the path of that editor.
   const chooseEditor = async value => {
     editorInfo = await vimPath.setEditor(value);
@@ -71,6 +76,17 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
     { id: "language", cat: "vimframe", kind: "choice",
       options: () => Object.entries(languages).map(([value, label]) => ({ value, label })),
       get: language, set: setLanguage },
+    // The language of the Vim help in the browser. Only translations that Vim
+    // has are offered; without one the choice would change nothing.
+    { id: "helpLanguage", cat: "vimframe", kind: "choice",
+      options: () => [{ value: "auto", label: t("helpLangAuto") }, { value: "en", label: "English" },
+        ...helpChoice.options.map(({ code, name }) => ({ value: code, label: name }))],
+      get: () => helpChoice.choice,
+      set: setHelpChoice,
+      enabled: () => helpChoice.options.length > 0,
+      changed: () => helpChoice.choice !== "auto",
+      reset: () => setHelpChoice("auto"),
+      load: async () => { helpChoice = await helpApi.info(); refresh(); } },
     { id: "colorScheme", cat: "vimframe", kind: "choice", options: schemeOptions,
       get: () => { const { colors, scheme, theme } = state(); return colors.choice ? theme + ":" + scheme : ""; },
       set: value => {
@@ -105,6 +121,7 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
       changed: () => !!view().cursorColor,
       reset: () => choose(without(view(), "cursorColor")) },
     onFlag("neovimMouse", "neovimMouse"),
+    onFlag("explorerScrollbar", "explorerScrollbar"),
     { id: "blockButtons", cat: "vimframe", kind: "flag",
       get: () => !!view().blockButtons,
       set: on => choose(on ? { ...view(), blockButtons: true } : without(view(), "blockButtons")),
@@ -239,6 +256,7 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
       control = element("select");
       root.append(control);
       control.addEventListener("change", () => act(() => def.set(control.value)));
+      if (def.load) load = () => run(def.load);
       let built = "";
       update = () => {
         const options = def.options();

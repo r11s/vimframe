@@ -585,6 +585,7 @@ The settings of VimFrame:
 | Setting | Effect |
 |---|---|
 | Language | German or English |
+| Help language | the language of the Vim help: automatic (as in Vim), English or a translation that Vim has; greyed out without a translation, the help page has the same setting |
 | Color scheme | the scheme of Vim; the frame follows its colors |
 | Adjust Contrast | cursor and cursor line easy to see, on from the start |
 | Attributes as in gvim | bold, italic and underline of the scheme, on from the start; Vim only, Neovim shows them by itself |
@@ -593,6 +594,7 @@ The settings of VimFrame:
 | Cursor Color | red, orange, yellow, green, blue or violet |
 | Mouse as in Neovim | right click opens a menu, on from the start; Vim only, Neovim behaves this way anyway |
 | Block Middle and Right Mouse Button | off from the start: these buttons go to Vim |
+| Scroll Bar in the Explorer | on from the start; off: no vertical bar in the file list, the wheel still scrolls |
 
 The settings of Vim:
 

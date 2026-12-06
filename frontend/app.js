@@ -321,6 +321,8 @@ term.parser.registerCsiHandler({ intermediates: " ", final: "q" },
 // useView takes over a choice.
 function useView(choice) {
   view = choice || {};
+  // The scroll bar of the explorer (style.css): on unless switched off.
+  $("tree").classList.toggle("no-scrollbar", view.explorerScrollbar === false);
   if (view.cursor) term.write("\x1b[0 q");
   applyCursor();
 }
@@ -340,6 +342,7 @@ const settings = createSettings({
   setColors: backend.setColors,
   setLanguage: backend.chooseLanguage,
   openVimrc: backend.openVimrc,
+  helpLanguage: { info: backend.helpLanguage, set: backend.setHelpLanguage },
   vim: { info: backend.vimInfo, set: backend.setVimPath, choose: backend.chooseVim, setEditor: backend.setEditor },
   run: action => call(action)(),
   onChange: () => { drawTabs(); focusEditor(); },

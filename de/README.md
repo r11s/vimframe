@@ -243,7 +243,9 @@ Wahl wird in `settings.json` gehalten.
 | Cursor, Blinken, Cursorfarbe | Form, Blinken und Farbe des Cursors |
 | Maus wie in Neovim | Von Anfang an eingeschaltet: Ein Rechtsklick öffnet ein Menü. Nur für Vim, Neovim verhält sich ohnehin so |
 | Mittlere und rechte Maustaste sperren | Von Anfang an ausgeschaltet: Wenn eingeschaltet, gehen diese Tasten nicht an Vim (siehe [Maus](#maus)) |
+| Scrollbalken im Explorer | Von Anfang an eingeschaltet: Wenn ausgeschaltet, hat die Dateiliste keinen senkrechten Balken und scrollt weiter mit dem Mausrad |
 | Sprache | Englisch oder Deutsch |
+| Sprache der Hilfe | Sprache der Vim-Hilfe: automatisch (wie in Vim), Englisch oder eine Übersetzung, die Vim kennt. Ohne Übersetzung ausgegraut; die Hilfeseite hat dieselbe Einstellung |
 | Zeilennummern, Relative Nummern, Cursorzeile hervorheben | `number`, `relativenumber`, `cursorline` |
 | Zeilenumbruch, Unsichtbare Zeichen | `wrap`, `list` |
 | Einrückung, Tabulator als Leerzeichen | `tabstop` und `shiftwidth`, `expandtab` |

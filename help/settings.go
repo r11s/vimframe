@@ -132,6 +132,14 @@ var languageNames = map[string]string{
 	"ru": "Русский", "uk": "Українська", "ja": "日本語", "ko": "한국어", "zh": "中文",
 }
 
+// languageName is the name of a language as it calls itself, or its code.
+func languageName(code string) string {
+	if name := languageNames[code]; name != "" {
+		return name
+	}
+	return code
+}
+
 // helpLanguageOptions lists the choices for the language of the help texts. It
 // is empty if Vim has no translation, then the choice would change nothing.
 func (s *server) helpLanguageOptions(words words, chosen string) []option {
@@ -149,11 +157,7 @@ func (s *server) helpLanguageOptions(words words, chosen string) []option {
 	}
 	list := []option{{"auto", words.AutoVim, chosen == "auto"}}
 	for _, code := range codes {
-		label := languageNames[code]
-		if label == "" {
-			label = code
-		}
-		list = append(list, option{code, label, code == chosen})
+		list = append(list, option{code, languageName(code), code == chosen})
 	}
 	return list
 }

@@ -9,6 +9,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -307,6 +308,61 @@ func TestTranslation(t *testing.T) {
 	info.Translations = nil
 	if has("settings", `name="helpLanguage"`) {
 		t.Errorf("settings page offers a help language without translations")
+	}
+}
+
+func TestHelpLanguageChoice(t *testing.T) {
+	info := translation(t)
+	config := filepath.Join(t.TempDir(), "help.json")
+	s := New(func() (Info, error) { return info, nil }, config)
+	defer s.Close()
+
+	// Nothing saved: automatic, with the translation Vim has.
+	got := s.Language()
+	if got.Choice != "auto" || !reflect.DeepEqual(got.Options, []LanguageOption{{"de", "Deutsch"}}) {
+		t.Errorf("start: %+v", got)
+	}
+	// The other settings of the help stay as they are.
+	if err := os.WriteFile(config, []byte(`{"background":"dark","fontSize":18}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.SetLanguage("de"); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Language(); got.Choice != "de" {
+		t.Errorf("after saving: %+v", got)
+	}
+	saved, err := (&store{path: config}).load()
+	if err != nil || saved.HelpLanguage != "de" || saved.Background != "dark" || saved.FontSize != 18 {
+		t.Errorf("file: %+v, %v", saved, err)
+	}
+	// What is not a choice is refused and changes nothing.
+	for _, bad := range []string{"", "DE", "german", "d", "../"} {
+		if err := s.SetLanguage(bad); err == nil {
+			t.Errorf("SetLanguage(%q) accepted", bad)
+		}
+	}
+	if got := s.Language(); got.Choice != "de" {
+		t.Errorf("after refused values: %+v", got)
+	}
+	// A choice that is not found any more stays in the list.
+	if err := s.SetLanguage("fr"); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Language(); got.Choice != "fr" || len(got.Options) != 2 || got.Options[0].Code != "de" || got.Options[1] != (LanguageOption{"fr", "Français"}) {
+		t.Errorf("missing translation: %+v", got)
+	}
+	// Without translation the list is empty (never nil: it becomes JSON).
+	info.Translations = nil
+	if err := s.SetLanguage("auto"); err != nil {
+		t.Fatal(err)
+	}
+	if got := s.Language(); got.Choice != "auto" || got.Options == nil || len(got.Options) != 0 {
+		t.Errorf("without translation: %+v", got)
+	}
+	// Without a configuration folder nothing is saved, and that is reported.
+	if err := New(func() (Info, error) { return info, nil }, "").SetLanguage("de"); err == nil {
+		t.Errorf("saved without a configuration folder")
 	}
 }
 

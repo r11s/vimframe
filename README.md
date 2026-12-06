@@ -233,7 +233,9 @@ vimrc; the choices are kept in `settings.json`.
 | Cursor, Blink, Cursor Color | Shape, blinking and color of the cursor |
 | Mouse as in Neovim | On by default: a right click opens a menu. Vim only, Neovim behaves this way anyway |
 | Block Middle and Right Mouse Button | Off by default: if on, these buttons do not go to Vim (see [Mouse](#mouse)) |
+| Scroll Bar in the Explorer | On by default: if off, the file list has no vertical bar and still scrolls with the wheel |
 | Language | English or German |
+| Help language | Language of the Vim help: automatic (as in Vim), English or a translation that Vim has. Greyed out without a translation; the help page has the same setting |
 | Line Numbers, Relative Numbers, Highlight Cursor Line | `number`, `relativenumber`, `cursorline` |
 | Line Wrap, Invisible Characters | `wrap`, `list` |
 | Indent, Tab as Spaces | `tabstop` and `shiftwidth`, `expandtab` |
