@@ -60,17 +60,18 @@ function New-Link($path, $target) {
     $link.Save()
 }
 
-# A running vimframe.exe cannot be replaced or deleted. Offer to close it.
-function Close-Running($exe) {
+# A running vimframe.exe cannot be replaced or deleted. The script never closes
+# it itself, because files that are open in it would be lost: you close it, and
+# the script waits.
+function Wait-Closed($exe) {
     $full = [IO.Path]::GetFullPath($exe)
-    $running = @(Get-Process -Name vimframe -ErrorAction SilentlyContinue |
-        Where-Object { $_.Path -and ([IO.Path]::GetFullPath($_.Path) -eq $full) })
-    if ($running.Count -eq 0) { return }
-    if (-not (Ask-YesNo 'VimFrame is running. Close it now?' $true)) {
-        throw 'VimFrame has to be closed first.'
+    while ($true) {
+        $running = @(Get-Process -Name vimframe -ErrorAction SilentlyContinue |
+            Where-Object { $_.Path -and ([IO.Path]::GetFullPath($_.Path) -eq $full) })
+        if ($running.Count -eq 0) { return }
+        $answer = Read-Host 'VimFrame is running. Save your files and close it, then press Enter (q = cancel)'
+        if ($answer.Trim().ToLower() -eq 'q') { throw 'Cancelled: VimFrame is still open.' }
     }
-    $running | Stop-Process -Force
-    Start-Sleep -Seconds 1
 }
 
 function Install-VimFrame($folder) {
@@ -85,7 +86,7 @@ function Install-VimFrame($folder) {
     if ($same) {
         Write-Host 'The program is in place already.'
     } else {
-        Close-Running $target
+        Wait-Closed $target
         New-Item -ItemType Directory -Force -Path $folder | Out-Null
         # Copy beside the target and rename, so that a failed copy leaves the old
         # file as it was.
@@ -116,7 +117,7 @@ function Install-VimFrame($folder) {
 }
 
 function Remove-VimFrame($exe) {
-    Close-Running $exe
+    Wait-Closed $exe
     foreach ($link in $desktopLink, $menuLink) {
         if (Test-Path -LiteralPath $link) {
             Invoke-Retry { Remove-Item -LiteralPath $link -Force }

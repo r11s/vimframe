@@ -35,17 +35,17 @@ ask() {
     done
 }
 
-# A running VimFrame is closed first, if you agree.
-close_running() {
-    if pgrep -x vimframe > /dev/null 2>&1; then
-        if ask "VimFrame is running. Close it now?" y; then
-            pkill -x vimframe || true
-            sleep 1
-        else
-            echo "VimFrame has to be closed first." >&2
-            exit 1
-        fi
-    fi
+# The app cannot be replaced while it runs. The script never closes it itself,
+# because files that are open in it would be lost: you close it, and the script
+# waits.
+wait_closed() {
+    while pgrep -x vimframe > /dev/null 2>&1; do
+        printf 'VimFrame is running. Save your files and close it, then press Enter (q = cancel) '
+        read -r answer || answer="q"
+        case "$answer" in
+            q|Q) echo "Cancelled: VimFrame is still open." >&2; exit 1 ;;
+        esac
+    done
 }
 
 # Takes the alias or link on the desktop away (only a file or a link, never a
@@ -77,7 +77,7 @@ install_to() {
     if [ "$source" -ef "$target" ]; then
         echo "The program is in place already."
     else
-        close_running
+        wait_closed
         # Copy beside the target and rename, so that a failed copy leaves the old
         # app as it was. ditto is part of macOS and copies an app as it is.
         rm -rf "$target.new"
@@ -118,7 +118,7 @@ install_to() {
 
 remove_installed() {
     app=$1
-    close_running
+    wait_closed
     remove_desktop_link
     rm -rf "$app"
     rm -f "$record"
