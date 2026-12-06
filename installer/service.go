@@ -47,12 +47,23 @@ func (s *InstallerService) ChooseFolder(start string) (string, error) {
 
 // ChooseProgram shows the dialog of the system for the program of VimFrame, for
 // the case that it is not next to the installer. On macOS the program is a
-// folder (vimframe.app), which the dialog treats as a file.
-func (s *InstallerService) ChooseProgram() (string, error) {
+// folder (vimframe.app), which the dialog treats as a file. It starts in the
+// folder of the program chosen so far (current), or else in the folder of the
+// installer.
+func (s *InstallerService) ChooseProgram(current string) (string, error) {
 	dialog := s.app.Dialog.OpenFile().
 		CanChooseFiles(true).
 		CanChooseDirectories(false).
 		AttachToWindow(s.win)
+	start := ""
+	if current != "" {
+		start = filepath.Dir(current)
+	} else if exe, err := os.Executable(); err == nil {
+		start = setup.ExeDir(exe)
+	}
+	if dir := existingFolder(start); dir != "" {
+		dialog.SetDirectory(dir)
+	}
 	return chosen(dialog.PromptForSingleSelection())
 }
 

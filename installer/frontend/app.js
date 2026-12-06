@@ -130,7 +130,7 @@ function form() {
     ? el("span", { class: "path" }, state.source)
     : el("span", { class: "path missing" }, fill(texts.notFound, { name: info.programName }));
   const chooseProgram = el("button", { onclick: async () => {
-    const path = await call("ChooseProgram").catch(() => "");
+    const path = await call("ChooseProgram", state.source || "").catch(() => "");
     if (path) { state.source = path; form(); }
   } }, ready ? texts.change : texts.choose);
 
