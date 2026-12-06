@@ -223,13 +223,23 @@ func (s *Server) Address(file string) (string, error) {
 }
 
 // realPath is path with links resolved as far as it exists, so that two paths
-// to one place compare equal.
+// to one place compare equal. A file that does not exist (yet) counts too: the
+// folder it would be in is resolved and its name follows. This matters on macOS,
+// where the temporary folder /var is a link to /private/var.
 func realPath(p string) string {
 	p = filepath.Clean(p)
-	if r, err := filepath.EvalSymlinks(p); err == nil {
-		return r
+	rest := ""
+	for dir := p; ; {
+		if r, err := filepath.EvalSymlinks(dir); err == nil {
+			return filepath.Join(r, rest)
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return p // nothing of it exists
+		}
+		rest = filepath.Join(filepath.Base(dir), rest)
+		dir = parent
 	}
-	return p
 }
 
 // ServeHTTP answers a request.

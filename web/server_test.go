@@ -26,7 +26,7 @@ func site(t *testing.T) (folder string, s *Server, port int) {
 		"a/index.html":   "<h1>a</h1>",
 		"a/css/x.css":    "body{}",
 		"a/app.js":       "1",
-		"a/data.xyz":     "\x00?",
+		"a/data.vfbin":   "\x00?",
 		"a/main.go":      "package main\n// héllo\n",
 		"a/old.py":       "caf\xe9\n",
 		"a/run.ts":       "let x: number = 1\n",
@@ -178,14 +178,14 @@ func TestTypes(t *testing.T) {
 	_, _, port := site(t)
 	host := "a.localhost:" + strconv.Itoa(port)
 	for path, want := range map[string]string{
-		"/":          "text/html; charset=utf-8",
-		"/css/x.css": "text/css; charset=utf-8",
-		"/app.js":    "text/javascript; charset=utf-8",
-		"/data.xyz":  "application/octet-stream",  // a NUL byte: binary
-		"/main.go":   "text/plain; charset=utf-8", // unknown name, text
-		"/old.py":    "text/plain",                // not UTF-8: the browser decides
-		"/run.ts":    "text/plain; charset=utf-8", // some systems call .ts a video
-		"/notes.zzz": "text/plain; charset=utf-8", // empty
+		"/":           "text/html; charset=utf-8",
+		"/css/x.css":  "text/css; charset=utf-8",
+		"/app.js":     "text/javascript; charset=utf-8",
+		"/data.vfbin": "application/octet-stream",  // a NUL byte: binary; an extension that no system knows
+		"/main.go":    "text/plain; charset=utf-8", // unknown name, text
+		"/old.py":     "text/plain",                // not UTF-8: the browser decides
+		"/run.ts":     "text/plain; charset=utf-8", // some systems call .ts a video
+		"/notes.zzz":  "text/plain; charset=utf-8", // empty
 	} {
 		got := get(t, port, "GET", host, path)
 		if ct := got.header.Get("Content-Type"); ct != want {
@@ -411,5 +411,26 @@ func TestTextBoundary(t *testing.T) {
 	}
 	if got.body != text {
 		t.Errorf("body: %d bytes, want %d", len(got.body), len(text))
+	}
+}
+
+// A path to a file that does not exist yet is resolved through the links of the
+// folders that do, so it compares equal to the path of the folder.
+func TestRealPath(t *testing.T) {
+	dir := t.TempDir()
+	real := filepath.Join(dir, "real")
+	if err := os.Mkdir(real, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(dir, "link")
+	if err := os.Symlink(real, link); err != nil {
+		t.Skip("no links here:", err)
+	}
+	want := filepath.Join(realPath(real), "sub", "x.html")
+	if got := realPath(filepath.Join(link, "sub", "x.html")); got != want {
+		t.Errorf("realPath: %q (want %q)", got, want)
+	}
+	if got, want := realPath(real), realPath(link); got != want {
+		t.Errorf("existing: %q and %q", got, want)
 	}
 }
