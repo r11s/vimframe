@@ -3,8 +3,6 @@
 // docs/de/, with the same file names in both. Made from Markdown files:
 //
 //   en/manual.html     manual/vimframe/en.md             de/manual.html    manual/vimframe/de.md
-//   en/build.html      BUILD.md                          de/build.html     de/BUILD.md
-//   en/roadmap.html    ROADMAP.md                        de/roadmap.html   de/ROADMAP.md
 //
 // (A page is made when its entry is in the list "jobs" below; the German pages that
 // are not written yet are not in it.) It also
@@ -12,17 +10,13 @@
 //   - writes the menu (<nav>) of the pages written by hand
 //     (index, windows, linux, macos in each language): the menu has the pages that
 //     exist, and a link to the same page in the other language, if there is one;
-//   - copies LICENSE into docs/ (list "copies"). The license is English only, the
-//     German pages link to it. The texts of the libraries are not on the website:
-//     a link to THIRD-PARTY-LICENSES.md goes to the file in the repository (list
-//     "repoFiles");
+//   - sends a link to THIRD-PARTY-LICENSES.md (the texts of the libraries are not
+//     on the website) to the file in the repository (list "repoFiles");
 //   - writes the lines for search engines and link previews into the head of every
 //     page (between "<!-- seo -->" and "<!-- /seo -->"): the address of the page
 //     itself (canonical), its other language (hreflang) and the Open Graph and
 //     Twitter tags; the same for the start page docs/index.html, and the file
 //     docs/sitemap.xml;
-//   - writes the small pages at the old addresses (docs/windows.html and so on) that
-//     send the visitor to the new place (list "moved");
 //   - compares the two languages and warns about a page that exists in one language
 //     only, and about a page that has a different number of sections in the two
 //     languages (the texts are written by hand in both, so this is how a missing
@@ -30,7 +24,7 @@
 //
 // Nothing on the website leads to GitHub except the link to the repository itself
 // and the files in it that are listed in "repoFiles": a link in a Markdown file to
-// another file of the project must have a page, a copy or an entry there, otherwise
+// another file of the project must have a page or an entry there, otherwise
 // the script stops with an error.
 //
 // Run it from the project folder:
@@ -42,7 +36,7 @@
 // (The name is from the time when README.md was the only one.)
 
 import { createRequire } from "node:module";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { posix } from "node:path";
 
 const require = createRequire(import.meta.url);
@@ -80,30 +74,6 @@ const jobs = [
     lead: "Die Arbeit mit VimFrame, Schritt für Schritt.",
     drop: [/^# .*\n+/, /^## Inhalt\n+(- .*\n)+\n/m],
   },
-  {
-    id: "build", lang: "en", source: "BUILD.md", title: "Building VimFrame",
-    heading: "Building VimFrame",
-    description: "How to build VimFrame from the source, step by step for each system.",
-    drop: [/^# .*\n+/],
-  },
-  {
-    id: "build", lang: "de", source: "de/BUILD.md", title: "VimFrame bauen",
-    heading: "VimFrame bauen",
-    description: "Wie du VimFrame aus dem Quellcode baust, Schritt für Schritt für jedes System.",
-    drop: [/^# .*\n+/],
-  },
-  {
-    id: "roadmap", lang: "en", source: "ROADMAP.md", title: "VimFrame roadmap",
-    heading: "Roadmap",
-    description: "What is planned for VimFrame, in the order we intend to do it.",
-    drop: [/^# .*\n+/],
-  },
-  {
-    id: "roadmap", lang: "de", source: "de/ROADMAP.md", title: "VimFrame Roadmap",
-    heading: "Roadmap",
-    description: "Was für VimFrame geplant ist, in der Reihenfolge, in der wir es angehen wollen.",
-    drop: [/^# .*\n+/],
-  },
 ];
 
 // A page exists if it is made here or written by hand.
@@ -111,30 +81,15 @@ const exists = (lang, id) =>
   jobs.some(job => job.lang === lang && job.id === id) || existsSync(`docs/${lang}/${id}.html`);
 
 // Files of the project that a page of the website may link to: Markdown files that
-// have a page here (language, page), and files that are copied into docs/.
+// have a page here (language, page).
 const pageFiles = {
-  "BUILD.md": ["en", "build"], "de/BUILD.md": ["de", "build"],
-  "ROADMAP.md": ["en", "roadmap"], "de/ROADMAP.md": ["de", "roadmap"],
   "manual/vimframe/en.md": ["en", "manual"], "manual/vimframe/de.md": ["de", "manual"],
 };
-const copies = { "LICENSE": "LICENSE.txt" };
 // Files that stay on GitHub, with the address (the license texts of the libraries).
 const repoFiles = {
-  "essay/who-programs-here.md": "https://github.com/r11s/vimframe/blob/main/essay/who-programs-here.md",
-  "essay/wer-programmiert-hier.md": "https://github.com/r11s/vimframe/blob/main/essay/wer-programmiert-hier.md",
-  "README.md": "https://github.com/r11s/vimframe/blob/main/README.md",
-  "de/README.md": "https://github.com/r11s/vimframe/blob/main/de/README.md",
   "THIRD-PARTY-LICENSES.md": "https://github.com/r11s/vimframe/blob/main/THIRD-PARTY-LICENSES.md",
 };
-// The addresses from before the two languages: page -> where it is now.
-const moved = {
-  windows: "en/windows", linux: "en/linux", macos: "en/macos",
-  manual: "en/manual", build: "en/build", roadmap: "en/roadmap",
-  handbuch: "de/manual",
-};
-
 for (const lang of langs) mkdirSync(`docs/${lang}`, { recursive: true });
-for (const [from, to] of Object.entries(copies)) copyFileSync(from, `docs/${to}`);
 
 // The menu of a page, with the link to the same page in the other language.
 function nav(lang, id) {
@@ -187,7 +142,7 @@ function withSeo(page, block) {
   return page.replace(found[0], () => found[0] + block + "\n");
 }
 
-// A link in a Markdown file: to a page or copy of the website, relative to this page.
+// A link in a Markdown file: to a page of the website, relative to this page.
 function link(href, job) {
   if (href.startsWith(site)) {
     const rest = href.slice(site.length);
@@ -201,11 +156,10 @@ function link(href, job) {
   const [target, fragment] = href.split("#");
   const file = posix.normalize(posix.join(posix.dirname(job.source), target));
   const add = target => (fragment ? `${target}#${fragment}` : target);
-  if (copies[file]) return add(`../${copies[file]}`);
   if (repoFiles[file]) return add(repoFiles[file]);
   const page = pageFiles[file];
   if (!page || !exists(page[0], page[1])) {
-    throw new Error(`${job.lang}/${job.id}.html: the link to ${href} has no page or copy in docs/`);
+    throw new Error(`${job.lang}/${job.id}.html: the link to ${href} has no page in docs/ or entry in repoFiles`);
   }
   return add(page[0] === job.lang ? `${page[1]}.html` : `../${page[0]}/${page[1]}.html`);
 }
@@ -236,7 +190,7 @@ function build(job) {
       if (token.tag === "h2") headings.push({ id: token.attrGet("id"), label });
     });
     // Links: the website's own pages are relative; a link to a file of the project
-    // goes to its page or its copy in docs/. Only the repository itself is on GitHub.
+    // goes to its page in docs/. Only the repository itself is on GitHub.
     for (const token of tokens) {
       for (const child of token.children || []) {
         if (child.type === "link_open") child.attrSet("href", link(child.attrGet("href"), job));
@@ -341,27 +295,6 @@ ${urls.join("\n")}
 </urlset>
 `);
   console.log(`docs/sitemap.xml: ${urls.length} addresses`);
-}
-
-// The pages at the old addresses send the visitor to the new place.
-for (const [old, target] of Object.entries(moved)) {
-  const [lang, id] = target.split("/");
-  if (!exists(lang, id)) throw new Error(`docs/${old}.html: ${target}.html does not exist`);
-  writeFileSync(`docs/${old}.html`, `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>VimFrame</title>
-<meta name="robots" content="noindex">
-<link rel="canonical" href="${site}${target}.html">
-<meta http-equiv="refresh" content="0; url=${target}.html">
-<script>location.replace("${target}.html" + location.hash);</script>
-</head>
-<body>
-<p>This page has moved to <a href="${target}.html">${target}.html</a>.</p>
-</body>
-</html>
-`);
 }
 
 // The two languages must say the same: warn about a page in one language only and

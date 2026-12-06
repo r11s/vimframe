@@ -384,11 +384,10 @@ holds the languages that have a website). Style and scripts (`style.css`, `theme
 `copy.js`), the favicon (it is also the icon in the menu) and the picture on the start pages
 are shared and stay in `docs/`.
 
-Most pages are not written by hand. `node tools/readme-page.mjs` makes them from
-Markdown with markdown-it from `frontend/vendor/` (the list `jobs` in the script):
-`manual` from `manual/vimframe/en.md` / `de.md`, `build` from `BUILD.md` / `de/BUILD.md`, `roadmap` from
-`ROADMAP.md` / `de/ROADMAP.md`. The README, the essay and `AI.md` have no page; links to them go to GitHub
-(list `repoFiles`). The pages written by hand are `index`, `windows`, `linux` and `macos` in each
+Only the manual is made from Markdown, with markdown-it from `frontend/vendor/` (the
+list `jobs` in `node tools/readme-page.mjs`): `manual` from `manual/vimframe/en.md` /
+`de.md`. The README, `BUILD.md`, `ROADMAP.md`, the essay and `AI.md` have no page on the
+website; they stay in the repository. The pages written by hand are `index`, `windows`, `linux` and `macos` in each
 language; the script writes their menu. The menu has the pages that exist
 in that language (list `menuItems`) and a link to the same page in the other language,
 if there is one. A page that exists in one language only is therefore simply not
@@ -396,20 +395,15 @@ offered in the other, and the script prints a warning about it. It also warns wh
 a page has a different number of sections in the two languages, because the texts
 are written by hand in both.
 
-The script also copies `LICENSE` into `docs/` (it is English only; the German pages
-link to it) and writes the small pages at the old addresses (`docs/windows.html` and so on, list `moved`) that send the visitor
-on. Run it after every change of one of the Markdown files and commit the results.
+Run it after every change of one of the Markdown files and commit the results.
 Nothing on the website leads to GitHub except the link to the repository and the
 license texts of the libraries: `THIRD-PARTY-LICENSES.md` is not on the website
 (the license texts have to come with the program and the source, not with the
 website), a link to it goes to the file in the repository (list `repoFiles`). Any other
-link to a file of the project in one of the Markdown files needs a page or a copy
-(the lists `pageFiles` and `copies`), otherwise the script stops with an error.
+link to a file of the project in one of the Markdown files needs a page or an entry
+(the lists `pageFiles` and `repoFiles`), otherwise the script stops with an error.
 Links in the Markdown files are written relative to the file, as GitHub reads them
-(`../LICENSE` in `de/README.md`); the script resolves them the same way. The line
-`[Deutsch](de/README.md)` / `[English](../README.md)` under the title of the two
-READMEs is for readers on GitHub and is left out of the website page, which has the
-language switch in its menu. The two
+(`../LICENSE` in `de/README.md`); the script resolves them the same way. The two
 manuals are kept in step by hand (same headings, same tables), and so are the
 English and German versions of the other texts.
 
