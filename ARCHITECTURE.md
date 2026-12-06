@@ -386,7 +386,7 @@ are shared and stay in `docs/`.
 
 Only the manual is made from Markdown, with markdown-it from `frontend/vendor/` (the
 list `jobs` in `node tools/readme-page.mjs`): `manual` from `manual/vimframe/en.md` /
-`de.md`. The README, `BUILD.md`, `ROADMAP.md`, the essay and `AI.md` have no page on the
+`de.md`. The README, `BUILD.md` and `ROADMAP.md` have no page on the
 website; they stay in the repository. The pages written by hand are `index`, `windows`, `linux` and `macos` in each
 language; the script writes their menu. The menu has the pages that exist
 in that language (list `menuItems`) and a link to the same page in the other language,

@@ -532,9 +532,6 @@ der Hilfeseite.
 Code und Bilder sind mit Hilfe künstlicher Intelligenz entstanden.
 Ideen, Entscheidungen und Tests: der Entwickler.
 
-Wer was tut und wer wofür verantwortlich ist, steht auf der Seite
-[KI und Entwickler](AI.md).
-
 ## Lizenz
 
 MIT, siehe [LICENSE](../LICENSE).
