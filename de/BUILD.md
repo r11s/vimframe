@@ -36,6 +36,10 @@ Commit mitgibt (mit einem `+`, wenn seither Dateien geändert wurden). Hilfe >
 Über VimFrame zeigt sie hinter der Versionsnummer. Ein einfaches `go build` geht
 auch; es zeigt nur die Nummer.
 
+Jedes Skript baut auch den Installer (siehe unten) und legt ihn neben VimFrame:
+`vimframe-installer.exe`, `vimframe-installer` oder `vimframe-installer.app`. Ein
+einfaches `go build` baut nur VimFrame.
+
 `build-macos.sh` baut für macOS 13 oder neuer. Diese eine Version beim Kompilieren
 und Linken zu setzen vermeidet die Linker-Warnung über eine neuere macOS-Version.
 
@@ -66,11 +70,8 @@ Ubuntu 24.04 oder neuer:
 Das kleine `vim`, das Ubuntu vorinstalliert, genügt nicht. Ist Go 1.26 oder neuer
 schon im Suchpfad, geht auch ein einfaches `go build`.
 
-Um VimFrame mit seinem Symbol ins Anwendungsmenü zu bringen, führe nach dem Build
-im Ordner `vimframe` dies aus (`./install-linux.sh remove` nimmt es wieder
-heraus):
-
-    sh install-linux.sh
+Um VimFrame mit seinem Symbol ins Anwendungsmenü zu bringen, benutze den
+Installer (siehe unten).
 
 ## macOS
 
@@ -88,6 +89,35 @@ mit `sips` und `iconutil` gemacht, ad hoc mit `codesign` signiert). Öffne es mi
 `open vimframe.app` oder per Doppelklick. So gestartet bekommt es einen kurzen
 `PATH` ohne Homebrew, siehe unten. Die Menüleiste von macOS hat nur Über,
 Ausblenden und Beenden (`appmenu_darwin.go`).
+
+## Installer
+
+`installer/` ist ein eigenes Programm mit eigenem Go-Modul (`installer/go.mod`)
+und eigenen Build-Skripten. Es enthält VimFrame nicht: Es sucht `vimframe.exe`,
+`vimframe` oder `vimframe.app` neben sich und fragt nach der Datei, wenn sie nicht
+da ist. Starte es mit einem Doppelklick; es hat ein Fenster und keine Optionen:
+
+- Es kopiert VimFrame in einen Ordner des aktuellen Benutzers und braucht keine
+  Administratorrechte: `%LocalAppData%\Programs\VimFrame` unter Windows,
+  `~/.local/bin` unter Linux, `~/Applications` unter macOS. Du kannst einen
+  anderen Ordner wählen.
+- Es legt den Eintrag im Startmenü (Windows) oder im Anwendungsmenü mit dem Symbol
+  (Linux) an und fragt, ob eine Verknüpfung auf dem Desktop gewünscht ist.
+- Nochmals gestartet findet es die Installation und bietet Aktualisieren oder
+  Entfernen an.
+
+Nach dem Installieren wird der Ordner `vimframe` nicht mehr gebraucht und kann
+gelöscht werden. VimFrame braucht zur Laufzeit Vim oder Neovim, WebView2
+(Windows) oder GTK 4 und WebKitGTK 6 (Linux).
+
+Den Installer bauen die drei Build-Skripte im Hauptordner, oder du baust ihn
+allein:
+
+    cd installer
+    ./build-windows.sh    # oder build-linux.sh, build-macos.sh
+
+Die Arbeit macht das Paket `installer/setup/`, das Wails nicht kennt; es hat Tests
+(`cd installer && go test ./setup`).
 
 ## Welches Vim benutzt wird
 
@@ -113,7 +143,7 @@ Unter macOS trägt das App-Bundle `vimframe.app` das Symbol (`build-macos.sh`). 
 Programm setzt das Dock-Symbol auch selbst, aus `icon/vimframe.png`
 (`icon_darwin.go`); das benutzt ein einfaches `./vimframe`. Unter Linux hat GTK 4
 dafür keinen Weg. Dort kommt das Symbol aus einer Starter-Datei, die
-`install-linux.sh` zusammen mit einer Kopie des Symbols nach `~/.local/share`
+der Installer zusammen mit einer Kopie des Symbols nach `~/.local/share`
 schreibt.
 
 ## Release-Pakete
@@ -128,8 +158,8 @@ letzten Commit Dateien geändert wurden (oder benutze `--allow-dirty`).
     ./release.sh --no-build      # packen, was schon gebaut ist
 
 Jedes Paket enthält das Programm, `LICENSE` und `THIRD-PARTY-LICENSES.md` (die
-Lizenzen der Bibliotheken verlangen, dass ihr Text mit dem Programm kommt), unter
-Linux dazu `install-linux.sh` mit seinem Symbol. Daneben schreibt das Skript eine
+Lizenzen der Bibliotheken verlangen, dass ihr Text mit dem Programm kommt), dazu
+der Installer. Daneben schreibt das Skript eine
 `.sha256`-Datei mit der SHA-256-Prüfsumme, die `sha256sum -c` liest. Die Dateien
 liegen in `dist/`, das nicht zum Repository gehört. Führe das Skript auf jedem
 System aus und hänge dann die Pakete und die `.sha256`-Dateien an die Release auf

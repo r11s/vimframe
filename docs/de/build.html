@@ -46,6 +46,7 @@
     <a href="#windows">Windows</a>
     <a href="#linux">Linux</a>
     <a href="#macos">macOS</a>
+    <a href="#installer">Installer</a>
     <a href="#welches-vim-benutzt-wird">Welches Vim benutzt wird</a>
     <a href="#symbol">Symbol</a>
     <a href="#release-pakete">Release-Pakete</a>
@@ -80,6 +81,9 @@ neueres GTK in einer Bibliothek auslöst.</p>
 Commit mitgibt (mit einem <code>+</code>, wenn seither Dateien geändert wurden). Hilfe &gt;
 Über VimFrame zeigt sie hinter der Versionsnummer. Ein einfaches <code>go build</code> geht
 auch; es zeigt nur die Nummer.</p>
+<p>Jedes Skript baut auch den Installer (siehe unten) und legt ihn neben VimFrame:
+<code>vimframe-installer.exe</code>, <code>vimframe-installer</code> oder <code>vimframe-installer.app</code>. Ein
+einfaches <code>go build</code> baut nur VimFrame.</p>
 <p><code>build-macos.sh</code> baut für macOS 13 oder neuer. Diese eine Version beim Kompilieren
 und Linken zu setzen vermeidet die Linker-Warnung über eine neuere macOS-Version.</p>
 <h2 id="windows">Windows</h2>
@@ -102,11 +106,8 @@ sudo apt install git golang-1.26-go build-essential pkg-config \
 </code></pre>
 <p>Das kleine <code>vim</code>, das Ubuntu vorinstalliert, genügt nicht. Ist Go 1.26 oder neuer
 schon im Suchpfad, geht auch ein einfaches <code>go build</code>.</p>
-<p>Um VimFrame mit seinem Symbol ins Anwendungsmenü zu bringen, führe nach dem Build
-im Ordner <code>vimframe</code> dies aus (<code>./install-linux.sh remove</code> nimmt es wieder
-heraus):</p>
-<pre><code>sh install-linux.sh
-</code></pre>
+<p>Um VimFrame mit seinem Symbol ins Anwendungsmenü zu bringen, benutze den
+Installer (siehe unten).</p>
 <h2 id="macos">macOS</h2>
 <p>Installiere die Xcode Command Line Tools (<code>xcode-select --install</code>), Go und Vim
 von Homebrew (<code>brew install vim</code>). Das eingebaute Vim von macOS ist nicht zu
@@ -121,6 +122,31 @@ mit <code>sips</code> und <code>iconutil</code> gemacht, ad hoc mit <code>codesi
 <code>open vimframe.app</code> oder per Doppelklick. So gestartet bekommt es einen kurzen
 <code>PATH</code> ohne Homebrew, siehe unten. Die Menüleiste von macOS hat nur Über,
 Ausblenden und Beenden (<code>appmenu_darwin.go</code>).</p>
+<h2 id="installer">Installer</h2>
+<p><code>installer/</code> ist ein eigenes Programm mit eigenem Go-Modul (<code>installer/go.mod</code>)
+und eigenen Build-Skripten. Es enthält VimFrame nicht: Es sucht <code>vimframe.exe</code>,
+<code>vimframe</code> oder <code>vimframe.app</code> neben sich und fragt nach der Datei, wenn sie nicht
+da ist. Starte es mit einem Doppelklick; es hat ein Fenster und keine Optionen:</p>
+<ul>
+<li>Es kopiert VimFrame in einen Ordner des aktuellen Benutzers und braucht keine
+Administratorrechte: <code>%LocalAppData%\Programs\VimFrame</code> unter Windows,
+<code>~/.local/bin</code> unter Linux, <code>~/Applications</code> unter macOS. Du kannst einen
+anderen Ordner wählen.</li>
+<li>Es legt den Eintrag im Startmenü (Windows) oder im Anwendungsmenü mit dem Symbol
+(Linux) an und fragt, ob eine Verknüpfung auf dem Desktop gewünscht ist.</li>
+<li>Nochmals gestartet findet es die Installation und bietet Aktualisieren oder
+Entfernen an.</li>
+</ul>
+<p>Nach dem Installieren wird der Ordner <code>vimframe</code> nicht mehr gebraucht und kann
+gelöscht werden. VimFrame braucht zur Laufzeit Vim oder Neovim, WebView2
+(Windows) oder GTK 4 und WebKitGTK 6 (Linux).</p>
+<p>Den Installer bauen die drei Build-Skripte im Hauptordner, oder du baust ihn
+allein:</p>
+<pre><code>cd installer
+./build-windows.sh    # oder build-linux.sh, build-macos.sh
+</code></pre>
+<p>Die Arbeit macht das Paket <code>installer/setup/</code>, das Wails nicht kennt; es hat Tests
+(<code>cd installer &amp;&amp; go test ./setup</code>).</p>
 <h2 id="welches-vim-benutzt-wird">Welches Vim benutzt wird</h2>
 <ol>
 <li>Umgebungsvariable <code>VIMFRAME_VIM</code> (voller Pfad zu Vim)</li>
@@ -142,7 +168,7 @@ automatisch auf. Es wurde aus <code>icon/vimframe.ico</code> mit <code>windres</
 Programm setzt das Dock-Symbol auch selbst, aus <code>icon/vimframe.png</code>
 (<code>icon_darwin.go</code>); das benutzt ein einfaches <code>./vimframe</code>. Unter Linux hat GTK 4
 dafür keinen Weg. Dort kommt das Symbol aus einer Starter-Datei, die
-<code>install-linux.sh</code> zusammen mit einer Kopie des Symbols nach <code>~/.local/share</code>
+der Installer zusammen mit einer Kopie des Symbols nach <code>~/.local/share</code>
 schreibt.</p>
 <h2 id="release-pakete">Release-Pakete</h2>
 <p><code>./release.sh</code> macht die Datei für eine Release auf dem System, auf dem es läuft,
@@ -154,8 +180,8 @@ letzten Commit Dateien geändert wurden (oder benutze <code>--allow-dirty</code>
 ./release.sh --no-build      # packen, was schon gebaut ist
 </code></pre>
 <p>Jedes Paket enthält das Programm, <code>LICENSE</code> und <code>THIRD-PARTY-LICENSES.md</code> (die
-Lizenzen der Bibliotheken verlangen, dass ihr Text mit dem Programm kommt), unter
-Linux dazu <code>install-linux.sh</code> mit seinem Symbol. Daneben schreibt das Skript eine
+Lizenzen der Bibliotheken verlangen, dass ihr Text mit dem Programm kommt), dazu
+der Installer. Daneben schreibt das Skript eine
 <code>.sha256</code>-Datei mit der SHA-256-Prüfsumme, die <code>sha256sum -c</code> liest. Die Dateien
 liegen in <code>dist/</code>, das nicht zum Repository gehört. Führe das Skript auf jedem
 System aus und hänge dann die Pakete und die <code>.sha256</code>-Dateien an die Release auf

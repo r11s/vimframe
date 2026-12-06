@@ -8,3 +8,10 @@ export CGO_CFLAGS="-O2 -g -Wno-deprecated-declarations"
 . ./buildinfo.sh     # time and commit for Help > About VimFrame
 /usr/lib/go-1.26/bin/go build -tags production -trimpath -ldflags "-w -s $BUILDINFO"
 echo "Done: ./vimframe"
+
+# --- The installer (installer/, a program of its own with its own module) ---
+# Built after VimFrame; the result is moved next to vimframe, where the
+# installer looks for the program.
+(cd installer && sh ./build-linux.sh)
+mv -f installer/vimframe-installer .
+echo "Done: ./vimframe-installer"

@@ -64,6 +64,16 @@ go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
   <p>In Git Bash führt das Build-Skript denselben Befehl aus:</p>
   <pre><code>./build-windows.sh</code></pre>
 
+  <h2>Installieren</h2>
+  <p>Das Build-Skript macht neben <code>vimframe.exe</code> auch
+    <code>vimframe-installer.exe</code>. Starte es mit einem Doppelklick. Ein
+    Fenster fragt nach dem Ordner (vorgegeben ist
+    <code>%LocalAppData%\Programs\VimFrame</code>, Administratorrechte sind nicht
+    nötig) und ob eine Verknüpfung auf dem Desktop gewünscht ist, kopiert dann
+    VimFrame und nimmt es ins Startmenü auf. Starte den Installer nochmals, um
+    VimFrame zu aktualisieren oder zu entfernen. Danach kann der Ordner
+    <code>vimframe</code> gelöscht werden.</p>
+
   <h2>Starten</h2>
   <p>Doppelklick auf <code>vimframe.exe</code>, oder mit Dateien starten:</p>
   <pre><code>./vimframe.exe datei.txt</code></pre>

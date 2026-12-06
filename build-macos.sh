@@ -63,3 +63,11 @@ PLIST
 # A signature without a certificate ("ad hoc"): enough to run it on this Mac.
 codesign --force --deep --sign - "$app" > /dev/null 2>&1 || true
 echo "Done: ./vimframe and ./vimframe.app"
+
+# --- The installer (installer/, a program of its own with its own module) ---
+# Built after VimFrame; the app is moved next to vimframe.app, where the
+# installer looks for the program.
+(cd installer && sh ./build-macos.sh)
+rm -rf vimframe-installer.app
+mv installer/vimframe-installer.app .
+echo "Done: ./vimframe-installer.app"

@@ -362,6 +362,21 @@ colors of `style.css` apply.
 | `i18n.js` | texts of the interface |
 | `vendor/` | third party libraries, among them xterm.js |
 
+### Installer
+
+`installer/` is a program of its own with its own module, built and run apart
+from VimFrame. It does not contain VimFrame; it looks for `vimframe.exe`,
+`vimframe` or `vimframe.app` next to itself. The root build scripts build
+VimFrame first, then run the script in `installer/` and move the result up.
+
+| File | Purpose |
+|---|---|
+| `installer/main.go`, `service.go` | the window (Wails) and the methods that the page calls: `Info`, `ChooseFolder`, `ChooseProgram`, `Install`, `Remove`, `Launch`, `Quit` |
+| `installer/frontend/` | the page of the window: form, confirmation, report; German or English by the language of the browser |
+| `installer/setup/setup.go` | the work, without Wails: find the program, default folder, copy, remove, the record of what was installed (`install.json` in the user config folder) |
+| `installer/setup/shortcut_*.go`, `bundle.go` | per system: Start menu and desktop shortcut through PowerShell (Windows), launcher, icon and desktop file (Linux), Finder alias and app bundle copy (macOS) |
+| `installer/build-*.sh` | build the installer alone; on macOS also `vimframe-installer.app` |
+
 ### Release packages
 
 `release.sh` runs on each system (Git Bash on Windows, Linux, macOS), calls the
@@ -371,7 +386,7 @@ build script of that system and packs the result into `dist/`:
 stops if files were changed since the last commit, so that a release can be found
 again by its commit. The licenses of the libraries (MIT, BSD) say that their text
 comes with the program, so `LICENSE` and `THIRD-PARTY-LICENSES.md` are in every
-package. When a library is added or changes its version, update
+package, next to the program and the installer. When a library is added or changes its version, update
 `THIRD-PARTY-LICENSES.md`; `go version -m vimframe.exe` lists the modules that are
 in the program (checked on 5 December 2026: they match the table for Windows).
 

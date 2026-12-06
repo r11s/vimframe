@@ -9,9 +9,9 @@
 #
 # The files are made in dist/ (not in the repository):
 #
-#   vimframe-<version>-windows-amd64.zip     vimframe.exe, LICENSE, THIRD-PARTY-LICENSES.md
-#   vimframe-<version>-linux-amd64.tar.gz    vimframe, install-linux.sh, its icon, the two texts
-#   vimframe-<version>-macos-arm64.zip       vimframe.app, the two texts
+#   vimframe-<version>-windows-amd64.zip     vimframe.exe, vimframe-installer.exe, the two texts
+#   vimframe-<version>-linux-amd64.tar.gz    vimframe, vimframe-installer, the two texts
+#   vimframe-<version>-macos-arm64.zip       vimframe.app, vimframe-installer.app, the two texts
 #   <the same name>.sha256                   the checksum, "sha256sum -c" reads it
 #
 # LICENSE and THIRD-PARTY-LICENSES.md are in every package: the licenses of the
@@ -59,16 +59,18 @@ if [ "$build" = yes ]; then
   "./build-$system.sh"
 fi
 
-# The program that the build script made.
+# The program and the installer that the build script made.
 case "$system" in
-  windows) program=vimframe.exe ;;
-  linux) program=vimframe ;;
-  macos) program=vimframe.app ;;
+  windows) program=vimframe.exe; installer=vimframe-installer.exe ;;
+  linux) program=vimframe; installer=vimframe-installer ;;
+  macos) program=vimframe.app; installer=vimframe-installer.app ;;
 esac
-if [ ! -e "$program" ]; then
-  echo "$program was not found. Run without --no-build." >&2
-  exit 1
-fi
+for file in "$program" "$installer"; do
+  if [ ! -e "$file" ]; then
+    echo "$file was not found. Run without --no-build." >&2
+    exit 1
+  fi
+done
 
 name="vimframe-$version-$system-$arch"
 stage="dist/stage/$name"
@@ -77,17 +79,11 @@ mkdir -p "$stage"
 
 # What goes into the package.
 case "$system" in
-  windows)
-    cp "$program" "$stage/"
-    ;;
-  linux)
-    cp "$program" "$stage/"
-    cp install-linux.sh "$stage/"
-    mkdir -p "$stage/icon"
-    cp icon/vimframe.png "$stage/icon/"
+  windows|linux)
+    cp "$program" "$installer" "$stage/"
     ;;
   macos)
-    cp -R "$program" "$stage/"
+    cp -R "$program" "$installer" "$stage/"
     ;;
 esac
 cp LICENSE THIRD-PARTY-LICENSES.md "$stage/"
