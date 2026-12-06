@@ -367,6 +367,7 @@ colors of `style.css` apply.
 | `index.html`, `style.css` | structure and looks (fixed light and dark colors as variables) |
 | `frame.js` | the colors of the frame (explorer, tabs, bars, menus) made from the colors of Vim's scheme; see below |
 | `settings.js` | the settings page (search, categories, controls); see "Settings page, options and cursor" |
+| `terminalfont.js` | font, size and line spacing of the terminal: the lists of the settings, `resolveFont` checks a saved choice (a font name only with harmless characters, numbers within limits) and gives `family`, `size`, `lineHeight` for xterm.js. `app.js` calls it at the start (`useTerminalFont` in `startView`, before Vim starts, so the first measurement of the window uses the chosen font); a change applies after a restart, which `settings.js` says in red by comparing the choice with `state().started` |
 | `app.js` | connects all parts of the interface, terminal, menu entries |
 | `backend.js` | all calls to and events from the Go program |
 | `menu.js`, `titlebar.js` | menu and own title bar |

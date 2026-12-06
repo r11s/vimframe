@@ -19,6 +19,7 @@ import { createReading } from "./reading.js";
 import { createStatusBar } from "./statusbar.js";
 import { createSettings } from "./settings.js";
 import { frameColors } from "./frame.js";
+import { resolveFont } from "./terminalfont.js";
 import { language, languages, systemLanguage, t, useLanguage } from "./i18n.js";
 
 // First the language of the system; a saved one follows shortly (startLanguage).
@@ -27,9 +28,12 @@ useLanguage(systemLanguage());
 // --- Terminal ---
 //
 // xterm.js draws what Vim prints and turns keys into what a terminal sends.
+// The default font; the saved choice follows before Vim starts (startView).
+const firstFont = resolveFont({});
 const term = new Terminal({
-  fontFamily: '"Cascadia Mono", Consolas, monospace',
-  fontSize: 15,
+  fontFamily: firstFont.family,
+  fontSize: firstFont.size,
+  lineHeight: firstFont.lineHeight,
   cursorWidth: 2, // for the bar in Insert mode
   // Vim scrolls by itself. Without own history there is also no space taken for
   // a scroll bar.
@@ -337,7 +341,7 @@ function chooseView(choice) {
 // the page shows what comes back (status, colors).
 const settings = createSettings({
   panel: $("settings"),
-  state: () => ({ view, vimView, colors, scheme, theme }),
+  state: () => ({ view, vimView, colors, scheme, theme, started: startedView }),
   choose: chooseView,
   setColors: backend.setColors,
   setLanguage: backend.chooseLanguage,
@@ -810,9 +814,29 @@ async function startLanguage() {
   await backend.useLanguage(language());
 }
 
-// startView takes over the saved choice for the cursor and the menu.
+// useTerminalFont sets font, size and line spacing of the terminal and of what
+// uses its font. Only the start does this: the settings page tells that a
+// change applies after a restart. The size of the window in characters is
+// measured anew, so Vim starts with the right number of lines and columns.
+function useTerminalFont(choice) {
+  const font = resolveFont(choice);
+  term.options.fontFamily = font.family;
+  term.options.fontSize = font.size;
+  term.options.lineHeight = font.lineHeight;
+  document.documentElement.style.setProperty("--terminal-font", font.family);
+  document.documentElement.style.setProperty("--terminal-size", font.size + "px");
+  fit.fit();
+}
+
+// startView takes over the saved choice for the cursor, the menu and the font.
+// startedView keeps what applied at the start, the settings page compares with
+// it to tell what needs a restart.
+let startedView = {};
 async function startView() {
-  useView(await backend.savedView());
+  const saved = await backend.savedView();
+  startedView = saved || {};
+  useView(saved);
+  useTerminalFont(startedView);
 }
 
 // restoreLast runs before Vim starts: window, folder and what is visible as

@@ -194,6 +194,13 @@ main { flex: 1; min-width: 0; display: flex; }
 .set-flag input { flex: none; margin: 2px 0 0; accent-color: var(--accent); }
 .set select { min-width: 220px; }
 .set-path { display: flex; gap: 8px; max-width: 560px; }
+/* Field for the name of an own font (kind "font" in settings.js). */
+.set-custom {
+  display: block; margin-top: 6px; width: 100%; max-width: 560px; box-sizing: border-box; font: inherit;
+  padding: 4px 8px; background: var(--menu); color: var(--fg); border: 1px solid var(--line); border-radius: 4px;
+}
+.set-custom[hidden] { display: none; }
+.set-custom:focus { outline: 1px solid var(--accent); outline-offset: -1px; }
 .set-path input {
   flex: 1; min-width: 0; box-sizing: border-box; font: inherit; padding: 4px 8px;
   background: var(--menu); color: var(--fg); border: 1px solid var(--line); border-radius: 4px;

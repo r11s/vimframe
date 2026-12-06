@@ -127,3 +127,26 @@ func TestViewChoiceExplorerScrollbar(t *testing.T) {
 		t.Fatalf("round trip: %+v, %v", back, err)
 	}
 }
+
+// The font of the terminal is only saved where it differs from the default, and
+// a choice survives a round trip.
+func TestViewChoiceFont(t *testing.T) {
+	data, err := json.Marshal(ViewChoice{})
+	if err != nil || string(data) != "{}" {
+		t.Fatalf("empty choice: %s, %v", data, err)
+	}
+	want := ViewChoice{FontFamily: "Fira Code", FontSize: 18, LineHeight: 1.2}
+	data, err = json.Marshal(want)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, part := range []string{`"fontFamily":"Fira Code"`, `"fontSize":18`, `"lineHeight":1.2`} {
+		if !strings.Contains(string(data), part) {
+			t.Errorf("%s is missing in %s", part, data)
+		}
+	}
+	var back ViewChoice
+	if err := json.Unmarshal(data, &back); err != nil || back != want {
+		t.Fatalf("round trip: %+v, %v", back, err)
+	}
+}

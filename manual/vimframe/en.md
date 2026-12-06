@@ -595,6 +595,9 @@ The settings of VimFrame:
 | Mouse as in Neovim | right click opens a menu, on from the start; Vim only, Neovim behaves this way anyway |
 | Block Middle and Right Mouse Button | off from the start: these buttons go to Vim |
 | Scroll Bar in the Explorer | on from the start; off: no vertical bar in the file list, the wheel still scrolls |
+| Font | the font of the terminal: a list, or under "Custom …" the name of any installed font; Cascadia Mono from the start |
+| Font Size | 10 to 24 pixels, 15 from the start |
+| Line Spacing | 1.0 to 1.5 times the line height, 1.0 from the start; with more than 1.0 lines and block characters can show small gaps |
 
 The settings of Vim:
 

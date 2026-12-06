@@ -6,6 +6,7 @@
 // The page keeps nothing itself: values and choices come from app.js (state) and
 // every change goes back there (choose, setColors, setLanguage).
 import { language, languages, t } from "./i18n.js";
+import { defaultSize, fontNames, fontSizes, leadings, validFont } from "./terminalfont.js";
 
 const element = (tag, className = "", text = "") => {
   const el = document.createElement(tag);
@@ -21,7 +22,8 @@ const without = (view, ...names) => {
 };
 
 // createSettings: panel is the element of the page.
-//   state()                    { view, vimView, colors, scheme, theme } (app.js)
+//   state()                    { view, vimView, colors, scheme, theme, started } (app.js);
+//                              started is the choice that applied at the start
 //   choose(view)               takes over and saves the own choice, gives a promise
 //   setColors(name, look)      chooses a color scheme
 //   setLanguage(code)          chooses the language
@@ -34,6 +36,7 @@ const without = (view, ...names) => {
 export function createSettings({ panel, state, choose, setColors, setLanguage, openVimrc, helpLanguage: helpApi, vim: vimPath, run, onChange }) {
   const view = () => state().view;
   const vim = () => state().vimView;
+  const started = () => state().started || {};
   let editorInfo = null; // what Go said last about the chosen editor (see "editor" below)
   // What Go said last about the language of the help: the choice and the
   // translations Vim has (loaded when the page is shown, see "helpLanguage").
@@ -63,6 +66,23 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
     set: on => choose(on ? without(view(), name) : { ...view(), [name]: false }),
     changed: () => view()[name] === false,
     reset: () => choose(without(view(), name)),
+  });
+  // A setting of the terminal font. read(choice) gives its value from a choice,
+  // as a string: now (get) and at the start (startValue). Where the two differ
+  // the row says in red that a restart is needed.
+  const restartChoice = def => ({
+    cat: "vimframe", restart: true,
+    get: () => def.read(view()), startValue: () => def.read(started()),
+    ...def,
+  });
+  // A choice of a number: the default value takes the key away.
+  const numberChoice = (id, key, standard, options, format) => restartChoice({
+    id, kind: "choice", extra: true,
+    options: () => options.map(n => ({ value: String(n), label: format(n) })),
+    read: v => String(v[key] || standard),
+    set: value => choose(Number(value) === standard ? without(view(), key) : { ...view(), [key]: Number(value) }),
+    changed: () => !!view()[key],
+    reset: () => choose(without(view(), key)),
   });
   const colorNames = ["red", "orange", "yellow", "green", "blue", "violet"];
   const schemeOptions = () => {
@@ -122,6 +142,18 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
       reset: () => choose(without(view(), "cursorColor")) },
     onFlag("neovimMouse", "neovimMouse"),
     onFlag("explorerScrollbar", "explorerScrollbar"),
+    // Font of the terminal. A list and, at its end, an own name. Applies at the
+    // next start of VimFrame (app.js, terminalfont.js).
+    restartChoice({ id: "fontFamily", kind: "font",
+      options: () => [{ value: "", label: "Cascadia Mono" }, ...fontNames.map(name => ({ value: name, label: name })),
+        { value: "monospace", label: t("fontSystem") }],
+      read: v => v.fontFamily || "",
+      set: name => choose(name ? { ...view(), fontFamily: name } : without(view(), "fontFamily")),
+      changed: () => !!view().fontFamily,
+      reset: () => choose(without(view(), "fontFamily")) }),
+    numberChoice("fontSize", "fontSize", defaultSize, fontSizes, n => n + " px"),
+    numberChoice("lineSpacing", "lineHeight", 1, leadings,
+      n => n.toLocaleString(language() === "de" ? "de-CH" : "en", { minimumFractionDigits: 1 })),
     { id: "blockButtons", cat: "vimframe", kind: "flag",
       get: () => !!view().blockButtons,
       set: on => choose(on ? { ...view(), blockButtons: true } : without(view(), "blockButtons")),
@@ -251,6 +283,60 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
         status.textContent = text;
         status.classList.toggle("error", !!message && message.error);
       };
+    } else if (def.kind === "font") {
+      // A list of fonts, ending with "Custom ...": then a field for any name. A
+      // name that is not in the list (also from the settings file) shows there.
+      root.append(element("p", "set-desc", description));
+      control = element("select");
+      const custom = element("input", "set-custom");
+      custom.type = "text";
+      custom.spellcheck = false;
+      custom.placeholder = t("fontCustomName");
+      custom.hidden = true;
+      root.append(control, custom);
+      const own = "__own__";
+      let ownMode = false; // "Custom ..." was chosen, the name follows
+      control.addEventListener("change", () => {
+        if (control.value === own) {
+          ownMode = true;
+          custom.hidden = false;
+          custom.focus();
+          return;
+        }
+        ownMode = false;
+        act(() => def.set(control.value));
+      });
+      // The name is checked and saved when the field is left or Enter is pressed.
+      custom.addEventListener("change", () => {
+        const name = custom.value.trim();
+        if (name && !validFont(name)) {
+          run(async () => { throw new Error(t("fontInvalid")); });
+          return;
+        }
+        ownMode = false;
+        act(() => def.set(name));
+      });
+      let built = "";
+      update = () => {
+        const options = def.options();
+        const value = def.get();
+        const known = options.some(option => option.value === value);
+        // Status comes with every move of the cursor: the list is built anew
+        // only if it changed, so an open list stays open.
+        const key = JSON.stringify(options);
+        if (key !== built) {
+          built = key;
+          control.replaceChildren(...[...options, { value: own, label: t("fontCustom") }].map(option => {
+            const el = element("option", "", option.label);
+            el.value = option.value;
+            return el;
+          }));
+        }
+        const showOwn = ownMode || !known;
+        control.value = showOwn ? own : value;
+        custom.hidden = !showOwn;
+        if (document.activeElement !== custom) custom.value = known ? "" : value;
+      };
     } else {
       root.append(element("p", "set-desc", description));
       control = element("select");
@@ -297,8 +383,16 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
     }
     reset.addEventListener("click", () => onReset());
 
+    // In red, as long as the value differs from the one at the start.
+    let note = null;
+    if (def.restart) {
+      note = element("p", "set-status error");
+      root.append(note);
+    }
+
     const refresh = () => {
       update();
+      if (note) note.textContent = def.get() !== def.startValue() ? t("restartNote") : "";
       control.disabled = def.enabled ? !def.enabled() : false;
       const changed = def.kind === "path" ? !!(info && info.saved) : def.changed ? def.changed() : false;
       root.classList.toggle("changed", changed);

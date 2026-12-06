@@ -48,6 +48,12 @@ type ViewChoice struct {
 	// on. Off: no bar, the tree still scrolls with the wheel. Only the user
 	// interface (app.js) uses it, Vim ignores it.
 	ExplorerScrollbar *bool `json:"explorerScrollbar,omitempty"`
+	// The font of the terminal, only for the user interface (app.js,
+	// terminalfont.js checks the values); Vim ignores them. Not set: Cascadia
+	// Mono, 15 pixels, line spacing 1. They apply after a restart.
+	FontFamily string  `json:"fontFamily,omitempty"` // name, or "monospace" for the system
+	FontSize   int     `json:"fontSize,omitempty"`   // pixels
+	LineHeight float64 `json:"lineHeight,omitempty"` // factor, 1 to 2
 	// BlockButtons keeps the middle and the right mouse button from Vim. Not
 	// set: they go to Vim (paste, menu). Only the user interface (app.js) uses
 	// it, Vim ignores it. Before 4 December the buttons were blocked unless

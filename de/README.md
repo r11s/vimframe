@@ -244,6 +244,7 @@ Wahl wird in `settings.json` gehalten.
 | Maus wie in Neovim | Von Anfang an eingeschaltet: Ein Rechtsklick öffnet ein Menü. Nur für Vim, Neovim verhält sich ohnehin so |
 | Mittlere und rechte Maustaste sperren | Von Anfang an ausgeschaltet: Wenn eingeschaltet, gehen diese Tasten nicht an Vim (siehe [Maus](#maus)) |
 | Scrollbalken im Explorer | Von Anfang an eingeschaltet: Wenn ausgeschaltet, hat die Dateiliste keinen senkrechten Balken und scrollt weiter mit dem Mausrad |
+| Schriftart, Schriftgrösse, Zeilenabstand | Die Schrift des Terminals (eine Liste, oder unter «Eigene …» jede installierte Schrift), ihre Grösse (10 bis 24 Pixel, von Anfang an 15) und der Zeilenabstand (1,0 bis 1,5). Sie gelten nach einem Neustart von VimFrame; die Seite sagt es in Rot |
 | Sprache | Englisch oder Deutsch |
 | Sprache der Hilfe | Sprache der Vim-Hilfe: automatisch (wie in Vim), Englisch oder eine Übersetzung, die Vim kennt. Ohne Übersetzung ausgegraut; die Hilfeseite hat dieselbe Einstellung |
 | Zeilennummern, Relative Nummern, Cursorzeile hervorheben | `number`, `relativenumber`, `cursorline` |

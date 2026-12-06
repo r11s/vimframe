@@ -621,6 +621,9 @@ Die Einstellungen von VimFrame:
 | Maus wie in Neovim | Rechtsklick öffnet ein Menü, von Anfang an eingeschaltet; nur für Vim, Neovim verhält sich ohnehin so |
 | Mittlere und rechte Maustaste sperren | von Anfang an ausgeschaltet: diese Tasten gehen an Vim |
 | Scrollbalken im Explorer | von Anfang an eingeschaltet; ausgeschaltet: kein senkrechter Balken in der Dateiliste, das Mausrad scrollt weiter |
+| Schriftart | die Schrift des Terminals: eine Liste, oder unter «Eigene …» der Name einer beliebigen installierten Schrift; von Anfang an Cascadia Mono |
+| Schriftgrösse | 10 bis 24 Pixel, von Anfang an 15 |
+| Zeilenabstand | das 1,0- bis 1,5-fache der Zeilenhöhe, von Anfang an 1,0; bei mehr als 1,0 können Linien und Blockzeichen kleine Lücken zeigen |
 
 Die Einstellungen von Vim:
 

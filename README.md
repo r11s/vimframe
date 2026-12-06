@@ -234,6 +234,7 @@ vimrc; the choices are kept in `settings.json`.
 | Mouse as in Neovim | On by default: a right click opens a menu. Vim only, Neovim behaves this way anyway |
 | Block Middle and Right Mouse Button | Off by default: if on, these buttons do not go to Vim (see [Mouse](#mouse)) |
 | Scroll Bar in the Explorer | On by default: if off, the file list has no vertical bar and still scrolls with the wheel |
+| Font, Font Size, Line Spacing | The font of the terminal (a list, or any installed font under "Custom …"), its size (10 to 24 pixels, 15 by default) and the line spacing (1.0 to 1.5). They apply after a restart of VimFrame; the page says so in red |
 | Language | English or German |
 | Help language | Language of the Vim help: automatic (as in Vim), English or a translation that Vim has. Greyed out without a translation; the help page has the same setting |
 | Line Numbers, Relative Numbers, Highlight Cursor Line | `number`, `relativenumber`, `cursorline` |
