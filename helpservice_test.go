@@ -37,3 +37,16 @@ func TestSetRuntime(t *testing.T) {
 		t.Errorf("got %+v", info)
 	}
 }
+
+func TestWebsiteAddress(t *testing.T) {
+	for lang, want := range map[string]string{
+		"de": "https://r11s.github.io/vimframe/de/",
+		"en": "https://r11s.github.io/vimframe/en/",
+		"":   "https://r11s.github.io/vimframe/en/",
+		"fr": "https://r11s.github.io/vimframe/en/",
+	} {
+		if got := websiteAddress(lang); got != want {
+			t.Errorf("websiteAddress(%q) = %q, want %q", lang, got, want)
+		}
+	}
+}

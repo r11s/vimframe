@@ -119,6 +119,22 @@ go build -tags production -trimpath -ldflags "-w -s"</code></pre>
   <p><code>./build-macos.sh</code> kann die Zeile mit <code>go build</code>
     ersetzen.</p>
 
+  <h2>Entfernen</h2>
+  <p>Das Installationsskript entfernt VimFrame auch. Hast du den Ordner
+    <code>vimframe</code> noch, führe es dort aus; sonst lade nur das Skript herunter
+    (dafür wird nichts gebaut):</p>
+  <pre><code>curl -O https://raw.githubusercontent.com/r11s/vimframe/main/install-macos.sh
+sh install-macos.sh</code></pre>
+  <p>Das Skript findet die Installation und fragt: Aktualisieren, Entfernen oder
+    Abbrechen. Wähle Entfernen und lösche danach die heruntergeladene Datei.
+    Aktualisieren braucht das gebaute <code>vimframe.app</code> neben dem Skript und
+    bricht ohne es ab.</p>
+  <p>Von Hand: ziehe <code>vimframe.app</code> aus <code>~/Applications</code> (oder
+    dem Ordner, den du gewählt hast) in den Papierkorb, ebenso den Alias
+    <code>VimFrame</code> vom Schreibtisch. Deine Einstellungen in
+    <code>~/Library/Application Support/vimframe</code> sind getrennt; lösche sie
+    auch, wenn alles weg sein soll.</p>
+
   <h2>Einstellungen</h2>
   <p>Die Einstellungen liegen in <code>~/Library/Application Support/vimframe</code>:
     <code>settings.json</code> (Farbschema, Sprache) und

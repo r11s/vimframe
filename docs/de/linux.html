@@ -104,6 +104,23 @@ cd vimframe
     ersetzen. Wenn du das Programm nach <code>~/.local/bin</code> kopiert hast,
     führe den Befehl <code>install</code> nochmals aus.</p>
 
+  <h2>Entfernen</h2>
+  <p>Das Installationsskript entfernt VimFrame auch. Hast du den Ordner
+    <code>vimframe</code> noch, führe es dort aus; sonst lade nur das Skript herunter
+    (dafür wird nichts gebaut):</p>
+  <pre><code>curl -O https://raw.githubusercontent.com/r11s/vimframe/main/install-linux.sh
+sh install-linux.sh</code></pre>
+  <p>Das Skript findet die Installation und fragt: Aktualisieren, Entfernen oder
+    Abbrechen. Wähle Entfernen und lösche danach die heruntergeladene Datei.
+    Aktualisieren braucht das gebaute <code>vimframe</code> neben dem Skript und
+    bricht ohne es ab.</p>
+  <p>Von Hand: lösche <code>~/.local/bin/vimframe</code> (oder den Ordner, den du
+    gewählt hast), <code>~/.local/share/applications/org.wails.vimframe.desktop</code>,
+    <code>~/.local/share/icons/hicolor/256x256/apps/vimframe.png</code> und
+    <code>VimFrame.desktop</code> auf dem Desktop. Deine Einstellungen in
+    <code>~/.config/vimframe</code> sind getrennt; lösche sie auch, wenn alles weg
+    sein soll.</p>
+
   <h2>Einstellungen</h2>
   <p>Die Einstellungen liegen in <code>~/.config/vimframe</code>:
     <code>settings.json</code> (Farbschema, Sprache) und

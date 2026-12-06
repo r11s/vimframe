@@ -113,6 +113,21 @@ go build -tags production -trimpath -ldflags "-w -s"</code></pre>
 go build -tags production -trimpath -ldflags "-w -s"</code></pre>
   <p><code>./build-macos.sh</code> can replace the <code>go build</code> line.</p>
 
+  <h2>Remove</h2>
+  <p>The install script also removes VimFrame. If you still have the
+    <code>vimframe</code> folder, run it there; otherwise download only the
+    script (nothing is built for this):</p>
+  <pre><code>curl -O https://raw.githubusercontent.com/r11s/vimframe/main/install-macos.sh
+sh install-macos.sh</code></pre>
+  <p>The script finds the installation and asks: Update, Remove or Cancel. Choose
+    Remove, then delete the downloaded file. Update needs the built
+    <code>vimframe.app</code> next to the script and stops without it.</p>
+  <p>By hand: drag <code>vimframe.app</code> from <code>~/Applications</code> (or
+    the folder you chose) to the Trash, and the alias <code>VimFrame</code> from
+    the desktop. Your settings in
+    <code>~/Library/Application Support/vimframe</code> are separate; delete them
+    too if you want everything gone.</p>
+
   <h2>Settings</h2>
   <p>Settings are stored in <code>~/Library/Application Support/vimframe</code>:
     <code>settings.json</code> (color scheme, language) and

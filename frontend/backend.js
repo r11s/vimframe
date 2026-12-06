@@ -182,6 +182,10 @@ export const setLayout = (explorer, statusBar) => Call.ByName(session + "SetLayo
 // Starts the help server if needed and opens the help in the system browser.
 export const openHelp = () => Call.ByName("main.HelpService.Open");
 
+// Opens the website of VimFrame in the system browser, in the given language
+// ("en" or "de").
+export const openWebsite = lang => Call.ByName("main.HelpService.OpenWebsite", lang);
+
 // --- Web server for the files of one folder (webservice.go) ---
 //
 // Shows the file (full path) in the browser, at its address on the web server,

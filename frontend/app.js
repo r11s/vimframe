@@ -563,6 +563,7 @@ const menuBar = createMenuBar($("menubar"), () => [
   ] },
   { text: t("menuHelp"), mnemonic: t("menuHelpKey"), items: [
     { text: t("vimHelp"), hint: ":help", run: call(backend.openHelp) },
+    { text: t("website"), run: call(() => backend.openWebsite(language())) },
     { separator: true },
     { text: t("about"), run: () => $("about").showModal() },
   ] },

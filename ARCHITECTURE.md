@@ -258,7 +258,7 @@ for example `/usr_05.dex`.
 | `page.go` | HTML view: files beside the page, guard for calls |
 | `image.go` | read an image file |
 | `hex.go` | read a section of a binary file |
-| `helpservice.go` | menu Help > Vim Help: starts the help server, opens the browser |
+| `helpservice.go` | menu Help > Vim Help: starts the help server, opens the browser; menu Help > VimFrame Website opens the website in the language of the window (`OpenWebsite`) |
 | `webservice.go` | menu File > Open in Browser and Show as HTML: web folder (the opened folder), starting the server at the first use, show a file in the browser, show a file as HTML |
 | `colors.go` | color scheme and settings file |
 | `view.go` | the choices of the settings page: options of Vim, cursor shape and color, contrast |

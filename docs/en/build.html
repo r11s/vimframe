@@ -46,6 +46,7 @@
     <a href="#windows">Windows</a>
     <a href="#linux">Linux</a>
     <a href="#macos">macOS</a>
+    <a href="#removing">Removing</a>
     <a href="#which-vim-is-used">Which Vim is used</a>
     <a href="#icon">Icon</a>
     <a href="#release-packages">Release packages</a>
@@ -138,6 +139,16 @@ build (see the macOS guide):</p>
 <p>It asks for the folder (by default <code>~/Applications</code>), copies <code>vimframe.app</code> and, if
 you want, puts an alias on the desktop. Run it again to update or remove.
 Afterwards the <code>vimframe</code> folder is no longer needed.</p>
+<h2 id="removing">Removing</h2>
+<p>The install scripts also remove VimFrame: they find the installation and ask
+Update, Remove or Cancel. Without the <code>vimframe</code> folder, download only the script
+for your system; removing needs no build:</p>
+<pre><code>irm https://raw.githubusercontent.com/r11s/vimframe/main/install-windows.ps1 -OutFile install-windows.ps1   # Windows, PowerShell
+curl -O https://raw.githubusercontent.com/r11s/vimframe/main/install-linux.sh                              # Linux
+curl -O https://raw.githubusercontent.com/r11s/vimframe/main/install-macos.sh                              # macOS
+</code></pre>
+<p>Then run it as shown in the guide of your system. The settings of VimFrame stay;
+the guides say where they are.</p>
 <h2 id="which-vim-is-used">Which Vim is used</h2>
 <ol>
 <li>Environment variable <code>VIMFRAME_VIM</code> (full path to Vim)</li>

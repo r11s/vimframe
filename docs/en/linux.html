@@ -99,6 +99,22 @@ cd vimframe
     If you copied the program to <code>~/.local/bin</code>, run the
     <code>install</code> command again.</p>
 
+  <h2>Remove</h2>
+  <p>The install script also removes VimFrame. If you still have the
+    <code>vimframe</code> folder, run it there; otherwise download only the
+    script (nothing is built for this):</p>
+  <pre><code>curl -O https://raw.githubusercontent.com/r11s/vimframe/main/install-linux.sh
+sh install-linux.sh</code></pre>
+  <p>The script finds the installation and asks: Update, Remove or Cancel. Choose
+    Remove, then delete the downloaded file. Update needs the built
+    <code>vimframe</code> next to the script and stops without it.</p>
+  <p>By hand: delete <code>~/.local/bin/vimframe</code> (or the folder you
+    chose), <code>~/.local/share/applications/org.wails.vimframe.desktop</code>,
+    <code>~/.local/share/icons/hicolor/256x256/apps/vimframe.png</code> and
+    <code>VimFrame.desktop</code> on the desktop. Your settings in
+    <code>~/.config/vimframe</code> are separate; delete them too if you want
+    everything gone.</p>
+
   <h2>Settings</h2>
   <p>Settings are stored in <code>~/.config/vimframe</code>:
     <code>settings.json</code> (color scheme, language) and

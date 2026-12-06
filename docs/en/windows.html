@@ -98,6 +98,22 @@ go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
     <code>.\build-windows.ps1</code> (PowerShell) can replace the
     <code>go build</code> line.</p>
 
+  <h2>Remove</h2>
+  <p>The install script also removes VimFrame. If you still have the
+    <code>vimframe</code> folder, run it there; otherwise download only the
+    script (nothing is built for this):</p>
+  <pre><code>irm https://raw.githubusercontent.com/r11s/vimframe/main/install-windows.ps1 -OutFile install-windows.ps1
+.\install-windows.ps1</code></pre>
+  <p>(<code>irm</code> is short for <code>Invoke-RestMethod</code>; it only saves
+    the file.) The script finds the installation and asks: Update, Remove or
+    Cancel. Choose Remove, then delete the downloaded file. Update needs the
+    built <code>vimframe.exe</code> next to the script and stops without it.</p>
+  <p>By hand: delete the folder
+    <code>%LocalAppData%\Programs\VimFrame</code> (or the one you chose), the
+    entry <code>VimFrame</code> in the Start menu and the shortcut on the desktop.
+    Your settings in <code>%AppData%\vimframe</code> are separate; delete them
+    too if you want everything gone.</p>
+
   <h2>Settings</h2>
   <p>Settings are stored in <code>%AppData%\vimframe</code>:
     <code>settings.json</code> (color scheme, language) and

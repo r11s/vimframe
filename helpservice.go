@@ -115,6 +115,29 @@ func (s *HelpService) Open() error {
 	return nil
 }
 
+// websiteBase is the address of the website of VimFrame. It has one part for each
+// language, "en/" and "de/".
+const websiteBase = "https://r11s.github.io/vimframe/"
+
+// websiteAddress is the start page of the website in the given language ("en" or
+// "de"). Anything else gives English.
+func websiteAddress(lang string) string {
+	if lang == "de" {
+		return websiteBase + "de/"
+	}
+	return websiteBase + "en/"
+}
+
+// OpenWebsite shows the website of VimFrame in the system's browser (menu
+// Help > VimFrame Website), in the language of the window.
+func (s *HelpService) OpenWebsite(lang string) error {
+	address := websiteAddress(lang)
+	if err := openBrowser(address); err != nil {
+		return fmt.Errorf("%s %s: %w", tr("browserFailed"), address, err)
+	}
+	return nil
+}
+
 // close ends the help server, if it runs.
 func (s *HelpService) close() { s.server.Close() }
 

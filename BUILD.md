@@ -111,6 +111,19 @@ It asks for the folder (by default `~/Applications`), copies `vimframe.app` and,
 you want, puts an alias on the desktop. Run it again to update or remove.
 Afterwards the `vimframe` folder is no longer needed.
 
+## Removing
+
+The install scripts also remove VimFrame: they find the installation and ask
+Update, Remove or Cancel. Without the `vimframe` folder, download only the script
+for your system; removing needs no build:
+
+    irm https://raw.githubusercontent.com/r11s/vimframe/main/install-windows.ps1 -OutFile install-windows.ps1   # Windows, PowerShell
+    curl -O https://raw.githubusercontent.com/r11s/vimframe/main/install-linux.sh                              # Linux
+    curl -O https://raw.githubusercontent.com/r11s/vimframe/main/install-macos.sh                              # macOS
+
+Then run it as shown in the guide of your system. The settings of VimFrame stay;
+the guides say where they are.
+
 ## Which Vim is used
 
 1. Environment variable `VIMFRAME_VIM` (full path to Vim)

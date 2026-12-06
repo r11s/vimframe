@@ -46,6 +46,7 @@
     <a href="#windows">Windows</a>
     <a href="#linux">Linux</a>
     <a href="#macos">macOS</a>
+    <a href="#entfernen">Entfernen</a>
     <a href="#welches-vim-benutzt-wird">Welches Vim benutzt wird</a>
     <a href="#symbol">Symbol</a>
     <a href="#release-pakete">Release-Pakete</a>
@@ -142,6 +143,16 @@ Ausblenden und Beenden (<code>appmenu_darwin.go</code>).</p>
 und legt, wenn du willst, einen Alias auf den Schreibtisch. Führe es nochmals aus,
 um zu aktualisieren oder zu entfernen. Danach wird der Ordner <code>vimframe</code> nicht
 mehr gebraucht.</p>
+<h2 id="entfernen">Entfernen</h2>
+<p>Die Installationsskripte entfernen VimFrame auch: Sie finden die Installation und
+fragen Aktualisieren, Entfernen oder Abbrechen. Ohne den Ordner <code>vimframe</code> lade nur
+das Skript für dein System herunter; zum Entfernen wird nichts gebaut:</p>
+<pre><code>irm https://raw.githubusercontent.com/r11s/vimframe/main/install-windows.ps1 -OutFile install-windows.ps1   # Windows, PowerShell
+curl -O https://raw.githubusercontent.com/r11s/vimframe/main/install-linux.sh                              # Linux
+curl -O https://raw.githubusercontent.com/r11s/vimframe/main/install-macos.sh                              # macOS
+</code></pre>
+<p>Starte es dann wie in der Anleitung deines Systems. Die Einstellungen von VimFrame
+bleiben; die Anleitungen sagen, wo sie liegen.</p>
 <h2 id="welches-vim-benutzt-wird">Welches Vim benutzt wird</h2>
 <ol>
 <li>Umgebungsvariable <code>VIMFRAME_VIM</code> (voller Pfad zu Vim)</li>

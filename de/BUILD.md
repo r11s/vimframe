@@ -115,6 +115,19 @@ und legt, wenn du willst, einen Alias auf den Schreibtisch. Führe es nochmals a
 um zu aktualisieren oder zu entfernen. Danach wird der Ordner `vimframe` nicht
 mehr gebraucht.
 
+## Entfernen
+
+Die Installationsskripte entfernen VimFrame auch: Sie finden die Installation und
+fragen Aktualisieren, Entfernen oder Abbrechen. Ohne den Ordner `vimframe` lade nur
+das Skript für dein System herunter; zum Entfernen wird nichts gebaut:
+
+    irm https://raw.githubusercontent.com/r11s/vimframe/main/install-windows.ps1 -OutFile install-windows.ps1   # Windows, PowerShell
+    curl -O https://raw.githubusercontent.com/r11s/vimframe/main/install-linux.sh                              # Linux
+    curl -O https://raw.githubusercontent.com/r11s/vimframe/main/install-macos.sh                              # macOS
+
+Starte es dann wie in der Anleitung deines Systems. Die Einstellungen von VimFrame
+bleiben; die Anleitungen sagen, wo sie liegen.
+
 ## Welches Vim benutzt wird
 
 1. Umgebungsvariable `VIMFRAME_VIM` (voller Pfad zu Vim)
