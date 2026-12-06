@@ -110,11 +110,14 @@ sudo apt install git golang-1.26-go build-essential pkg-config \
 </code></pre>
 <p>The small <code>vim</code> that Ubuntu preinstalls is not enough. With Go 1.26 or newer
 already on the search path, plain <code>go build</code> works too.</p>
-<p>To get VimFrame into the application menu, with its icon, run this in the
-<code>vimframe</code> folder after the build (<code>./install-linux.sh remove</code> takes it out
-again):</p>
+<p>To install it for the current user, run this in the <code>vimframe</code> folder after the
+build (see the Linux guide):</p>
 <pre><code>sh install-linux.sh
 </code></pre>
+<p>It asks for the folder (by default <code>~/.local/bin</code>), copies <code>vimframe</code>, puts it
+into the application menu with its icon and, if you want, a launcher on the
+desktop. Run it again to update or remove. Afterwards the <code>vimframe</code> folder is no
+longer needed.</p>
 <h2 id="macos">macOS</h2>
 <p>Install the Xcode Command Line Tools (<code>xcode-select --install</code>), Go and Vim
 from Homebrew (<code>brew install vim</code>). The built-in Vim of macOS is not
@@ -128,6 +131,13 @@ with <code>sips</code> and <code>iconutil</code>, signed ad hoc with <code>codes
 <code>open vimframe.app</code> or a double click. Started that way it gets a short <code>PATH</code>
 without Homebrew, see below. The menu bar of macOS has only About, Hide and
 Quit (<code>appmenu_darwin.go</code>).</p>
+<p>To install it for the current user, run this in the <code>vimframe</code> folder after the
+build (see the macOS guide):</p>
+<pre><code>sh install-macos.sh
+</code></pre>
+<p>It asks for the folder (by default <code>~/Applications</code>), copies <code>vimframe.app</code> and, if
+you want, puts an alias on the desktop. Run it again to update or remove.
+Afterwards the <code>vimframe</code> folder is no longer needed.</p>
 <h2 id="which-vim-is-used">Which Vim is used</h2>
 <ol>
 <li>Environment variable <code>VIMFRAME_VIM</code> (full path to Vim)</li>
@@ -161,7 +171,7 @@ use <code>--allow-dirty</code>).</p>
 </code></pre>
 <p>Each package holds the program, <code>LICENSE</code> and <code>THIRD-PARTY-LICENSES.md</code> (the
 licenses of the libraries say that their text comes with the program), and on
-Windows <code>install-windows.ps1</code>, on Linux <code>install-linux.sh</code> with its icon. Next to it the script writes a <code>.sha256</code>
+the installation script of the system (<code>install-windows.ps1</code>, <code>install-linux.sh</code> with its icon, <code>install-macos.sh</code>). Next to it the script writes a <code>.sha256</code>
 file with the SHA-256 checksum that <code>sha256sum -c</code> reads. The files are in
 <code>dist/</code>, which is not part of the repository. Run the script on each system, then
 attach the packages and the <code>.sha256</code> files to the release on GitHub.</p>

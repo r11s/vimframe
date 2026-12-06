@@ -76,11 +76,15 @@ Ubuntu 24.04 or newer:
 The small `vim` that Ubuntu preinstalls is not enough. With Go 1.26 or newer
 already on the search path, plain `go build` works too.
 
-To get VimFrame into the application menu, with its icon, run this in the
-`vimframe` folder after the build (`./install-linux.sh remove` takes it out
-again):
+To install it for the current user, run this in the `vimframe` folder after the
+build (see the Linux guide):
 
     sh install-linux.sh
+
+It asks for the folder (by default `~/.local/bin`), copies `vimframe`, puts it
+into the application menu with its icon and, if you want, a launcher on the
+desktop. Run it again to update or remove. Afterwards the `vimframe` folder is no
+longer needed.
 
 ## macOS
 
@@ -97,6 +101,15 @@ with `sips` and `iconutil`, signed ad hoc with `codesign`). Open it with
 `open vimframe.app` or a double click. Started that way it gets a short `PATH`
 without Homebrew, see below. The menu bar of macOS has only About, Hide and
 Quit (`appmenu_darwin.go`).
+
+To install it for the current user, run this in the `vimframe` folder after the
+build (see the macOS guide):
+
+    sh install-macos.sh
+
+It asks for the folder (by default `~/Applications`), copies `vimframe.app` and, if
+you want, puts an alias on the desktop. Run it again to update or remove.
+Afterwards the `vimframe` folder is no longer needed.
 
 ## Which Vim is used
 
@@ -137,7 +150,7 @@ use `--allow-dirty`).
 
 Each package holds the program, `LICENSE` and `THIRD-PARTY-LICENSES.md` (the
 licenses of the libraries say that their text comes with the program), and on
-Windows `install-windows.ps1`, on Linux `install-linux.sh` with its icon. Next to it the script writes a `.sha256`
+the installation script of the system (`install-windows.ps1`, `install-linux.sh` with its icon, `install-macos.sh`). Next to it the script writes a `.sha256`
 file with the SHA-256 checksum that `sha256sum -c` reads. The files are in
 `dist/`, which is not part of the repository. Run the script on each system, then
 attach the packages and the `.sha256` files to the release on GitHub.

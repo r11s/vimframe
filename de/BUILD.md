@@ -78,11 +78,15 @@ Ubuntu 24.04 oder neuer:
 Das kleine `vim`, das Ubuntu vorinstalliert, genügt nicht. Ist Go 1.26 oder neuer
 schon im Suchpfad, geht auch ein einfaches `go build`.
 
-Um VimFrame mit seinem Symbol ins Anwendungsmenü zu bringen, führe nach dem Build
-im Ordner `vimframe` dies aus (`./install-linux.sh remove` nimmt es wieder
-heraus):
+Um es für den aktuellen Benutzer zu installieren, führe nach dem Build im Ordner
+`vimframe` dies aus (siehe die Linux-Anleitung):
 
     sh install-linux.sh
+
+Es fragt nach dem Ordner (vorgegeben ist `~/.local/bin`), kopiert `vimframe`, nimmt
+es mit seinem Symbol ins Anwendungsmenü auf und, wenn du willst, legt einen Starter
+auf den Desktop. Führe es nochmals aus, um zu aktualisieren oder zu entfernen.
+Danach wird der Ordner `vimframe` nicht mehr gebraucht.
 
 ## macOS
 
@@ -100,6 +104,16 @@ mit `sips` und `iconutil` gemacht, ad hoc mit `codesign` signiert). Öffne es mi
 `open vimframe.app` oder per Doppelklick. So gestartet bekommt es einen kurzen
 `PATH` ohne Homebrew, siehe unten. Die Menüleiste von macOS hat nur Über,
 Ausblenden und Beenden (`appmenu_darwin.go`).
+
+Um es für den aktuellen Benutzer zu installieren, führe nach dem Build im Ordner
+`vimframe` dies aus (siehe die macOS-Anleitung):
+
+    sh install-macos.sh
+
+Es fragt nach dem Ordner (vorgegeben ist `~/Applications`), kopiert `vimframe.app`
+und legt, wenn du willst, einen Alias auf den Schreibtisch. Führe es nochmals aus,
+um zu aktualisieren oder zu entfernen. Danach wird der Ordner `vimframe` nicht
+mehr gebraucht.
 
 ## Welches Vim benutzt wird
 
@@ -141,7 +155,7 @@ letzten Commit Dateien geändert wurden (oder benutze `--allow-dirty`).
 
 Jedes Paket enthält das Programm, `LICENSE` und `THIRD-PARTY-LICENSES.md` (die
 Lizenzen der Bibliotheken verlangen, dass ihr Text mit dem Programm kommt), unter
-Windows `install-windows.ps1`, unter Linux `install-linux.sh` mit seinem Symbol. Daneben schreibt das Skript eine
+das Installationsskript des Systems (`install-windows.ps1`, `install-linux.sh` mit seinem Symbol, `install-macos.sh`). Daneben schreibt das Skript eine
 `.sha256`-Datei mit der SHA-256-Prüfsumme, die `sha256sum -c` liest. Die Dateien
 liegen in `dist/`, das nicht zum Repository gehört. Führe das Skript auf jedem
 System aus und hänge dann die Pakete und die `.sha256`-Dateien an die Release auf

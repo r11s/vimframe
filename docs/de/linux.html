@@ -81,15 +81,20 @@ cd vimframe
   <pre><code>VIMFRAME_VIM=/pfad/zu/vim ./vimframe</code></pre>
   <p>Der Fenstertitel zeigt, welches Vim benutzt wird.</p>
 
-  <h2>Anwendungsmenü und Symbol</h2>
+  <h2>Installieren, Anwendungsmenü und Symbol</h2>
   <p>Das Fenster selbst kann unter GTK 4 sein Symbol nicht setzen. Eine kleine
-    Starter-Datei tut das, und sie nimmt VimFrame auch ins Anwendungsmenü auf. Im
-    Ordner <code>vimframe</code>, nach dem Bauen:</p>
+    Starter-Datei tut das, und sie nimmt VimFrame auch ins Anwendungsmenü auf. Das
+    Installationsskript schreibt sie. Im Ordner <code>vimframe</code>, nach dem
+    Bauen:</p>
   <pre><code>sh install-linux.sh</code></pre>
-  <p>Es schreibt zwei Dateien unter <code>~/.local/share</code> und lässt den
-    Starter auf das Programm in diesem Ordner zeigen. Führe es nochmals aus, wenn du
-    den Ordner verschiebst. <code>sh install-linux.sh remove</code> löscht die
-    Dateien. Das Symbol erscheint vielleicht erst nach der nächsten Anmeldung.</p>
+  <p>Das Skript fragt nach dem Ordner (vorgegeben ist <code>~/.local/bin</code>) und
+    ob ein Starter auf dem Desktop gewünscht ist. Es kopiert das Programm und
+    schreibt den Starter und das Symbol unter <code>~/.local/share</code>. Unter
+    GNOME musst du den Starter auf dem Desktop vielleicht mit der rechten Taste
+    anklicken und «Starten erlauben» wählen. Führe das Skript nochmals aus, um
+    VimFrame zu aktualisieren oder zu entfernen. Deine Einstellungen bleiben, wie
+    sie sind. Das Symbol erscheint vielleicht erst nach der nächsten Anmeldung.
+    Danach kann der Ordner <code>vimframe</code> gelöscht werden.</p>
 
   <h2>Aktualisieren</h2>
   <p>Im Ordner <code>vimframe</code>:</p>

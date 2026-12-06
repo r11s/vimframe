@@ -87,6 +87,18 @@ go build -tags production -trimpath -ldflags "-w -s"</code></pre>
     Symbol und Namen. Es braucht die Werkzeuge, die mit macOS kommen
     (<code>sips</code>, <code>iconutil</code>, <code>codesign</code>).</p>
 
+  <h2>Installieren</h2>
+  <p>Im Terminal, im Ordner <code>vimframe</code>, nach dem Bauen:</p>
+  <pre><code>sh install-macos.sh</code></pre>
+  <p>Das Skript fragt nach dem Ordner (vorgegeben ist <code>~/Applications</code>) und
+    ob ein Alias auf dem Schreibtisch gewünscht ist. Es kopiert
+    <code>vimframe.app</code>; Launchpad und Spotlight finden es dort. Beim ersten
+    Mal fragt macOS, ob das Terminal den Finder steuern darf (für den Alias auf dem
+    Schreibtisch). Sagst du nein, macht das Skript stattdessen einen einfachen
+    Link. Führe das Skript nochmals aus, um VimFrame zu aktualisieren oder zu
+    entfernen. Deine Einstellungen bleiben, wie sie sind. Danach kann der Ordner
+    <code>vimframe</code> gelöscht werden.</p>
+
   <h2>Starten</h2>
   <p>Doppelklick auf <code>vimframe.app</code> im Finder, oder im Terminal:</p>
   <pre><code>open vimframe.app</code></pre>

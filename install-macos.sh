@@ -1,0 +1,155 @@
+#!/bin/sh
+# install-macos.sh: puts VimFrame in place for the current user (run it in this
+# folder after build-macos.sh):
+#
+#   sh install-macos.sh
+#
+# It asks what it needs to know, there are no options. It copies vimframe.app to a
+# folder of the current user (no administrator password), and on request puts an
+# alias on the desktop. Launchpad and Spotlight find the app in the Applications
+# folder. If VimFrame is installed already, it offers to update or remove it.
+# Settings (~/Library/Application Support/vimframe) are never touched, except for
+# one small file "install-path" there, which remembers the folder. Afterwards
+# this folder can be deleted.
+set -e                # stop at the first error
+cd "$(dirname "$0")"  # go to the script's folder
+here=$PWD
+source="$here/vimframe.app"
+default_folder="$HOME/Applications"
+support="$HOME/Library/Application Support/vimframe"
+record="$support/install-path"
+desktop_link="$HOME/Desktop/VimFrame"
+
+# Asks a yes/no question. $1 is the question, $2 the answer for Enter (y or n).
+ask() {
+    if [ "$2" = y ]; then hint="Y/n"; else hint="y/N"; fi
+    while true; do
+        printf '%s [%s] ' "$1" "$hint"
+        read -r answer || answer=""
+        answer=$(printf '%s' "$answer" | tr 'A-Z' 'a-z')
+        case "$answer" in
+            "") if [ "$2" = y ]; then return 0; else return 1; fi ;;
+            y|yes|j|ja) return 0 ;;
+            n|no|nein) return 1 ;;
+        esac
+    done
+}
+
+# A running VimFrame is closed first, if you agree.
+close_running() {
+    if pgrep -x vimframe > /dev/null 2>&1; then
+        if ask "VimFrame is running. Close it now?" y; then
+            pkill -x vimframe || true
+            sleep 1
+        else
+            echo "VimFrame has to be closed first." >&2
+            exit 1
+        fi
+    fi
+}
+
+# Takes the alias or link on the desktop away (only a file or a link, never a
+# folder).
+remove_desktop_link() {
+    if [ -L "$desktop_link" ] || [ -f "$desktop_link" ]; then
+        rm -f "$desktop_link"
+        echo "Removed: $desktop_link"
+    fi
+}
+
+install_to() {
+    folder=$1
+    case "$folder" in
+        "~"*) folder="$HOME${folder#"~"}" ;;
+    esac
+    case "$folder" in
+        /*) ;;
+        *) echo "Please give the folder with its full path." >&2; exit 1 ;;
+    esac
+    if [ ! -d "$source" ]; then
+        echo "./vimframe.app was not found. Run ./build-macos.sh first." >&2
+        exit 1
+    fi
+    target="$folder/vimframe.app"
+    if ask "Put an alias on the desktop?" y; then desktop=yes; else desktop=no; fi
+
+    mkdir -p "$folder"
+    if [ "$source" -ef "$target" ]; then
+        echo "The program is in place already."
+    else
+        close_running
+        # Copy beside the target and rename, so that a failed copy leaves the old
+        # app as it was. ditto is part of macOS and copies an app as it is.
+        rm -rf "$target.new"
+        ditto "$source" "$target.new"
+        # A program that was downloaded has a mark that makes the system ask; one
+        # that was built here has none, so this is only a precaution.
+        xattr -dr com.apple.quarantine "$target.new" 2>/dev/null || true
+        rm -rf "$target"
+        mv "$target.new" "$target"
+        echo "Copied: $target"
+    fi
+    mkdir -p "$support"
+    printf '%s\n' "$target" > "$record"
+
+    if [ "$desktop" = yes ]; then
+        remove_desktop_link > /dev/null
+        # An alias made by the Finder keeps the icon and works like the app. The
+        # first time, macOS asks whether Terminal may control the Finder. If it
+        # does not work, a symbolic link is made instead.
+        if osascript \
+            -e 'on run argv' \
+            -e 'tell application "Finder" to make new alias file to (POSIX file (item 1 of argv)) at desktop with properties {name:"VimFrame"}' \
+            -e 'end run' "$target" > /dev/null 2>&1 && [ -e "$desktop_link" ]; then
+            echo "Desktop: alias $desktop_link"
+        else
+            ln -s "$target" "$desktop_link"
+            echo "Desktop: link $desktop_link (the Finder could not make an alias)"
+        fi
+    else
+        remove_desktop_link
+    fi
+
+    echo "Done. Settings are in ~/Library/Application Support/vimframe and stay as they are."
+    if ask "Start VimFrame now?" n; then
+        open "$target"
+    fi
+}
+
+remove_installed() {
+    app=$1
+    close_running
+    remove_desktop_link
+    rm -rf "$app"
+    rm -f "$record"
+    echo "Removed: $app"
+    echo "Done. Settings are in ~/Library/Application Support/vimframe and stay as they are."
+}
+
+# Is VimFrame installed already? The record says where; else the usual places.
+installed=""
+if [ -f "$record" ]; then
+    installed=$(head -n 1 "$record")
+fi
+if [ -z "$installed" ] || [ ! -d "$installed" ]; then
+    installed=""
+    for candidate in "$default_folder/vimframe.app" /Applications/vimframe.app; do
+        if [ -d "$candidate" ]; then installed="$candidate"; break; fi
+    done
+fi
+
+if [ -n "$installed" ]; then
+    echo "VimFrame is installed: $installed"
+    printf '[U]pdate, [R]emove or [C]ancel? [U] '
+    read -r choice || choice=""
+    choice=$(printf '%s' "$choice" | tr 'A-Z' 'a-z')
+    case "$choice" in
+        ""|u) install_to "$(dirname "$installed")" ;;
+        r) if ask "Remove VimFrame?" n; then remove_installed "$installed"; fi ;;
+        *) echo "Nothing was changed." ;;
+    esac
+else
+    printf 'Install to [%s] ' "$default_folder"
+    read -r answer || answer=""
+    install_to "${answer:-$default_folder}"
+fi

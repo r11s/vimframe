@@ -11,7 +11,7 @@
 #
 #   vimframe-<version>-windows-amd64.zip     vimframe.exe, install-windows.ps1, the two texts
 #   vimframe-<version>-linux-amd64.tar.gz    vimframe, install-linux.sh, its icon, the two texts
-#   vimframe-<version>-macos-arm64.zip       vimframe.app, the two texts
+#   vimframe-<version>-macos-arm64.zip       vimframe.app, install-macos.sh, the two texts
 #   <the same name>.sha256                   the checksum, "sha256sum -c" reads it
 #
 # LICENSE and THIRD-PARTY-LICENSES.md are in every package: the licenses of the
@@ -88,6 +88,7 @@ case "$system" in
     ;;
   macos)
     cp -R "$program" "$stage/"
+    cp install-macos.sh "$stage/"
     ;;
 esac
 cp LICENSE THIRD-PARTY-LICENSES.md "$stage/"

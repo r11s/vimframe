@@ -110,8 +110,8 @@ Build it yourself. Step by step for each system:
 `build-linux.sh` and `build-macos.sh`.
 On Windows, `.\install-windows.ps1` (PowerShell) installs VimFrame for the
 current user: a folder, the Start menu entry, on request a shortcut on the
-desktop. On Linux, `sh install-linux.sh` adds VimFrame to the application menu,
-with its icon.
+desktop. `sh install-linux.sh` and `sh install-macos.sh` do the same on Linux
+(with the entry in the application menu and its icon) and on macOS.
 
 ## Usage
 

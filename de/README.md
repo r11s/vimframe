@@ -115,8 +115,8 @@ Baue es selbst. Schritt für Schritt für jedes System:
 `build-linux.sh` und `build-macos.sh`.
 Unter Windows installiert `.\install-windows.ps1` (PowerShell) VimFrame für den
 aktuellen Benutzer: ein Ordner, der Eintrag im Startmenü, auf Wunsch eine
-Verknüpfung auf dem Desktop. Unter Linux nimmt `sh install-linux.sh` VimFrame mit
-seinem Symbol ins Anwendungsmenü auf.
+Verknüpfung auf dem Desktop. `sh install-linux.sh` und `sh install-macos.sh` tun dasselbe unter Linux (mit Eintrag
+im Anwendungsmenü und Symbol) und unter macOS.
 
 ## Benutzung
 
