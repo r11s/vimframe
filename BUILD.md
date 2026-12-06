@@ -39,7 +39,10 @@ shows only the number.
 `build-macos.sh` builds for macOS 13 or newer. Setting that one version for
 compiling and linking avoids the linker warning about a newer macOS version. The
 script first asks the system for its version (`sw_vers`) and stops with a clear
-message if this Mac has an older macOS.
+message if this Mac has an older macOS. That check and the version settings are in
+`macos-env.sh`, which `test-macos.sh` uses too: `sh test-macos.sh` runs
+`go vet ./...` and `go test ./...` with the same settings. A plain `go test ./...`
+works as well, but prints the linker warnings.
 
 ## Windows
 

@@ -4,21 +4,9 @@
 # the Finder).
 set -e                # stop at the first error
 cd "$(dirname "$0")"  # go to the script's folder
-# The oldest macOS that VimFrame is built for. If this Mac is older, say so
-# plainly instead of leaving it to an error message of the linker.
-minimum=13
-current=$(sw_vers -productVersion 2>/dev/null || true)
-case "${current%%.*}" in
-  ''|*[!0-9]*) ;;   # version not known: build anyway
-  *) if [ "${current%%.*}" -lt "$minimum" ]; then
-       echo "VimFrame needs macOS $minimum or newer; this Mac has macOS $current." >&2
-       exit 1
-     fi ;;
-esac
-# Same minimum version for compiling and linking, otherwise the linker warns.
-export MACOSX_DEPLOYMENT_TARGET=$minimum.0
-export CGO_CFLAGS="-O2 -g -mmacosx-version-min=$minimum.0"
-export CGO_LDFLAGS="-O2 -g -mmacosx-version-min=$minimum.0"
+# The check of the macOS version and the minimum version for compiling and
+# linking (shared with test-macos.sh).
+. ./macos-env.sh
 . ./buildinfo.sh     # time and commit for Help > About VimFrame
 go build -tags production -trimpath -ldflags "-w -s $BUILDINFO"
 

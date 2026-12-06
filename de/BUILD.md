@@ -40,7 +40,11 @@ auch; es zeigt nur die Nummer.
 `build-macos.sh` baut für macOS 13 oder neuer. Diese eine Version beim Kompilieren
 und Linken zu setzen vermeidet die Linker-Warnung über eine neuere macOS-Version.
 Das Skript fragt zuerst die Version des Systems ab (`sw_vers`) und hält mit einer
-klaren Meldung an, wenn dieser Mac ein älteres macOS hat.
+klaren Meldung an, wenn dieser Mac ein älteres macOS hat. Diese Prüfung und die
+Versionseinstellungen stehen in `macos-env.sh`, das auch `test-macos.sh` benutzt:
+`sh test-macos.sh` führt `go vet ./...` und `go test ./...` mit denselben
+Einstellungen aus. Ein einfaches `go test ./...` geht ebenfalls, gibt aber die
+Linker-Warnungen aus.
 
 ## Windows
 

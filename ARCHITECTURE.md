@@ -273,7 +273,7 @@ greyed out.
 | `colors.go` | color scheme and settings file |
 | `view.go` | the choices of the settings page: options of Vim, cursor shape and color, contrast |
 | `language.go` | German and English |
-| `version.go` | version number; the time of the build and the commit come from the linker (`buildinfo.sh`, used by the build scripts) |
+| `macos-env.sh`, `test-macos.sh` | macOS only: `macos-env.sh` checks the version of the system (`sw_vers`, at least `minimum`, now 13) and sets `MACOSX_DEPLOYMENT_TARGET` and the CGO flags to that version, so the linker does not warn; `build-macos.sh` and `test-macos.sh` (`go vet`, `go test`) source it. `LSMinimumSystemVersion` in `Info.plist` takes the same `minimum` |
 | `appmenu_darwin.go`, `appmenu_other.go` | the menu bar of macOS: About (the window opens its own dialog, event `vim:about`), Hide and Quit; nothing on Windows and Linux |
 | `icon_darwin.go`, `icon_other.go` | the icon for the Dock on macOS (`icon/vimframe.png`); nothing on Windows and Linux |
 
