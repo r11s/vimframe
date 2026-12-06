@@ -46,6 +46,7 @@
     <a href="#windows">Windows</a>
     <a href="#linux">Linux</a>
     <a href="#macos">macOS</a>
+    <a href="#nach-dem-installieren">Nach dem Installieren</a>
     <a href="#entfernen">Entfernen</a>
     <a href="#welches-vim-benutzt-wird">Welches Vim benutzt wird</a>
     <a href="#symbol">Symbol</a>
@@ -143,6 +144,13 @@ Ausblenden und Beenden (<code>appmenu_darwin.go</code>).</p>
 und legt, wenn du willst, einen Alias auf den Schreibtisch. Führe es nochmals aus,
 um zu aktualisieren oder zu entfernen. Danach wird der Ordner <code>vimframe</code> nicht
 mehr gebraucht.</p>
+<h2 id="nach-dem-installieren">Nach dem Installieren</h2>
+<p>Starte VimFrame im Startmenü (Windows), im Anwendungsmenü (Linux) oder mit
+Launchpad und Spotlight (macOS), oder mit der Verknüpfung auf dem Desktop. Der
+Ordner <code>vimframe</code> (der Klon) kann dann gelöscht werden: <code>cd ..</code>, dann
+<code>Remove-Item -Recurse -Force vimframe</code> in PowerShell oder <code>rm -rf vimframe</code>. Zum Aktualisieren oder
+Entfernen brauchst du den Quelltext wieder: <code>git pull</code> im Ordner, oder klone ihn neu,
+wenn du ihn gelöscht hast.</p>
 <h2 id="entfernen">Entfernen</h2>
 <p>Die Installationsskripte entfernen VimFrame auch: Sie finden die Installation und
 fragen Aktualisieren, Entfernen oder Abbrechen. Ohne den Ordner <code>vimframe</code> lade nur

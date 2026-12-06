@@ -73,7 +73,7 @@
     <code>export VIMFRAME_VIM="$(brew --prefix)/bin/vim"</code> zu
     <code>~/.zshrc</code> hinzu. Der Fenstertitel zeigt, welches Vim benutzt wird.</p>
 
-  <h2>Bauen</h2>
+  <h2 id="build">Bauen</h2>
   <pre><code>git clone https://github.com/r11s/vimframe.git
 cd vimframe
 go build -tags production -trimpath -ldflags "-w -s"</code></pre>
@@ -87,24 +87,34 @@ go build -tags production -trimpath -ldflags "-w -s"</code></pre>
     Symbol und Namen. Es braucht die Werkzeuge, die mit macOS kommen
     (<code>sips</code>, <code>iconutil</code>, <code>codesign</code>).</p>
 
-  <h2>Installieren</h2>
-  <p>Im Terminal, im Ordner <code>vimframe</code>, nach dem Bauen:</p>
+  <h2 id="install">Installieren</h2>
+  <p>Der Build macht <code>vimframe.app</code> im Ordner <code>vimframe</code>. Das
+    Installationsskript bringt es an seinen Platz. Im Terminal, im Ordner
+    <code>vimframe</code>, nach dem Bauen:</p>
   <pre><code>sh install-macos.sh</code></pre>
-  <p>Das Skript fragt nach dem Ordner (vorgegeben ist <code>~/Applications</code>) und
-    ob ein Alias auf dem Schreibtisch gewünscht ist. Es kopiert
-    <code>vimframe.app</code>; Launchpad und Spotlight finden es dort. Beim ersten
-    Mal fragt macOS, ob das Terminal den Finder steuern darf (für den Alias auf dem
-    Schreibtisch). Sagst du nein, macht das Skript stattdessen einen einfachen
-    Link. Führe das Skript nochmals aus, um VimFrame zu aktualisieren oder zu
-    entfernen. Deine Einstellungen bleiben, wie sie sind. Danach kann der Ordner
-    <code>vimframe</code> gelöscht werden.</p>
+  <p>Das Skript fragt nach</p>
+  <ol>
+    <li>dem Ordner (mit Enter gilt <code>~/Applications</code>) und</li>
+    <li>ob ein Alias auf dem Schreibtisch gewünscht ist.</li>
+  </ol>
+  <p>Dann kopiert es <code>vimframe.app</code> und fragt, ob es gleich gestartet
+    werden soll. Beim ersten Mal fragt macOS, ob das Terminal den Finder steuern
+    darf (für den Alias auf dem Schreibtisch). Sagst du nein, macht das Skript
+    stattdessen einen einfachen Link. Läuft VimFrame, bittet dich das Skript, deine
+    Dateien zu speichern und es zu schliessen, und wartet. Es schliesst VimFrame nie
+    selbst, damit nichts Offenes verloren geht. Deine Einstellungen bleiben, wie sie
+    sind.</p>
 
   <h2>Starten</h2>
-  <p>Doppelklick auf <code>vimframe.app</code> im Finder, oder im Terminal:</p>
-  <pre><code>open vimframe.app</code></pre>
+  <p>Öffne VimFrame im Launchpad oder mit Spotlight (tippe <code>VimFrame</code>),
+    mit dem Alias auf dem Schreibtisch, oder im Finder mit einem Doppelklick auf
+    <code>vimframe.app</code>. Aus dem Terminal:</p>
+  <pre><code>open ~/Applications/vimframe.app</code></pre>
   <p>Um mit Dateien oder mit einem anderen Vim zu starten, nimm das Programm
     darin:</p>
-  <pre><code>./vimframe datei.txt</code></pre>
+  <pre><code>~/Applications/vimframe.app/Contents/MacOS/vimframe datei.txt</code></pre>
+  <p>(Ohne Installation: <code>open vimframe.app</code> im Ordner
+    <code>vimframe</code>.)</p>
   <p>Die Menüleiste oben am Bildschirm hat nur die Einträge Über, Ausblenden und
     Beenden. Die Menüs Datei, Ansicht und Hilfe sind im Fenster, wie auf den
     anderen Systemen.</p>
@@ -112,14 +122,26 @@ go build -tags production -trimpath -ldflags "-w -s"</code></pre>
     ob es den Finder steuern darf. Erlaube es, sonst fällt das Löschen auf die
     Frage zurück, ob endgültig gelöscht werden soll.</p>
 
-  <h2>Aktualisieren</h2>
-  <p>Im Ordner <code>vimframe</code>:</p>
-  <pre><code>git pull
-go build -tags production -trimpath -ldflags "-w -s"</code></pre>
-  <p><code>./build-macos.sh</code> kann die Zeile mit <code>go build</code>
-    ersetzen.</p>
+  <h2>Den Klon löschen</h2>
+  <p>Nach dem Installieren wird der Ordner <code>vimframe</code> nicht mehr
+    gebraucht: Der Alias zeigt auf die installierte Kopie. Gehe eine Ebene höher und
+    lösche ihn:</p>
+  <pre><code>cd ..
+rm -rf vimframe</code></pre>
 
-  <h2>Entfernen</h2>
+  <h2 id="update">Aktualisieren</h2>
+  <p>Ein Update läuft wie die erste Installation: den neuen Quelltext holen, bauen
+    und das Installationsskript ausführen. Es findet die Installation und fragt:
+    Aktualisieren, Entfernen oder Abbrechen. Wähle Aktualisieren.</p>
+  <pre><code>cd vimframe
+git pull
+./build-macos.sh
+sh install-macos.sh</code></pre>
+  <p>Hast du den Ordner <code>vimframe</code> gelöscht, gehe zurück zu
+    <a href="#build">Bauen</a> und <a href="#install">Installieren</a>: den Quelltext
+    neu klonen, bauen und das Skript ausführen. Es fragt ebenfalls Aktualisieren.</p>
+
+  <h2 id="remove">Entfernen</h2>
   <p>Das Installationsskript entfernt VimFrame auch. Hast du den Ordner
     <code>vimframe</code> noch, führe es dort aus; sonst lade nur das Skript herunter
     (dafür wird nichts gebaut):</p>

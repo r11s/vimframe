@@ -115,6 +115,15 @@ und legt, wenn du willst, einen Alias auf den Schreibtisch. Führe es nochmals a
 um zu aktualisieren oder zu entfernen. Danach wird der Ordner `vimframe` nicht
 mehr gebraucht.
 
+## Nach dem Installieren
+
+Starte VimFrame im Startmenü (Windows), im Anwendungsmenü (Linux) oder mit
+Launchpad und Spotlight (macOS), oder mit der Verknüpfung auf dem Desktop. Der
+Ordner `vimframe` (der Klon) kann dann gelöscht werden: `cd ..`, dann
+`Remove-Item -Recurse -Force vimframe` in PowerShell oder `rm -rf vimframe`. Zum Aktualisieren oder
+Entfernen brauchst du den Quelltext wieder: `git pull` im Ordner, oder klone ihn neu,
+wenn du ihn gelöscht hast.
+
 ## Entfernen
 
 Die Installationsskripte entfernen VimFrame auch: Sie finden die Installation und

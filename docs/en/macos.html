@@ -71,7 +71,7 @@
     <code>export VIMFRAME_VIM="$(brew --prefix)/bin/vim"</code> to
     <code>~/.zshrc</code>. The window title shows which Vim is used.</p>
 
-  <h2>Build</h2>
+  <h2 id="build">Build</h2>
   <pre><code>git clone https://github.com/r11s/vimframe.git
 cd vimframe
 go build -tags production -trimpath -ldflags "-w -s"</code></pre>
@@ -84,22 +84,32 @@ go build -tags production -trimpath -ldflags "-w -s"</code></pre>
     icon and name. It needs the tools that come with macOS (<code>sips</code>,
     <code>iconutil</code>, <code>codesign</code>).</p>
 
-  <h2>Install</h2>
-  <p>In Terminal, in the <code>vimframe</code> folder, after the build:</p>
+  <h2 id="install">Install</h2>
+  <p>The build makes <code>vimframe.app</code> in the <code>vimframe</code> folder.
+    The install script puts it in place for you. In Terminal, in the
+    <code>vimframe</code> folder, after the build:</p>
   <pre><code>sh install-macos.sh</code></pre>
-  <p>The script asks for the folder (by default <code>~/Applications</code>) and
-    whether to put an alias on the desktop. It copies <code>vimframe.app</code>;
-    Launchpad and Spotlight find it there. The first time, macOS asks whether
-    Terminal may control the Finder (for the alias on the desktop). If you say
-    no, the script makes a plain link instead. Run the script again to update or
-    remove VimFrame. Your settings stay as they are. Afterwards the
-    <code>vimframe</code> folder can be deleted.</p>
+  <p>The script asks for</p>
+  <ol>
+    <li>the folder (Enter takes <code>~/Applications</code>), and</li>
+    <li>whether to put an alias on the desktop.</li>
+  </ol>
+  <p>Then it copies <code>vimframe.app</code> and asks whether to start it right
+    away. The first time, macOS asks whether Terminal may control the Finder (for
+    the alias on the desktop). If you say no, the script makes a plain link
+    instead. If VimFrame is running, the script asks you to save your files and
+    close it, and waits. It never closes VimFrame itself, so nothing that is open
+    gets lost. Your settings stay as they are.</p>
 
   <h2>Start</h2>
-  <p>Double-click <code>vimframe.app</code> in the Finder, or from Terminal:</p>
-  <pre><code>open vimframe.app</code></pre>
+  <p>Open VimFrame from Launchpad or Spotlight (type <code>VimFrame</code>), with
+    the alias on the desktop, or in the Finder with a double-click on
+    <code>vimframe.app</code>. From Terminal:</p>
+  <pre><code>open ~/Applications/vimframe.app</code></pre>
   <p>To start with files, or with another Vim, use the program inside:</p>
-  <pre><code>./vimframe file.txt</code></pre>
+  <pre><code>~/Applications/vimframe.app/Contents/MacOS/vimframe file.txt</code></pre>
+  <p>(Without installing, <code>open vimframe.app</code> in the
+    <code>vimframe</code> folder.)</p>
   <p>The menu bar at the top of the screen only has the entries About, Hide and
     Quit. The menus File, View and Help are in the window, as on the other
     systems.</p>
@@ -107,13 +117,25 @@ go build -tags production -trimpath -ldflags "-w -s"</code></pre>
     control the Finder. Allow it, or deleting falls back to the question about
     deleting for good.</p>
 
-  <h2>Update</h2>
-  <p>In the <code>vimframe</code> folder:</p>
-  <pre><code>git pull
-go build -tags production -trimpath -ldflags "-w -s"</code></pre>
-  <p><code>./build-macos.sh</code> can replace the <code>go build</code> line.</p>
+  <h2>Delete the clone</h2>
+  <p>After installing, the <code>vimframe</code> folder is no longer needed: the
+    alias points to the installed copy. Go one level up and delete it:</p>
+  <pre><code>cd ..
+rm -rf vimframe</code></pre>
 
-  <h2>Remove</h2>
+  <h2 id="update">Update</h2>
+  <p>An update works like the first installation: get the new source, build it and
+    run the install script. It finds the installation and asks: Update, Remove or
+    Cancel. Choose Update.</p>
+  <pre><code>cd vimframe
+git pull
+./build-macos.sh
+sh install-macos.sh</code></pre>
+  <p>If you deleted the <code>vimframe</code> folder, go back to
+    <a href="#build">Build</a> and <a href="#install">Install</a>: clone the
+    source again, build and run the script. It asks Update as well.</p>
+
+  <h2 id="remove">Remove</h2>
   <p>The install script also removes VimFrame. If you still have the
     <code>vimframe</code> folder, run it there; otherwise download only the
     script (nothing is built for this):</p>

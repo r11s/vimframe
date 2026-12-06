@@ -193,6 +193,11 @@ Links zeigt sie den Modus von Vim, etwa Normal, `-- EINFÜGEN --` oder
 Spalte, die Zeichencodierung, das Zeilenende (LF, CRLF oder CR) und der
 Dateityp. Unter **Ansicht → Statusleiste** wird sie ausgeblendet.
 
+### Die Website
+
+**Hilfe → VimFrame im Web** öffnet die Website von VimFrame im Browser, in der
+Sprache des Fensters.
+
 ### Welche Version läuft
 
 **Hilfe → Über VimFrame** zeigt die Versionsnummer und, welcher Bau es ist:

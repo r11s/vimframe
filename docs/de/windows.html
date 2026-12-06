@@ -53,7 +53,7 @@
   </ul>
   <p>Node.js und ein C-Compiler werden nicht gebraucht.</p>
 
-  <h2>Bauen</h2>
+  <h2 id="build">Bauen</h2>
   <p>Die Befehle funktionieren in PowerShell und in Git Bash.</p>
   <pre><code>git clone https://github.com/r11s/vimframe.git
 cd vimframe
@@ -68,20 +68,29 @@ go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
   <p>Weigert sich PowerShell, es auszuführen (Ausführungsrichtlinie), starte es so:</p>
   <pre><code>powershell -ExecutionPolicy Bypass -File .\build-windows.ps1</code></pre>
 
-  <h2>Installieren</h2>
-  <p>In PowerShell, im Ordner <code>vimframe</code>:</p>
+  <h2 id="install">Installieren</h2>
+  <p>Der Build macht nur <code>vimframe.exe</code> im Ordner <code>vimframe</code>.
+    Das Installationsskript bringt es an seinen Platz, damit du es nicht von dort
+    starten musst. In PowerShell, im Ordner <code>vimframe</code>:</p>
   <pre><code>.\install-windows.ps1</code></pre>
-  <p>Das Skript fragt nach dem Ordner (vorgegeben ist
-    <code>%LocalAppData%\Programs\VimFrame</code>, Administratorrechte sind nicht
-    nötig) und ob eine Verknüpfung auf dem Desktop gewünscht ist. Es kopiert
-    <code>vimframe.exe</code> und nimmt VimFrame ins Startmenü auf. Führe es
-    nochmals aus, um VimFrame zu aktualisieren oder zu entfernen. Deine
-    Einstellungen bleiben, wie sie sind. Danach kann der Ordner
-    <code>vimframe</code> gelöscht werden.</p>
+  <p>Das Skript fragt nach</p>
+  <ol>
+    <li>dem Ordner (mit Enter gilt <code>%LocalAppData%\Programs\VimFrame</code>;
+      Administratorrechte sind nicht nötig) und</li>
+    <li>ob eine Verknüpfung auf dem Desktop gewünscht ist.</li>
+  </ol>
+  <p>Dann kopiert es <code>vimframe.exe</code>, nimmt VimFrame ins Startmenü auf und
+    fragt, ob es gleich gestartet werden soll. Läuft VimFrame, bittet dich das
+    Skript, deine Dateien zu speichern und es zu schliessen, und wartet. Es
+    schliesst VimFrame nie selbst, damit nichts Offenes verloren geht. Deine
+    Einstellungen bleiben, wie sie sind.</p>
 
   <h2>Starten</h2>
-  <p>Doppelklick auf <code>vimframe.exe</code>, oder mit Dateien starten:</p>
-  <pre><code>./vimframe.exe datei.txt</code></pre>
+  <p>Öffne VimFrame im Startmenü (tippe <code>VimFrame</code>) oder mit der
+    Verknüpfung auf dem Desktop. Um es mit Dateien zu starten, in PowerShell:</p>
+  <pre><code>&amp; "$env:LocalAppData\Programs\VimFrame\vimframe.exe" datei.txt</code></pre>
+  <p>(Ohne Installation: Doppelklick auf <code>vimframe.exe</code> im Ordner
+    <code>vimframe</code>, oder dort <code>.\vimframe.exe datei.txt</code>.)</p>
   <p>VimFrame sucht Vim in dieser Reihenfolge:</p>
   <ol>
     <li>Umgebungsvariable <code>VIMFRAME_VIM</code> (voller Pfad zu <code>vim.exe</code>)</li>
@@ -90,16 +99,26 @@ go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
   </ol>
   <p>Der Fenstertitel zeigt, welche <code>vim.exe</code> benutzt wird.</p>
 
-  <h2>Aktualisieren</h2>
-  <p>Schliesse zuerst VimFrame, denn die exe lässt sich nicht überschreiben,
-    solange sie läuft. Dann, im Ordner <code>vimframe</code>:</p>
-  <pre><code>git pull
-go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
-  <p><code>./build-windows.sh</code> (Git Bash) oder
-    <code>.\build-windows.ps1</code> (PowerShell) kann die Zeile mit
-    <code>go build</code> ersetzen.</p>
+  <h2>Den Klon löschen</h2>
+  <p>Nach dem Installieren wird der Ordner <code>vimframe</code> nicht mehr
+    gebraucht: Der Eintrag im Startmenü und die Verknüpfung zeigen auf die
+    installierte Kopie. Gehe eine Ebene höher und lösche ihn (in PowerShell):</p>
+  <pre><code>cd ..
+Remove-Item -Recurse -Force vimframe</code></pre>
 
-  <h2>Entfernen</h2>
+  <h2 id="update">Aktualisieren</h2>
+  <p>Ein Update läuft wie die erste Installation: den neuen Quelltext holen, bauen
+    und das Installationsskript ausführen. Es findet die Installation und fragt:
+    Aktualisieren, Entfernen oder Abbrechen. Wähle Aktualisieren.</p>
+  <pre><code>cd vimframe
+git pull
+.\build-windows.ps1
+.\install-windows.ps1</code></pre>
+  <p>Hast du den Ordner <code>vimframe</code> gelöscht, gehe zurück zu
+    <a href="#build">Bauen</a> und <a href="#install">Installieren</a>: den Quelltext
+    neu klonen, bauen und das Skript ausführen. Es fragt ebenfalls Aktualisieren.</p>
+
+  <h2 id="remove">Entfernen</h2>
   <p>Das Installationsskript entfernt VimFrame auch. Hast du den Ordner
     <code>vimframe</code> noch, führe es dort aus; sonst lade nur das Skript herunter
     (dafür wird nichts gebaut):</p>

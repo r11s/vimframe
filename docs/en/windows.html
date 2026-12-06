@@ -53,7 +53,7 @@
   </ul>
   <p>Node.js and a C compiler are not needed.</p>
 
-  <h2>Build</h2>
+  <h2 id="build">Build</h2>
   <p>The commands work in PowerShell and in Git Bash.</p>
   <pre><code>git clone https://github.com/r11s/vimframe.git
 cd vimframe
@@ -68,19 +68,30 @@ go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
   <p>If PowerShell refuses to run it (execution policy), start it like this:</p>
   <pre><code>powershell -ExecutionPolicy Bypass -File .\build-windows.ps1</code></pre>
 
-  <h2>Install</h2>
-  <p>In PowerShell, in the <code>vimframe</code> folder:</p>
+  <h2 id="install">Install</h2>
+  <p>The build only makes <code>vimframe.exe</code> in the <code>vimframe</code>
+    folder. The install script puts it in place for you, so that you do not have
+    to start it from there. In PowerShell, in the <code>vimframe</code> folder:</p>
   <pre><code>.\install-windows.ps1</code></pre>
-  <p>The script asks for the folder (by default
-    <code>%LocalAppData%\Programs\VimFrame</code>, no administrator rights
-    needed) and whether to put a shortcut on the desktop. It copies
-    <code>vimframe.exe</code> and adds VimFrame to the Start menu. Run it again to
-    update or remove VimFrame. Your settings stay as they are. Afterwards the
-    <code>vimframe</code> folder can be deleted.</p>
+  <p>The script asks for</p>
+  <ol>
+    <li>the folder (Enter takes <code>%LocalAppData%\Programs\VimFrame</code>; no
+      administrator rights are needed), and</li>
+    <li>whether to put a shortcut on the desktop.</li>
+  </ol>
+  <p>Then it copies <code>vimframe.exe</code>, adds VimFrame to the Start menu and
+    asks whether to start it right away. If VimFrame is running, the script asks
+    you to save your files and close it, and waits. It never closes VimFrame
+    itself, so nothing that is open gets lost. Your settings stay as they
+    are.</p>
 
   <h2>Start</h2>
-  <p>Double-click <code>vimframe.exe</code>, or start it with files:</p>
-  <pre><code>./vimframe.exe file.txt</code></pre>
+  <p>Open VimFrame from the Start menu (type <code>VimFrame</code>) or with the
+    shortcut on the desktop. To start it with files, in PowerShell:</p>
+  <pre><code>&amp; "$env:LocalAppData\Programs\VimFrame\vimframe.exe" file.txt</code></pre>
+  <p>(Without installing, double-click <code>vimframe.exe</code> in the
+    <code>vimframe</code> folder, or run <code>.\vimframe.exe file.txt</code>
+    there.)</p>
   <p>VimFrame looks for Vim in this order:</p>
   <ol>
     <li>Environment variable <code>VIMFRAME_VIM</code> (full path to <code>vim.exe</code>)</li>
@@ -89,16 +100,26 @@ go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
   </ol>
   <p>The window title shows which <code>vim.exe</code> is used.</p>
 
-  <h2>Update</h2>
-  <p>Close VimFrame first, because the exe cannot be overwritten while it runs.
-    Then, in the <code>vimframe</code> folder:</p>
-  <pre><code>git pull
-go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
-  <p><code>./build-windows.sh</code> (Git Bash) or
-    <code>.\build-windows.ps1</code> (PowerShell) can replace the
-    <code>go build</code> line.</p>
+  <h2>Delete the clone</h2>
+  <p>After installing, the <code>vimframe</code> folder is no longer needed: the
+    Start menu entry and the shortcut point to the installed copy. Go one level
+    up and delete it (in PowerShell):</p>
+  <pre><code>cd ..
+Remove-Item -Recurse -Force vimframe</code></pre>
 
-  <h2>Remove</h2>
+  <h2 id="update">Update</h2>
+  <p>An update works like the first installation: get the new source, build it and
+    run the install script. It finds the installation and asks: Update, Remove or
+    Cancel. Choose Update.</p>
+  <pre><code>cd vimframe
+git pull
+.\build-windows.ps1
+.\install-windows.ps1</code></pre>
+  <p>If you deleted the <code>vimframe</code> folder, go back to
+    <a href="#build">Build</a> and <a href="#install">Install</a>: clone the
+    source again, build and run the script. It asks Update as well.</p>
+
+  <h2 id="remove">Remove</h2>
   <p>The install script also removes VimFrame. If you still have the
     <code>vimframe</code> folder, run it there; otherwise download only the
     script (nothing is built for this):</p>

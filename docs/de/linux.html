@@ -57,7 +57,7 @@ sudo apt install git golang-1.26-go build-essential pkg-config \
   <p><code>vim-gtk3</code> bringt ausserdem die Unterstützung der Zwischenablage in
     das Vim im Terminal.</p>
 
-  <h2>Bauen</h2>
+  <h2 id="build">Bauen</h2>
   <pre><code>git clone https://github.com/r11s/vimframe.git
 cd vimframe
 /usr/lib/go-1.26/bin/go build -tags production -trimpath -ldflags "-w -s"</code></pre>
@@ -70,41 +70,59 @@ cd vimframe
     harmlos.</p>
   <pre><code>./build-linux.sh</code></pre>
 
+  <h2 id="install">Installieren</h2>
+  <p>Der Build macht nur <code>vimframe</code> im Ordner <code>vimframe</code>. Das
+    Installationsskript bringt es an seinen Platz. Das Fenster selbst kann unter GTK
+    4 sein Symbol nicht setzen; eine kleine Starter-Datei tut das, und sie nimmt
+    VimFrame auch ins Anwendungsmenü auf. Das Skript schreibt sie. Im Ordner
+    <code>vimframe</code>, nach dem Bauen:</p>
+  <pre><code>sh install-linux.sh</code></pre>
+  <p>Das Skript fragt nach</p>
+  <ol>
+    <li>dem Ordner (mit Enter gilt <code>~/.local/bin</code>; root ist nicht
+      nötig) und</li>
+    <li>ob ein Starter auf dem Desktop gewünscht ist.</li>
+  </ol>
+  <p>Dann kopiert es das Programm, schreibt den Starter und das Symbol unter
+    <code>~/.local/share</code> und fragt, ob VimFrame gleich gestartet werden soll.
+    Unter GNOME musst du den Starter auf dem Desktop vielleicht mit der rechten
+    Taste anklicken und «Starten erlauben» wählen. Das Symbol erscheint vielleicht
+    erst nach der nächsten Anmeldung. Deine Einstellungen bleiben, wie sie
+    sind.</p>
+
   <h2>Starten</h2>
-  <pre><code>./vimframe datei.txt</code></pre>
-  <p>Um es aus jedem Ordner zu starten, kopiere es in dein persönliches
-    Programmverzeichnis. Möglicherweise musst du dich neu anmelden, bevor der
-    Befehl gefunden wird.</p>
-  <pre><code>install -D vimframe ~/.local/bin/vimframe</code></pre>
+  <p>Öffne VimFrame im Anwendungsmenü (tippe <code>VimFrame</code>) oder mit dem
+    Starter auf dem Desktop. Aus einem Terminal, mit Dateien:</p>
+  <pre><code>~/.local/bin/vimframe datei.txt</code></pre>
+  <p>Der Ordner <code>~/.local/bin</code> liegt bei den meisten Systemen im
+    Suchpfad, dann geht auch <code>vimframe datei.txt</code>. Möglicherweise musst du
+    dich neu anmelden, bevor der Befehl gefunden wird. (Ohne Installation:
+    <code>./vimframe datei.txt</code> im Ordner <code>vimframe</code>.)</p>
   <p>VimFrame nimmt das erste <code>vim</code> in deinem Suchpfad. Um ein anderes zu
     benutzen, setze <code>VIMFRAME_VIM</code>:</p>
-  <pre><code>VIMFRAME_VIM=/pfad/zu/vim ./vimframe</code></pre>
+  <pre><code>VIMFRAME_VIM=/pfad/zu/vim vimframe</code></pre>
   <p>Der Fenstertitel zeigt, welches Vim benutzt wird.</p>
 
-  <h2>Installieren, Anwendungsmenü und Symbol</h2>
-  <p>Das Fenster selbst kann unter GTK 4 sein Symbol nicht setzen. Eine kleine
-    Starter-Datei tut das, und sie nimmt VimFrame auch ins Anwendungsmenü auf. Das
-    Installationsskript schreibt sie. Im Ordner <code>vimframe</code>, nach dem
-    Bauen:</p>
-  <pre><code>sh install-linux.sh</code></pre>
-  <p>Das Skript fragt nach dem Ordner (vorgegeben ist <code>~/.local/bin</code>) und
-    ob ein Starter auf dem Desktop gewünscht ist. Es kopiert das Programm und
-    schreibt den Starter und das Symbol unter <code>~/.local/share</code>. Unter
-    GNOME musst du den Starter auf dem Desktop vielleicht mit der rechten Taste
-    anklicken und «Starten erlauben» wählen. Führe das Skript nochmals aus, um
-    VimFrame zu aktualisieren oder zu entfernen. Deine Einstellungen bleiben, wie
-    sie sind. Das Symbol erscheint vielleicht erst nach der nächsten Anmeldung.
-    Danach kann der Ordner <code>vimframe</code> gelöscht werden.</p>
+  <h2>Den Klon löschen</h2>
+  <p>Nach dem Installieren wird der Ordner <code>vimframe</code> nicht mehr
+    gebraucht: Die Starter zeigen auf die installierte Kopie. Gehe eine Ebene höher
+    und lösche ihn:</p>
+  <pre><code>cd ..
+rm -rf vimframe</code></pre>
 
-  <h2>Aktualisieren</h2>
-  <p>Im Ordner <code>vimframe</code>:</p>
-  <pre><code>git pull
-/usr/lib/go-1.26/bin/go build -tags production -trimpath -ldflags "-w -s"</code></pre>
-  <p><code>./build-linux.sh</code> kann die Zeile mit <code>go build</code>
-    ersetzen. Wenn du das Programm nach <code>~/.local/bin</code> kopiert hast,
-    führe den Befehl <code>install</code> nochmals aus.</p>
+  <h2 id="update">Aktualisieren</h2>
+  <p>Ein Update läuft wie die erste Installation: den neuen Quelltext holen, bauen
+    und das Installationsskript ausführen. Es findet die Installation und fragt:
+    Aktualisieren, Entfernen oder Abbrechen. Wähle Aktualisieren.</p>
+  <pre><code>cd vimframe
+git pull
+./build-linux.sh
+sh install-linux.sh</code></pre>
+  <p>Hast du den Ordner <code>vimframe</code> gelöscht, gehe zurück zu
+    <a href="#build">Bauen</a> und <a href="#install">Installieren</a>: den Quelltext
+    neu klonen, bauen und das Skript ausführen. Es fragt ebenfalls Aktualisieren.</p>
 
-  <h2>Entfernen</h2>
+  <h2 id="remove">Entfernen</h2>
   <p>Das Installationsskript entfernt VimFrame auch. Hast du den Ordner
     <code>vimframe</code> noch, führe es dort aus; sonst lade nur das Skript herunter
     (dafür wird nichts gebaut):</p>

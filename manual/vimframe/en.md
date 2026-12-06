@@ -182,6 +182,11 @@ On the left it shows Vim's mode, such as Normal, `-- INSERT --` or
 character encoding, the line ending (LF, CRLF or CR) and the file type. Under
 **View → Status Bar** you hide it.
 
+### The website
+
+**Help → VimFrame Website** opens the website of VimFrame in your browser, in the
+language of the window.
+
 ### Which version is running
 
 **Help → About VimFrame** shows the version number and which build it is: the

@@ -111,6 +111,13 @@ It asks for the folder (by default `~/Applications`), copies `vimframe.app` and,
 you want, puts an alias on the desktop. Run it again to update or remove.
 Afterwards the `vimframe` folder is no longer needed.
 
+## After installing
+
+Start VimFrame from the Start menu (Windows), the application menu (Linux) or
+Launchpad and Spotlight (macOS), or with the shortcut on the desktop. The
+`vimframe` folder (the clone) can then be deleted: `cd ..`, then
+`Remove-Item -Recurse -Force vimframe` in PowerShell or `rm -rf vimframe`. To update or remove you need the source again: `git pull` in the folder, or clone it again if you deleted it.
+
 ## Removing
 
 The install scripts also remove VimFrame: they find the installation and ask

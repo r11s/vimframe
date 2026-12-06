@@ -46,6 +46,7 @@
     <a href="#windows">Windows</a>
     <a href="#linux">Linux</a>
     <a href="#macos">macOS</a>
+    <a href="#after-installing">After installing</a>
     <a href="#removing">Removing</a>
     <a href="#which-vim-is-used">Which Vim is used</a>
     <a href="#icon">Icon</a>
@@ -139,6 +140,11 @@ build (see the macOS guide):</p>
 <p>It asks for the folder (by default <code>~/Applications</code>), copies <code>vimframe.app</code> and, if
 you want, puts an alias on the desktop. Run it again to update or remove.
 Afterwards the <code>vimframe</code> folder is no longer needed.</p>
+<h2 id="after-installing">After installing</h2>
+<p>Start VimFrame from the Start menu (Windows), the application menu (Linux) or
+Launchpad and Spotlight (macOS), or with the shortcut on the desktop. The
+<code>vimframe</code> folder (the clone) can then be deleted: <code>cd ..</code>, then
+<code>Remove-Item -Recurse -Force vimframe</code> in PowerShell or <code>rm -rf vimframe</code>. To update or remove you need the source again: <code>git pull</code> in the folder, or clone it again if you deleted it.</p>
 <h2 id="removing">Removing</h2>
 <p>The install scripts also remove VimFrame: they find the installation and ask
 Update, Remove or Cancel. Without the <code>vimframe</code> folder, download only the script
