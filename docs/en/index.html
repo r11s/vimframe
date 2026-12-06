@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VimFrame: Vim and Neovim in their own window</title>
+<meta name="description" content="Your installed Vim or Neovim in its own window, with a file tree, tabs, saved sessions and a reading view for Markdown, HTML, images and hex, and a local web server. For Windows, Linux and macOS.">
+<!-- seo -->
+<link rel="canonical" href="https://r11s.github.io/vimframe/en/index.html">
+<link rel="alternate" hreflang="en" href="https://r11s.github.io/vimframe/en/index.html">
+<link rel="alternate" hreflang="de" href="https://r11s.github.io/vimframe/de/index.html">
+<link rel="alternate" hreflang="x-default" href="https://r11s.github.io/vimframe/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VimFrame">
+<meta property="og:title" content="VimFrame: Vim and Neovim in their own window">
+<meta property="og:description" content="Your installed Vim or Neovim in its own window, with a file tree, tabs, saved sessions and a reading view for Markdown, HTML, images and hex, and a local web server. For Windows, Linux and macOS.">
+<meta property="og:url" content="https://r11s.github.io/vimframe/en/index.html">
+<meta property="og:image" content="https://r11s.github.io/vimframe/vimframe.jpg">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<!-- /seo -->
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="../style.css">
+<script src="../theme.js"></script>
+<script src="../copy.js"></script>
+</head>
+<body>
+<button id="theme" type="button" hidden></button>
+<main>
+  <nav>
+    <a class="logo" href="index.html" aria-label="VimFrame"><img src="../favicon.png" alt="" width="28" height="28"></a>
+    <a href="index.html" aria-current="page">Home</a>
+    <a href="windows.html">Windows</a>
+    <a href="linux.html">Linux</a>
+    <a href="macos.html">macOS</a>
+    <a href="readme.html">README</a>
+    <a href="manual.html">Manual</a>
+    <a href="essay.html">Essay</a>
+    <a class="lang" href="../de/index.html" lang="de" hreflang="de">Deutsch</a>
+  </nav>
+
+  <header>
+    <img src="../vimframe.jpg" width="840" height="840"
+         alt="VimFrame artwork: a golden frame floating above the clouds">
+    <h1>VimFrame</h1>
+    <p class="claim">A frame for Vim and Neovim: file tree, tabs, saved sessions and a reading view, in a window of its own. Vim or Neovim itself runs inside; nothing is emulated.</p>
+    <p class="buttons">
+      <a class="button main" href="windows.html">Windows</a>
+      <a class="button main" href="linux.html">Linux</a>
+      <a class="button main" href="macos.html">macOS</a>
+      <a class="button" href="https://github.com/r11s/vimframe">Source on GitHub</a>
+    </p>
+    <p class="note">An early version. The user interface is available in English and German.</p>
+  </header>
+
+  <h2>Why VimFrame?</h2>
+  <p class="intro">Vim is the best editor you already know. VimFrame gives it the
+    comforts of a modern editor, without changing Vim.</p>
+  <p>You like Vim: the keys, the speed, your vimrc, your plugins. But around Vim
+    there is little. You can't see your project, you can't see which files are
+    open, and every morning you move to your folder again and reopen what you
+    were working on.</p>
+  <p>VimFrame is a window for the Vim you already have. It adds what is missing
+    around it:</p>
+  <ul>
+    <li><strong>See your project.</strong> A file tree on the left, tabs for the
+      open files, a menu for the usual actions.</li>
+    <li><strong>Pick up where you left off.</strong> Folder, open files, cursor
+      positions and window come back on the next start. Recent folders are one
+      click away.</li>
+    <li><strong>Look at things that are not text.</strong> Markdown and HTML open
+      formatted. Images show as images. Any file can be shown as hex, to find the
+      hidden character that breaks your build.</li>
+    <li><strong>See your pages as they will be online.</strong> A local web
+      server shows the files of one folder in your browser, like a hoster does.
+      Markdown comes as a finished page, with its images.</li>
+    <li><strong>Print your code.</strong> One menu entry turns the file into a
+      web page with the colors and line numbers you see. Print it or save it as
+      PDF from the browser.</li>
+    <li><strong>Make Vim comfortable to look at.</strong> Choose a color scheme
+      from a menu. The window follows Vim's colors, and the cursor stays easy to
+      see.</li>
+  </ul>
+  <p><strong>It is still Vim.</strong> Not a lookalike, not an emulation. The
+    console Vim you installed runs inside the window. Your vimrc, plugins and
+    habits work as before, and VimFrame leaves them alone. It adds no keyboard
+    shortcuts of its own, because Vim comes first.</p>
+  <p><strong>Who it is for.</strong> People who edit in Vim and want a project
+    view and tabs around it. People who come back to the same folders every day.
+    People who like Vim but find the plain terminal too bare. VimFrame runs on
+    Windows, Linux (Ubuntu) and macOS.</p>
+  <p><strong>Who it is not for.</strong> If you want a new editor with its own
+    keys and settings, VimFrame isn't that. It deliberately does less of its own,
+    so that Vim stays Vim.</p>
+
+  <h2>Features</h2>
+  <ul>
+    <li>Runs your installed Vim or Neovim (the console version). Neither is included.</li>
+    <li>Your vimrc stays unchanged.</li>
+    <li>Vim comes first: VimFrame adds no keyboard shortcuts of its own.</li>
+    <li>The mouse works in Vim. Your vimrc has the last word (<code>set mouse=</code>
+      turns it off).</li>
+    <li>File tree, tabs for the open files and a menu with the usual file actions.</li>
+    <li>Folder, open files and window come back on the next start. The folders
+      opened last are in the File menu.</li>
+    <li>Color schemes can be picked from a menu. The window turns light or dark to match.</li>
+    <li>Line numbers, the cursor line, and shape and color of the cursor can be
+      set from the View menu. Cursor and cursor line stay easy to see in every
+      color scheme.</li>
+    <li>Reading view: shows a Markdown or HTML file formatted in place of Vim.
+      HTML is shown without scripts and without loading anything from the
+      internet.</li>
+    <li>Image files are shown as images, other binary files as hex and ASCII.</li>
+    <li>Hex view for any file, with control characters and non-ASCII bytes in
+      color, to find hidden characters.</li>
+    <li>Vim's own help opens in the browser as web pages, with search and
+      a light or dark look.</li>
+    <li>A local web server for the files of one folder (the open
+      folder): HTML, scripts, style sheets and images work as at your hoster.
+      Every sub-folder is a site of its own. Markdown is shown as a page, with
+      its images and safe HTML. It listens on this computer only.</li>
+    <li>File &gt; Show as HTML: Vim turns the active file into an HTML page with
+      its colors and line numbers, shown in the browser to print or save as PDF.</li>
+    <li>Status bar with Vim's mode, line, column, encoding, line ending and file type.</li>
+    <li>The connection to Vim stays on your machine.</li>
+  </ul>
+
+  <h2>Installation</h2>
+  <p>There are no ready-made downloads. You build VimFrame yourself, which
+    takes a few commands. Choose your system:</p>
+  <ul>
+    <li><a href="windows.html">Windows</a> 10 or 11</li>
+    <li><a href="linux.html">Linux</a>, described for Ubuntu 24.04 or newer</li>
+    <li><a href="macos.html">macOS</a></li>
+  </ul>
+  <p class="note">An early version. Windows is used and tested most; Linux and macOS work too, with less testing.</p>
+  <p>Usage and known limitations are in the
+    <a href="readme.html">README</a>. The <a href="manual.html">manual</a> explains
+    the window, files, the reading view, the web server and printing code, step by
+    step (in German: <a href="../de/manual.html">Handbuch</a>).</p>
+
+  <footer>
+    <a href="../LICENSE.txt">MIT license</a>, Copyright (c) 2026 Rainer Strauss
+  </footer>
+</main>
+</body>
+</html>

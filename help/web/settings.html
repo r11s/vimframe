@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<!-- settings.html: template of the settings page (filled by settings.go, type
+     settingsView). Saving is an ordinary form, it works without JavaScript;
+     settings.js only updates the preview. -->
+<html lang="{{.Words.Lang}}" data-theme="{{.Theme}}" data-config="{{.Version}}" data-size="fixed">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Words.Settings}} – {{.Words.Title}}</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/user.css">
+  <script src="/assets/page.js" defer></script>
+  <script src="/assets/settings.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="home" href="/" title="{{.Words.Home}}">{{.Words.Title}}</a>
+    <a class="back" href="{{.From}}">{{.Words.BackToHelp}}</a>
+  </header>
+  <main class="options">
+    <h1>{{.Words.Settings}}</h1>
+    {{- if .Saved}}
+    <p class="notice" role="status">{{.Words.Saved}}</p>
+    {{- end}}
+    {{- if .Problem}}
+    <p class="warning" role="alert">{{.Problem}}</p>
+    {{- end}}
+    <form method="post" action="/settings">
+      <!-- token: without it the server saves nothing. from: the way back. -->
+      <input type="hidden" name="token" value="{{.Token}}">
+      <input type="hidden" name="from" value="{{.From}}">
+
+      <div class="row">
+        <label for="background">{{.Words.Background}}</label>
+        <select id="background" name="background">
+          {{- range .Backgrounds}}
+          <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+          {{- end}}
+        </select>
+      </div>
+      <div class="row">
+        <label for="language">{{.Words.Language}}</label>
+        <select id="language" name="language">
+          {{- range .Languages}}
+          <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+          {{- end}}
+        </select>
+      </div>
+      {{- if .HelpLanguages}}
+      <div class="row">
+        <label for="helpLanguage">{{.Words.HelpLanguage}}</label>
+        <select id="helpLanguage" name="helpLanguage">
+          {{- range .HelpLanguages}}
+          <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+          {{- end}}
+        </select>
+      </div>
+      {{- end}}
+      <div class="row">
+        <label for="fontSize">{{.Words.FontSize}}</label>
+        <div class="size-fields">
+          <select id="sizeMode" name="sizeMode">
+            <option value="auto"{{if eq .SizeMode "auto"}} selected{{end}}>{{.Words.Auto}}</option>
+            <option value="fixed"{{if eq .SizeMode "fixed"}} selected{{end}}>{{.Words.Fixed}}</option>
+          </select>
+          <input type="number" id="fontSize" name="fontSize" value="{{.SizeValue}}" min="{{.MinSize}}" max="{{.MaxSize}}" aria-label="{{.Words.FontSize}}"{{if eq .SizeMode "auto"}} disabled{{end}}>
+        </div>
+      </div>
+      <div class="row">
+        <label for="lineHeight">{{.Words.Leading}}</label>
+        <select id="lineHeight" name="lineHeight">
+          {{- range .Leadings}}
+          <option value="{{.Value}}"{{if .Selected}} selected{{end}}>{{.Label}}</option>
+          {{- end}}
+        </select>
+      </div>
+
+      <h2>{{.Words.Preview}}</h2>
+      <!-- A sample in the form of a help text. The elements b, i, s and strong
+           get their colors in style.css. -->
+      <pre class="preview" id="preview" data-theme="{{.Theme}}"><strong>MOVING AROUND</strong>                   <s>*preview*</s>
+
+Left, down, up, right:   <b>h j k l</b>
+Next window:             <b>CTRL-W</b> w
+Options:                 <i>'number'</i>  <i>'wrap'</i>
+Similar signs:           0Oo  1lI|  {}[]()  `'"
+Columns:                 iiiiiiiiii|
+                         MMMMMMMMMM|</pre>
+
+      <div class="buttons">
+        <button class="primary" type="submit" name="action" value="save">{{.Words.Save}}</button>
+        <button type="submit" name="action" value="reset" formnovalidate>{{.Words.Reset}}</button>
+      </div>
+    </form>
+    {{- if .Path}}
+    <p class="stored">{{.Words.StoredIn}}: <code>{{.Path}}</code></p>
+    {{- end}}
+  </main>
+</body>
+</html>

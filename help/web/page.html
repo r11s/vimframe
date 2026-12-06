@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!-- page.html: template of a help page (filled by server.go, type view). The
+     words in double braces are replaced by the server. The attributes on html
+     choose the colors (style.css); data-config tells page.js which settings the
+     page was made with; data-size is "auto" if page.js has to find the font size. Without JavaScript the page works too, only without
+     suggestions. -->
+<html lang="{{.Words.Lang}}" data-theme="{{.Theme}}" data-config="{{.Version}}" data-size="{{.SizeMode}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Name}} – {{.Words.Title}}</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/user.css">
+  <script src="/assets/page.js" defer></script>
+  <script src="/assets/search.js" defer></script>
+</head>
+<body>
+  <!-- Header: home link, input field with suggestions, settings. -->
+  <header>
+    <a class="home" href="/" title="{{.Words.Home}}">{{.Words.Title}}</a>
+    <form action="/go" role="search">
+      <input id="q" name="q" type="text" value="{{.Query}}" placeholder="{{.Words.Search}}"
+             aria-label="{{.Words.Search}}" autocomplete="off" autocapitalize="off"
+             autocorrect="off" spellcheck="false" maxlength="200"{{if .Focus}} autofocus{{end}}>
+      <ul id="suggest" translate="no" hidden></ul>
+    </form>
+    <a class="settings" id="settings" href="/settings?from={{.From}}" title="{{.Words.Settings}}"
+       aria-label="{{.Words.Settings}}"><span class="icon" aria-hidden="true">&#9881;</span> <span class="label">{{.Words.Settings}}</span></a>
+  </header>
+  <!-- Either "nothing found" with similar topics, or the help text (render.go). -->
+  <main>
+{{- if .Missing}}
+    <p class="missing">{{.Words.NoHelp}} <code translate="no">{{.Query}}</code></p>
+    {{- if .Similar}}
+    <p class="similar">{{.Words.Similar}}</p>
+    <ul class="similar" translate="no">
+      {{- range .Similar}}
+      <li><a href="{{.Href}}">{{.Topic}}</a> <span>{{.File}}</span></li>
+      {{- end}}
+    </ul>
+    {{- end}}
+{{- else}}
+    <div class="help-text"{{if .BodyLang}} lang="{{.BodyLang}}"{{end}}>
+{{.Body}}    </div>
+{{- end}}
+  </main>
+</body>
+</html>

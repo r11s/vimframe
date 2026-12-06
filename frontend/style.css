@@ -1,0 +1,376 @@
+/* style.css: the look of the window (index.html). VimFrame
+   draws only the frame around Vim; the colors inside the terminal are Vim's own.
+
+   Order: colors, page and editor (with the reading view), explorer, tabs,
+   formatted Markdown, status bar, title bar, menu bar, "About" dialog. */
+
+/* Colors of the frame. Light or dark follows Vim (app.js). These are the fixed
+   colors. With the colors of the scheme, frame.js sets all of them anew on the
+   page; --side, --tabbar and --chrome are the surfaces of the explorer, the tabs
+   and the two bars, which have the same color here. */
+:root {
+  color-scheme: light;
+  --side: var(--bar); --tabbar: var(--bar); --chrome: var(--bar);
+  --fg: #222; --fg-soft: #444; --fg-dim: #666; --fg-faint: #888; --fg-off: #999;
+  --bar: #f3f3f3; --line: #ccc; --line-soft: #ddd; --active: #fff; --accent: #0067c0;
+  --hover: #e4e4e4; --selected: #cfe3ff; --press: #e0e0e0;
+  --menu: #fafafa; --menu-line: #d0d0d0; --menu-hover: #e6e6e6;
+  --error-bg: #fff4f4; --error: #a00;
+  --hex-lo: #c40000; --hex-hi: #b85c00;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --fg: #ccc; --fg-soft: #bbb; --fg-dim: #999; --fg-faint: #808080; --fg-off: #666;
+  --bar: #181818; --line: #333; --line-soft: #2b2b2b; --active: #1f1f1f; --accent: #3794ff;
+  --hover: #2a2d2e; --selected: #04395e; --press: #333;
+  --menu: #252526; --menu-line: #454545; --menu-hover: #37373d;
+  --error-bg: #3a1d1d; --error: #f88;
+  --hex-lo: #ff7b7b; --hex-hi: #ffb454;
+}
+
+/* Page: title bar, content, message and status bar from top to bottom. */
+html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+body {
+  display: flex; flex-direction: column;
+  font: 13px "Segoe UI", system-ui, sans-serif; color: var(--fg);
+}
+#content { flex: 1; min-height: 0; display: flex; }
+main { flex: 1; min-width: 0; display: flex; }
+#editor-group { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+#editor { flex: 1; min-height: 0; position: relative; }
+#terminal { position: absolute; inset: 0; }
+/* Vim draws whole lines and columns only. The rest beside them gets Vim's
+   background color. The drawing area itself stays black, so that for example
+   the white output of :!dir stays readable. */
+#editor, #terminal .xterm-viewport, #terminal .xterm-scrollable-element {
+  background-color: var(--vim-background, #000) !important;
+}
+#terminal .xterm-screen { background-color: #000; }
+/* Reading view: covers Vim, which keeps its size underneath. */
+#reading {
+  position: absolute; inset: 0; z-index: 15; box-sizing: border-box; overflow: auto;
+  padding: 4px 20px 40px; outline: none;
+  background: var(--active); color: var(--fg); font-size: 14px; line-height: 1.55;
+  overflow-wrap: break-word;
+}
+#reading[hidden] { display: none; }
+/* An HTML page fills the panel and brings its own looks; without them it is
+   black on white, as in a browser. */
+#reading.page { padding: 0; overflow: hidden; }
+#reading-page { display: block; width: 100%; height: 100%; border: 0; background: #fff; color-scheme: light; }
+#reading-page[hidden], #reading-body[hidden], #reading-image[hidden], #reading-hex[hidden] { display: none; }
+/* A binary file: the bar stays at the top, the lines are never wrapped. */
+#reading.hex { padding-top: 0; }
+.hex-bar {
+  position: sticky; top: 0; left: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px;
+  padding: 6px 0; background: var(--active); border-bottom: 1px solid var(--line); user-select: none;
+}
+.hex-nav { display: flex; align-items: center; gap: 4px; }
+.hex-nav[hidden] { display: none; }
+.hex-position { min-width: 11em; text-align: center; color: var(--fg-dim); }
+.hex-nav button {
+  width: 26px; height: 22px; border: 0; border-radius: 4px; padding: 0;
+  background: var(--hover); color: inherit; font: inherit;
+}
+.hex-nav button:hover:enabled { background: var(--press); }
+.hex-nav button:disabled { opacity: 0.35; }
+/* Same font and size as the terminal (app.js sets the two values). */
+#reading-hex pre {
+  margin: 8px 0 0; font-family: var(--terminal-font, monospace); font-size: var(--terminal-size, 15px);
+  line-height: 1.4; overflow-wrap: normal;
+}
+.hex-legend { color: var(--fg-dim); font-size: 12px; }
+#reading-hex b { font-weight: normal; }
+#reading-hex b.lo { color: var(--hex-lo); }
+#reading-hex b.hi { color: var(--hex-hi); }
+/* An image: fitted into the panel, never enlarged, its size below. The pattern
+   shows through where it is transparent. */
+#reading.picture { padding: 12px 20px 4px; overflow: hidden; }
+#reading-image { height: 100%; display: flex; flex-direction: column; }
+#reading-image > div { flex: 1; min-height: 0; position: relative; }
+#reading-image img {
+  position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%;
+  background: repeating-conic-gradient(#ccc 0 25%, #fff 0 50%) 0 0 / 16px 16px;
+}
+#reading-image img.fill { width: 100%; height: 100%; object-fit: contain; background: none; }
+#reading-image img:not([src]) { display: none; }
+#reading-image p { margin: 6px 0 0; text-align: center; color: var(--fg-dim); font-size: 12px; min-height: 1.55em; }
+/* Short lines are easier to read. */
+#reading-body { max-width: 860px; margin: 0 auto; }
+/* Error messages of VimFrame. */
+#message { flex: none; padding: 4px 8px; background: var(--error-bg); color: var(--error); overflow-wrap: anywhere; }
+#message.info { background: var(--bar); color: var(--fg-soft); }
+#message:empty { display: none; }
+
+/* Explorer. sash.js sets the width. */
+#sidebar {
+  flex: none; min-width: 120px; max-width: calc(100% - 200px); box-sizing: border-box;
+  display: flex; flex-direction: column;
+  background: var(--side); border-right: 1px solid var(--line); user-select: none;
+}
+#sidebar[hidden], #sidebar[hidden] + #sash { display: none; }
+#explorer-title {
+  padding: 8px 8px 4px 20px; font-size: 11px; color: var(--fg-soft); text-transform: uppercase;
+  overflow: hidden; white-space: nowrap;
+}
+/* Narrow strip at the left edge, shows and hides the explorer. */
+#explorer-toggle {
+  order: -1; flex: none; display: flex; align-items: flex-start; justify-content: center;
+  width: 16px; padding: 6px 0 0; border: 0; border-right: 1px solid var(--line);
+  background: var(--side); color: var(--fg-soft); font: 15px/1 "Segoe UI", system-ui, sans-serif;
+}
+#explorer-toggle:hover { background: var(--hover); color: var(--fg); }
+/* Divider to drag, lies over the border between explorer and Vim.
+   Class "zieht" (German: dragging) is set while dragging. */
+#sash { flex: none; width: 5px; margin: 0 -2px 0 -3px; position: relative; z-index: 20; cursor: col-resize; }
+#sash:hover, #sash.zieht { background: var(--accent); transition: background-color 0s 0.3s; }
+#sash.zieht { transition: none; }
+/* Folder name and file tree (tree.js). */
+#folder-name { padding: 6px 8px 4px; font-weight: 600; }
+#folder-name.empty { font-weight: normal; color: var(--fg-dim); white-space: normal; cursor: pointer; }
+#folder-name, .row { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#tree { flex: 1; overflow: auto; }
+#sidebar ul { list-style: none; margin: 0; padding: 0; }
+#sidebar ul ul { padding-left: 12px; }
+.row {
+  display: block; width: 100%; border: 0; background: none; color: inherit;
+  font: inherit; text-align: left; padding: 2px 8px;
+}
+.row::before { content: ""; display: inline-block; width: 14px; }
+.row.dir::before { content: "▸"; }
+.row.dir.open::before { content: "▾"; }
+.row:hover { background: var(--hover); }
+.row.active { background: var(--selected); }
+.row.target { outline: 1px solid var(--line); outline-offset: -1px; }
+
+/* Settings page (settings.js): lies over Vim like the reading view, which stays
+   below it. Search box and button on top, categories at the left, then the
+   settings. A setting you changed has a bar at its left edge. */
+#settings {
+  position: absolute; inset: 0; z-index: 16; box-sizing: border-box; display: flex; flex-direction: column;
+  background: var(--active); color: var(--fg); font-size: 13px; outline: none;
+}
+#settings[hidden] { display: none; }
+/* The search box starts where the settings start (150px of categories). */
+.settings-top { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 24px 8px 182px; }
+.settings-top input[type="search"] {
+  flex: 1; max-width: 560px; box-sizing: border-box; font: inherit; padding: 5px 8px;
+  background: var(--menu); color: var(--fg); border: 1px solid var(--line); border-radius: 4px;
+}
+.settings-top input[type="search"]:focus { outline: 1px solid var(--accent); outline-offset: -1px; }
+.settings-vimrc, .set select {
+  font: inherit; padding: 4px 10px; background: var(--menu); color: var(--fg);
+  border: 1px solid var(--line); border-radius: 4px;
+}
+.settings-vimrc:hover { background: var(--hover); }
+.settings-body { flex: 1; min-height: 0; display: flex; }
+.settings-nav { flex: none; width: 150px; padding: 8px 0 8px 20px; display: flex; flex-direction: column; gap: 2px; }
+.settings-nav button {
+  text-align: left; border: 0; border-radius: 4px; padding: 5px 10px; background: none; color: var(--fg-soft); font: inherit;
+}
+.settings-nav button:hover { background: var(--hover); color: var(--fg); }
+.settings-list { flex: 1; min-width: 0; overflow: auto; padding: 0 24px 40px 12px; }
+.settings-inner { max-width: 720px; }
+.settings-cat {
+  margin: 18px 0 4px; padding-bottom: 4px; font-size: 15px; font-weight: 600; border-bottom: 1px solid var(--line-soft);
+}
+.settings-cat:first-child { margin-top: 6px; }
+.settings-cat[hidden], .set[hidden], .settings-empty[hidden] { display: none; }
+.settings-empty { margin: 24px 0; color: var(--fg-dim); }
+.set { position: relative; padding: 10px 8px 10px 16px; }
+.set.changed::before {
+  content: ""; position: absolute; left: 3px; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--accent);
+}
+.set-head { display: flex; align-items: baseline; gap: 10px; }
+.set-title { font-weight: 600; }
+.set-hint { color: var(--fg-faint); font: 12px var(--terminal-font, monospace); }
+.set-reset { margin-left: auto; border: 0; padding: 0; background: none; color: var(--accent); font: inherit; }
+.set-reset:hover { text-decoration: underline; }
+.set-desc { margin: 3px 0 6px; color: var(--fg-dim); line-height: 1.45; }
+.set-flag { display: flex; align-items: flex-start; gap: 8px; margin-top: 3px; color: var(--fg-dim); line-height: 1.45; }
+.set-flag input { flex: none; margin: 2px 0 0; accent-color: var(--accent); }
+.set select { min-width: 220px; }
+.set-path { display: flex; gap: 8px; max-width: 560px; }
+.set-path input {
+  flex: 1; min-width: 0; box-sizing: border-box; font: inherit; padding: 4px 8px;
+  background: var(--menu); color: var(--fg); border: 1px solid var(--line); border-radius: 4px;
+}
+.set-path input:focus { outline: 1px solid var(--accent); outline-offset: -1px; }
+.set-browse {
+  flex: none; font: inherit; padding: 4px 10px; background: var(--menu); color: var(--fg);
+  border: 1px solid var(--line); border-radius: 4px;
+}
+.set-browse:hover { background: var(--hover); }
+.set-status { margin: 4px 0 0; color: var(--fg-dim); overflow-wrap: anywhere; }
+.set-status:empty { display: none; }
+.set-status.error { color: var(--error); }
+.set select:disabled, .set-flag input:disabled { opacity: 0.5; }
+
+/* Tabs: the files open in Vim. The height is fixed, so that Vim does not change
+   its size with the first tab. */
+#tabs {
+  flex: none; height: 35px; display: flex; overflow-x: auto; overflow-y: hidden;
+  background: var(--tabbar); user-select: none; cursor: default; scrollbar-width: none;
+}
+.tab {
+  flex: none; display: flex; align-items: center; gap: 6px; padding: 0 6px 0 12px;
+  border-right: 1px solid var(--line-soft); border-top: 1px solid transparent; color: var(--fg-dim);
+}
+.tab.active { background: var(--active); border-top-color: var(--accent); color: var(--fg); }
+.tab-name { white-space: nowrap; }
+.tab-hint { white-space: nowrap; font-size: 11px; color: var(--fg-faint); }
+/* Sign of the reading view, behind the name of a Markdown file. */
+.tab-view {
+  flex: none; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+  border: 0; padding: 0; border-radius: 4px; background: none; color: inherit; opacity: 0.7;
+}
+.tab-view svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-linecap: round; }
+.tab-view:hover { background: var(--press); opacity: 1; }
+.tab-view[aria-pressed="true"] { background: var(--selected); color: var(--fg); opacity: 1; }
+.tab-close {
+  width: 20px; height: 20px; border: 0; padding: 0; border-radius: 4px;
+  background: none; color: inherit; font: 16px/1 "Segoe UI", system-ui, sans-serif;
+}
+.tab-close:hover { background: var(--press); }
+/* × only on the active tab and under the mouse; ● means not saved. */
+.tab-close::before { content: "×"; visibility: hidden; }
+.tab.active .tab-close::before, .tab:hover .tab-close::before { visibility: visible; }
+.tab.modified .tab-close::before { content: "●"; font-size: 12px; visibility: visible; }
+.tab.modified .tab-close:hover::before { content: "×"; font-size: 16px; }
+
+/* The formatted Markdown in the reading view (class "markdown"). md-...
+   classes come from markdown.js. */
+.markdown h1, .markdown h2 { padding-bottom: 4px; border-bottom: 1px solid var(--line-soft); }
+.markdown h1 { font-size: 1.8em; }
+.markdown h2 { font-size: 1.4em; }
+.markdown code { font-family: "Cascadia Mono", Consolas, monospace; font-size: 0.92em; }
+.markdown :not(pre) > code { padding: 1px 4px; border-radius: 4px; background: var(--bar); }
+.markdown pre { padding: 10px 12px; border-radius: 6px; background: var(--bar); overflow: auto; }
+.markdown table { border-collapse: collapse; }
+.markdown th, .markdown td { padding: 4px 10px; border: 1px solid var(--line); }
+.markdown blockquote {
+  margin-left: 0; padding-left: 12px; border-left: 3px solid var(--line); color: var(--fg-dim);
+}
+.markdown hr { border: 0; border-top: 1px solid var(--line); }
+.md-link { color: var(--accent); text-decoration: underline; }
+.md-image { padding: 0 6px; border: 1px dashed var(--line); border-radius: 4px; color: var(--fg-faint); }
+.md-hint { color: var(--fg-dim); }
+
+/* Status bar. Fixed height, so Vim does not change its size with the first value. */
+#statusbar {
+  flex: none; height: 22px; display: flex; justify-content: flex-end; padding-right: 8px;
+  background: var(--chrome); border-top: 1px solid var(--line); font-size: 12px; color: var(--fg-soft);
+  overflow: hidden; white-space: nowrap; user-select: none; cursor: default;
+}
+#statusbar[hidden] { display: none; }
+#statusbar span { padding: 0 8px; line-height: 22px; }
+#statusbar span:empty { display: none; }
+/* The mode of Vim stands at the left, the rest at the right. */
+#status-mode { margin-right: auto; }
+
+/* Title bar: menu left, title in the middle, window buttons right.
+   "app-region" drags the window through WebView2, "--wails-draggable" is the
+   replacement for older WebView2 versions.
+   Class names set by titlebar.js and menu.js: "maximiert" = maximised,
+   "inaktiv" = window not active, "menue-offen" = menu is open. */
+#titlebar {
+  flex: none; display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; height: 32px;
+  position: relative; z-index: 100; /* menu lists lie over the terminal */
+  background: var(--chrome); border-bottom: 1px solid var(--line); user-select: none; cursor: default;
+  -webkit-app-region: drag; app-region: drag; --wails-draggable: drag;
+}
+#menubar, #window-buttons, #top-edge, body.menue-offen #titlebar {
+  -webkit-app-region: no-drag; app-region: no-drag; --wails-draggable: no-drag;
+}
+#title {
+  align-self: center; min-width: 0; padding: 0 12px; color: var(--fg-soft);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+/* The icon stands at the left edge, in front of the menu; it belongs to the
+   drag area of the window, so it takes no mouse events itself. */
+#app-icon {
+  position: absolute; left: 9px; top: 6px; width: 20px; height: 20px;
+  pointer-events: none;
+}
+body.inaktiv #app-icon { opacity: 0.6; }
+#window-buttons { justify-self: end; display: flex; }
+#window-buttons button {
+  width: 46px; display: flex; align-items: center; justify-content: center;
+  border: 0; padding: 0; background: none; color: var(--fg);
+}
+#window-buttons button:hover { background: var(--press); }
+#window-buttons #win-close:hover { background: #c42b1c; color: #fff; }
+#window-buttons svg { width: 10px; height: 10px; fill: none; stroke: currentColor; }
+.icon-restore, body.maximiert .icon-max { display: none; }
+body.maximiert .icon-restore { display: block; }
+body.inaktiv #title, body.inaktiv #window-buttons button:not(:hover) { color: var(--fg-off); }
+/* Strip at the top where the window can be resized. */
+#top-edge { position: absolute; inset: 0 0 auto 0; height: 5px; pointer-events: none; }
+body.maximiert #top-edge { display: none; }
+/* At the window border Wails sets the arrow on body: it shall apply everywhere. */
+body[style*="resize"] * { cursor: inherit !important; }
+
+/* Menu bar (menu.js, taken over from the HTML editor). The class names are
+   German:
+     menue-haupt    main menu           menue-punkt    entry
+     menue-knopf    its button          menue-spalte   column for the check mark
+     menue-liste    drop-down list      menue-text     text of the entry
+     menue-trenner  separator line      menue-pfeil    arrow of a submenu
+     offen = open, aktiv = marked, gesperrt = disabled,
+     mit-alt = after Alt, letters are underlined */
+#menubar { justify-self: start; display: flex; align-items: stretch; margin-left: 34px; padding-left: 0; font-size: 14px; }
+.menue-haupt { position: relative; display: flex; }
+.menue-knopf {
+  display: flex; align-items: center; margin: 3px 0; padding: 0 10px;
+  border-radius: 5px; cursor: default;
+}
+.menue-knopf.aktiv, .menue-knopf.offen { background: var(--press); }
+#menubar u { text-decoration: none; }
+#menubar.mit-alt u { text-decoration: underline; }
+.menue-liste {
+  display: none; position: absolute; top: 100%; left: 0; z-index: 200;
+  min-width: 230px; padding: 4px; box-sizing: border-box; background: var(--menu);
+  border: 1px solid var(--menu-line); border-radius: 8px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+}
+.menue-liste.offen { display: block; }
+/* The menu at the mouse pointer (popup.js) lies over everything. */
+.menue-liste.popup { position: fixed; top: 0; left: 0; z-index: 400; min-width: 180px; }
+/* Submenus scroll if they are higher than the window (one level only). */
+.menue-liste .menue-liste { top: -5px; overflow-y: auto; }
+.menue-punkt {
+  position: relative; display: flex; align-items: center; height: 32px;
+  padding: 0 8px 0 4px; border-radius: 5px; white-space: nowrap; cursor: default;
+}
+.menue-punkt.aktiv { background: var(--menu-hover); }
+.menue-punkt.gesperrt { color: var(--fg-off); }
+.menue-spalte { flex: none; width: 28px; display: flex; justify-content: center; }
+.menue-text { flex: 1; padding: 0 8px 0 6px; }
+.menue-hinweis { margin-left: 16px; padding-right: 4px; color: var(--fg-soft); font-size: 13px; }
+.gesperrt .menue-hinweis { color: inherit; }
+.menue-pfeil { margin-left: 12px; width: 10px; text-align: center; color: var(--fg-soft); font-size: 16px; }
+.menue-trenner { height: 1px; margin: 4px 6px; background: var(--menu-line); }
+
+/* "About VimFrame" dialog */
+dialog {
+  border: 1px solid var(--line); border-radius: 8px; padding: 16px 24px; font-size: 14px;
+  background: var(--menu); color: var(--fg);
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.3); }
+dialog h1 { font-size: 18px; margin: 0 0 4px; }
+.about-head { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+.about-head img { flex: none; }
+.about-head p { margin: 0; }
+#about { max-width: 460px; }
+dialog form { text-align: right; }
+dialog button { font: inherit; min-width: 80px; }
+/* Dialog asking for a name */
+#name-form, #confirm-form { text-align: left; min-width: 320px; max-width: 460px; }
+#name-form label { display: block; margin-bottom: 6px; }
+#name-form input {
+  box-sizing: border-box; width: 100%; font: inherit; padding: 4px 6px;
+  background: var(--active); color: var(--fg); border: 1px solid var(--line); border-radius: 4px;
+}
+#name-error, #confirm-error { min-height: 1.3em; margin: 6px 0; color: var(--error); font-size: 13px; }
+#confirm-text { margin: 0; white-space: pre-line; }
+#name-form .buttons, #confirm-form .buttons { text-align: right; }
+#name-form .buttons button + button, #confirm-form .buttons button + button { margin-left: 8px; }

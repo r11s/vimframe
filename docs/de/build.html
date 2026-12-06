@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VimFrame bauen</title>
+<meta name="description" content="Wie du VimFrame aus dem Quellcode baust, Schritt für Schritt für jedes System.">
+<!-- seo -->
+<link rel="canonical" href="https://r11s.github.io/vimframe/de/build.html">
+<link rel="alternate" hreflang="en" href="https://r11s.github.io/vimframe/en/build.html">
+<link rel="alternate" hreflang="de" href="https://r11s.github.io/vimframe/de/build.html">
+<link rel="alternate" hreflang="x-default" href="https://r11s.github.io/vimframe/en/build.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VimFrame">
+<meta property="og:title" content="VimFrame bauen">
+<meta property="og:description" content="Wie du VimFrame aus dem Quellcode baust, Schritt für Schritt für jedes System.">
+<meta property="og:url" content="https://r11s.github.io/vimframe/de/build.html">
+<meta property="og:image" content="https://r11s.github.io/vimframe/vimframe.jpg">
+<meta property="og:locale" content="de_CH">
+<meta name="twitter:card" content="summary">
+<!-- /seo -->
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="../style.css">
+<script src="../theme.js"></script>
+</head>
+<body>
+<button id="theme" type="button" hidden></button>
+<main>
+  <nav>
+    <a class="logo" href="index.html" aria-label="VimFrame"><img src="../favicon.png" alt="" width="28" height="28"></a>
+    <a href="index.html">Home</a>
+    <a href="windows.html">Windows</a>
+    <a href="linux.html">Linux</a>
+    <a href="macos.html">macOS</a>
+    <a href="readme.html">README</a>
+    <a href="manual.html">Handbuch</a>
+    <a href="essay.html">Essay</a>
+    <a class="lang" href="../en/build.html" lang="en" hreflang="en">English</a>
+  </nav>
+
+  <h1 class="page">VimFrame bauen</h1>
+
+  <p class="contents">
+    <a href="#den-quellcode-holen">Den Quellcode holen</a>
+    <a href="#build-skripte">Build-Skripte</a>
+    <a href="#windows">Windows</a>
+    <a href="#linux">Linux</a>
+    <a href="#macos">macOS</a>
+    <a href="#welches-vim-benutzt-wird">Welches Vim benutzt wird</a>
+    <a href="#symbol">Symbol</a>
+    <a href="#release-pakete">Release-Pakete</a>
+    <a href="#farben-und-maus">Farben und Maus</a>
+  </p>
+
+  <div class="readme">
+<p>Schritt für Schritt für jedes System:
+<a href="windows.html">Windows</a>,
+<a href="linux.html">Linux</a>,
+<a href="macos.html">macOS</a>.</p>
+<p>Alle Systeme brauchen <a href="https://go.dev/dl/">Go</a> 1.26 oder neuer (stabile Version)
+und die Konsolenversion von Vim. Node.js wird nicht gebraucht.</p>
+<h2 id="den-quellcode-holen">Den Quellcode holen</h2>
+<pre><code>git clone https://github.com/r11s/vimframe.git
+cd vimframe
+</code></pre>
+<p>Oder lade das ZIP von GitHub herunter, entpacke es und wechsle in den Ordner.</p>
+<p>Der erste Build lädt die nötigen Module aus dem Internet und prüft sie gegen die
+Prüfsummen in <code>go.sum</code>. Das Ergebnis liegt im selben Ordner.</p>
+<h2 id="build-skripte">Build-Skripte</h2>
+<p>Für jedes System gibt es ein Skript, das den unten gezeigten Build-Befehl
+ausführt:</p>
+<pre><code>./build-windows.sh    # Windows, in Git Bash
+./build-linux.sh      # Linux
+./build-macos.sh      # macOS
+</code></pre>
+<p><code>build-linux.sh</code> erwartet Go in <code>/usr/lib/go-1.26/bin</code> (ändere den Pfad im Skript,
+wenn deines woanders liegt) und blendet die Warnungen über Veraltetes aus, die ein
+neueres GTK in einer Bibliothek auslöst.</p>
+<p>Alle drei Skripte laden <code>buildinfo.sh</code>, das dem Linker die Zeit des Builds und den
+Commit mitgibt (mit einem <code>+</code>, wenn seither Dateien geändert wurden). Hilfe &gt;
+Über VimFrame zeigt sie hinter der Versionsnummer. Ein einfaches <code>go build</code> geht
+auch; es zeigt nur die Nummer.</p>
+<p><code>build-macos.sh</code> baut für macOS 13 oder neuer. Diese eine Version beim Kompilieren
+und Linken zu setzen vermeidet die Linker-Warnung über eine neuere macOS-Version.</p>
+<h2 id="windows">Windows</h2>
+<p>Voraussetzungen: Windows 10 oder 11,
+<a href="https://www.vim.org/download.php">Vim für Windows</a> mit <code>vim.exe</code> (getestet mit
+9.2), Microsoft Edge WebView2 (bei Windows 11 schon dabei). Ein C-Compiler wird
+nicht gebraucht.</p>
+<p>Die Befehle funktionieren in PowerShell und in Git Bash:</p>
+<pre><code>go build -tags production -trimpath -ldflags &quot;-w -s -H windowsgui&quot;
+./vimframe.exe datei.txt
+</code></pre>
+<p>Go kann die exe nicht überschreiben, solange VimFrame läuft. Schliesse es zuerst.</p>
+<h2 id="linux">Linux</h2>
+<p>Ubuntu 24.04 oder neuer:</p>
+<pre><code>sudo apt update
+sudo apt install git golang-1.26-go build-essential pkg-config \
+    libgtk-4-dev libwebkitgtk-6.0-dev vim-gtk3
+/usr/lib/go-1.26/bin/go build -tags production -trimpath -ldflags &quot;-w -s&quot;
+./vimframe datei.txt
+</code></pre>
+<p>Das kleine <code>vim</code>, das Ubuntu vorinstalliert, genügt nicht. Ist Go 1.26 oder neuer
+schon im Suchpfad, geht auch ein einfaches <code>go build</code>.</p>
+<p>Um VimFrame mit seinem Symbol ins Anwendungsmenü zu bringen, führe nach dem Build
+im Ordner <code>vimframe</code> dies aus (<code>./install-linux.sh remove</code> nimmt es wieder
+heraus):</p>
+<pre><code>sh install-linux.sh
+</code></pre>
+<h2 id="macos">macOS</h2>
+<p>Installiere die Xcode Command Line Tools (<code>xcode-select --install</code>), Go und Vim
+von Homebrew (<code>brew install vim</code>). Das eingebaute Vim von macOS ist nicht zu
+empfehlen: Mit ihm ging ein gespeichertes helles Farbschema beim nächsten Start
+verloren.</p>
+<pre><code>go build -tags production -trimpath -ldflags &quot;-w -s&quot;
+./vimframe datei.txt
+</code></pre>
+<p><code>./build-macos.sh</code> führt denselben Build aus und macht ausserdem <code>vimframe.app</code>
+(App-Bundle mit <code>Info.plist</code> und dem Symbol als <code>.icns</code>, aus <code>icon/vimframe.png</code>
+mit <code>sips</code> und <code>iconutil</code> gemacht, ad hoc mit <code>codesign</code> signiert). Öffne es mit
+<code>open vimframe.app</code> oder per Doppelklick. So gestartet bekommt es einen kurzen
+<code>PATH</code> ohne Homebrew, siehe unten. Die Menüleiste von macOS hat nur Über,
+Ausblenden und Beenden (<code>appmenu_darwin.go</code>).</p>
+<h2 id="welches-vim-benutzt-wird">Welches Vim benutzt wird</h2>
+<ol>
+<li>Umgebungsvariable <code>VIMFRAME_VIM</code> (voller Pfad zu Vim)</li>
+<li>Der Pfad, der auf der Einstellungsseite gespeichert wurde (<code>vimPath</code> in
+<code>settings.json</code>), wenn die Datei noch da ist</li>
+<li>Nur Windows: <code>Program Files\Vim</code>, dann <code>Program Files (x86)\Vim</code>, jeweils die
+höchste Version</li>
+<li>Nur macOS: <code>/opt/homebrew/bin</code> und <code>/usr/local/bin</code>, vor <code>PATH</code>, damit das Vim
+von Homebrew gegenüber dem des Systems gewinnt (<code>homebrewVim</code> in
+<code>findvim.go</code>)</li>
+<li>Suchpfad (<code>PATH</code>)</li>
+</ol>
+<p>Der Fenstertitel zeigt, welches Vim benutzt wird.</p>
+<h2 id="symbol">Symbol</h2>
+<p>Das Windows-Symbol liegt in <code>rsrc_windows_amd64.syso</code>. <code>go build</code> nimmt die Datei
+automatisch auf. Es wurde aus <code>icon/vimframe.ico</code> mit <code>windres</code> erzeugt (Befehl in
+<code>icon/vimframe.rc</code>).</p>
+<p>Unter macOS trägt das App-Bundle <code>vimframe.app</code> das Symbol (<code>build-macos.sh</code>). Das
+Programm setzt das Dock-Symbol auch selbst, aus <code>icon/vimframe.png</code>
+(<code>icon_darwin.go</code>); das benutzt ein einfaches <code>./vimframe</code>. Unter Linux hat GTK 4
+dafür keinen Weg. Dort kommt das Symbol aus einer Starter-Datei, die
+<code>install-linux.sh</code> zusammen mit einer Kopie des Symbols nach <code>~/.local/share</code>
+schreibt.</p>
+<h2 id="release-pakete">Release-Pakete</h2>
+<p><code>./release.sh</code> macht die Datei für eine Release auf dem System, auf dem es läuft,
+denn das Programm wird auf dem System gebaut, für das es ist: ein Zip mit
+<code>vimframe.exe</code> unter Windows (in Git Bash), ein <code>tar.gz</code> unter Linux, ein Zip mit
+<code>vimframe.app</code> unter macOS. Committe zuerst: Das Skript bricht ab, wenn seit dem
+letzten Commit Dateien geändert wurden (oder benutze <code>--allow-dirty</code>).</p>
+<pre><code>./release.sh                 # bauen und packen
+./release.sh --no-build      # packen, was schon gebaut ist
+</code></pre>
+<p>Jedes Paket enthält das Programm, <code>LICENSE</code> und <code>THIRD-PARTY-LICENSES.md</code> (die
+Lizenzen der Bibliotheken verlangen, dass ihr Text mit dem Programm kommt), unter
+Linux dazu <code>install-linux.sh</code> mit seinem Symbol. Daneben schreibt das Skript eine
+<code>.sha256</code>-Datei mit der SHA-256-Prüfsumme, die <code>sha256sum -c</code> liest. Die Dateien
+liegen in <code>dist/</code>, das nicht zum Repository gehört. Führe das Skript auf jedem
+System aus und hänge dann die Pakete und die <code>.sha256</code>-Dateien an die Release auf
+GitHub.</p>
+<h2 id="farben-und-maus">Farben und Maus</h2>
+<p>VimFrame startet Vim mit <code>termguicolors</code> und <code>mouse=a</code>. Wenn du das nicht willst,
+schreibe <code>set notermguicolors</code> oder <code>set mouse=</code> in deine vimrc.</p>
+
+  </div>
+
+  <footer>
+    <a href="../LICENSE.txt">MIT-Lizenz (englisch)</a>, Copyright (c) 2026 Rainer Strauss
+  </footer>
+</main>
+</body>
+</html>

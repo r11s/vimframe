@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VimFrame unter Windows</title>
+<meta name="description" content="So installierst, baust, startest und aktualisierst du VimFrame unter Windows 10 und 11.">
+<!-- seo -->
+<link rel="canonical" href="https://r11s.github.io/vimframe/de/windows.html">
+<link rel="alternate" hreflang="en" href="https://r11s.github.io/vimframe/en/windows.html">
+<link rel="alternate" hreflang="de" href="https://r11s.github.io/vimframe/de/windows.html">
+<link rel="alternate" hreflang="x-default" href="https://r11s.github.io/vimframe/en/windows.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="VimFrame">
+<meta property="og:title" content="VimFrame unter Windows">
+<meta property="og:description" content="So installierst, baust, startest und aktualisierst du VimFrame unter Windows 10 und 11.">
+<meta property="og:url" content="https://r11s.github.io/vimframe/de/windows.html">
+<meta property="og:image" content="https://r11s.github.io/vimframe/vimframe.jpg">
+<meta property="og:locale" content="de_CH">
+<meta name="twitter:card" content="summary">
+<!-- /seo -->
+<link rel="icon" type="image/png" href="../favicon.png">
+<link rel="stylesheet" href="../style.css">
+<script src="../theme.js"></script>
+<script src="../copy.js"></script>
+</head>
+<body>
+<button id="theme" type="button" hidden></button>
+<main>
+  <nav>
+    <a class="logo" href="index.html" aria-label="VimFrame"><img src="../favicon.png" alt="" width="28" height="28"></a>
+    <a href="index.html">Home</a>
+    <a href="windows.html" aria-current="page">Windows</a>
+    <a href="linux.html">Linux</a>
+    <a href="macos.html">macOS</a>
+    <a href="readme.html">README</a>
+    <a href="manual.html">Handbuch</a>
+    <a href="essay.html">Essay</a>
+    <a class="lang" href="../en/windows.html" lang="en" hreflang="en">English</a>
+  </nav>
+
+  <h1 class="page">VimFrame unter Windows</h1>
+  <p class="lead">Windows 10 oder 11</p>
+
+  <h2>Voraussetzungen</h2>
+  <ul>
+    <li><a href="https://go.dev/dl/">Go</a> 1.26 oder neuer, stabile Version</li>
+    <li><a href="https://git-scm.com/downloads">Git</a>, oder lade den Quellcode
+      als ZIP von GitHub herunter</li>
+    <li><a href="https://www.vim.org/download.php">Vim für Windows</a> mit
+      <code>vim.exe</code>, getestet mit 9.2</li>
+    <li>Microsoft Edge WebView2 (bei Windows 11 schon dabei)</li>
+  </ul>
+  <p>Node.js und ein C-Compiler werden nicht gebraucht.</p>
+
+  <h2>Bauen</h2>
+  <p>Die Befehle funktionieren in PowerShell und in Git Bash.</p>
+  <pre><code>git clone https://github.com/r11s/vimframe.git
+cd vimframe
+go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
+  <p>Beim ersten Mal lädt Go die nötigen Module herunter und prüft sie gegen
+    <code>go.sum</code>. Das Ergebnis ist <code>vimframe.exe</code> im selben
+    Ordner.</p>
+  <p>In Git Bash führt das Build-Skript denselben Befehl aus:</p>
+  <pre><code>./build-windows.sh</code></pre>
+
+  <h2>Starten</h2>
+  <p>Doppelklick auf <code>vimframe.exe</code>, oder mit Dateien starten:</p>
+  <pre><code>./vimframe.exe datei.txt</code></pre>
+  <p>VimFrame sucht Vim in dieser Reihenfolge:</p>
+  <ol>
+    <li>Umgebungsvariable <code>VIMFRAME_VIM</code> (voller Pfad zu <code>vim.exe</code>)</li>
+    <li><code>Program Files\Vim</code>, dann <code>Program Files (x86)\Vim</code>, jeweils die höchste Version</li>
+    <li>Suchpfad (<code>PATH</code>)</li>
+  </ol>
+  <p>Der Fenstertitel zeigt, welche <code>vim.exe</code> benutzt wird.</p>
+
+  <h2>Aktualisieren</h2>
+  <p>Schliesse zuerst VimFrame, denn die exe lässt sich nicht überschreiben,
+    solange sie läuft. Dann, im Ordner <code>vimframe</code>:</p>
+  <pre><code>git pull
+go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
+  <p>In Git Bash kann <code>./build-windows.sh</code> die Zeile mit
+    <code>go build</code> ersetzen.</p>
+
+  <h2>Einstellungen</h2>
+  <p>Die Einstellungen liegen in <code>%AppData%\vimframe</code>:
+    <code>settings.json</code> (Farbschema, Sprache) und
+    <code>session.json</code> (letzter Stand). Lösche eine Datei, um neu zu
+    beginnen.</p>
+
+  <footer>
+    <a href="../LICENSE.txt">MIT-Lizenz (englisch)</a>, Copyright (c) 2026 Rainer Strauss
+  </footer>
+</main>
+</body>
+</html>

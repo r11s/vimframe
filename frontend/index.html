@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!-- index.html: the page of the main window. It only holds the empty parts;
+     app.js and the other JavaScript files fill them and make them work.
+     The ids are used by those files and by style.css.
+     Texts come from i18n.js: data-i18n sets the text, data-i18n-title the
+     tooltip and name, data-i18n-hint only the tooltip, data-i18n-label only the
+     name (for screen readers). -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <!-- Own files only: nothing from the net, no scripts inside the page. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>VimFrame</title>
+  <link rel="stylesheet" href="vendor/xterm.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Own title bar with menu, title and window buttons (titlebar.js, menu.js).
+       top-edge keeps a strip free for resizing the window. -->
+  <header id="titlebar">
+    <img id="app-icon" src="vimframe.png" alt="" draggable="false">
+    <div id="menubar" role="menubar" data-i18n-label="menu"></div>
+    <div id="title">VimFrame</div>
+    <div id="window-buttons">
+      <button id="win-min" tabindex="-1" data-i18n-title="minimise">
+        <svg viewBox="0 0 10 10"><path d="M0 5.5H10"/></svg>
+      </button>
+      <button id="win-max" tabindex="-1" data-i18n-title="maximise">
+        <svg class="icon-max" viewBox="0 0 10 10"><path d="M.5 .5H9.5V9.5H.5Z"/></svg>
+        <svg class="icon-restore" viewBox="0 0 10 10"><path d="M.5 2.5H7.5V9.5H.5ZM2.5 2.5V.5H9.5V7.5H7.5"/></svg>
+      </button>
+      <button id="win-close" tabindex="-1" data-i18n-title="close">
+        <svg viewBox="0 0 10 10"><path d="M0 0L10 10M10 0L0 10"/></svg>
+      </button>
+    </div>
+    <div id="top-edge"></div>
+  </header>
+  <!-- Everything between title bar and status bar, from left to right. -->
+  <div id="content">
+    <!-- Explorer: folder name and file tree (tree.js, app.js). -->
+    <aside id="sidebar" data-i18n-label="explorer">
+      <div id="explorer-title" data-i18n="explorer"></div>
+      <div id="folder-name" class="empty" data-i18n="openFolderHint"></div>
+      <ul id="tree"></ul>
+    </aside>
+    <!-- Divider to drag: width of the explorer (sash.js). -->
+    <div id="sash"></div>
+    <!-- Always at the left edge (style.css): < closes the explorer, > opens it. -->
+    <button id="explorer-toggle" tabindex="-1">&lt;</button>
+    <main>
+      <!-- One tab per file open in Vim (tabs.js); below them the terminal in
+           which Vim runs (xterm.js, set up in app.js). Over the terminal lies
+           the reading view of a Markdown, HTML, image or binary file, hidden
+           at first (reading.js). The frame shows HTML pages; without
+           "allow-scripts" nothing in it runs (page.js). The last two blocks
+           show images (picture.js) and binary files (hex.js). -->
+      <div id="editor-group">
+        <div id="tabs" role="tablist" data-i18n-label="openFiles"></div>
+        <div id="editor">
+          <div id="terminal"></div>
+          <section id="reading" class="markdown" tabindex="0" hidden data-i18n-label="readingView">
+            <div id="reading-body"></div>
+            <iframe id="reading-page" sandbox="allow-same-origin" hidden data-i18n-label="readingView"></iframe>
+            <div id="reading-image" hidden>
+              <div><img alt="" draggable="false"></div>
+              <p></p>
+            </div>
+            <div id="reading-hex" hidden>
+              <div class="hex-bar">
+                <span class="hex-info"></span>
+                <span class="hex-legend"><b class="lo">00–1f</b> <b class="hi">80–ff</b></span>
+                <span class="hex-nav" hidden>
+                  <button tabindex="-1" data-go="first" data-i18n-title="firstSection">«</button>
+                  <button tabindex="-1" data-go="previous" data-i18n-title="previousSection">‹</button>
+                  <span class="hex-position"></span>
+                  <button tabindex="-1" data-go="next" data-i18n-title="nextSection">›</button>
+                  <button tabindex="-1" data-go="last" data-i18n-title="lastSection">»</button>
+                </span>
+              </div>
+              <pre></pre>
+            </div>
+          </section>
+          <!-- The settings page over Vim, built by settings.js. -->
+          <section id="settings" hidden></section>
+        </div>
+      </div>
+    </main>
+  </div>
+  <!-- Error messages of VimFrame; hidden while empty. -->
+  <div id="message"></div>
+  <!-- What Vim reports about the current file (statusbar.js). -->
+  <footer id="statusbar" data-i18n-label="statusBar">
+    <span id="status-mode" data-i18n-hint="mode"></span>
+    <span id="status-position"></span>
+    <span id="status-encoding" data-i18n-hint="encoding"></span>
+    <span id="status-eol" data-i18n-hint="lineEnding"></span>
+    <span id="status-filetype" data-i18n-hint="filetype"></span>
+  </footer>
+  <!-- Help > About, opened by app.js. -->
+  <dialog id="about">
+    <div class="about-head">
+      <img src="vimframe.png" alt="" width="64" height="64">
+      <div>
+        <h1>VimFrame</h1>
+        <p data-i18n="aboutText"></p>
+      </div>
+    </div>
+    <p id="about-version"></p>
+    <p><span data-i18n="license"></span><br>Copyright (c) 2026 Rainer Strauss<br>github.com/r11s/vimframe</p>
+    <form method="dialog"><button data-i18n="ok">OK</button></form>
+  </dialog>
+  <!-- Asks for a name (new file, new folder), opened by askName() in app.js.
+       The error stays in the dialog. -->
+  <dialog id="name-dialog">
+    <form id="name-form">
+      <label for="name-input" id="name-label"></label>
+      <input id="name-input" autocomplete="off" spellcheck="false">
+      <p id="name-error" role="alert"></p>
+      <div class="buttons">
+        <button type="button" id="name-cancel" data-i18n="cancel"></button>
+        <button type="submit" data-i18n="ok"></button>
+      </div>
+    </form>
+  </dialog>
+  <!-- Asks before something is deleted, opened by askConfirm() in app.js. -->
+  <dialog id="confirm-dialog">
+    <form id="confirm-form">
+      <p id="confirm-text"></p>
+      <p id="confirm-error" role="alert"></p>
+      <div class="buttons">
+        <button type="button" id="confirm-cancel" data-i18n="cancel"></button>
+        <button type="submit" id="confirm-ok"></button>
+      </div>
+    </form>
+  </dialog>
+  <!-- Libraries from vendor/ first, then app.js, which loads the rest. -->
+  <script src="vendor/xterm.js"></script>
+  <script src="vendor/addon-fit.js"></script>
+  <script src="vendor/markdown-it.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

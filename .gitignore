@@ -1,0 +1,21 @@
+*.exe
+
+# Vim's swap, backup and undo files
+.*.sw?
+*.sw[op]
+*~
+
+# Marked for deletion, and own notes
+_to_delete/
+temp/
+
+# Program built on the Mac (also as app bundle) or on Linux
+/vimframe
+/vimframe.app/
+
+# Created by macOS
+.DS_Store
+
+
+# Files of a release (release.sh)
+/dist/
