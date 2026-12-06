@@ -50,11 +50,16 @@ type Server struct {
 	mu      sync.Mutex
 	http    *http.Server
 	port    int
-	exports string // folder with the HTML pages of code files, "" without
+	exports string            // folder with the HTML pages of code files, "" without
+	manuals map[string]string // the manual of VimFrame: Markdown text per language
 }
 
 // exportPrefix is the part of the address in front of those pages.
 const exportPrefix = reserved + "export/"
+
+// manualPrefix is the part of the address in front of the manual; the language
+// follows ("en", "de").
+const manualPrefix = reserved + "manual/"
 
 // SetExports sets the folder with the HTML pages that VimFrame has made of code
 // files. They are served under /__vimframe/export/, on every site. Nothing else
@@ -87,6 +92,38 @@ func (s *Server) ExportAddress(file string) (string, error) {
 		parts[i] = url.PathEscape(p)
 	}
 	return "http://localhost:" + strconv.Itoa(port) + exportPrefix + strings.Join(parts, "/"), nil
+}
+
+// SetManuals sets the manual of VimFrame, the Markdown text for each language
+// ("en", "de"). It is served as a page under /__vimframe/manual/<language>, on
+// every site and also when no folder is open.
+func (s *Server) SetManuals(texts map[string]string) {
+	s.mu.Lock()
+	s.manuals = texts
+	s.mu.Unlock()
+}
+
+// ErrNoManual is returned by ManualAddress when there is no manual at all.
+var ErrNoManual = errors.New("there is no manual")
+
+// ManualAddress returns where the manual shows in the browser. A language
+// without a manual gets the English one. The server must run.
+func (s *Server) ManualAddress(lang string) (string, error) {
+	port := s.Port()
+	if port == 0 {
+		return "", errors.New("the web server does not run")
+	}
+	s.mu.Lock()
+	_, found := s.manuals[lang]
+	_, english := s.manuals["en"]
+	s.mu.Unlock()
+	if !found {
+		if !english {
+			return "", ErrNoManual
+		}
+		lang = "en"
+	}
+	return "http://localhost:" + strconv.Itoa(port) + manualPrefix + lang, nil
 }
 
 // New makes a server that is not running. vendor holds markdown-it.min.js and purify.min.js.
@@ -213,6 +250,10 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if strings.HasPrefix(r.URL.Path, exportPrefix) {
 		s.export(w, r, strings.TrimPrefix(r.URL.Path, exportPrefix))
+		return
+	}
+	if strings.HasPrefix(r.URL.Path, manualPrefix) {
+		s.manual(w, r, strings.TrimPrefix(r.URL.Path, manualPrefix))
 		return
 	}
 	if strings.HasPrefix(r.URL.Path, reserved) {
@@ -476,7 +517,25 @@ func (s *Server) markdown(w http.ResponseWriter, r *http.Request, file string) {
 		notFound(w)
 		return
 	}
-	encoded, _ := json.Marshal(string(data))
+	writeMarkdown(w, r, filepath.Base(file), string(data))
+}
+
+// manual writes the manual of VimFrame in a language as a page.
+func (s *Server) manual(w http.ResponseWriter, r *http.Request, lang string) {
+	s.mu.Lock()
+	text, found := s.manuals[lang]
+	s.mu.Unlock()
+	if !found {
+		notFound(w)
+		return
+	}
+	writeMarkdown(w, r, "VimFrame", text)
+}
+
+// writeMarkdown writes the page that shows a Markdown text. The title is
+// replaced by the first heading of the text, when the page runs.
+func writeMarkdown(w http.ResponseWriter, r *http.Request, title, text string) {
+	encoded, _ := json.Marshal(text)
 	// "<" must not appear: not "</script>", not "<!--".
 	source := strings.ReplaceAll(string(encoded), "<", `<`)
 	h := w.Header()
@@ -489,7 +548,7 @@ func (s *Server) markdown(w http.ResponseWriter, r *http.Request, file string) {
 	if r.Method == http.MethodHead {
 		return
 	}
-	fmt.Fprintf(w, page, htmlEscape(filepath.Base(file)), source)
+	fmt.Fprintf(w, page, htmlEscape(title), source)
 }
 
 func htmlEscape(s string) string {

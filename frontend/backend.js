@@ -193,6 +193,7 @@ export const openWebsite = lang => Call.ByName("main.HelpService.OpenWebsite", l
 export const openInBrowser = file => Call.ByName("main.WebService.OpenInBrowser", file);
 // Vim turns the active file into an HTML page (with its colors); it opens in the browser.
 export const showAsHtml = () => Call.ByName("main.WebService.ShowAsHtml");
+export const openManual = lang => Call.ByName("main.WebService.OpenManual", lang);
 
 // --- Status bar ---
 //

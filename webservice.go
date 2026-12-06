@@ -47,6 +47,7 @@ type WebOpened struct {
 func newWebService(vendor fs.FS) *WebService {
 	s := &WebService{browser: openBrowser}
 	s.server = web.New(s.folder, vendor)
+	s.server.SetManuals(manualTexts())
 	return s
 }
 
@@ -107,6 +108,24 @@ func (s *WebService) OpenInBrowser(file string) (WebOpened, error) {
 		return opened, fmt.Errorf("%s %s: %w", tr("browserFailed"), address, err)
 	}
 	return opened, nil
+}
+
+// OpenManual shows the manual in the browser of the system, in the language of
+// the window ("de", else English). Like the HTML pages of code files it needs no
+// web folder: the server starts if it does not run, and the page comes from the
+// program.
+func (s *WebService) OpenManual(lang string) error {
+	if _, err := s.server.Start(); err != nil {
+		return err
+	}
+	address, err := s.server.ManualAddress(manualLanguage(lang))
+	if err != nil {
+		return err
+	}
+	if err := s.browser(address); err != nil {
+		return fmt.Errorf("%s %s: %w", tr("browserFailed"), address, err)
+	}
+	return nil
 }
 
 // exportDir is the folder where Vim writes the HTML pages of code files. It is a

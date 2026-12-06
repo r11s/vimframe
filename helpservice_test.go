@@ -1,6 +1,7 @@
 package main
 
 import (
+	"path/filepath"
 	"reflect"
 	"testing"
 )
@@ -29,11 +30,12 @@ func TestSetRuntime(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The paths come back in the notation of the system (backslashes on Windows).
 	want := map[string][]string{
-		"de": {"/home/u/.vim/pack/vimdoc-de/start/vimdoc-de/doc", "/home/u/.vim/pack/other/start/de/doc"},
-		"fr": {"/usr/share/vim/vim91/doc"},
+		"de": {filepath.FromSlash("/home/u/.vim/pack/vimdoc-de/start/vimdoc-de/doc"), filepath.FromSlash("/home/u/.vim/pack/other/start/de/doc")},
+		"fr": {filepath.FromSlash("/usr/share/vim/vim91/doc")},
 	}
-	if info.Dir != "/usr/share/vim/vim91/doc" || info.HelpLang != "de,en" || !reflect.DeepEqual(info.Translations, want) {
+	if info.Dir != filepath.FromSlash("/usr/share/vim/vim91/doc") || info.HelpLang != "de,en" || !reflect.DeepEqual(info.Translations, want) {
 		t.Errorf("got %+v", info)
 	}
 }

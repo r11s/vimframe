@@ -259,7 +259,8 @@ for example `/usr_05.dex`.
 | `image.go` | read an image file |
 | `hex.go` | read a section of a binary file |
 | `helpservice.go` | menu Help > Vim Help: starts the help server, opens the browser; menu Help > VimFrame Website opens the website in the language of the window (`OpenWebsite`) |
-| `webservice.go` | menu File > Open in Browser and Show as HTML: web folder (the opened folder), starting the server at the first use, show a file in the browser, show a file as HTML |
+| `manual.go` | the manual inside the program: `manual/vimframe/de.md` and `en.md` embedded (`go:embed`), `manualTexts`, `manualLanguage` |
+| `webservice.go` | menu Help > Manual (`OpenManual`: starts the server without a web folder, opens the manual page); menu File > Open in Browser and Show as HTML: web folder (the opened folder), starting the server at the first use, show a file in the browser, show a file as HTML |
 | `colors.go` | color scheme and settings file |
 | `view.go` | the choices of the settings page: options of Vim, cursor shape and color, contrast |
 | `language.go` | German and English |
@@ -300,6 +301,10 @@ request. What to keep in mind:
   A strict Content-Security-Policy is the second wall: inline script and style
   never run. `?raw` sends the text. markdown-it and DOMPurify are the copies of
   the frontend (`fs.Sub(assets, "frontend/vendor")`).
+- The manual (menu Help > Manual): `SetManuals` gets the embedded Markdown texts
+  (`manual.go`); `/__vimframe/manual/<language>` serves one as a page, the same
+  way as a Markdown file (`writeMarkdown`), on every site and without a web folder.
+  `ManualAddress` falls back to English.
 - Show as HTML (code files for printing): `webservice.go` makes a temporary folder
   (`vimframe-html-…`, removed at the end) and asks Vim (`VimframeHtml` in
   `vimframe.vim`, `vimlink.go`). Vim runs `:TOhtml` on the active window (Neovim: the Lua module

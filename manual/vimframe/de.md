@@ -193,6 +193,14 @@ Links zeigt sie den Modus von Vim, etwa Normal, `-- EINFÜGEN --` oder
 Spalte, die Zeichencodierung, das Zeilenende (LF, CRLF oder CR) und der
 Dateityp. Unter **Ansicht → Statusleiste** wird sie ausgeblendet.
 
+### Das Handbuch
+
+**Hilfe → Handbuch** öffnet dieses Handbuch im Browser, in der Sprache des
+Fensters. Es ist das Handbuch der installierten Version und braucht kein
+Internet: Es kommt mit dem Programm, und VimFrame zeigt es über seinen kleinen
+Webserver (siehe [Webserver](#webserver)). Der Server startet dafür, wenn er noch
+nicht läuft, und es muss kein Ordner geöffnet sein.
+
 ### Die Website
 
 **Hilfe → VimFrame im Web** öffnet die Website von VimFrame im Browser, in der

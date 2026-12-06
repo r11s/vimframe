@@ -191,8 +191,10 @@ for them in the window; on macOS the keys `Cmd+Z`, `Cmd+Shift+Z`, `Cmd+X`,
 | Refresh | Refresh the file tree (it also does this by itself, see Explorer and tabs) |
 | Hex View | Show the file as a table of bytes |
 
-**Help** has three entries: **Vim Help** (see [Vim help](#vim-help)), **VimFrame Website**
-(opens this website in your browser, in the language of the window) and **About VimFrame**,
+**Help** has four entries: **Vim Help** (see [Vim help](#vim-help)), **Manual** (opens the
+manual that comes with the program in your browser, in the language of the window),
+**VimFrame Website** (opens this website in your browser, in the same language) and
+**About VimFrame**,
 which also shows the version number and which build it is, for example
 `0.3.0 · 2026-12-05 14:32 · 27c3251+` (time of the build and commit; a `+` means
 files were changed since that commit). The build scripts add this; a plain

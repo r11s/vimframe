@@ -275,6 +275,64 @@ func TestStartStop(t *testing.T) {
 	}
 }
 
+// The manual comes from the program, not from a folder, so it shows when no
+// folder is open, on every site, and only in the languages that were set.
+func TestManual(t *testing.T) {
+	vendor := fstest.MapFS{
+		"markdown-it.min.js": {Data: []byte("// markdown-it")},
+		"purify.min.js":      {Data: []byte("// purify")},
+	}
+	s := New(func() string { return "" }, vendor)
+	if _, err := s.ManualAddress("en"); err == nil {
+		t.Error("an address although the server does not run")
+	}
+	s.SetManuals(map[string]string{"en": "# Manual\n\n</script>\n", "de": "# Handbuch\n"})
+	port, err := s.Start()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(s.Stop)
+	host := "localhost:" + strconv.Itoa(port)
+
+	got := get(t, port, "GET", host, reserved+"manual/de")
+	if got.status != 200 || !strings.Contains(got.body, "Handbuch") ||
+		!strings.Contains(got.header.Get("Content-Type"), "text/html") {
+		t.Errorf("German manual: %d %q", got.status, got.body)
+	}
+	if !strings.Contains(got.header.Get("Content-Security-Policy"), "default-src 'none'") {
+		t.Error("no Content-Security-Policy")
+	}
+	got = get(t, port, "GET", host, reserved+"manual/en")
+	if got.status != 200 || strings.Count(got.body, "</script>") != 4 {
+		t.Errorf("English manual: %d %q", got.status, got.body)
+	}
+	if got := get(t, port, "GET", "a.localhost:"+strconv.Itoa(port), reserved+"manual/de"); got.status != 200 {
+		t.Errorf("on a site: %d", got.status)
+	}
+	if got := get(t, port, "GET", "example.com:"+strconv.Itoa(port), reserved+"manual/de"); got.status != 421 {
+		t.Errorf("other host: %d", got.status)
+	}
+	for _, p := range []string{"manual/fr", "manual/", "manual", "manual/de/x", "manual/../index.html"} {
+		if got := get(t, port, "GET", host, reserved+p); got.status != 404 {
+			t.Errorf("%s: %d", p, got.status)
+		}
+	}
+
+	address, err := s.ManualAddress("de")
+	if want := "http://" + host + reserved + "manual/de"; err != nil || address != want {
+		t.Errorf("address: %q, %v (want %q)", address, err, want)
+	}
+	// A language without a manual gets the English one; without any: an error.
+	address, err = s.ManualAddress("fr")
+	if want := "http://" + host + reserved + "manual/en"; err != nil || address != want {
+		t.Errorf("address for fr: %q, %v (want %q)", address, err, want)
+	}
+	s.SetManuals(nil)
+	if _, err := s.ManualAddress("en"); err != ErrNoManual {
+		t.Errorf("without a manual: %v", err)
+	}
+}
+
 func TestExport(t *testing.T) {
 	folder, s, port := site(t)
 	host := "localhost:" + strconv.Itoa(port)

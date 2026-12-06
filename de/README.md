@@ -199,9 +199,10 @@ Menü Bearbeiten).
 | Aktualisieren | Den Dateibaum aktualisieren (er tut das auch von selbst, siehe Explorer und Tabs) |
 | Hex-Anzeige | Die Datei als Tabelle von Bytes zeigen |
 
-**Hilfe** hat drei Einträge: **Vim-Hilfe** (siehe [Vim-Hilfe](#vim-hilfe)),
-**VimFrame im Web** (öffnet diese Website im Browser, in der Sprache des Fensters)
-und **Über VimFrame**, der auch die Versionsnummer zeigt und welcher Build es ist, zum
+**Hilfe** hat vier Einträge: **Vim-Hilfe** (siehe [Vim-Hilfe](#vim-hilfe)),
+**Handbuch** (öffnet das Handbuch, das mit dem Programm kommt, im Browser, in der
+Sprache des Fensters), **VimFrame im Web** (öffnet diese Website im Browser, in
+derselben Sprache) und **Über VimFrame**, der auch die Versionsnummer zeigt und welcher Build es ist, zum
 Beispiel `0.3.0 · 2026-12-05 14:32 · 27c3251+` (Zeit des Builds und Commit; ein
 `+` heisst, dass seither Dateien geändert wurden). Die Build-Skripte fügen das
 hinzu; ein einfaches `go build` zeigt nur die Nummer.

@@ -182,6 +182,14 @@ On the left it shows Vim's mode, such as Normal, `-- INSERT --` or
 character encoding, the line ending (LF, CRLF or CR) and the file type. Under
 **View → Status Bar** you hide it.
 
+### The manual
+
+**Help → Manual** opens this manual in your browser, in the language of the
+window. It is the manual of the installed version and needs no internet: it comes
+with the program, and VimFrame shows it through its small web server (see
+[Web server](#web-server)). The server starts for it if it does not run yet, and
+no folder has to be open.
+
 ### The website
 
 **Help → VimFrame Website** opens the website of VimFrame in your browser, in the

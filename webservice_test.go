@@ -83,6 +83,29 @@ func TestWebFolder(t *testing.T) {
 	}
 }
 
+// The manual is in the program: it opens without a web folder, in the language
+// of the window.
+func TestOpenManual(t *testing.T) {
+	s, _ := newTestWeb(t)
+	var shown []string
+	s.browser = func(address string) error { shown = append(shown, address); return nil }
+	for lang, want := range map[string]string{"de": "/__vimframe/manual/de", "en": "/__vimframe/manual/en", "fr": "/__vimframe/manual/en", "": "/__vimframe/manual/en"} {
+		shown = nil
+		if err := s.OpenManual(lang); err != nil {
+			t.Fatalf("%q: %v", lang, err)
+		}
+		if len(shown) != 1 || !strings.HasPrefix(shown[0], "http://localhost:") || !strings.HasSuffix(shown[0], want) {
+			t.Errorf("%q: address shown %v, want ...%s", lang, shown, want)
+		}
+	}
+	texts := manualTexts()
+	for _, lang := range []string{"de", "en"} {
+		if !strings.HasPrefix(texts[lang], "# VimFrame") {
+			t.Errorf("manual %s: %.30q", lang, texts[lang])
+		}
+	}
+}
+
 func TestWebOpenInBrowserRefuses(t *testing.T) {
 	s, home := newTestWeb(t)
 	project := filepath.Join(home, "project")
