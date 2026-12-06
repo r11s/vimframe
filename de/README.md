@@ -113,8 +113,10 @@ Baue es selbst. Schritt für Schritt für jedes System:
 [BUILD.md](BUILD.md). Für jedes System gibt es ein Build-Skript:
 `build-windows.sh` (Git Bash), `build-windows.ps1` (PowerShell),
 `build-linux.sh` und `build-macos.sh`.
-Unter Linux nimmt `sh install-linux.sh` VimFrame mit seinem Symbol ins
-Anwendungsmenü auf.
+Unter Windows installiert `.\install-windows.ps1` (PowerShell) VimFrame für den
+aktuellen Benutzer: ein Ordner, der Eintrag im Startmenü, auf Wunsch eine
+Verknüpfung auf dem Desktop. Unter Linux nimmt `sh install-linux.sh` VimFrame mit
+seinem Symbol ins Anwendungsmenü auf.
 
 ## Benutzung
 

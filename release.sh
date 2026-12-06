@@ -9,7 +9,7 @@
 #
 # The files are made in dist/ (not in the repository):
 #
-#   vimframe-<version>-windows-amd64.zip     vimframe.exe, LICENSE, THIRD-PARTY-LICENSES.md
+#   vimframe-<version>-windows-amd64.zip     vimframe.exe, install-windows.ps1, the two texts
 #   vimframe-<version>-linux-amd64.tar.gz    vimframe, install-linux.sh, its icon, the two texts
 #   vimframe-<version>-macos-arm64.zip       vimframe.app, the two texts
 #   <the same name>.sha256                   the checksum, "sha256sum -c" reads it
@@ -78,7 +78,7 @@ mkdir -p "$stage"
 # What goes into the package.
 case "$system" in
   windows)
-    cp "$program" "$stage/"
+    cp "$program" install-windows.ps1 "$stage/"
     ;;
   linux)
     cp "$program" "$stage/"

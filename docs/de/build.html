@@ -93,6 +93,15 @@ nicht gebraucht.</p>
 ./vimframe.exe datei.txt
 </code></pre>
 <p>Go kann die exe nicht überschreiben, solange VimFrame läuft. Schliesse es zuerst.</p>
+<p>Um es für den aktuellen Benutzer zu installieren, führe in PowerShell im Ordner
+<code>vimframe</code> dies aus (siehe die Windows-Anleitung):</p>
+<pre><code>.\install-windows.ps1
+</code></pre>
+<p>Es fragt nach dem Ordner (vorgegeben ist <code>%LocalAppData%\Programs\VimFrame</code>,
+Administratorrechte sind nicht nötig), kopiert <code>vimframe.exe</code>, legt den Eintrag im
+Startmenü an und, wenn du willst, eine Verknüpfung auf dem Desktop. Führe es
+nochmals aus, um zu aktualisieren oder zu entfernen. Danach wird der Ordner
+<code>vimframe</code> nicht mehr gebraucht.</p>
 <h2 id="linux">Linux</h2>
 <p>Ubuntu 24.04 oder neuer:</p>
 <pre><code>sudo apt update
@@ -156,7 +165,7 @@ letzten Commit Dateien geändert wurden (oder benutze <code>--allow-dirty</code>
 </code></pre>
 <p>Jedes Paket enthält das Programm, <code>LICENSE</code> und <code>THIRD-PARTY-LICENSES.md</code> (die
 Lizenzen der Bibliotheken verlangen, dass ihr Text mit dem Programm kommt), unter
-Linux dazu <code>install-linux.sh</code> mit seinem Symbol. Daneben schreibt das Skript eine
+Windows <code>install-windows.ps1</code>, unter Linux <code>install-linux.sh</code> mit seinem Symbol. Daneben schreibt das Skript eine
 <code>.sha256</code>-Datei mit der SHA-256-Prüfsumme, die <code>sha256sum -c</code> liest. Die Dateien
 liegen in <code>dist/</code>, das nicht zum Repository gehört. Führe das Skript auf jedem
 System aus und hänge dann die Pakete und die <code>.sha256</code>-Dateien an die Release auf

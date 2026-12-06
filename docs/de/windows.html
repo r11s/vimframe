@@ -68,6 +68,17 @@ go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
   <p>Weigert sich PowerShell, es auszuführen (Ausführungsrichtlinie), starte es so:</p>
   <pre><code>powershell -ExecutionPolicy Bypass -File .\build-windows.ps1</code></pre>
 
+  <h2>Installieren</h2>
+  <p>In PowerShell, im Ordner <code>vimframe</code>:</p>
+  <pre><code>.\install-windows.ps1</code></pre>
+  <p>Das Skript fragt nach dem Ordner (vorgegeben ist
+    <code>%LocalAppData%\Programs\VimFrame</code>, Administratorrechte sind nicht
+    nötig) und ob eine Verknüpfung auf dem Desktop gewünscht ist. Es kopiert
+    <code>vimframe.exe</code> und nimmt VimFrame ins Startmenü auf. Führe es
+    nochmals aus, um VimFrame zu aktualisieren oder zu entfernen. Deine
+    Einstellungen bleiben, wie sie sind. Danach kann der Ordner
+    <code>vimframe</code> gelöscht werden.</p>
+
   <h2>Starten</h2>
   <p>Doppelklick auf <code>vimframe.exe</code>, oder mit Dateien starten:</p>
   <pre><code>./vimframe.exe datei.txt</code></pre>

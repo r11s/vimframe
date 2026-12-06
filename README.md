@@ -108,8 +108,10 @@ Build it yourself. Step by step for each system:
 [BUILD.md](BUILD.md). There is a build script for each system:
 `build-windows.sh` (Git Bash), `build-windows.ps1` (PowerShell),
 `build-linux.sh` and `build-macos.sh`.
-On Linux, `sh install-linux.sh` adds VimFrame to the application menu, with
-its icon.
+On Windows, `.\install-windows.ps1` (PowerShell) installs VimFrame for the
+current user: a folder, the Start menu entry, on request a shortcut on the
+desktop. On Linux, `sh install-linux.sh` adds VimFrame to the application menu,
+with its icon.
 
 ## Usage
 

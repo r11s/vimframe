@@ -92,6 +92,14 @@ is not needed.</p>
 ./vimframe.exe file.txt
 </code></pre>
 <p>Go cannot overwrite the exe while VimFrame is running. Close it first.</p>
+<p>To install it for the current user, run this in PowerShell in the <code>vimframe</code>
+folder (see the Windows guide):</p>
+<pre><code>.\install-windows.ps1
+</code></pre>
+<p>It asks for the folder (by default <code>%LocalAppData%\Programs\VimFrame</code>, no
+administrator rights needed), copies <code>vimframe.exe</code>, makes the Start menu entry
+and, if you want, a shortcut on the desktop. Run it again to update or remove.
+Afterwards the <code>vimframe</code> folder is no longer needed.</p>
 <h2 id="linux">Linux</h2>
 <p>Ubuntu 24.04 or newer:</p>
 <pre><code>sudo apt update
@@ -153,7 +161,7 @@ use <code>--allow-dirty</code>).</p>
 </code></pre>
 <p>Each package holds the program, <code>LICENSE</code> and <code>THIRD-PARTY-LICENSES.md</code> (the
 licenses of the libraries say that their text comes with the program), and on
-Linux <code>install-linux.sh</code> with its icon. Next to it the script writes a <code>.sha256</code>
+Windows <code>install-windows.ps1</code>, on Linux <code>install-linux.sh</code> with its icon. Next to it the script writes a <code>.sha256</code>
 file with the SHA-256 checksum that <code>sha256sum -c</code> reads. The files are in
 <code>dist/</code>, which is not part of the repository. Run the script on each system, then
 attach the packages and the <code>.sha256</code> files to the release on GitHub.</p>

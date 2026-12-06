@@ -53,6 +53,16 @@ The commands work in PowerShell and in Git Bash:
 
 Go cannot overwrite the exe while VimFrame is running. Close it first.
 
+To install it for the current user, run this in PowerShell in the `vimframe`
+folder (see the Windows guide):
+
+    .\install-windows.ps1
+
+It asks for the folder (by default `%LocalAppData%\Programs\VimFrame`, no
+administrator rights needed), copies `vimframe.exe`, makes the Start menu entry
+and, if you want, a shortcut on the desktop. Run it again to update or remove.
+Afterwards the `vimframe` folder is no longer needed.
+
 ## Linux
 
 Ubuntu 24.04 or newer:
@@ -127,7 +137,7 @@ use `--allow-dirty`).
 
 Each package holds the program, `LICENSE` and `THIRD-PARTY-LICENSES.md` (the
 licenses of the libraries say that their text comes with the program), and on
-Linux `install-linux.sh` with its icon. Next to it the script writes a `.sha256`
+Windows `install-windows.ps1`, on Linux `install-linux.sh` with its icon. Next to it the script writes a `.sha256`
 file with the SHA-256 checksum that `sha256sum -c` reads. The files are in
 `dist/`, which is not part of the repository. Run the script on each system, then
 attach the packages and the `.sha256` files to the release on GitHub.

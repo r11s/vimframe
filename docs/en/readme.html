@@ -144,8 +144,10 @@ install it yourself and choose it in the setting <strong>Editor</strong>.</p>
 <a href="build.html">BUILD.md</a>. There is a build script for each system:
 <code>build-windows.sh</code> (Git Bash), <code>build-windows.ps1</code> (PowerShell),
 <code>build-linux.sh</code> and <code>build-macos.sh</code>.
-On Linux, <code>sh install-linux.sh</code> adds VimFrame to the application menu, with
-its icon.</p>
+On Windows, <code>.\install-windows.ps1</code> (PowerShell) installs VimFrame for the
+current user: a folder, the Start menu entry, on request a shortcut on the
+desktop. On Linux, <code>sh install-linux.sh</code> adds VimFrame to the application menu,
+with its icon.</p>
 <h2 id="usage">Usage</h2>
 <pre><code>./vimframe.exe [files]     # Windows
 ./vimframe [files]         # Linux, macOS
