@@ -63,6 +63,10 @@ go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
     Ordner.</p>
   <p>In Git Bash führt das Build-Skript denselben Befehl aus:</p>
   <pre><code>./build-windows.sh</code></pre>
+  <p>In PowerShell gibt es ein eigenes Skript:</p>
+  <pre><code>.\build-windows.ps1</code></pre>
+  <p>Weigert sich PowerShell, es auszuführen (Ausführungsrichtlinie), starte es so:</p>
+  <pre><code>powershell -ExecutionPolicy Bypass -File .\build-windows.ps1</code></pre>
 
   <h2>Starten</h2>
   <p>Doppelklick auf <code>vimframe.exe</code>, oder mit Dateien starten:</p>
@@ -80,7 +84,8 @@ go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
     solange sie läuft. Dann, im Ordner <code>vimframe</code>:</p>
   <pre><code>git pull
 go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
-  <p>In Git Bash kann <code>./build-windows.sh</code> die Zeile mit
+  <p><code>./build-windows.sh</code> (Git Bash) oder
+    <code>.\build-windows.ps1</code> (PowerShell) kann die Zeile mit
     <code>go build</code> ersetzen.</p>
 
   <h2>Einstellungen</h2>

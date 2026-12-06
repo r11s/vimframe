@@ -106,7 +106,8 @@ Build it yourself. Step by step for each system:
 [Linux](https://r11s.github.io/vimframe/en/linux.html),
 [macOS](https://r11s.github.io/vimframe/en/macos.html), or in short in
 [BUILD.md](BUILD.md). There is a build script for each system:
-`build-windows.sh` (Git Bash), `build-linux.sh` and `build-macos.sh`.
+`build-windows.sh` (Git Bash), `build-windows.ps1` (PowerShell),
+`build-linux.sh` and `build-macos.sh`.
 On Linux, `sh install-linux.sh` adds VimFrame to the application menu, with
 its icon.
 

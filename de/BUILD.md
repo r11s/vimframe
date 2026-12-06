@@ -24,6 +24,7 @@ Für jedes System gibt es ein Skript, das den unten gezeigten Build-Befehl
 ausführt:
 
     ./build-windows.sh    # Windows, in Git Bash
+    .\build-windows.ps1   # Windows, in PowerShell
     ./build-linux.sh      # Linux
     ./build-macos.sh      # macOS
 

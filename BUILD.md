@@ -23,6 +23,7 @@ them against the checksums in `go.sum`. The result is in the same folder.
 One script for each system runs the build command shown below:
 
     ./build-windows.sh    # Windows, in Git Bash
+    .\build-windows.ps1   # Windows, in PowerShell
     ./build-linux.sh      # Linux
     ./build-macos.sh      # macOS
 
