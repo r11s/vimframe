@@ -78,19 +78,15 @@ cd vimframe
   <pre><code>VIMFRAME_VIM=/path/to/vim ./vimframe</code></pre>
   <p>The window title shows which Vim is used.</p>
 
-  <h2>Install, application menu and icon</h2>
+  <h2>Application menu and icon</h2>
   <p>The window itself cannot set its icon under GTK 4. A small launcher file
-    does it, and it also puts VimFrame into the application menu. The installer
-    writes it. <code>./build-linux.sh</code> makes it next to
-    <code>vimframe</code>; start it from the file manager or in a terminal:</p>
-  <pre><code>./vimframe-installer</code></pre>
-  <p>A window asks for the folder (by default <code>~/.local/bin</code>) and
-    whether to put a launcher on the desktop. It copies the program, writes the
-    launcher and the icon below <code>~/.local/share</code>. On GNOME you may
-    have to right-click the launcher on the desktop and choose Allow Launching.
-    Start the installer again to update or remove VimFrame. The icon may appear
-    after the next login. Afterwards the <code>vimframe</code> folder can be
-    deleted.</p>
+    does it, and it also puts VimFrame into the application menu. In the
+    <code>vimframe</code> folder, after the build:</p>
+  <pre><code>sh install-linux.sh</code></pre>
+  <p>It writes two files below <code>~/.local/share</code> and points the
+    launcher to the program in this folder. Run it again if you move the
+    folder. <code>sh install-linux.sh remove</code> deletes the files. The
+    icon may appear after the next login.</p>
 
   <h2>Update</h2>
   <p>In the <code>vimframe</code> folder:</p>

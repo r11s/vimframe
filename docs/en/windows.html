@@ -64,15 +64,6 @@ go build -tags production -trimpath -ldflags "-w -s -H windowsgui"</code></pre>
   <p>In Git Bash, the build script runs the same command:</p>
   <pre><code>./build-windows.sh</code></pre>
 
-  <h2>Install</h2>
-  <p>The build script also makes <code>vimframe-installer.exe</code> next to
-    <code>vimframe.exe</code>. Double-click it. A window asks for the folder
-    (by default <code>%LocalAppData%\Programs\VimFrame</code>, no administrator
-    rights needed) and whether to put a shortcut on the desktop, then copies
-    VimFrame and adds it to the Start menu. Start the installer again to update
-    or remove VimFrame. Afterwards the <code>vimframe</code> folder can be
-    deleted.</p>
-
   <h2>Start</h2>
   <p>Double-click <code>vimframe.exe</code>, or start it with files:</p>
   <pre><code>./vimframe.exe file.txt</code></pre>

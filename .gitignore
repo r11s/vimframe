@@ -13,12 +13,6 @@ temp/
 /vimframe
 /vimframe.app/
 
-# The installer (installer/), built by the build scripts and moved up
-/vimframe-installer
-/vimframe-installer.app/
-/installer/vimframe-installer
-/installer/vimframe-installer.app/
-
 # Created by macOS
 .DS_Store
 

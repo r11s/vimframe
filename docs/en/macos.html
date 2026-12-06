@@ -84,15 +84,6 @@ go build -tags production -trimpath -ldflags "-w -s"</code></pre>
     icon and name. It needs the tools that come with macOS (<code>sips</code>,
     <code>iconutil</code>, <code>codesign</code>).</p>
 
-  <h2>Install</h2>
-  <p><code>./build-macos.sh</code> also makes <code>vimframe-installer.app</code>
-    next to <code>vimframe.app</code>. Open it with a double click. A window asks
-    for the folder (by default <code>~/Applications</code>) and whether to put an
-    alias on the desktop, then copies VimFrame. The first time, macOS asks whether
-    the installer may control the Finder (for the alias on the desktop). Open the
-    installer again to update or remove VimFrame. Afterwards the
-    <code>vimframe</code> folder can be deleted.</p>
-
   <h2>Start</h2>
   <p>Double-click <code>vimframe.app</code> in the Finder, or from Terminal:</p>
   <pre><code>open vimframe.app</code></pre>

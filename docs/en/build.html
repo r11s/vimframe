@@ -46,7 +46,6 @@
     <a href="#windows">Windows</a>
     <a href="#linux">Linux</a>
     <a href="#macos">macOS</a>
-    <a href="#installer">Installer</a>
     <a href="#which-vim-is-used">Which Vim is used</a>
     <a href="#icon">Icon</a>
     <a href="#release-packages">Release packages</a>
@@ -80,9 +79,6 @@ GTK causes in a library.</p>
 build and the commit (with a <code>+</code> if files were changed since). Help &gt; About
 VimFrame shows them after the version number. A plain <code>go build</code> works too; it
 shows only the number.</p>
-<p>Each script also builds the installer (see below) and moves it next to
-VimFrame: <code>vimframe-installer.exe</code>, <code>vimframe-installer</code> or
-<code>vimframe-installer.app</code>. A plain <code>go build</code> builds only VimFrame.</p>
 <p><code>build-macos.sh</code> builds for macOS 13 or newer. Setting that one version for
 compiling and linking avoids the linker warning about a newer macOS version.</p>
 <h2 id="windows">Windows</h2>
@@ -105,8 +101,11 @@ sudo apt install git golang-1.26-go build-essential pkg-config \
 </code></pre>
 <p>The small <code>vim</code> that Ubuntu preinstalls is not enough. With Go 1.26 or newer
 already on the search path, plain <code>go build</code> works too.</p>
-<p>To get VimFrame into the application menu, with its icon, use the installer
-(see below).</p>
+<p>To get VimFrame into the application menu, with its icon, run this in the
+<code>vimframe</code> folder after the build (<code>./install-linux.sh remove</code> takes it out
+again):</p>
+<pre><code>sh install-linux.sh
+</code></pre>
 <h2 id="macos">macOS</h2>
 <p>Install the Xcode Command Line Tools (<code>xcode-select --install</code>), Go and Vim
 from Homebrew (<code>brew install vim</code>). The built-in Vim of macOS is not
@@ -120,29 +119,6 @@ with <code>sips</code> and <code>iconutil</code>, signed ad hoc with <code>codes
 <code>open vimframe.app</code> or a double click. Started that way it gets a short <code>PATH</code>
 without Homebrew, see below. The menu bar of macOS has only About, Hide and
 Quit (<code>appmenu_darwin.go</code>).</p>
-<h2 id="installer">Installer</h2>
-<p><code>installer/</code> is a program of its own, with its own Go module (<code>installer/go.mod</code>)
-and its own build scripts. It does not contain VimFrame: it looks for
-<code>vimframe.exe</code>, <code>vimframe</code> or <code>vimframe.app</code> next to itself, and asks for the
-file if it is not there. Run it with a double click; it has a window and no
-options:</p>
-<ul>
-<li>It copies VimFrame to a folder of the current user and needs no administrator
-rights: <code>%LocalAppData%\Programs\VimFrame</code> on Windows, <code>~/.local/bin</code> on
-Linux, <code>~/Applications</code> on macOS. You can choose another folder.</li>
-<li>It makes the entry in the Start menu (Windows) or the application menu with
-the icon (Linux), and asks whether to put a shortcut on the desktop.</li>
-<li>Run again, it finds the installation and offers to update or remove it.</li>
-</ul>
-<p>After installing, the <code>vimframe</code> folder is no longer needed and can be deleted.
-What VimFrame needs at runtime is Vim or Neovim, WebView2 (Windows) or GTK 4 and
-WebKitGTK 6 (Linux).</p>
-<p>The installer is built by the three root build scripts, or alone:</p>
-<pre><code>cd installer
-./build-windows.sh    # or build-linux.sh, build-macos.sh
-</code></pre>
-<p>The program in <code>installer/setup/</code> does the work and does not know Wails; it has
-tests (<code>cd installer &amp;&amp; go test ./setup</code>).</p>
 <h2 id="which-vim-is-used">Which Vim is used</h2>
 <ol>
 <li>Environment variable <code>VIMFRAME_VIM</code> (full path to Vim)</li>
@@ -163,8 +139,8 @@ in <code>icon/vimframe.rc</code>).</p>
 <p>On macOS the app bundle <code>vimframe.app</code> carries the icon (<code>build-macos.sh</code>). The
 program also sets the Dock icon itself, from <code>icon/vimframe.png</code>
 (<code>icon_darwin.go</code>), which is what a plain <code>./vimframe</code> uses. On Linux, GTK 4 has no way to do that. There the icon comes
-from a launcher file, which the installer writes together with a copy of the
-icon into <code>~/.local/share</code>.</p>
+from a launcher file, which <code>install-linux.sh</code> writes together with a copy of
+the icon into <code>~/.local/share</code>.</p>
 <h2 id="release-packages">Release packages</h2>
 <p><code>./release.sh</code> makes the file for a release on the system it runs on, because
 the program is built on the system it is for: a zip with <code>vimframe.exe</code> on
@@ -175,8 +151,8 @@ use <code>--allow-dirty</code>).</p>
 ./release.sh --no-build      # pack what is already built
 </code></pre>
 <p>Each package holds the program, <code>LICENSE</code> and <code>THIRD-PARTY-LICENSES.md</code> (the
-licenses of the libraries say that their text comes with the program), and the
-installer. Next to it the script writes a <code>.sha256</code>
+licenses of the libraries say that their text comes with the program), and on
+Linux <code>install-linux.sh</code> with its icon. Next to it the script writes a <code>.sha256</code>
 file with the SHA-256 checksum that <code>sha256sum -c</code> reads. The files are in
 <code>dist/</code>, which is not part of the repository. Run the script on each system, then
 attach the packages and the <code>.sha256</code> files to the release on GitHub.</p>
