@@ -38,8 +38,11 @@
   </nav>
 
   <header>
-    <img src="../vimframe.jpg" width="840" height="840"
-         alt="VimFrame-Bild: ein goldener Rahmen schwebt über den Wolken">
+    <!-- Screenshot: light or dark like the page (theme.js sets data-theme, style.css shows one of them). -->
+    <figure class="shot">
+      <img class="light" src="vimframe_light.png" width="1204" height="562" alt="Das Fenster von VimFrame: Menüleiste und Tabs oben, links der Dateibaum, rechts Vim mit einer vimrc, unten die Statuszeile">
+      <img class="dark" src="vimframe_dark.png" width="1204" height="564" alt="Das Fenster von VimFrame: Menüleiste und Tabs oben, links der Dateibaum, rechts Vim mit einer vimrc, unten die Statuszeile">
+    </figure>
     <h1>VimFrame</h1>
     <p class="claim">Ein Rahmen für Vim und Neovim: Dateibaum, Tabs, gespeicherte Sitzungen und eine Leseansicht, in einem eigenen Fenster. Dahinter läuft Vim oder Neovim selbst, nichts wird nachgebildet.</p>
     <p class="buttons">

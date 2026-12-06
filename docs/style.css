@@ -46,6 +46,14 @@ header img {
   border: 1px solid var(--line);
 }
 h1 { margin: 20px 0 0; font-size: 2.6rem; color: var(--gold); }
+/* Screenshot at the top of the start page (it is in the header, so it must undo
+   "header img"): both versions are in the page, the one that does not fit the
+   theme is hidden. */
+.shot { margin: 0; }
+.shot img { display: block; width: 100%; max-width: none; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+.shot img.dark { display: none; }
+:root[data-theme="dark"] .shot img.light { display: none; }
+:root[data-theme="dark"] .shot img.dark { display: block; }
 .intro { font-size: 1.15rem; font-style: italic; }
 .claim { margin: 4px 0 24px; font-size: 1.2rem; }
 h2 {

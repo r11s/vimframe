@@ -402,7 +402,10 @@ are shared and stay in `docs/`.
 Only the manual is made from Markdown, with markdown-it from `frontend/vendor/` (the
 list `jobs` in `node tools/readme-page.mjs`): `manual` from `manual/vimframe/en.md` /
 `de.md`. The README, `BUILD.md` and `ROADMAP.md` have no page on the
-website; they stay in the repository. The pages written by hand are `index`, `windows`, `linux` and `macos` in each
+website; they stay in the repository. The start page of each language shows, at the top, a screenshot of
+VimFrame in that language (`docs/de|en/vimframe_light.png` and `vimframe_dark.png`, about 1200 pixels wide; a figure
+`.shot` in `index.html`). Both are in the page, `style.css` shows the one that fits the theme (`data-theme`, set by
+`theme.js`); the figure is the first thing in the header, in place of the old artwork. `docs/vimframe.jpg` is no longer shown on any page, only named as `og:image` (preview image of search engines and social networks). The pages written by hand are `index`, `windows`, `linux` and `macos` in each
 language; the script writes their menu. The menu has the pages that exist
 in that language (list `menuItems`) and a link to the same page in the other language,
 if there is one. A page that exists in one language only is therefore simply not
