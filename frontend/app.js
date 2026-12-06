@@ -25,6 +25,10 @@ import { language, languages, systemLanguage, t, useLanguage } from "./i18n.js";
 // First the language of the system; a saved one follows shortly (startLanguage).
 useLanguage(systemLanguage());
 
+// macOS: the window buttons are the three round ones at the left (style.css).
+// Set at once, so the bar does not show the other order for a moment.
+if (/Mac/.test(navigator.platform)) document.body.classList.add("mac");
+
 // --- Terminal ---
 //
 // xterm.js draws what Vim prints and turns keys into what a terminal sends.

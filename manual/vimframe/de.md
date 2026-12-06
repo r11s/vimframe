@@ -122,6 +122,11 @@ Links das Menü, in der Mitte der Titel, rechts die Knöpfe zum Minimieren,
 Vergrössern und Schliessen. Der Titel zeigt die aktive Datei und welches Vim
 läuft. Ziehen verschiebt das Fenster, ein Doppelklick vergrössert es.
 
+Unter macOS sind die drei Knöpfe die runden links, wie bei einem Mac: Rot
+schliesst, Gelb minimiert, Grün vergrössert. Die Symbole erscheinen, wenn die Maus
+darüber steht, und bei einem inaktiven Fenster sind sie grau. Das Menü rückt nach
+rechts, damit sie Platz haben.
+
 ### Explorer
 
 Der Explorer zeigt den geöffneten Ordner als Baum. Die aktive Datei ist

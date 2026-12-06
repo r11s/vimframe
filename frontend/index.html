@@ -17,6 +17,8 @@
 </head>
 <body>
   <!-- Own title bar with menu, title and window buttons (titlebar.js, menu.js).
+       On macOS (class "mac" on body, set in app.js) the buttons are the three
+       round ones at the left (style.css); the second symbol of each is for them.
        top-edge keeps a strip free for resizing the window. -->
   <header id="titlebar">
     <img id="app-icon" src="vimframe.png" alt="" draggable="false">
@@ -25,13 +27,16 @@
     <div id="window-buttons">
       <button id="win-min" tabindex="-1" data-i18n-title="minimise">
         <svg viewBox="0 0 10 10"><path d="M0 5.5H10"/></svg>
+        <svg class="mac-icon" viewBox="0 0 10 10"><path d="M1 5H9"/></svg>
       </button>
       <button id="win-max" tabindex="-1" data-i18n-title="maximise">
         <svg class="icon-max" viewBox="0 0 10 10"><path d="M.5 .5H9.5V9.5H.5Z"/></svg>
         <svg class="icon-restore" viewBox="0 0 10 10"><path d="M.5 2.5H7.5V9.5H.5ZM2.5 2.5V.5H9.5V7.5H7.5"/></svg>
+        <svg class="mac-icon" viewBox="0 0 10 10"><path d="M5 1V9M1 5H9"/></svg>
       </button>
       <button id="win-close" tabindex="-1" data-i18n-title="close">
         <svg viewBox="0 0 10 10"><path d="M0 0L10 10M10 0L0 10"/></svg>
+        <svg class="mac-icon" viewBox="0 0 10 10"><path d="M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5"/></svg>
       </button>
     </div>
     <div id="top-edge"></div>

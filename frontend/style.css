@@ -314,6 +314,31 @@ body.inaktiv #app-icon { opacity: 0.6; }
 .icon-restore, body.maximiert .icon-max { display: none; }
 body.maximiert .icon-restore { display: block; }
 body.inaktiv #title, body.inaktiv #window-buttons button:not(:hover) { color: var(--fg-off); }
+/* macOS (body.mac, set in app.js): the three round buttons at the left as on a
+   Mac: red closes, yellow minimises, green maximises. The symbols show when the
+   mouse is over the group; with an inactive window the buttons are grey. The
+   icon and the menu move to the right to make room. The second symbols of the
+   buttons (.mac-icon) are drawn only here. */
+.mac-icon { display: none; }
+body.mac #window-buttons {
+  position: absolute; left: 12px; top: 0; bottom: 0; align-items: center; gap: 8px;
+}
+body.mac #window-buttons button {
+  width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box;
+  border: 1px solid rgba(0, 0, 0, 0.14); color: rgba(0, 0, 0, 0.6);
+}
+body.mac #window-buttons #win-close { order: 1; background: #ff5f57; }
+body.mac #window-buttons #win-min { order: 2; background: #febc2e; }
+body.mac #window-buttons #win-max { order: 3; background: #28c840; }
+body.mac #window-buttons #win-close:hover { background: #ff5f57; color: rgba(0, 0, 0, 0.6); }
+body.mac #window-buttons #win-min:hover { background: #febc2e; }
+body.mac #window-buttons #win-max:hover { background: #28c840; }
+body.mac #window-buttons button svg { display: none; }
+body.mac #window-buttons button svg.mac-icon { display: block; width: 8px; height: 8px; opacity: 0; stroke-width: 1.3; }
+body.mac #window-buttons:hover svg.mac-icon { opacity: 1; }
+body.mac.inaktiv #window-buttons:not(:hover) button { background: var(--line); color: transparent; }
+body.mac #app-icon { left: 76px; }
+body.mac #menubar { margin-left: 101px; }
 /* Strip at the top where the window can be resized. */
 #top-edge { position: absolute; inset: 0 0 auto 0; height: 5px; pointer-events: none; }
 body.maximiert #top-edge { display: none; }

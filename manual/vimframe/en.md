@@ -117,6 +117,11 @@ On the left the menu, in the middle the title, on the right the buttons to
 minimize, maximize and close. The title shows the active file and which Vim is
 running. Dragging moves the window, a double-click maximizes it.
 
+On macOS the three buttons are the round ones at the left, as on a Mac: red
+closes, yellow minimizes, green maximizes. The symbols show when the mouse is
+over them, and with an inactive window they are grey. The menu moves to the
+right to make room.
+
 ### Explorer
 
 The explorer shows the open folder as a tree. The active file is marked.
