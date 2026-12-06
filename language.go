@@ -120,9 +120,6 @@ func (s *TerminalService) SavedLanguage() string {
 	return loadSettings(s.settings).Language
 }
 
-// Language returns the language in use.
-func (s *TerminalService) Language() string { return currentLanguage() }
-
 // UseLanguage switches without saving anything (at the start).
 func (s *TerminalService) UseLanguage(lang string) {
 	if texts[lang] == nil {

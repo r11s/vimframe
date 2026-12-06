@@ -161,8 +161,6 @@ export const setView = view => Call.ByName(service + "SetView", view);
 //
 // The saved language, "" without a choice.
 export const savedLanguage = () => Call.ByName(service + "SavedLanguage");
-// The language in use.
-export const currentLanguage = () => Call.ByName(service + "Language");
 // Sets the language without saving it.
 export const useLanguage = lang => Call.ByName(service + "UseLanguage", lang);
 // Choice from the menu: set and save.
