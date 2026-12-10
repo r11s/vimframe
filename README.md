@@ -5,12 +5,25 @@
 Vim or Neovim in its own window, with a file tree, tabs, saved sessions and a reading view for Markdown, HTML and images. It runs your installed Vim or Neovim itself, not an emulation: your vimrc (or init.lua), commands and behavior are the editor's own. For Windows, Linux and macOS.
 
 VimFrame is an early version. The user interface is available in English and
-German. This README uses the English names.
+German. This README uses the English names. Where it says "Vim", Neovim works the
+same, unless it says otherwise.
+
+## How it works
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/architecture_dark.svg">
+  <img src="docs/en/architecture_light.svg" width="780" alt="The three parts: the user interface, the Go program and Vim or Neovim. The Go program calls and gets events from the interface, and talks to Vim or Neovim over two connections.">
+</picture>
+
+The window is a web page that shows the terminal of your editor. A small Go
+program starts Vim or Neovim, and it and the window call each other. Vim or
+Neovim itself does the editing. How the parts work together is described in
+[ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Features
 
 - Runs your installed Vim or Neovim (the console version) in its own window.
-  Vim is not included.
+  Neither is included.
 - Your vimrc stays unchanged.
 - File tree: open a folder, expand and collapse folders, click a file.
 - Tabs for the open files.
@@ -85,16 +98,17 @@ VimFrame are VimFrame's own, not theirs: please report them
 ## Requirements
 
 - **Windows** 10 or 11,
-  [Vim for Windows](https://www.vim.org/download.php) (tested with 9.2) and
-  Microsoft Edge WebView2 (already part of Windows 11)
+  [Vim for Windows](https://www.vim.org/download.php) (tested with 9.2) or
+  Neovim, and Microsoft Edge WebView2 (already part of Windows 11)
 - **Linux**, described for Ubuntu 24.04 or newer, with GTK 4, WebKitGTK 6.0
-  and Vim
+  and Vim or Neovim
 - **macOS** 13 or newer. The Vim that comes with macOS is enough; a Vim from
   Homebrew is optional, and VimFrame uses it first if it is
   installed.
 
-Instead of Vim, VimFrame can run Neovim (tested on Windows, Ubuntu and macOS); you
-install it yourself and choose it in the setting **Editor**.
+VimFrame runs Vim or Neovim, both tested on Windows, Ubuntu and macOS. You install
+the one you want yourself. Vim is started until you choose Neovim in the setting
+**Editor**.
 
 VimFrame is used most on Windows. Linux and macOS are less tested.
 

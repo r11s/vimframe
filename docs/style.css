@@ -54,6 +54,12 @@ h1 { margin: 20px 0 0; font-size: 2.6rem; color: var(--gold); }
 .shot img.dark { display: none; }
 :root[data-theme="dark"] .shot img.light { display: none; }
 :root[data-theme="dark"] .shot img.dark { display: block; }
+/* The picture "How it works": light or dark like the page, as the screenshot. */
+.diagram { margin: 1.5rem 0; }
+.diagram img { display: block; width: 100%; max-width: 780px; height: auto; margin: 0 auto; }
+.diagram img.dark { display: none; }
+:root[data-theme="dark"] .diagram img.light { display: none; }
+:root[data-theme="dark"] .diagram img.dark { display: block; }
 .intro { font-size: 1.15rem; font-style: italic; }
 .claim { margin: 4px 0 24px; font-size: 1.2rem; }
 h2 {

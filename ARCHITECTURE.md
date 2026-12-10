@@ -6,26 +6,13 @@ it in [BUILD.md](BUILD.md).
 
 ## The three parts
 
-```
-+------------------------------------------------------------+
-|  User interface (frontend/): HTML and JavaScript           |
-|  menu, file tree, tabs, status bar, reading view, xterm.js |
-+------------------------------------------------------------+
-          |  calls                        ^  events "vim:..."
-          v  (through Wails)              |
-+------------------------------------------------------------+
-|  Go program (the .go files)                                |
-|  main.go connects everything                               |
-+------------------------------------------------------------+
-       |  connection 1: terminal        |  connection 2: channel (JSON)
-       |  keys in, screen out           |  commands in, messages out
-+------------------------------------------------------------+
-|  Vim, the installed console version                        |
-|  additionally loaded: vim/vimframe.vim                     |
-+------------------------------------------------------------+
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/en/architecture_dark.svg">
+  <img src="docs/en/architecture_light.svg" width="780" alt="The three parts: the user interface, the Go program and Vim or Neovim. The Go program calls and gets events from the interface, and talks to Vim or Neovim over two connections.">
+</picture>
 
-- **Vim** is an unchanged, installed Vim. It runs as if it were in a terminal.
+- **Vim or Neovim** is the unchanged, installed editor. It runs as if it were in a
+  terminal.
   The vimrc stays as it is.
 - **The Go program** starts Vim, opens the window, reads folders, shows dialogs
   and remembers settings.

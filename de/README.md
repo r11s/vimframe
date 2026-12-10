@@ -5,12 +5,25 @@
 Vim oder Neovim in einem eigenen Fenster, mit Dateibaum, Tabs, gespeicherten Sitzungen und einer Leseansicht für Markdown, HTML und Bilder. Es läuft das installierte Vim oder Neovim selbst, nicht eine Nachbildung: vimrc (oder init.lua), Befehle und Verhalten sind die des Editors. Für Windows, Linux und macOS.
 
 VimFrame ist eine frühe Version. Die Oberfläche gibt es auf Englisch und Deutsch.
-Diese README nennt Menüs und Einstellungen mit ihren deutschen Namen.
+Diese README nennt Menüs und Einstellungen mit ihren deutschen Namen. Wo hier
+„Vim“ steht, gilt dasselbe für Neovim, wenn nichts anderes dabeisteht.
+
+## So funktioniert es
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../docs/de/architecture_dark.svg">
+  <img src="../docs/de/architecture_light.svg" width="780" alt="Die drei Teile: die Oberfläche, das Go-Programm und Vim oder Neovim. Das Go-Programm ruft die Oberfläche auf, bekommt Ereignisse von ihr und spricht mit Vim oder Neovim über zwei Verbindungen.">
+</picture>
+
+Das Fenster ist eine Webseite, die das Terminal deines Editors zeigt. Ein kleines
+Go-Programm startet Vim oder Neovim, und es und das Fenster rufen sich
+gegenseitig auf. Bearbeitet wird in Vim oder Neovim selbst. Wie die Teile
+zusammenarbeiten, steht in [ARCHITECTURE.md](../ARCHITECTURE.md) (englisch).
 
 ## Funktionen
 
 - Startet dein installiertes Vim oder Neovim (die Konsolenversion) in einem eigenen Fenster.
-  Vim ist nicht dabei.
+  Beide sind nicht dabei.
 - Deine vimrc bleibt unverändert.
 - Dateibaum: einen Ordner öffnen, Ordner auf- und zuklappen, eine Datei anklicken.
 - Tabs für die offenen Dateien.
@@ -89,16 +102,17 @@ die Fehler in VimFrame gehören VimFrame, nicht ihnen: Bitte melde sie
 ## Voraussetzungen
 
 - **Windows** 10 oder 11,
-  [Vim für Windows](https://www.vim.org/download.php) (getestet mit 9.2) und
-  Microsoft Edge WebView2 (bei Windows 11 schon dabei)
+  [Vim für Windows](https://www.vim.org/download.php) (getestet mit 9.2) oder
+  Neovim, und Microsoft Edge WebView2 (bei Windows 11 schon dabei)
 - **Linux**, beschrieben für Ubuntu 24.04 oder neuer, mit GTK 4, WebKitGTK 6.0
-  und Vim
+  und Vim oder Neovim
 - **macOS** 13 oder neuer. Das Vim, das mit macOS kommt, genügt; ein Vim von
   Homebrew ist optional, und VimFrame nimmt es zuerst, wenn
   es installiert ist.
 
-Statt Vim kann VimFrame Neovim starten (getestet unter Windows, Ubuntu und macOS); du
-installierst es selbst und wählst es in der Einstellung **Editor**.
+VimFrame startet Vim oder Neovim, beide getestet unter Windows, Ubuntu und macOS. Du
+installierst den, den du willst, selbst. Gestartet wird Vim, bis du in der
+Einstellung **Editor** Neovim wählst.
 
 VimFrame wird am meisten unter Windows benutzt. Linux und macOS sind weniger
 getestet.

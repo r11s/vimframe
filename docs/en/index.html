@@ -55,13 +55,13 @@
   </header>
 
   <h2>Why VimFrame?</h2>
-  <p class="intro">Vim is the best editor you already know. VimFrame gives it the
-    comforts of a modern editor, without changing Vim.</p>
-  <p>You like Vim: the keys, the speed, your vimrc, your plugins. But around Vim
-    there is little. You can't see your project, you can't see which files are
+  <p class="intro">Vim and Neovim are the editors you already know. VimFrame gives
+    them the comforts of a modern editor, without changing them.</p>
+  <p>You like Vim or Neovim: the keys, the speed, your configuration, your
+    plugins. But around the editor there is little. You can't see your project, you can't see which files are
     open, and every morning you move to your folder again and reopen what you
     were working on.</p>
-  <p>VimFrame is a window for the Vim you already have. It adds what is missing
+  <p>VimFrame is a window for the Vim or Neovim you already have. It adds what is missing
     around it:</p>
   <ul>
     <li><strong>See your project.</strong> A file tree on the left, tabs for the
@@ -78,28 +78,38 @@
     <li><strong>Print your code.</strong> One menu entry turns the file into a
       web page with the colors and line numbers you see. Print it or save it as
       PDF from the browser.</li>
-    <li><strong>Make Vim comfortable to look at.</strong> Choose a color scheme
-      from a menu. The window follows Vim's colors, and the cursor stays easy to
+    <li><strong>Make your editor comfortable to look at.</strong> Choose a color scheme
+      from a menu. The window follows the editor's colors, and the cursor stays easy to
       see.</li>
   </ul>
-  <p><strong>It is still Vim.</strong> Not a lookalike, not an emulation. The
-    console Vim you installed runs inside the window. Your vimrc, plugins and
-    habits work as before, and VimFrame leaves them alone. It adds no keyboard
-    shortcuts of its own, because Vim comes first.</p>
-  <p><strong>Who it is for.</strong> People who edit in Vim and want a project
-    view and tabs around it. People who come back to the same folders every day.
-    People who like Vim but find the plain terminal too bare. VimFrame runs on
+  <p><strong>It is still your editor.</strong> Not a lookalike, not an emulation. The
+    console Vim or Neovim you installed runs inside the window. Your vimrc or
+    init.lua, plugins and habits work as before, and VimFrame leaves them alone.
+    It adds no keyboard shortcuts of its own, because the editor comes first.</p>
+  <p><strong>Who it is for.</strong> People who edit in Vim or Neovim and want a
+    project view and tabs around it. People who come back to the same folders every day.
+    People who like their editor but find the plain terminal too bare. VimFrame runs on
     Windows, Linux (Ubuntu) and macOS.</p>
   <p><strong>Who it is not for.</strong> If you want a new editor with its own
     keys and settings, VimFrame isn't that. It deliberately does less of its own,
-    so that Vim stays Vim.</p>
+    so that Vim stays Vim and Neovim stays Neovim.</p>
+
+  <h2>How it works</h2>
+  <!-- Picture: light or dark like the page (see .diagram in style.css). It is made by tools/architecture.mjs. -->
+  <figure class="diagram">
+    <img class="light" src="architecture_light.svg" width="780" height="510" alt="The three parts: the user interface, the Go program and Vim or Neovim. The Go program calls and gets events from the interface, and talks to Vim or Neovim over two connections.">
+    <img class="dark" src="architecture_dark.svg" width="780" height="510" alt="The three parts: the user interface, the Go program and Vim or Neovim. The Go program calls and gets events from the interface, and talks to Vim or Neovim over two connections.">
+  </figure>
+  <p>The window is a web page that shows the terminal of your editor. A small Go
+    program starts Vim or Neovim, and it and the window call each other. The
+    editing is done by Vim or Neovim itself, in the same way for both.</p>
 
   <h2>Features</h2>
   <ul>
     <li>Runs your installed Vim or Neovim (the console version). Neither is included.</li>
     <li>Your vimrc stays unchanged.</li>
-    <li>Vim comes first: VimFrame adds no keyboard shortcuts of its own.</li>
-    <li>The mouse works in Vim. Your vimrc has the last word (<code>set mouse=</code>
+    <li>The editor comes first: VimFrame adds no keyboard shortcuts of its own.</li>
+    <li>The mouse works in the editor. Your vimrc has the last word (<code>set mouse=</code>
       turns it off).</li>
     <li>File tree, tabs for the open files and a menu with the usual file actions.</li>
     <li>Folder, open files and window come back on the next start. The folders
@@ -123,7 +133,7 @@
     <li>File &gt; Show as HTML: Vim turns the active file into an HTML page with
       its colors and line numbers, shown in the browser to print or save as PDF.</li>
     <li>Status bar with Vim's mode, line, column, encoding, line ending and file type.</li>
-    <li>The connection to Vim stays on your machine.</li>
+    <li>The connection to the editor stays on your machine.</li>
   </ul>
 
   <h2>Installation</h2>

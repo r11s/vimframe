@@ -55,13 +55,13 @@
   </header>
 
   <h2>Warum VimFrame?</h2>
-  <p class="intro">Vim ist der beste Editor, den du schon kennst. VimFrame gibt ihm
-    den Komfort eines modernen Editors, ohne Vim zu verändern.</p>
-  <p>Du magst Vim: die Tasten, die Geschwindigkeit, deine vimrc, deine Plugins.
-    Aber um Vim herum gibt es wenig. Du siehst dein Projekt nicht, du siehst
+  <p class="intro">Vim und Neovim sind die Editoren, die du schon kennst. VimFrame
+    gibt ihnen den Komfort eines modernen Editors, ohne sie zu verändern.</p>
+  <p>Du magst Vim oder Neovim: die Tasten, die Geschwindigkeit, deine
+    Konfiguration, deine Plugins. Aber um den Editor herum gibt es wenig. Du siehst dein Projekt nicht, du siehst
     nicht, welche Dateien offen sind, und jeden Morgen wechselst du wieder in
     deinen Ordner und öffnest neu, woran du gearbeitet hast.</p>
-  <p>VimFrame ist ein Fenster für das Vim, das du schon hast. Es ergänzt, was
+  <p>VimFrame ist ein Fenster für das Vim oder Neovim, das du schon hast. Es ergänzt, was
     drumherum fehlt:</p>
   <ul>
     <li><strong>Dein Projekt sehen.</strong> Links ein Dateibaum, Tabs für die
@@ -78,29 +78,41 @@
     <li><strong>Deinen Code drucken.</strong> Ein Menüeintrag macht aus der Datei
       eine Webseite mit den Farben und Zeilennummern, die du siehst. Aus dem
       Browser druckst du sie oder speicherst sie als PDF.</li>
-    <li><strong>Vim angenehm anzusehen machen.</strong> Wähle ein Farbschema aus
-      einem Menü. Das Fenster folgt den Farben von Vim, und der Cursor bleibt gut
+    <li><strong>Deinen Editor angenehm anzusehen machen.</strong> Wähle ein Farbschema aus
+      einem Menü. Das Fenster folgt den Farben des Editors, und der Cursor bleibt gut
       sichtbar.</li>
   </ul>
-  <p><strong>Es ist immer noch Vim.</strong> Kein Abklatsch, keine Emulation. Das
-    Konsolen-Vim, das du installiert hast, läuft im Fenster. Deine vimrc, deine
-    Plugins und deine Gewohnheiten funktionieren wie bisher, und VimFrame lässt
-    sie in Ruhe. Es fügt keine eigenen Tastenkürzel hinzu, denn Vim geht vor.</p>
-  <p><strong>Für wen es ist.</strong> Für Leute, die in Vim schreiben und eine
-    Projektansicht und Tabs darum herum wollen. Für Leute, die jeden Tag in
-    dieselben Ordner zurückkehren. Für Leute, die Vim mögen, ihnen das nackte
+  <p><strong>Es ist immer noch dein Editor.</strong> Kein Abklatsch, keine Emulation. Das
+    Konsolen-Vim oder -Neovim, das du installiert hast, läuft im Fenster. Deine
+    vimrc oder init.lua, deine Plugins und deine Gewohnheiten funktionieren wie
+    bisher, und VimFrame lässt sie in Ruhe. Es fügt keine eigenen Tastenkürzel
+    hinzu, denn der Editor geht vor.</p>
+  <p><strong>Für wen es ist.</strong> Für Leute, die in Vim oder Neovim schreiben und
+    eine Projektansicht und Tabs darum herum wollen. Für Leute, die jeden Tag in
+    dieselben Ordner zurückkehren. Für Leute, die ihren Editor mögen, ihnen das nackte
     Terminal aber zu karg ist. VimFrame läuft auf Windows, Linux (Ubuntu) und
     macOS.</p>
   <p><strong>Für wen es nicht ist.</strong> Wenn du einen neuen Editor mit eigenen
     Tasten und Einstellungen willst, ist VimFrame das nicht. Es macht mit Absicht
-    weniger selbst, damit Vim Vim bleibt.</p>
+    weniger selbst, damit Vim Vim und Neovim Neovim bleibt.</p>
+
+  <h2>So funktioniert es</h2>
+  <!-- Bild: hell oder dunkel wie die Seite (siehe .diagram in style.css). Es wird von tools/architecture.mjs gemacht. -->
+  <figure class="diagram">
+    <img class="light" src="architecture_light.svg" width="780" height="510" alt="Die drei Teile: die Oberfläche, das Go-Programm und Vim oder Neovim. Das Go-Programm ruft die Oberfläche auf, bekommt Ereignisse von ihr und spricht mit Vim oder Neovim über zwei Verbindungen.">
+    <img class="dark" src="architecture_dark.svg" width="780" height="510" alt="Die drei Teile: die Oberfläche, das Go-Programm und Vim oder Neovim. Das Go-Programm ruft die Oberfläche auf, bekommt Ereignisse von ihr und spricht mit Vim oder Neovim über zwei Verbindungen.">
+  </figure>
+  <p>Das Fenster ist eine Webseite, die das Terminal deines Editors zeigt. Ein
+    kleines Go-Programm startet Vim oder Neovim, und es und das Fenster rufen
+    sich gegenseitig auf. Bearbeitet wird in Vim oder Neovim selbst, bei beiden
+    auf dieselbe Weise.</p>
 
   <h2>Funktionen</h2>
   <ul>
     <li>Startet dein installiertes Vim oder Neovim (die Konsolenversion). Beide sind nicht dabei.</li>
     <li>Deine vimrc bleibt unverändert.</li>
-    <li>Vim geht vor: VimFrame fügt keine eigenen Tastenkürzel hinzu.</li>
-    <li>Die Maus funktioniert in Vim. Deine vimrc hat das letzte Wort
+    <li>Der Editor geht vor: VimFrame fügt keine eigenen Tastenkürzel hinzu.</li>
+    <li>Die Maus funktioniert im Editor. Deine vimrc hat das letzte Wort
       (<code>set mouse=</code> schaltet sie aus).</li>
     <li>Dateibaum, Tabs für die offenen Dateien und ein Menü mit den üblichen
       Dateiaktionen.</li>
@@ -129,7 +141,7 @@
       Speichern als PDF.</li>
     <li>Statusleiste mit Modus, Zeile, Spalte, Kodierung, Zeilenende und
       Dateityp von Vim.</li>
-    <li>Die Verbindung zu Vim bleibt auf deinem Rechner.</li>
+    <li>Die Verbindung zum Editor bleibt auf deinem Rechner.</li>
   </ul>
 
   <h2>Installation</h2>

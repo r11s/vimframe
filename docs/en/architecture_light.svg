@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 510" width="780" height="510" role="img" aria-labelledby="t d">
+  <title id="t">The three parts of VimFrame</title>
+  <desc id="d">The user interface and the Go program call each other. The Go program talks to Vim or Neovim over two connections: the terminal and a JSON channel.</desc>
+  <defs>
+    <marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#57606a"/>
+    </marker>
+    <marker id="start" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M10 0 L0 5 L10 10 z" fill="#57606a"/>
+    </marker>
+  </defs>
+  <rect x="0.5" y="0.5" width="779" height="509" rx="10" fill="#ffffff" stroke="#d0d7de"/>
+
+  <rect x="40" y="28" width="700" height="96" rx="8" fill="#ddf4ff" stroke="#54aeff" stroke-width="2"/>
+  <text x="390" y="58" text-anchor="middle" font-family='system-ui, "Segoe UI", Helvetica, Arial, sans-serif' font-size="17" font-weight="700" fill="#1f2328">User interface</text>
+  <text x="390" y="82" text-anchor="middle" font-family='system-ui, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" fill="#1f2328">frontend/: HTML and JavaScript</text>
+  <text x="390" y="104" text-anchor="middle" font-family='system-ui, "Segoe UI", Helvetica, Arial, sans-serif' font-size="13" fill="#57606a">menu, file tree, tabs, status bar, reading view, xterm.js</text>
+
+  <path d="M250 124 V204" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#end)"/>
+  <text x="264" y="168" text-anchor="start" font-family='system-ui, "Segoe UI", Helvetica, Arial, sans-serif' font-size="13" fill="#57606a">calls (through Wails)</text>
+  <path d="M520 204 V124" stroke="#57606a" stroke-width="2" fill="none" marker-end="url(#end)"/>
+  <text x="534" y="168" text-anchor="start" font-family='system-ui, "Segoe UI", Helvetica, Arial, sans-serif' font-size="13" fill="#57606a">events “vim:...”</text>
+
+  <rect x="40" y="206" width="700" height="84" rx="8" fill="#dafbe1" stroke="#4ac26b" stroke-width="2"/>
+  <text x="390" y="238" text-anchor="middle" font-family='system-ui, "Segoe UI", Helvetica, Arial, sans-serif' font-size="17" font-weight="700" fill="#1f2328">Go program</text>
+  <text x="390" y="262" text-anchor="middle" font-family='system-ui, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" fill="#1f2328">the .go files; main.go connects everything</text>
+
+  <path d="M250 292 V388" stroke="#57606a" stroke-width="2" fill="none" marker-start="url(#start)" marker-end="url(#end)"/>
+  <text x="264" y="326" text-anchor="start" font-family='system-ui, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" fill="#1f2328">connection 1: terminal</text>
+  <text x="264" y="346" text-anchor="start" font-family='system-ui, "Segoe UI", Helvetica, Arial, sans-serif' font-size="13" fill="#57606a">keys in, screen out</text>
+  <path d="M520 292 V388" stroke="#57606a" stroke-width="2" fill="none" marker-start="url(#start)" marker-end="url(#end)"/>
+  <text x="534" y="326" text-anchor="start" font-family='system-ui, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" fill="#1f2328">connection 2: channel (JSON)</text>
+  <text x="534" y="346" text-anchor="start" font-family='system-ui, "Segoe UI", Helvetica, Arial, sans-serif' font-size="13" fill="#57606a">commands in, messages out</text>
+
+  <rect x="40" y="390" width="700" height="84" rx="8" fill="#fff8c5" stroke="#d4a72c" stroke-width="2"/>
+  <text x="390" y="422" text-anchor="middle" font-family='system-ui, "Segoe UI", Helvetica, Arial, sans-serif' font-size="17" font-weight="700" fill="#1f2328">Vim or Neovim</text>
+  <text x="390" y="446" text-anchor="middle" font-family='system-ui, "Segoe UI", Helvetica, Arial, sans-serif' font-size="14" fill="#1f2328">the installed console version, additionally loaded: vim/vimframe.vim</text>
+</svg>
