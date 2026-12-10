@@ -141,7 +141,7 @@ markieren. Die Einträge sind die des Menüs <strong>Bearbeiten</strong>. Aussch
 Kopieren und Löschen sind grau, solange nichts markiert ist; ein Klick in eine
 Markierung erhält sie, ein Klick daneben beendet sie. Darunter stehen <strong>Im
 Browser öffnen</strong> und <strong>Als HTML anzeigen</strong> aus dem Menü <strong>Datei</strong> und
-<strong>Leseansicht</strong>, das Zeichen im Tab: Sie zeigen die Datei auf andere Art und
+<strong>Leseansicht</strong> aus dem Menü <strong>Ansicht</strong>: Sie zeigen die Datei auf andere Art und
 sind grau, wenn das für die Datei nicht geht. Die mittlere Taste fügt
 ein. Kopieren und Einfügen nutzen die Zwischenablage des Systems, wenn Vim sie
 erreicht, sonst das eigene Register von Vim. Das Menü hat die Sprache von
@@ -196,7 +196,7 @@ Das Menü des Webfensters erscheint dort nie.</p>
 <tbody>
 <tr>
 <td>Datei</td>
-<td><strong>Öffnen</strong>; <strong>Schliessen</strong>, wenn die Datei offen ist; <strong>Umbenennen …</strong>; <strong>Löschen</strong>; <strong>Pfad kopieren</strong> (vollständig, in der Schreibweise des Systems); <strong>Relativen Pfad kopieren</strong> (vom geöffneten Ordner aus); <strong>Im Explorer zeigen</strong> (unter macOS <strong>Im Finder zeigen</strong>, unter Linux <strong>Enthaltenden Ordner öffnen</strong>)</td>
+<td><strong>Öffnen</strong>; <strong>Schliessen</strong>, wenn die Datei offen ist; <strong>Im Browser öffnen</strong>, <strong>Als HTML anzeigen</strong> und <strong>Leseansicht</strong> (wie im Rechtsklickmenü des Editors; eine Datei, die noch nicht offen ist, wird dafür zuerst geöffnet; <strong>Leseansicht</strong> gibt es für Markdown, HTML, SVG und Bilder); <strong>Umbenennen …</strong>; <strong>Löschen</strong>; <strong>Pfad kopieren</strong> (vollständig, in der Schreibweise des Systems); <strong>Relativen Pfad kopieren</strong> (vom geöffneten Ordner aus); <strong>Im Explorer zeigen</strong> (unter macOS <strong>Im Finder zeigen</strong>, unter Linux <strong>Enthaltenden Ordner öffnen</strong>)</td>
 </tr>
 <tr>
 <td>Ordner</td>
@@ -248,10 +248,6 @@ hier.</p>
 <tr>
 <td>Rechtsklick auf den Tab</td>
 <td>Menü mit <strong>Andere schliessen</strong>: zeigt diese Datei und schliesst alle anderen; Vim fragt wie sonst bei ungespeicherten Änderungen; grau, wenn nur eine Datei offen ist</td>
-</tr>
-<tr>
-<td>Klick auf das Seitenzeichen (Markdown, HTML, Bilder, Binärdateien)</td>
-<td><a href="#leseansicht">Leseansicht</a> ein und aus</td>
 </tr>
 <tr>
 <td><code>●</code> im Tab</td>
@@ -431,12 +427,13 @@ wo sonst Vim ist, auch mit noch nicht gespeicherten Änderungen. Auch
 <a href="#bilder">Bilder</a> und <a href="#bin%C3%A4rdateien">Binärdateien</a> werden gezeigt. Sie dient
 nur zum Lesen, geschrieben wird in Vim.</p>
 <h3 id="ein-und-aus">Ein und aus</h3>
-<p>Der Tab einer Markdown-, HTML-, Bild- oder Binärdatei hat hinter dem Namen ein
-kleines Seitenzeichen.
-Ein Klick darauf zeigt die Leseansicht. Zurück zu Vim führt:</p>
+<p>Bei einer Markdown-, HTML-, SVG-, Bild- oder Binärdatei zeigt <strong>Ansicht →
+Leseansicht</strong> die Leseansicht (auch im Rechtsklickmenü des Editors und des
+Explorers). Der Eintrag hat einen Haken, solange die Ansicht an ist, und ist bei
+anderen Dateien grau. Zurück zu Vim führt:</p>
 <ul>
 <li><code>Esc</code>,</li>
-<li>noch ein Klick auf das Zeichen, oder</li>
+<li>noch einmal <strong>Ansicht → Leseansicht</strong>, oder</li>
 <li>bei Markdown ein Doppelklick auf einen Absatz, eine Überschrift oder einen
 anderen Block. Vim steht dann mit dem Cursor an dieser Stelle.</li>
 </ul>
@@ -472,9 +469,9 @@ Schriften von dort holt, sieht darum anders aus.</li>
 <h3 id="bilder">Bilder</h3>
 <p>Wird ein Bild geöffnet (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF), erscheint sofort
 das Bild statt Vim. Es wird ins Fenster eingepasst, aber nie vergrössert,
-darunter steht die Grösse in Pixeln. Mit <code>Esc</code> oder dem Zeichen im Tab geht es
-zu Vim, und der Tab bleibt dort, bis wieder auf das Zeichen geklickt wird.</p>
-<p>Eine SVG-Datei ist Text und öffnet in Vim. Das Zeichen im Tab zeigt die
+darunter steht die Grösse in Pixeln. Mit <code>Esc</code> oder <strong>Ansicht → Leseansicht</strong> geht es
+zu Vim, und der Tab bleibt dort, bis die Ansicht wieder eingeschaltet wird.</p>
+<p>Eine SVG-Datei ist Text und öffnet in Vim. <strong>Ansicht → Leseansicht</strong> zeigt die
 Zeichnung, auch mit noch nicht gespeicherten Änderungen.</p>
 <ul>
 <li>Gezeigt wird die gespeicherte Datei, bis 20 MB.</li>
@@ -493,7 +490,7 @@ ist.</p>
 <ul>
 <li>Gezeigt wird die gespeicherte Datei in Abschnitten von 64 KB. Mit <code>«</code>, <code>‹</code>,
 <code>›</code> und <code>»</code> wird geblättert.</li>
-<li>Mit <code>Esc</code> oder dem Zeichen im Tab geht es zu Vim.</li>
+<li>Mit <code>Esc</code> oder <strong>Ansicht → Leseansicht</strong> geht es zu Vim.</li>
 <li><code>Ctrl+A</code> markiert den gezeigten Abschnitt, <code>Ctrl+C</code> kopiert.</li>
 <li>Als binär gilt eine Datei, die in Vim Null-Bytes enthält. Texte in UTF-16
 bleiben darum Text. Bei ZIP-Archiven (auch <code>.docx</code>) zeigt Vim wie gewohnt die
@@ -1127,8 +1124,8 @@ Vim-Hilfe hört nur auf <code>127.0.0.1</code>.</p>
 <td>Steht in der Meldung eine Adresse, ist sie von Hand zu öffnen. Sonst prüfen, ob der Browser des Systems startet.</td>
 </tr>
 <tr>
-<td>Im Tab fehlt das Seitenzeichen</td>
-<td>Es gibt es nur für Markdown, HTML, Bilder und Binärdateien (zum Beispiel Endung <code>.md</code>, <code>.html</code>, <code>.png</code>, <code>.svg</code> oder der passende Dateityp)</td>
+<td><strong>Ansicht → Leseansicht</strong> ist grau</td>
+<td>Es gibt sie nur für Markdown, HTML, Bilder und Binärdateien (zum Beispiel Endung <code>.md</code>, <code>.html</code>, <code>.png</code>, <code>.svg</code> oder der passende Dateityp)</td>
 </tr>
 <tr>
 <td>Die Maus stört</td>

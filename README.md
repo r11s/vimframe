@@ -191,6 +191,7 @@ for them in the window; on macOS the keys `Cmd+Z`, `Cmd+Shift+Z`, `Cmd+X`,
 | Explorer | Show or hide the file tree |
 | Status Bar | Show or hide the status bar |
 | Refresh | Refresh the file tree (it also does this by itself, see Explorer and tabs) |
+| Reading View | Show the file of the tab formatted (Markdown, HTML, SVG, images, binary files) and back to Vim; has a check mark while on, grey if the file has no such view |
 | Hex View | Show the file as a table of bytes |
 
 **Help** has four entries: **Vim Help** (see [Vim help](#vim-help)), **Manual** (opens the
@@ -259,7 +260,8 @@ vimrc; the choices are kept in `settings.json`.
   build or the file manager show up. Only changed folders are redrawn. **View →
   Refresh** does it at any time.
 - A right click in the explorer opens a menu for what you clicked. On a file:
-  **Open**, **Close** (if it is open), **Rename …**, **Delete**, **Copy Path**,
+  **Open**, **Close** (if it is open), **Open in Browser**, **Show as HTML**,
+  **Reading view**, **Rename …**, **Delete**, **Copy Path**,
   **Copy Relative Path** and **Reveal in File Explorer** (Finder on macOS,
   **Open Containing Folder** on Linux). On a folder: **New File …** and **New
   Folder …** (created inside that folder, a new file is opened in Vim), **Rename
@@ -353,11 +355,11 @@ empty.
 
 ### Reading view
 
-The tab of a Markdown, HTML, image or binary file has a small page sign behind the name. A
-click on it shows the file formatted, in place of Vim, including changes that
-are not saved yet. This is for reading only; you edit in Vim.
+**View → Reading View** (also in the right-click menu of the editor and of the
+explorer) shows a Markdown, HTML, SVG, image or binary file formatted, in place of
+Vim, including changes that are not saved yet. This is for reading only; you edit in Vim.
 
-- Back to Vim: `Esc`, or the sign again.
+- Back to Vim: `Esc`, or **View → Reading View** again.
 - Markdown: double-click a paragraph, heading or other block to go back to Vim
   with the cursor there.
 - Scroll with the mouse, the arrow keys, `Page Up`, `Page Down`, `Home` and
@@ -372,14 +374,14 @@ are not saved yet. This is for reading only; you edit in Vim.
 In a **Markdown** file, HTML is shown as text and images are not shown yet.
 
 An **image** file (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF) is shown as soon as
-you open it, fitted into the window, with its size in pixels. `Esc` or the sign
-in the tab leads to Vim. The image is read from the file, up to 20 MB. An **SVG**
-file is text and opens in Vim; the sign shows the drawing. Viewing only: **Save
+you open it, fitted into the window, with its size in pixels. `Esc` or **View →
+Reading View** leads to Vim. The image is read from the file, up to 20 MB. An **SVG**
+file is text and opens in Vim; **View → Reading View** shows the drawing. Viewing only: **Save
 As** writes what Vim has read, which may differ from the original image.
 
 Another **binary** file (one with NUL bytes) is shown as hex and ASCII as soon as
 you open it. This is the saved file, in sections of 64 KB with buttons to move
-between them. `Esc` or the sign leads to Vim, where you can edit bytes with
+between them. `Esc` or **View → Reading View** leads to Vim, where you can edit bytes with
 `:e ++bin`, then `:%!xxd`, and `:%!xxd -r` before writing. Files that Vim itself
 shows as text, such as the list of a ZIP archive, stay as they are.
 

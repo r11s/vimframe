@@ -199,6 +199,7 @@ Menü Bearbeiten).
 | Explorer | Den Dateibaum zeigen oder verbergen |
 | Statusleiste | Die Statusleiste zeigen oder verbergen |
 | Aktualisieren | Den Dateibaum aktualisieren (er tut das auch von selbst, siehe Explorer und Tabs) |
+| Leseansicht | Die Datei des Tabs formatiert zeigen (Markdown, HTML, SVG, Bilder, Binärdateien) und zurück zu Vim; mit Haken, solange sie an ist, grau, wenn die Datei keine solche Ansicht hat |
 | Hex-Anzeige | Die Datei als Tabelle von Bytes zeigen |
 
 **Hilfe** hat vier Einträge: **Vim-Hilfe** (siehe [Vim-Hilfe](#vim-hilfe)),
@@ -271,7 +272,8 @@ Wahl wird in `settings.json` gehalten.
   Nur geänderte Ordner werden neu gezeichnet. **Ansicht → Aktualisieren** tut es
   jederzeit.
 - Ein Rechtsklick im Explorer öffnet ein Menü für das, was du angeklickt hast.
-  Bei einer Datei: **Öffnen**, **Schliessen** (wenn sie offen ist), **Umbenennen
+  Bei einer Datei: **Öffnen**, **Schliessen** (wenn sie offen ist), **Im Browser
+  öffnen**, **Als HTML anzeigen**, **Leseansicht**, **Umbenennen
   …**, **Löschen**, **Pfad kopieren**, **Relativen Pfad kopieren** und **Im
   Explorer zeigen** (unter macOS **Im Finder zeigen**, unter Linux **Enthaltenden
   Ordner öffnen**). Bei einem Ordner: **Neue Datei …** und **Neuer Ordner …**
@@ -373,12 +375,12 @@ Lösche die Datei, um leer zu beginnen.
 
 ### Leseansicht
 
-Der Tab einer Markdown-, HTML-, Bild- oder Binärdatei hat hinter dem Namen ein
-kleines Seitenzeichen. Ein Klick darauf zeigt die Datei formatiert, anstelle von
+**Ansicht → Leseansicht** (auch im Rechtsklickmenü des Editors und des Explorers)
+zeigt eine Markdown-, HTML-, SVG-, Bild- oder Binärdatei formatiert, anstelle von
 Vim, auch mit Änderungen, die noch nicht gespeichert sind. Das ist nur zum Lesen;
 bearbeitet wird in Vim.
 
-- Zurück zu Vim: `Esc`, oder nochmals das Zeichen.
+- Zurück zu Vim: `Esc`, oder nochmals **Ansicht → Leseansicht**.
 - Markdown: Doppelklick auf einen Absatz, eine Überschrift oder einen anderen
   Block bringt zurück zu Vim, mit dem Cursor dort.
 - Rolle mit der Maus, den Pfeiltasten, `Bild↑`, `Bild↓`, `Pos1` und `Ende`. Wähle
@@ -394,15 +396,15 @@ In einer **Markdown**-Datei wird HTML als Text gezeigt, und Bilder werden noch
 nicht gezeigt.
 
 Eine **Bild**-Datei (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF) wird gezeigt, sobald du
-sie öffnest, ins Fenster eingepasst, mit ihrer Grösse in Pixeln. `Esc` oder das
-Zeichen im Tab führt zu Vim. Das Bild wird aus der Datei gelesen, bis zu 20 MB.
-Eine **SVG**-Datei ist Text und öffnet sich in Vim; das Zeichen zeigt die
+sie öffnest, ins Fenster eingepasst, mit ihrer Grösse in Pixeln. `Esc` oder **Ansicht →
+Leseansicht** führt zu Vim. Das Bild wird aus der Datei gelesen, bis zu 20 MB.
+Eine **SVG**-Datei ist Text und öffnet sich in Vim; **Ansicht → Leseansicht** zeigt die
 Zeichnung. Nur zum Ansehen: **Speichern unter** schreibt, was Vim gelesen hat, und
 das kann vom ursprünglichen Bild abweichen.
 
 Eine andere **Binärdatei** (eine mit NUL-Bytes) wird als Hex und ASCII gezeigt,
 sobald du sie öffnest. Das ist die gespeicherte Datei, in Abschnitten zu 64 KB mit
-Knöpfen, um zwischen ihnen zu wechseln. `Esc` oder das Zeichen führt zu Vim, wo du
+Knöpfen, um zwischen ihnen zu wechseln. `Esc` oder **Ansicht → Leseansicht** führt zu Vim, wo du
 Bytes mit `:e ++bin`, dann `:%!xxd`, und `:%!xxd -r` vor dem Schreiben bearbeiten
 kannst. Dateien, die Vim selbst als Text zeigt, etwa die Liste eines ZIP-Archivs,
 bleiben, wie sie sind.

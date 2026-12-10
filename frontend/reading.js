@@ -302,17 +302,11 @@ export function createReading({ panel, body, frame, box, table, read, image, sec
       update();
     },
 
-    // Click on the sign in a tab. show(nr) makes Vim show another file.
-    toggle(nr, show) {
+    // Menu View > Reading View: on or off for the current file.
+    toggle() {
       if (waiting) return; // answer Vim first
-      if (nr === buffers.current) {
-        if (modes.has(nr)) leave();
-        else enter();
-        return;
-      }
-      if (!modes.has(nr)) modes.set(nr, { scroll: null });
-      show(nr);
-      onChange();
+      if (modes.has(buffers.current)) leave();
+      else enter();
     },
 
     // The open files, from Vim.

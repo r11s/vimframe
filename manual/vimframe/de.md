@@ -105,7 +105,7 @@ markieren. Die Einträge sind die des Menüs **Bearbeiten**. Ausschneiden,
 Kopieren und Löschen sind grau, solange nichts markiert ist; ein Klick in eine
 Markierung erhält sie, ein Klick daneben beendet sie. Darunter stehen **Im
 Browser öffnen** und **Als HTML anzeigen** aus dem Menü **Datei** und
-**Leseansicht**, das Zeichen im Tab: Sie zeigen die Datei auf andere Art und
+**Leseansicht** aus dem Menü **Ansicht**: Sie zeigen die Datei auf andere Art und
 sind grau, wenn das für die Datei nicht geht. Die mittlere Taste fügt
 ein. Kopieren und Einfügen nutzen die Zwischenablage des Systems, wenn Vim sie
 erreicht, sonst das eigene Register von Vim. Das Menü hat die Sprache von
@@ -162,7 +162,7 @@ Das Menü des Webfensters erscheint dort nie.
 
 | Geklickt auf | Einträge |
 |---|---|
-| Datei | **Öffnen**; **Schliessen**, wenn die Datei offen ist; **Umbenennen …**; **Löschen**; **Pfad kopieren** (vollständig, in der Schreibweise des Systems); **Relativen Pfad kopieren** (vom geöffneten Ordner aus); **Im Explorer zeigen** (unter macOS **Im Finder zeigen**, unter Linux **Enthaltenden Ordner öffnen**) |
+| Datei | **Öffnen**; **Schliessen**, wenn die Datei offen ist; **Im Browser öffnen**, **Als HTML anzeigen** und **Leseansicht** (wie im Rechtsklickmenü des Editors; eine Datei, die noch nicht offen ist, wird dafür zuerst geöffnet; **Leseansicht** gibt es für Markdown, HTML, SVG und Bilder); **Umbenennen …**; **Löschen**; **Pfad kopieren** (vollständig, in der Schreibweise des Systems); **Relativen Pfad kopieren** (vom geöffneten Ordner aus); **Im Explorer zeigen** (unter macOS **Im Finder zeigen**, unter Linux **Enthaltenden Ordner öffnen**) |
 | Ordner | **Neue Datei …** und **Neuer Ordner …** (im angeklickten Ordner angelegt; eine neue Datei wird gleich in Vim geöffnet und ist leer, vorhandene Dateien werden nie überschrieben); dazu **Umbenennen …**, **Löschen** und die drei Einträge zum Pfad und zum Dateimanager |
 | leere Fläche, Ordnername | **Neue Datei …**, **Neuer Ordner …** im geöffneten Ordner und **Aktualisieren** |
 
@@ -197,7 +197,6 @@ hier.
 | Klick auf den Tab | Datei zeigen |
 | Klick auf `×` oder mittlere Maustaste | Datei schliessen |
 | Rechtsklick auf den Tab | Menü mit **Andere schliessen**: zeigt diese Datei und schliesst alle anderen; Vim fragt wie sonst bei ungespeicherten Änderungen; grau, wenn nur eine Datei offen ist |
-| Klick auf das Seitenzeichen (Markdown, HTML, Bilder, Binärdateien) | [Leseansicht](#leseansicht) ein und aus |
 | `●` im Tab | nicht gespeichert |
 
 Haben zwei Dateien denselben Namen, steht der Ordner dabei.
@@ -322,12 +321,13 @@ nur zum Lesen, geschrieben wird in Vim.
 
 ### Ein und aus
 
-Der Tab einer Markdown-, HTML-, Bild- oder Binärdatei hat hinter dem Namen ein
-kleines Seitenzeichen.
-Ein Klick darauf zeigt die Leseansicht. Zurück zu Vim führt:
+Bei einer Markdown-, HTML-, SVG-, Bild- oder Binärdatei zeigt **Ansicht →
+Leseansicht** die Leseansicht (auch im Rechtsklickmenü des Editors und des
+Explorers). Der Eintrag hat einen Haken, solange die Ansicht an ist, und ist bei
+anderen Dateien grau. Zurück zu Vim führt:
 
 - `Esc`,
-- noch ein Klick auf das Zeichen, oder
+- noch einmal **Ansicht → Leseansicht**, oder
 - bei Markdown ein Doppelklick auf einen Absatz, eine Überschrift oder einen
   anderen Block. Vim steht dann mit dem Cursor an dieser Stelle.
 
@@ -371,10 +371,10 @@ Zur Sicherheit gilt, weil eine Seite von irgendwoher stammen kann:
 
 Wird ein Bild geöffnet (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF), erscheint sofort
 das Bild statt Vim. Es wird ins Fenster eingepasst, aber nie vergrössert,
-darunter steht die Grösse in Pixeln. Mit `Esc` oder dem Zeichen im Tab geht es
-zu Vim, und der Tab bleibt dort, bis wieder auf das Zeichen geklickt wird.
+darunter steht die Grösse in Pixeln. Mit `Esc` oder **Ansicht → Leseansicht** geht es
+zu Vim, und der Tab bleibt dort, bis die Ansicht wieder eingeschaltet wird.
 
-Eine SVG-Datei ist Text und öffnet in Vim. Das Zeichen im Tab zeigt die
+Eine SVG-Datei ist Text und öffnet in Vim. **Ansicht → Leseansicht** zeigt die
 Zeichnung, auch mit noch nicht gespeicherten Änderungen.
 
 - Gezeigt wird die gespeicherte Datei, bis 20 MB.
@@ -397,7 +397,7 @@ ist.
 
 - Gezeigt wird die gespeicherte Datei in Abschnitten von 64 KB. Mit `«`, `‹`,
   `›` und `»` wird geblättert.
-- Mit `Esc` oder dem Zeichen im Tab geht es zu Vim.
+- Mit `Esc` oder **Ansicht → Leseansicht** geht es zu Vim.
 - `Ctrl+A` markiert den gezeigten Abschnitt, `Ctrl+C` kopiert.
 - Als binär gilt eine Datei, die in Vim Null-Bytes enthält. Texte in UTF-16
   bleiben darum Text. Bei ZIP-Archiven (auch `.docx`) zeigt Vim wie gewohnt die
@@ -827,7 +827,7 @@ Vim-Hilfe hört nur auf `127.0.0.1`.
 | Die Vim-Hilfe öffnet sich nicht | Prüfen, ob das Vim seine Hilfe mitbringt (`:help` in Vim) und ob VimFrame mit Vim verbunden ist. Ging nur der Browser nicht auf, steht die Adresse in der Meldung und ist von Hand zu öffnen. |
 | «Als HTML anzeigen» meldet, `:TOhtml` fehle | Das Vim hat das Standard-Plugin nicht geladen (zum Beispiel mit `--noplugin` gestartet). In Vim prüfen, ob `:TOhtml` geht (nur Vim, Neovim lädt seinen Umwandler selbst). |
 | Der Browser zeigt nach «Als HTML anzeigen» nichts | Steht in der Meldung eine Adresse, ist sie von Hand zu öffnen. Sonst prüfen, ob der Browser des Systems startet. |
-| Im Tab fehlt das Seitenzeichen | Es gibt es nur für Markdown, HTML, Bilder und Binärdateien (zum Beispiel Endung `.md`, `.html`, `.png`, `.svg` oder der passende Dateityp) |
+| **Ansicht → Leseansicht** ist grau | Es gibt sie nur für Markdown, HTML, Bilder und Binärdateien (zum Beispiel Endung `.md`, `.html`, `.png`, `.svg` oder der passende Dateityp) |
 | Die Maus stört | `set mouse=` in die vimrc |
 | Die Farben sehen falsch aus | **Farben wie in der vimrc** wählen oder `set notermguicolors` |
 | Der Baum zeigt eine neue Datei nicht | **Ansicht → Aktualisieren** |

@@ -102,8 +102,8 @@ right click moves the cursor to the click and opens a small menu of the window
 there, with Cut, Copy, Paste, Delete and Select All. The entries are those of the
 menu **Edit**. Cut, Copy and Delete are grey without a selection; a click inside
 a selection keeps it, a click outside ends it. Below them are **Open in
-Browser** and **Show as HTML** from the menu **File** and **Reading view**, the
-sign in the tab: they show the file in another way and are grey if that does
+Browser** and **Show as HTML** from the menu **File** and **Reading view** from the
+menu **View**: they show the file in another way and are grey if that does
 not work for the file. The middle button pastes. Copy and
 Paste use the system clipboard if your Vim can reach it, otherwise Vim's own
 register. The menu has the language of VimFrame. Your vimrc has the last word,
@@ -154,7 +154,7 @@ web view never opens there.
 
 | Clicked on | Entries |
 |---|---|
-| File | **Open**; **Close** if the file is open; **Rename …**; **Delete**; **Copy Path** (full, as the system writes it); **Copy Relative Path** (from the open folder); **Reveal in File Explorer** (**Reveal in Finder** on macOS, **Open Containing Folder** on Linux) |
+| File | **Open**; **Close** if the file is open; **Open in Browser**, **Show as HTML** and **Reading view** (as in the right-click menu of the editor; a file that is not open yet is opened first; **Reading view** exists for Markdown, HTML, SVG and images); **Rename …**; **Delete**; **Copy Path** (full, as the system writes it); **Copy Relative Path** (from the open folder); **Reveal in File Explorer** (**Reveal in Finder** on macOS, **Open Containing Folder** on Linux) |
 | Folder | **New File …** and **New Folder …** (created inside the folder you clicked; a new file is empty and opens in Vim at once, existing files are never overwritten); plus **Rename …**, **Delete** and the three entries for the path and the file manager |
 | empty part, folder name | **New File …**, **New Folder …** in the open folder, and **Refresh** |
 
@@ -187,7 +187,6 @@ Vim's tab pages. Files you open with `:e` appear here too.
 | Click on the tab | show the file |
 | Click on `×` or middle mouse button | close the file |
 | Right click on the tab | menu with **Close Others**: shows this file and closes all the others; Vim asks about unsaved changes as usual; grey if only one file is open |
-| Click on the page sign (Markdown, HTML, images, binary files) | [reading view](#reading-view) on and off |
 | `●` in the tab | not saved |
 
 If two files have the same name, the folder is shown with them.
@@ -307,11 +306,13 @@ you write in Vim.
 
 ### On and off
 
-The tab of a Markdown, HTML, image or binary file has a small page sign behind
-the name. A click on it shows the reading view. You get back to Vim with:
+For a Markdown, HTML, SVG, image or binary file, **View → Reading view** shows
+the reading view (also in the right-click menu of the editor and of the
+explorer). It has a check mark while the view is on and is grey for other files.
+You get back to Vim with:
 
 - `Esc`,
-- another click on the sign, or
+- **View → Reading view** again, or
 - in Markdown, a double-click on a paragraph, a heading or another block. Vim
   then stands with the cursor at that place.
 
@@ -355,10 +356,10 @@ For your safety, because a page can come from anywhere:
 
 If you open an image (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF), the image appears at
 once instead of Vim. It is fitted into the window but never enlarged, and below
-it is the size in pixels. With `Esc` or the sign in the tab you get to Vim, and
-the tab stays there until you click the sign again.
+it is the size in pixels. With `Esc` or **View → Reading view** you get to Vim, and
+the tab stays there until you switch the view on again.
 
-An SVG file is text and opens in Vim. The sign in the tab shows the drawing, also
+An SVG file is text and opens in Vim. **View → Reading view** shows the drawing, also
 with changes that are not saved yet.
 
 - The saved file is shown, up to 20 MB.
@@ -379,7 +380,7 @@ same as characters. A dot stands for a byte that is not a readable character.
 
 - The saved file is shown in sections of 64 KB. You page with `«`, `‹`, `›` and
   `»`.
-- With `Esc` or the sign in the tab you get to Vim.
+- With `Esc` or **View → Reading view** you get to Vim.
 - `Ctrl+A` selects the section shown, `Ctrl+C` copies.
 - A file counts as binary if Vim finds null bytes in it. So texts in UTF-16 stay
   text. For ZIP archives (also `.docx`) Vim shows the list of files in them, as
@@ -797,7 +798,7 @@ VimFrame and Vim talk over a connection that does not leave your computer
 | The Vim help does not open | Check that your Vim comes with its help (`:help` in Vim) and that VimFrame is connected to Vim. If only the browser did not open, the address is in the message; open it by hand. |
 | "Show as HTML" says `:TOhtml` is missing | Your Vim has not loaded the standard plugin (for example it was started with `--noplugin`). Check in Vim whether `:TOhtml` works (only Vim; Neovim loads its converter itself). |
 | The browser shows nothing after "Show as HTML" | If the message has an address, open it by hand. Otherwise check that the browser of the system starts. |
-| The page sign is missing in the tab | It exists only for Markdown, HTML, images and binary files (for example the ending `.md`, `.html`, `.png`, `.svg` or the matching file type) |
+| **View → Reading view** is grey | It exists only for Markdown, HTML, images and binary files (for example the ending `.md`, `.html`, `.png`, `.svg` or the matching file type) |
 | The mouse is in the way | `set mouse=` in the vimrc |
 | The colors look wrong | Choose **Colors as in vimrc** or `set notermguicolors` |
 | The tree does not show a new file | **View → Refresh** |

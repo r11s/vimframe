@@ -229,14 +229,6 @@ main { flex: 1; min-width: 0; display: flex; }
 .tab.active { background: var(--active); border-top-color: var(--accent); color: var(--fg); }
 .tab-name { white-space: nowrap; }
 .tab-hint { white-space: nowrap; font-size: 11px; color: var(--fg-faint); }
-/* Sign of the reading view, behind the name of a Markdown file. */
-.tab-view {
-  flex: none; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
-  border: 0; padding: 0; border-radius: 4px; background: none; color: inherit; opacity: 0.7;
-}
-.tab-view svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-linecap: round; }
-.tab-view:hover { background: var(--press); opacity: 1; }
-.tab-view[aria-pressed="true"] { background: var(--selected); color: var(--fg); opacity: 1; }
 .tab-close {
   width: 20px; height: 20px; border: 0; padding: 0; border-radius: 4px;
   background: none; color: inherit; font: 16px/1 "Segoe UI", system-ui, sans-serif;

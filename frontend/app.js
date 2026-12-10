@@ -251,16 +251,15 @@ const tabs = createTabs($("tabs"), {
   show: showBuffer,
   close: nr => { showMessage(""); backend.closeBuffer(nr).catch(showError); },
   closeOthers: nr => { showMessage(""); backend.closeOtherBuffers(nr).catch(showError); },
-  view: nr => reading.toggle(nr, showBuffer),
   onDone: () => focusEditor(),
   settings: { close: () => settings.hide() },
 });
 let buffers = { list: [] };
-// drawTabs adds to Vim's list which files are in the reading view. It draws
-// only if something has changed, so no click gets lost on a replaced tab.
+// drawTabs draws only if something has changed, so no click gets lost on a
+// replaced tab.
 let drawn = "";
 function drawTabs(always) {
-  const list = (buffers.list || []).map(b => ({ ...b, reading: reading.isOn(b.nr) }));
+  const list = buffers.list || [];
   // With the settings page open its tab is the active one.
   const open = settings.visible();
   const state = JSON.stringify([list, buffers.current, open]);
@@ -416,7 +415,7 @@ const call = action => () => { showMessage(""); action().catch(showError); };
 
 // Shows the file of the current tab in the browser. The first time this starts
 // the web server; then the message tells its address.
-const openInBrowser = () => backend.openInBrowser(currentFile()).then(opened => {
+const openInBrowser = (file = currentFile()) => backend.openInBrowser(file).then(opened => {
   if (opened.started) showMessage(`${t("webRunning")} ${opened.root}  (${opened.folder})`, true);
 });
 // The file in the current tab.
@@ -440,12 +439,10 @@ const browserEntry = () => ({ text: t("openBrowser"),
 // Vim makes an HTML page of the active file, with its colors, for printing.
 const htmlEntry = () => ({ text: t("showAsHtml"),
   enabled: !!buffers.list?.some(b => b.nr === buffers.current), run: call(backend.showAsHtml) });
-// The sign in the tab (tabs.js): the file has a view of its own.
-const viewEntry = () => {
-  const b = currentBuffer();
-  return { text: t("readingView"), enabled: !!(b && (b.markdown || b.html || b.image || b.svg || b.binary)),
-    run: () => reading.toggle(buffers.current, showBuffer) };
-};
+// The file has a view of its own (Markdown, HTML, SVG, image, binary file).
+const hasView = b => !!(b && (b.markdown || b.html || b.image || b.svg || b.binary));
+const viewEntry = () => ({ text: t("readingView"), enabled: hasView(currentBuffer()),
+  run: () => reading.toggle() });
 // The menus are built anew every time they open (menu.js), so check marks and
 // enabled entries show the current state.
 // The entries of the menu Edit. In a field of a dialog they work on the text
@@ -535,7 +532,7 @@ if (/Mac/.test(navigator.platform)) {
 // vim/vimframe.vim). The menu is shown here, at the place of the click, with the
 // entries of the menu Edit. Vim says whether it has a selection (the click may just
 // have ended it), so cut, copy and delete are grey without one. Below them are
-// the entries of the menu File and of the sign in the tab that show the file in
+// the entries of the menu File and of the menu View that show the file in
 // another way: in the browser, as an HTML page, in the reading view.
 //
 // While the button is down the menu waits: on Windows the web view sends
@@ -619,6 +616,8 @@ const menuBar = createMenuBar($("menubar"), () => [
     { text: t("refresh"), enabled: folderOpen,
       run: () => { showMessage(""); tree.refresh(); } },
     { separator: true },
+    // The check mark shows that the view is on.
+    { ...viewEntry(), checked: reading.isOn(buffers.current) && !reading.isHex() },
     { text: t("hexView"), enabled: reading.canHex(), checked: reading.isHex(),
       run: () => { showMessage(""); reading.toggleHex(); } },
   ] },
@@ -741,6 +740,40 @@ function isOpenEntry(entry) {
     return name === own || (entry.dir && name.startsWith(own + "/"));
   });
 }
+// The entries that show a file of the explorer in another way: in the browser, as
+// an HTML page, in the reading view. The browser needs only the file. The other
+// two work on the active file of Vim, so a file that is not shown yet is shown
+// first (the answer comes with the next list of files: waitForFile).
+const viewable = /\.(md|markdown|html?|svg|png|jpe?g|gif|webp|bmp|ico)$/i;
+function showEntries(entry, buffer) {
+  return [
+    { text: t("openBrowser"), enabled: !buffer || inBrowser(buffer),
+      run: call(() => backend.fullPath(entry.path).then(file => openInBrowser(file))) },
+    { text: t("showAsHtml"), run: call(async () => {
+      await showEntry(entry);
+      await backend.showAsHtml();
+    }) },
+    { text: t("readingView"), enabled: buffer ? hasView(buffer) : viewable.test(entry.path),
+      run: call(async () => {
+        await showEntry(entry);
+        // Images come in the reading view at once: not to be switched off here.
+        if (hasView(currentBuffer()) && !reading.isOn(buffers.current)) reading.toggle();
+      }) },
+  ];
+}
+// Makes Vim show the file of the entry (opens it if need be) and waits until it
+// is the active one.
+async function showEntry(entry) {
+  const buffer = openBuffer(entry.path);
+  if (buffer?.nr === buffers.current) return;
+  settings.hide();
+  await (buffer ? backend.showBuffer(buffer.nr) : backend.openFile(entry.path));
+  for (let waited = 0; waited < 3000; waited += 50) {
+    if (openBuffer(entry.path)?.nr === buffers.current) return;
+    await new Promise(done => setTimeout(done, 50));
+  }
+  throw new Error(t("vimNoAnswer"));
+}
 const parentOf = path => path.slice(0, Math.max(0, path.lastIndexOf("/")));
 const nameOf = path => path.slice(path.lastIndexOf("/") + 1);
 
@@ -807,11 +840,12 @@ $("sidebar").addEventListener("contextmenu", e => {
     if (buffer) {
       items.push({ text: t("close"), run: () => { showMessage(""); backend.closeBuffer(buffer.nr).catch(showError); } });
     }
+    items.push({ separator: true }, ...showEntries(entry, buffer));
   } else {
     // In the folder that was clicked, or in the opened folder.
     const dir = entry ? entry.path : "";
     items.push(
-      { text: t("newFile"), run: () => askName(t("newFileName"), async name => {
+      { text: t("newFileIn"), run: () => askName(t("newFileName"), async name => {
         await backend.newFileIn(dir, name);
         await tree.expand(dir);
       }) },

@@ -138,8 +138,8 @@ right click moves the cursor to the click and opens a small menu of the window
 there, with Cut, Copy, Paste, Delete and Select All. The entries are those of the
 menu <strong>Edit</strong>. Cut, Copy and Delete are grey without a selection; a click inside
 a selection keeps it, a click outside ends it. Below them are <strong>Open in
-Browser</strong> and <strong>Show as HTML</strong> from the menu <strong>File</strong> and <strong>Reading view</strong>, the
-sign in the tab: they show the file in another way and are grey if that does
+Browser</strong> and <strong>Show as HTML</strong> from the menu <strong>File</strong> and <strong>Reading view</strong> from the
+menu <strong>View</strong>: they show the file in another way and are grey if that does
 not work for the file. The middle button pastes. Copy and
 Paste use the system clipboard if your Vim can reach it, otherwise Vim's own
 register. The menu has the language of VimFrame. Your vimrc has the last word,
@@ -188,7 +188,7 @@ web view never opens there.</p>
 <tbody>
 <tr>
 <td>File</td>
-<td><strong>Open</strong>; <strong>Close</strong> if the file is open; <strong>Rename …</strong>; <strong>Delete</strong>; <strong>Copy Path</strong> (full, as the system writes it); <strong>Copy Relative Path</strong> (from the open folder); <strong>Reveal in File Explorer</strong> (<strong>Reveal in Finder</strong> on macOS, <strong>Open Containing Folder</strong> on Linux)</td>
+<td><strong>Open</strong>; <strong>Close</strong> if the file is open; <strong>Open in Browser</strong>, <strong>Show as HTML</strong> and <strong>Reading view</strong> (as in the right-click menu of the editor; a file that is not open yet is opened first; <strong>Reading view</strong> exists for Markdown, HTML, SVG and images); <strong>Rename …</strong>; <strong>Delete</strong>; <strong>Copy Path</strong> (full, as the system writes it); <strong>Copy Relative Path</strong> (from the open folder); <strong>Reveal in File Explorer</strong> (<strong>Reveal in Finder</strong> on macOS, <strong>Open Containing Folder</strong> on Linux)</td>
 </tr>
 <tr>
 <td>Folder</td>
@@ -238,10 +238,6 @@ Vim's tab pages. Files you open with <code>:e</code> appear here too.</p>
 <tr>
 <td>Right click on the tab</td>
 <td>menu with <strong>Close Others</strong>: shows this file and closes all the others; Vim asks about unsaved changes as usual; grey if only one file is open</td>
-</tr>
-<tr>
-<td>Click on the page sign (Markdown, HTML, images, binary files)</td>
-<td><a href="#reading-view">reading view</a> on and off</td>
 </tr>
 <tr>
 <td><code>●</code> in the tab</td>
@@ -416,11 +412,13 @@ otherwise is, also with changes that are not saved yet. It also shows
 <a href="#images">images</a> and <a href="#binary-files">binary files</a>. It is for reading only;
 you write in Vim.</p>
 <h3 id="on-and-off">On and off</h3>
-<p>The tab of a Markdown, HTML, image or binary file has a small page sign behind
-the name. A click on it shows the reading view. You get back to Vim with:</p>
+<p>For a Markdown, HTML, SVG, image or binary file, <strong>View → Reading view</strong> shows
+the reading view (also in the right-click menu of the editor and of the
+explorer). It has a check mark while the view is on and is grey for other files.
+You get back to Vim with:</p>
 <ul>
 <li><code>Esc</code>,</li>
-<li>another click on the sign, or</li>
+<li><strong>View → Reading view</strong> again, or</li>
 <li>in Markdown, a double-click on a paragraph, a heading or another block. Vim
 then stands with the cursor at that place.</li>
 </ul>
@@ -456,9 +454,9 @@ from there therefore looks different.</li>
 <h3 id="images">Images</h3>
 <p>If you open an image (PNG, JPEG, GIF, WebP, BMP, ICO, AVIF), the image appears at
 once instead of Vim. It is fitted into the window but never enlarged, and below
-it is the size in pixels. With <code>Esc</code> or the sign in the tab you get to Vim, and
-the tab stays there until you click the sign again.</p>
-<p>An SVG file is text and opens in Vim. The sign in the tab shows the drawing, also
+it is the size in pixels. With <code>Esc</code> or <strong>View → Reading view</strong> you get to Vim, and
+the tab stays there until you switch the view on again.</p>
+<p>An SVG file is text and opens in Vim. <strong>View → Reading view</strong> shows the drawing, also
 with changes that are not saved yet.</p>
 <ul>
 <li>The saved file is shown, up to 20 MB.</li>
@@ -475,7 +473,7 @@ same as characters. A dot stands for a byte that is not a readable character.</p
 <ul>
 <li>The saved file is shown in sections of 64 KB. You page with <code>«</code>, <code>‹</code>, <code>›</code> and
 <code>»</code>.</li>
-<li>With <code>Esc</code> or the sign in the tab you get to Vim.</li>
+<li>With <code>Esc</code> or <strong>View → Reading view</strong> you get to Vim.</li>
 <li><code>Ctrl+A</code> selects the section shown, <code>Ctrl+C</code> copies.</li>
 <li>A file counts as binary if Vim finds null bytes in it. So texts in UTF-16 stay
 text. For ZIP archives (also <code>.docx</code>) Vim shows the list of files in them, as
@@ -1097,7 +1095,7 @@ says so. It is kept in <code>settings.json</code>.</li>
 <td>If the message has an address, open it by hand. Otherwise check that the browser of the system starts.</td>
 </tr>
 <tr>
-<td>The page sign is missing in the tab</td>
+<td><strong>View → Reading view</strong> is grey</td>
 <td>It exists only for Markdown, HTML, images and binary files (for example the ending <code>.md</code>, <code>.html</code>, <code>.png</code>, <code>.svg</code> or the matching file type)</td>
 </tr>
 <tr>

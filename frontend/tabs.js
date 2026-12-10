@@ -1,17 +1,11 @@
 // tabs.js: tabs above the editor as in VS Code, one per file open in Vim. The
 // bar remembers nothing itself: it shows what Vim reports.
-// Markdown, HTML, image and other binary files get a sign that switches the
-// reading view on and off. While the settings page is open, it has a tab of its
-// own at the end (state.settings is its title); it belongs to no file of Vim.
+// While the settings page is open, it has a tab of its own at the end
+// (state.settings is its title); it belongs to no file of Vim.
 import { t } from "./i18n.js";
 import { showPopup } from "./popup.js";
 
-// The sign: a page with lines of text.
-const article = '<svg viewBox="0 0 16 16" aria-hidden="true">'
-  + '<rect x="2.5" y="1.5" width="11" height="13" rx="2"/>'
-  + '<path d="M5 5h6M5 8h6M5 11h4"/></svg>';
-
-export function createTabs(bar, { show, close, closeOthers, view, onDone, settings }) {
+export function createTabs(bar, { show, close, closeOthers, onDone, settings }) {
   const parts = path => path.split(/[\\/]/);
   const nameOf = buffer => parts(buffer.name).pop() || t("untitled");
   let current = 0;
@@ -39,15 +33,6 @@ export function createTabs(bar, { show, close, closeOthers, view, onDone, settin
       // Same file names: add the folder.
       if (list.some(other => other !== buffer && nameOf(other) === name)) {
         tab.append(element("span", "tab-hint", parts(buffer.name).at(-2) || ""));
-      }
-      if (buffer.markdown || buffer.html || buffer.image || buffer.svg || buffer.binary) {
-        const sign = element("button", "tab-view");
-        sign.innerHTML = article;
-        sign.tabIndex = -1;
-        sign.title = t(buffer.reading ? "backToVim" : "readingView");
-        sign.setAttribute("aria-label", t("readingView") + ": " + name);
-        sign.setAttribute("aria-pressed", String(!!buffer.reading));
-        tab.append(sign);
       }
       const button = element("button", "tab-close");
       button.tabIndex = -1;
@@ -95,8 +80,7 @@ export function createTabs(bar, { show, close, closeOthers, view, onDone, settin
       if (e.target.closest(".tab-close")) settings.close();
       return;
     }
-    const action = e.target.closest(".tab-close") ? close
-      : e.target.closest(".tab-view") ? view : show;
+    const action = e.target.closest(".tab-close") ? close : show;
     run(action, numberOf(e));
   });
   bar.addEventListener("auxclick", e => {

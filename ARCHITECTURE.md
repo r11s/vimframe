@@ -110,8 +110,12 @@ Edit and call `editEntry`, so `VimframeEdit` does the work (system clipboard `"+
 if Vim has it, else `""`); cut, copy and delete are grey without a selection. Below
 them, after a separator, come three entries that do not involve Vim's keys:
 Open in Browser and Show as HTML (`browserEntry`, `htmlEntry` in `app.js`, the same
-objects as in the menu File) and Reading view (`viewEntry`, the sign in the tab:
-`reading.toggle`); grey when the file cannot be shown that way. A
+objects as in the menu File) and Reading view (`viewEntry`, also in the menu View:
+`reading.toggle`); grey when the file cannot be shown that way. The menu of the
+explorer has the same three for a file (`showEntries` in `app.js`): the browser
+needs only the full path; the other two work on the active file of Vim, so
+`showEntry` first makes Vim show the entry (`showBuffer` or `openFile`) and waits
+until the next list of files says it is the active one. A
 menu `PopUp` from the vimrc, or a mapping of `<RightMouse>` there, is left alone,
 and then Vim shows its menu. Neovim keeps its own menu (`s:Mouse` does nothing
 there). The `contextmenu` event of the web view is always stopped, so it opens
@@ -202,7 +206,7 @@ wrong place until the next key.
 
 ### Reading view
 
-1. A click on the sign in a tab: `reading.js` remembers that this file shall be
+1. The menu View > Reading View (`reading.toggle`): `reading.js` remembers that this file shall be
    shown formatted, lays its panel over the terminal and takes the keyboard.
 2. It asks for the text (`ReadBuffer` in `reading.go`); `vim/vimframe.vim`
    answers with "reading".
