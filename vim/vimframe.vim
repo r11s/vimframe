@@ -738,11 +738,10 @@ function! s:PopupAll() abort
   endif
 endfunction
 
-" The entries for a selection. Vim treats Select mode (selection with the mouse
-" is Select mode with "behave mswin" or 'selectmode') like Visual mode here
-" and types the keys ahead, but in Select mode a typed character replaces the
-" selection. So in Select mode the keys start with CTRL-G, which makes it Visual
-" mode.
+" The entries for a selection. Select mode (selection with the mouse is Select
+" mode with "behave mswin" or 'selectmode') is treated like Visual mode here,
+" but in Select mode a typed character replaces the selection. So in Select mode
+" the keys start with CTRL-G, which makes it Visual mode.
 function! s:PopupSelection(what) abort
   let reg = has('clipboard') ? '"+' : '""'
   let keys = {'cut': reg . 'x', 'copy': reg . 'y', 'paste': reg . 'P',

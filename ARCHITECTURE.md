@@ -114,7 +114,12 @@ there). The `contextmenu` event of the web view is always stopped, so it opens
 no menu of its own.
 The menu Edit (undo, redo, cut, copy, paste, delete, select all) in the window
 calls `FileService.Edit`, which calls `VimframeEdit` in `vimframe.vim`. That
-function uses the same helpers as the PopUp menu, for the mode Vim is in. On
+function does what the right-button menu does (`s:PopupSelection`, `s:PopupPaste`,
+`s:PopupAll`, `s:InsertPaste`), for the mode Vim is in. These carry out their keys
+at once (`:normal!`) and redraw with `s:Redraw`, a timer: keys typed ahead with
+`feedkeys()`, and a direct `:redraw`, show up only at the next key in Vim on
+Windows when the call comes in through the channel. Only Insert-mode undo and
+select all still use `feedkeys()`. On
 macOS the keys Cmd+Z, Cmd+Shift+Z, Cmd+X, Cmd+C, Cmd+V and Cmd+A call the same
 `editEntry` in `app.js` (a key handler at the end of the menu code; the menu bar of
 macOS has no Edit menu). `editEntry` decides: a text field of a dialog, text selected
