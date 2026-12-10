@@ -130,15 +130,22 @@ die es nur in VimFrame gibt, wie <strong>Ordner öffnen</strong>, haben keinen.<
 Ziehen markiert, das Rad rollt. Das geschieht vor der vimrc, sie hat also das
 letzte Wort. Soll die Maus nicht benutzt werden, gehört <code>set mouse=</code> in die
 vimrc.</p>
+<p>Auch <code>Umschalt</code> mit der linken Taste gehört Vim und nicht dem Fenster: Ziehen
+mit <code>Umschalt</code> markiert genau wie Ziehen ohne, und ein Klick mit <code>Umschalt</code>
+markiert vom Cursor bis zur Klickstelle (Vims Weg, eine Auswahl zu erweitern; es
+braucht das unten beschriebene Mausmodell, das von Anfang an gilt).</p>
 <p>Die Maus verhält sich wie in Neovim (Einstellung <strong>Maus wie in Neovim</strong>, von Anfang an eingeschaltet). VimFrame setzt dazu <code>mousemodel=popup_setpos</code>:
-Ein Rechtsklick öffnet in Vim an der Klickstelle ein kleines Menü mit
-Ausschneiden, Kopieren, Einfügen, Löschen und Alles markieren. Die mittlere
-Taste fügt ein. Kopieren und Einfügen nutzen die Zwischenablage des Systems,
-wenn Vim sie erreicht, sonst das eigene Register von Vim. Das Menü hat die
-Sprache von VimFrame; Vim liest sie beim Start. Die vimrc hat auch hier das
-letzte Wort, zum Beispiel <code>set mousemodel=extend</code>, wenn die rechte Taste die
-Auswahl erweitern soll. Das Menü des Webviews öffnet sich nie über dem
-Terminal. Auf einem Tab schliesst die mittlere Taste die Datei weiterhin.</p>
+Ein Rechtsklick setzt den Cursor an die Klickstelle und öffnet dort ein kleines
+Menü des Fensters mit Ausschneiden, Kopieren, Einfügen, Löschen und Alles
+markieren. Die Einträge sind die des Menüs <strong>Bearbeiten</strong>. Ausschneiden,
+Kopieren und Löschen sind grau, solange nichts markiert ist; ein Klick in eine
+Markierung erhält sie, ein Klick daneben beendet sie. Die mittlere Taste fügt
+ein. Kopieren und Einfügen nutzen die Zwischenablage des Systems, wenn Vim sie
+erreicht, sonst das eigene Register von Vim. Das Menü hat die Sprache von
+VimFrame. Die vimrc hat auch hier das letzte Wort, zum Beispiel
+<code>set mousemodel=extend</code>, wenn die rechte Taste die Auswahl erweitern soll, oder
+ein eigenes Menü <code>PopUp</code>, das Vim dann selbst zeigt. In Neovim bleibt das Menü
+das von Neovim. Auf einem Tab schliesst die mittlere Taste die Datei weiterhin.</p>
 <p>Ist <strong>Maus wie in Neovim</strong> ausgeschaltet, gilt das eigene Mausmodell von Vim
 (<code>popup</code> unter Windows, sonst <code>extend</code>), und die rechte Taste hat kein Menü.</p>
 <p>Mit der Einstellung <strong>Mittlere und rechte Maustaste sperren</strong> (siehe
