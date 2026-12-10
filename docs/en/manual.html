@@ -144,8 +144,10 @@ not work for the file. The middle button pastes. Copy and
 Paste use the system clipboard if your Vim can reach it, otherwise Vim's own
 register. The menu has the language of VimFrame. Your vimrc has the last word,
 for example <code>set mousemodel=extend</code> if the right button should extend the
-selection, or a menu <code>PopUp</code> of your own, which Vim then shows itself. In
-Neovim the menu stays the one of Neovim. On a tab the middle button still
+selection, or a menu <code>PopUp</code> of your own, which Vim then shows itself. Neovim
+shows the same menu of the window, in place of its own menu (also one of your
+own); the setting <strong>Menu of the Right Mouse Button</strong> can bring Neovim's own menu
+back, after a restart. On a tab the middle button still
 closes the file.</p>
 <p>With <strong>Mouse as in Neovim</strong> off, Vim uses its own mouse model (<code>popup</code> on
 Windows, <code>extend</code> elsewhere) and has no menu for the right button.</p>
@@ -815,6 +817,10 @@ opens the vimrc (Neovim: <code>init.lua</code>) in a tab, so you can edit it you
 <tr>
 <td>Mouse as in Neovim</td>
 <td>right click opens a menu, on from the start; Vim only, Neovim behaves this way anyway</td>
+</tr>
+<tr>
+<td>Menu of the Right Mouse Button</td>
+<td><strong>The one of VimFrame</strong> (from the start) or <strong>The one of Neovim</strong>, which Neovim draws in the terminal; Neovim only, Vim has no menu of its own in the terminal; applies after a restart</td>
 </tr>
 <tr>
 <td>Block Middle and Right Mouse Button</td>

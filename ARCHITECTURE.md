@@ -104,8 +104,12 @@ needs only the full path; the other two work on the active file of Vim, so
 `showEntry` first makes Vim show the entry (`showBuffer` or `openFile`) and waits
 until the next list of files says it is the active one. A
 menu `PopUp` from the vimrc, or a mapping of `<RightMouse>` there, is left alone,
-and then Vim shows its menu. Neovim keeps its own menu (`s:Mouse` does nothing
-there). The `contextmenu` event of the web view is always stopped, so it opens
+and then Vim shows its menu. Neovim has a menu `PopUp` of its own; at the start
+(`s:Mouse(v:true)`, once, it cannot be got back) the script removes it with
+everything in it and maps `<RightMouse>` the same way, so the window's menu
+appears in place of it. Not if the setting `rightMenu` is "editor" (Settings >
+Menu of the Right Mouse Button, applies after a restart) or if the vimrc made
+'mousemodel' something other than "popup" or "popup_setpos". The `contextmenu` event of the web view is always stopped, so it opens
 no menu of its own.
 The menu Edit (undo, redo, cut, copy, paste, delete, select all) in the window
 calls `FileService.Edit`, which calls `VimframeEdit` in `vimframe.vim`. That

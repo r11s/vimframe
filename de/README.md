@@ -162,7 +162,9 @@ markiert ist. Kopieren und Einfügen nutzen die Zwischenablage des Systems, wenn
 dein Vim sie erreicht. Das Menü hat die Sprache von VimFrame. Auch hier hat
 deine vimrc das letzte Wort, zum Beispiel `set mousemodel=extend`, wenn die
 rechte Taste die Auswahl erweitern soll, oder ein eigenes Menü `PopUp`, das Vim
-dann selbst zeigt. In Neovim bleibt das Menü das von Neovim. Auf einem Tab
+dann selbst zeigt. Neovim zeigt dasselbe Menü des Fensters anstelle seines
+eigenen (auch eines eigenen aus der init.lua); die Einstellung **Menü der
+rechten Maustaste** bringt das Menü von Neovim nach einem Neustart zurück. Auf einem Tab
 schliesst die mittlere Taste die Datei.
 
 Ist **Maus wie in Neovim** ausgeschaltet, benutzt Vim sein eigenes Mausmodell
@@ -259,6 +261,7 @@ Wahl wird in `settings.json` gehalten.
 | Attribute wie in gvim | Fett, kursiv und unterstrichen des Schemas, von Anfang an eingeschaltet; nur für Vim, Neovim zeigt sie von selbst |
 | Cursor, Blinken, Cursorfarbe | Form, Blinken und Farbe des Cursors |
 | Maus wie in Neovim | Von Anfang an eingeschaltet: Ein Rechtsklick öffnet ein Menü. Nur für Vim, Neovim verhält sich ohnehin so |
+| Menü der rechten Maustaste | Von Anfang an das Menü des Fensters; **Das von Neovim** behält das eigene Menü von Neovim, im Terminal gezeichnet. Nur für Neovim, Vim hat dort kein eigenes Menü. Gilt nach einem Neustart |
 | Mittlere und rechte Maustaste sperren | Von Anfang an ausgeschaltet: Wenn eingeschaltet, gehen diese Tasten nicht an Vim (siehe [Maus](#maus)) |
 | Scrollbalken im Explorer | Von Anfang an eingeschaltet: Wenn ausgeschaltet, hat die Dateiliste keinen senkrechten Balken und scrollt weiter mit dem Mausrad |
 | Schriftart, Schriftgrösse, Zeilenabstand | Die Schrift des Terminals (eine Liste, oder unter «Eigene …» jede installierte Schrift), ihre Grösse (10 bis 24 Pixel, von Anfang an 15) und der Zeilenabstand (1,0 bis 1,5). Sie gelten nach einem Neustart von VimFrame; die Seite sagt es in Rot |

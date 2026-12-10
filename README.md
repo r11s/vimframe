@@ -156,7 +156,9 @@ Copy and Delete are grey without a selection. Copy and Paste use the system
 clipboard if your Vim can reach it. The menu is in the language of VimFrame.
 Your vimrc has the last word here too, for example `set mousemodel=extend` for
 the right button to extend the selection, or a menu `PopUp` of your own, which
-Vim then shows itself. In Neovim the menu stays Neovim's own. On a tab, the
+Vim then shows itself. Neovim shows the same menu of the window in place of its
+own (also one of your own); the setting **Menu of the Right Mouse Button** brings
+Neovim's own menu back, after a restart. On a tab, the
 middle button closes the file.
 
 With **Mouse as in Neovim** off, Vim uses its own mouse model (`popup` on
@@ -249,6 +251,7 @@ vimrc; the choices are kept in `settings.json`.
 | Attributes as in gvim | Bold, italic and underline of the scheme, on by default; Vim only, Neovim shows them by itself |
 | Cursor, Blink, Cursor Color | Shape, blinking and color of the cursor |
 | Mouse as in Neovim | On by default: a right click opens a menu. Vim only, Neovim behaves this way anyway |
+| Menu of the Right Mouse Button | By default the menu of the window; **The one of Neovim** keeps Neovim's own menu, drawn in the terminal. Neovim only, Vim has no menu of its own there. Applies after a restart |
 | Block Middle and Right Mouse Button | Off by default: if on, these buttons do not go to Vim (see [Mouse](#mouse)) |
 | Scroll Bar in the Explorer | On by default: if off, the file list has no vertical bar and still scrolls with the wheel |
 | Font, Font Size, Line Spacing | The font of the terminal (a list, or any installed font under "Custom …"), its size (10 to 24 pixels, 15 by default) and the line spacing (1.0 to 1.5). They apply after a restart of VimFrame; the page says so in red |

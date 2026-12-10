@@ -64,6 +64,23 @@ func TestViewChoiceNeovimMouse(t *testing.T) {
 	}
 }
 
+// The menu of the right button in Neovim: the window's unless the choice says
+// "editor". It goes to the Vim script with the rest of the choice.
+func TestViewChoiceRightMenu(t *testing.T) {
+	if data, err := json.Marshal(ViewChoice{}); err != nil || strings.Contains(string(data), "rightMenu") {
+		t.Fatalf("default: %s, %v", data, err)
+	}
+	choice := ViewChoice{RightMenu: "editor"}
+	if env := choice.env(); !strings.Contains(env, `"rightMenu":"editor"`) {
+		t.Fatalf("env: %s", env)
+	}
+	data, _ := json.Marshal(choice)
+	var back ViewChoice
+	if err := json.Unmarshal(data, &back); err != nil || back.RightMenu != "editor" {
+		t.Fatalf("round trip: %+v, %v", back, err)
+	}
+}
+
 // The options of Vim in the menu Settings are saved and passed on to Vim.
 func TestViewChoiceVimOptions(t *testing.T) {
 	on, off := true, false

@@ -111,8 +111,10 @@ ein. Kopieren und Einfügen nutzen die Zwischenablage des Systems, wenn Vim sie
 erreicht, sonst das eigene Register von Vim. Das Menü hat die Sprache von
 VimFrame. Die vimrc hat auch hier das letzte Wort, zum Beispiel
 `set mousemodel=extend`, wenn die rechte Taste die Auswahl erweitern soll, oder
-ein eigenes Menü `PopUp`, das Vim dann selbst zeigt. In Neovim bleibt das Menü
-das von Neovim. Auf einem Tab schliesst die mittlere Taste die Datei weiterhin.
+ein eigenes Menü `PopUp`, das Vim dann selbst zeigt. Neovim zeigt dasselbe Menü
+des Fensters anstelle seines eigenen Menüs (auch eines eigenen aus der
+init.lua); die Einstellung **Menü der rechten Maustaste** bringt das eigene Menü
+von Neovim nach einem Neustart zurück. Auf einem Tab schliesst die mittlere Taste die Datei weiterhin.
 
 Ist **Maus wie in Neovim** ausgeschaltet, gilt das eigene Mausmodell von Vim
 (`popup` unter Windows, sonst `extend`), und die rechte Taste hat kein Menü.
@@ -635,6 +637,7 @@ Die Einstellungen von VimFrame:
 | Blinken | der Cursor blinkt (bei einer eigenen Form) |
 | Cursorfarbe | rot, orange, gelb, grün, blau oder violett |
 | Maus wie in Neovim | Rechtsklick öffnet ein Menü, von Anfang an eingeschaltet; nur für Vim, Neovim verhält sich ohnehin so |
+| Menü der rechten Maustaste | **Das von VimFrame** (von Anfang an) oder **Das von Neovim**, das Neovim im Terminal zeichnet; nur für Neovim, Vim hat im Terminal kein eigenes Menü; gilt nach einem Neustart |
 | Mittlere und rechte Maustaste sperren | von Anfang an ausgeschaltet: diese Tasten gehen an Vim |
 | Scrollbalken im Explorer | von Anfang an eingeschaltet; ausgeschaltet: kein senkrechter Balken in der Dateiliste, das Mausrad scrollt weiter |
 | Schriftart | die Schrift des Terminals: eine Liste, oder unter «Eigene …» der Name einer beliebigen installierten Schrift; von Anfang an Cascadia Mono |

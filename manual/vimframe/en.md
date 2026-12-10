@@ -108,8 +108,10 @@ not work for the file. The middle button pastes. Copy and
 Paste use the system clipboard if your Vim can reach it, otherwise Vim's own
 register. The menu has the language of VimFrame. Your vimrc has the last word,
 for example `set mousemodel=extend` if the right button should extend the
-selection, or a menu `PopUp` of your own, which Vim then shows itself. In
-Neovim the menu stays the one of Neovim. On a tab the middle button still
+selection, or a menu `PopUp` of your own, which Vim then shows itself. Neovim
+shows the same menu of the window, in place of its own menu (also one of your
+own); the setting **Menu of the Right Mouse Button** can bring Neovim's own menu
+back, after a restart. On a tab the middle button still
 closes the file.
 
 With **Mouse as in Neovim** off, Vim uses its own mouse model (`popup` on
@@ -611,6 +613,7 @@ The settings of VimFrame:
 | Blink | the cursor blinks (with an own shape) |
 | Cursor Color | red, orange, yellow, green, blue or violet |
 | Mouse as in Neovim | right click opens a menu, on from the start; Vim only, Neovim behaves this way anyway |
+| Menu of the Right Mouse Button | **The one of VimFrame** (from the start) or **The one of Neovim**, which Neovim draws in the terminal; Neovim only, Vim has no menu of its own in the terminal; applies after a restart |
 | Block Middle and Right Mouse Button | off from the start: these buttons go to Vim |
 | Scroll Bar in the Explorer | on from the start; off: no vertical bar in the file list, the wheel still scrolls |
 | Font | the font of the terminal: a list, or under "Custom …" the name of any installed font; Cascadia Mono from the start |

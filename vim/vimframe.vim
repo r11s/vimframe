@@ -866,10 +866,18 @@ let s:mouse_neovim = v:true
 " At the start VimFrame has set 'mousemodel' already when it is on, so only the
 " menu is switched on; later the choice from the menu switches 'mousemodel' too.
 function! s:Mouse(start) abort
-  " Neovim has this mouse and its menu "PopUp" itself and keeps the menu up to
-  " date (its autocommand MenuPopup changes the entries), and that menu stays
-  " Neovim's own. So the setting is for Vim only.
+  " Neovim has this mouse and a menu "PopUp" of its own. The setting is for Vim
+  " only, but the window shows its menu in place of Neovim's, unless the
+  " settings ask for Neovim's (rightMenu "editor"). That is done once, at the
+  " start: Neovim's menu cannot be got back without a restart. It goes away with
+  " everything in it, also entries that init.lua made, and only if the right
+  " button opens a menu at all ('mousemodel' "popup" or "popup_setpos").
   if s:nvim
+    if a:start && get(s:view, 'rightMenu', '') !=# 'editor' && &mousemodel =~# '^popup'
+      silent! aunmenu PopUp
+      let s:gui_menu = v:true
+      call s:MapRightClick()
+    endif
     return
   endif
   let on = get(s:view, 'neovimMouse', v:true) ? v:true : v:false

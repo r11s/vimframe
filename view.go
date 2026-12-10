@@ -44,6 +44,11 @@ type ViewChoice struct {
 	// NeovimMouse sets 'mousemodel' to "popup_setpos" and gives Vim the small
 	// menu of Neovim for the right button. Not set: on. Off: Vim's own way.
 	NeovimMouse *bool `json:"neovimMouse,omitempty"`
+	// RightMenu says which menu the right mouse button opens in Neovim: "" (not
+	// set) the one of the window, "editor" Neovim's own, drawn in the terminal.
+	// Vim has no menu of its own in the terminal, so for Vim it makes no
+	// difference. Applies at the next start.
+	RightMenu string `json:"rightMenu,omitempty"`
 	// ExplorerScrollbar shows the vertical scroll bar of the file tree. Not set:
 	// on. Off: no bar, the tree still scrolls with the wheel. Only the user
 	// interface (app.js) uses it, Vim ignores it.

@@ -141,6 +141,13 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
       changed: () => !!view().cursorColor,
       reset: () => choose(without(view(), "cursorColor")) },
     onFlag("neovimMouse", "neovimMouse"),
+    // Neovim only (the script takes the menu away once, at the start).
+    restartChoice({ id: "rightMenu", kind: "choice",
+      options: () => [{ value: "", label: t("rightMenuWindow") }, { value: "editor", label: t("rightMenuEditor") }],
+      read: v => v.rightMenu || "",
+      set: value => choose(value ? { ...view(), rightMenu: value } : without(view(), "rightMenu")),
+      changed: () => !!view().rightMenu,
+      reset: () => choose(without(view(), "rightMenu")) }),
     onFlag("explorerScrollbar", "explorerScrollbar"),
     // Font of the terminal. A list and, at its end, an own name. Applies at the
     // next start of VimFrame (app.js, terminalfont.js).
