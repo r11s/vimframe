@@ -103,7 +103,10 @@ Ein Rechtsklick setzt den Cursor an die Klickstelle und öffnet dort ein kleines
 Menü des Fensters mit Ausschneiden, Kopieren, Einfügen, Löschen und Alles
 markieren. Die Einträge sind die des Menüs **Bearbeiten**. Ausschneiden,
 Kopieren und Löschen sind grau, solange nichts markiert ist; ein Klick in eine
-Markierung erhält sie, ein Klick daneben beendet sie. Die mittlere Taste fügt
+Markierung erhält sie, ein Klick daneben beendet sie. Darunter stehen **Im
+Browser öffnen** und **Als HTML anzeigen** aus dem Menü **Datei** und
+**Leseansicht**, das Zeichen im Tab: Sie zeigen die Datei auf andere Art und
+sind grau, wenn das für die Datei nicht geht. Die mittlere Taste fügt
 ein. Kopieren und Einfügen nutzen die Zwischenablage des Systems, wenn Vim sie
 erreicht, sonst das eigene Register von Vim. Das Menü hat die Sprache von
 VimFrame. Die vimrc hat auch hier das letzte Wort, zum Beispiel

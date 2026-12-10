@@ -136,7 +136,8 @@ has the last word. To turn the mouse off, put `set mouse=` there.
 The mouse works as in Neovim (switch: the setting **Mouse as in Neovim**, on by
 default; see [Settings page](#settings-page)). VimFrame also sets `mousemodel=popup_setpos`, so
 a right click moves the cursor to the click and opens a small menu of the window
-(Cut, Copy, Paste, Delete, Select All) there, and the middle button pastes. Cut,
+(Cut, Copy, Paste, Delete, Select All, then Open in Browser, Show as HTML and
+Reading view) there, and the middle button pastes. Cut,
 Copy and Delete are grey without a selection. Copy and Paste use the system
 clipboard if your Vim can reach it. The menu is in the language of VimFrame.
 Your vimrc has the last word here too, for example `set mousemodel=extend` for

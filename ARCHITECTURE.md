@@ -107,7 +107,11 @@ mouse down (it notes it in the capture phase) once the button is released: on
 Windows the web view sends `contextmenu` then, and `popup.js` closes a menu on
 that event. The entries are those of the menu
 Edit and call `editEntry`, so `VimframeEdit` does the work (system clipboard `"+`
-if Vim has it, else `""`); cut, copy and delete are grey without a selection. A
+if Vim has it, else `""`); cut, copy and delete are grey without a selection. Below
+them, after a separator, come three entries that do not involve Vim's keys:
+Open in Browser and Show as HTML (`browserEntry`, `htmlEntry` in `app.js`, the same
+objects as in the menu File) and Reading view (`viewEntry`, the sign in the tab:
+`reading.toggle`); grey when the file cannot be shown that way. A
 menu `PopUp` from the vimrc, or a mapping of `<RightMouse>` there, is left alone,
 and then Vim shows its menu. Neovim keeps its own menu (`s:Mouse` does nothing
 there). The `contextmenu` event of the web view is always stopped, so it opens

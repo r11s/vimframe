@@ -101,7 +101,10 @@ The mouse works as in Neovim (setting **Mouse as in Neovim**, on from the start)
 right click moves the cursor to the click and opens a small menu of the window
 there, with Cut, Copy, Paste, Delete and Select All. The entries are those of the
 menu **Edit**. Cut, Copy and Delete are grey without a selection; a click inside
-a selection keeps it, a click outside ends it. The middle button pastes. Copy and
+a selection keeps it, a click outside ends it. Below them are **Open in
+Browser** and **Show as HTML** from the menu **File** and **Reading view**, the
+sign in the tab: they show the file in another way and are grey if that does
+not work for the file. The middle button pastes. Copy and
 Paste use the system clipboard if your Vim can reach it, otherwise Vim's own
 register. The menu has the language of VimFrame. Your vimrc has the last word,
 for example `set mousemodel=extend` if the right button should extend the

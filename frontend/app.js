@@ -433,6 +433,19 @@ const insideFolder = file => {
   const norm = path => path.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
   return folderOpen && !!file && norm(file).startsWith(norm(folderPath) + "/");
 };
+// Entries of the menu File that the menu of the right mouse button has as well.
+// The files of the opened folder as on a web server, see webservice.go.
+const browserEntry = () => ({ text: t("openBrowser"),
+  enabled: inBrowser(currentBuffer()) && insideFolder(currentFile()), run: call(openInBrowser) });
+// Vim makes an HTML page of the active file, with its colors, for printing.
+const htmlEntry = () => ({ text: t("showAsHtml"),
+  enabled: !!buffers.list?.some(b => b.nr === buffers.current), run: call(backend.showAsHtml) });
+// The sign in the tab (tabs.js): the file has a view of its own.
+const viewEntry = () => {
+  const b = currentBuffer();
+  return { text: t("readingView"), enabled: !!(b && (b.markdown || b.html || b.image || b.svg || b.binary)),
+    run: () => reading.toggle(buffers.current, showBuffer) };
+};
 // The menus are built anew every time they open (menu.js), so check marks and
 // enabled entries show the current state.
 // The entries of the menu Edit. In a field of a dialog they work on the text
@@ -521,7 +534,9 @@ if (/Mac/.test(navigator.platform)) {
 // Vim moves the cursor to the click and then says that a menu is wanted ("popup",
 // vim/vimframe.vim). The menu is shown here, at the place of the click, with the
 // entries of the menu Edit. Vim says whether it has a selection (the click may just
-// have ended it), so cut, copy and delete are grey without one.
+// have ended it), so cut, copy and delete are grey without one. Below them are
+// the entries of the menu File and of the sign in the tab that show the file in
+// another way: in the browser, as an HTML page, in the reading view.
 //
 // While the button is down the menu waits: on Windows the web view sends
 // "contextmenu" when the button is released, and popup.js closes a menu on that
@@ -538,6 +553,10 @@ const showEditMenu = menu => {
     { text: t("editDelete"), enabled: menu.selecting, run: () => editEntry("delete") },
     { separator: true },
     { text: t("editAll"), run: () => editEntry("all") },
+    { separator: true },
+    browserEntry(),
+    htmlEntry(),
+    viewEntry(),
   ], () => focusEditor());
 };
 box.addEventListener("mousedown", e => {
@@ -574,12 +593,8 @@ const menuBar = createMenuBar($("menubar"), () => [
       run: call(() => backend.closeBuffer(buffers.current)) },
     { text: t("closeFolder"), enabled: folderOpen, run: closeFolder },
     { separator: true },
-    // The files of the opened folder as on a web server, see webservice.go.
-    { text: t("openBrowser"), enabled: inBrowser(currentBuffer()) && insideFolder(currentFile()),
-      run: call(openInBrowser) },
-    // Vim makes an HTML page of the active file, with its colors, for printing.
-    { text: t("showAsHtml"), enabled: !!buffers.list?.some(b => b.nr === buffers.current),
-      run: call(backend.showAsHtml) },
+    browserEntry(),
+    htmlEntry(),
     { separator: true },
     { text: t("quit"), hint: ":qa", run: call(backend.quit) },
   ] },

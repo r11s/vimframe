@@ -142,8 +142,8 @@ Die Maus verhält sich wie in Neovim (Schalter: die Einstellung **Maus wie in
 Neovim**, von Anfang an eingeschaltet; siehe [Einstellungsseite](#einstellungsseite)).
 VimFrame setzt auch `mousemodel=popup_setpos`, damit ein Rechtsklick den Cursor
 an die Klickstelle setzt und dort ein kleines Menü des Fensters öffnet
-(Ausschneiden, Kopieren, Einfügen, Löschen, Alles auswählen), und die mittlere
-Taste fügt ein. Ausschneiden, Kopieren und Löschen sind grau, solange nichts
+(Ausschneiden, Kopieren, Einfügen, Löschen, Alles auswählen, dann Im Browser
+öffnen, Als HTML anzeigen und Leseansicht), und die mittlere Taste fügt ein. Ausschneiden, Kopieren und Löschen sind grau, solange nichts
 markiert ist. Kopieren und Einfügen nutzen die Zwischenablage des Systems, wenn
 dein Vim sie erreicht. Das Menü hat die Sprache von VimFrame. Auch hier hat
 deine vimrc das letzte Wort, zum Beispiel `set mousemodel=extend`, wenn die
