@@ -113,6 +113,17 @@ it is on, `app.js` stops the middle and the right button (events `mousedown`,
 (`blockButtons` in the view choice, `view.go`; only `app.js` reads it, Vim does
 not). An old `mouseButtons` key in `settings.json` is ignored.
 
+xterm.js keeps Shift+mouse for a selection of its own, so Vim would never see
+it. `mouse.js` (`shiftMouse`, called by `app.js` right after `term.open`) takes
+that away and sorts the left button with Shift by what follows: a press is held
+back until the pointer moves to another character (a drag: Vim gets the press
+and all later events without Shift, so it is the same as dragging without Shift)
+or the button is released (a click: Vim gets press and release with Shift,
+which extends the selection with the mouse model `popup_setpos`). It changes
+two internal parts of xterm.js, `_selectionService.shouldForceSelection` and
+`coreMouseService.triggerMouseEvent`, and does nothing if they are missing, so
+the version in `frontend/vendor/` must be checked again when it is updated.
+
 ### Clicking a file in the tree
 
 1. `tree.js` calls the method `Open` in `fileservice.go` through `backend.js`.
@@ -369,6 +380,7 @@ colors of `style.css` apply.
 | `settings.js` | the settings page (search, categories, controls); see "Settings page, options and cursor" |
 | `terminalfont.js` | font, size and line spacing of the terminal: the lists of the settings, `resolveFont` checks a saved choice (a font name only with harmless characters, numbers within limits) and gives `family`, `size`, `lineHeight` for xterm.js. `app.js` calls it at the start (`useTerminalFont` in `startView`, before Vim starts, so the first measurement of the window uses the chosen font); a change applies after a restart, which `settings.js` says in red by comparing the choice with `state().started` |
 | `app.js` | connects all parts of the interface, terminal, menu entries |
+| `mouse.js` | `shiftMouse`: the left button with Shift, for Vim (see "Mouse" below) |
 | `backend.js` | all calls to and events from the Go program |
 | `menu.js`, `titlebar.js` | menu and own title bar. On macOS `app.js` sets the class `mac` on `body` (from `navigator.platform`, at once); `style.css` then moves the window buttons to the left as round red, yellow and green ones (`order` gives close, minimise, maximise), shows a second set of symbols (`.mac-icon`, in `index.html`) on hover, greys the buttons when the window is inactive and moves icon and menu by 67 pixels. The functions in `titlebar.js` are the same on all systems |
 | `tree.js`, `sash.js` | file tree (its right-click menu is built in `app.js` from `tree.entryAt`, drawn by `popup.js`; new files, folders and new names go through the name dialog `askName`, deleting through the question `askConfirm`; it remembers the names shown per folder and redraws only changed folders; `app.js` refreshes it on `vim:written`, which Vim sends after `BufWritePost` and `ShellCmdPost`, and when the window gets the focus) and the divider next to it |

@@ -91,6 +91,12 @@ dragging selects, the wheel scrolls. This happens before your vimrc, so your
 vimrc has the last word. If you do not want the mouse, write `set mouse=` in
 your vimrc.
 
+`Shift` with the left button is for Vim as well, not for a selection of the
+window: dragging with `Shift` selects just like dragging without it, and a click
+with `Shift` selects from the cursor to the place you click (Vim's way to extend
+a selection; it needs the mouse model described below, which is the case from
+the start).
+
 The mouse works as in Neovim (setting **Mouse as in Neovim**, on from the start). VimFrame also sets `mousemodel=popup_setpos`: a
 right click opens a small menu in Vim at the click, with Cut, Copy, Paste,
 Delete and Select All. The middle button pastes. Copy and Paste use the system

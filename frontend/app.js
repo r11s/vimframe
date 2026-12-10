@@ -18,6 +18,7 @@ import { showPopup } from "./popup.js";
 import { createReading } from "./reading.js";
 import { createStatusBar } from "./statusbar.js";
 import { createSettings } from "./settings.js";
+import { shiftMouse } from "./mouse.js";
 import { frameColors } from "./frame.js";
 import { resolveFont } from "./terminalfont.js";
 import { language, languages, systemLanguage, t, useLanguage } from "./i18n.js";
@@ -49,6 +50,8 @@ term.loadAddon(fit);
 const box = document.getElementById("terminal");
 term.open(box);
 fit.fit();
+// Shift+mouse is for Vim, not for a selection of xterm.js (mouse.js).
+shiftMouse(term);
 
 // The hex view uses the font of the terminal.
 document.documentElement.style.setProperty("--terminal-font", term.options.fontFamily);

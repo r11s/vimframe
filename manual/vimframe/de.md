@@ -93,6 +93,11 @@ Ziehen markiert, das Rad rollt. Das geschieht vor der vimrc, sie hat also das
 letzte Wort. Soll die Maus nicht benutzt werden, gehört `set mouse=` in die
 vimrc.
 
+Auch `Umschalt` mit der linken Taste gehört Vim und nicht dem Fenster: Ziehen
+mit `Umschalt` markiert genau wie Ziehen ohne, und ein Klick mit `Umschalt`
+markiert vom Cursor bis zur Klickstelle (Vims Weg, eine Auswahl zu erweitern; es
+braucht das unten beschriebene Mausmodell, das von Anfang an gilt).
+
 Die Maus verhält sich wie in Neovim (Einstellung **Maus wie in Neovim**, von Anfang an eingeschaltet). VimFrame setzt dazu `mousemodel=popup_setpos`:
 Ein Rechtsklick öffnet in Vim an der Klickstelle ein kleines Menü mit
 Ausschneiden, Kopieren, Einfügen, Löschen und Alles markieren. Die mittlere
