@@ -135,13 +135,14 @@ has the last word. To turn the mouse off, put `set mouse=` there.
 
 The mouse works as in Neovim (switch: the setting **Mouse as in Neovim**, on by
 default; see [Settings page](#settings-page)). VimFrame also sets `mousemodel=popup_setpos`, so
-a right click opens a small menu in Vim (Cut, Copy, Paste, Delete, Select All)
-at the click, and the middle button pastes. Copy and Paste use the system
-clipboard if your Vim can reach it. The menu is in the language of VimFrame,
-read when Vim starts. Your vimrc has the last word here too, for example
-`set mousemodel=extend` for the right button to extend the selection. The menu
-of the web view never opens over the terminal. On a tab, the middle button
-closes the file.
+a right click moves the cursor to the click and opens a small menu of the window
+(Cut, Copy, Paste, Delete, Select All) there, and the middle button pastes. Cut,
+Copy and Delete are grey without a selection. Copy and Paste use the system
+clipboard if your Vim can reach it. The menu is in the language of VimFrame.
+Your vimrc has the last word here too, for example `set mousemodel=extend` for
+the right button to extend the selection, or a menu `PopUp` of your own, which
+Vim then shows itself. In Neovim the menu stays Neovim's own. On a tab, the
+middle button closes the file.
 
 With **Mouse as in Neovim** off, Vim uses its own mouse model (`popup` on
 Windows, `extend` elsewhere) and has no menu of its own for the right button.

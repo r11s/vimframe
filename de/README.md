@@ -140,14 +140,16 @@ letzte Wort. Um die Maus auszuschalten, schreibe dort `set mouse=`.
 
 Die Maus verhält sich wie in Neovim (Schalter: die Einstellung **Maus wie in
 Neovim**, von Anfang an eingeschaltet; siehe [Einstellungsseite](#einstellungsseite)).
-VimFrame setzt auch `mousemodel=popup_setpos`, damit ein Rechtsklick an der
-Klickstelle ein kleines Menü in Vim öffnet (Ausschneiden, Kopieren, Einfügen,
-Löschen, Alles auswählen), und die mittlere Taste fügt ein. Kopieren und Einfügen
-nutzen die Zwischenablage des Systems, wenn dein Vim sie erreicht. Das Menü hat
-die Sprache von VimFrame, gelesen beim Start von Vim. Auch hier hat deine vimrc
-das letzte Wort, zum Beispiel `set mousemodel=extend`, wenn die rechte Taste die
-Auswahl erweitern soll. Das Menü des Webviews öffnet sich nie über dem Terminal.
-Auf einem Tab schliesst die mittlere Taste die Datei.
+VimFrame setzt auch `mousemodel=popup_setpos`, damit ein Rechtsklick den Cursor
+an die Klickstelle setzt und dort ein kleines Menü des Fensters öffnet
+(Ausschneiden, Kopieren, Einfügen, Löschen, Alles auswählen), und die mittlere
+Taste fügt ein. Ausschneiden, Kopieren und Löschen sind grau, solange nichts
+markiert ist. Kopieren und Einfügen nutzen die Zwischenablage des Systems, wenn
+dein Vim sie erreicht. Das Menü hat die Sprache von VimFrame. Auch hier hat
+deine vimrc das letzte Wort, zum Beispiel `set mousemodel=extend`, wenn die
+rechte Taste die Auswahl erweitern soll, oder ein eigenes Menü `PopUp`, das Vim
+dann selbst zeigt. In Neovim bleibt das Menü das von Neovim. Auf einem Tab
+schliesst die mittlere Taste die Datei.
 
 Ist **Maus wie in Neovim** ausgeschaltet, benutzt Vim sein eigenes Mausmodell
 (`popup` unter Windows, sonst `extend`) und hat für die rechte Taste kein eigenes

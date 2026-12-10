@@ -516,6 +516,48 @@ if (/Mac/.test(navigator.platform)) {
     cmdPaste();
   }, true);
 }
+// --- Menu of the right mouse button ---
+//
+// Vim moves the cursor to the click and then says that a menu is wanted ("popup",
+// vim/vimframe.vim). The menu is shown here, at the place of the click, with the
+// entries of the menu Edit. Vim says whether it has a selection (the click may just
+// have ended it), so cut, copy and delete are grey without one.
+//
+// While the button is down the menu waits: on Windows the web view sends
+// "contextmenu" when the button is released, and popup.js closes a menu on that
+// event. So the menu opens just after the release, as menus do on Windows.
+let rightClick = { x: 0, y: 0 };
+let rightDown = false;
+let waiting = null; // a menu that Vim asked for while the button was down
+const showEditMenu = menu => {
+  if (overVim() || document.querySelector("dialog[open]")) return;
+  showPopup(rightClick.x, rightClick.y, [
+    { text: t("editCut"), enabled: menu.selecting, run: () => editEntry("cut") },
+    { text: t("editCopy"), enabled: menu.selecting, run: () => editEntry("copy") },
+    { text: t("editPaste"), run: () => editEntry("paste") },
+    { text: t("editDelete"), enabled: menu.selecting, run: () => editEntry("delete") },
+    { separator: true },
+    { text: t("editAll"), run: () => editEntry("all") },
+  ], () => focusEditor());
+};
+box.addEventListener("mousedown", e => {
+  if (e.button !== 2) return;
+  rightClick = { x: e.clientX, y: e.clientY };
+  rightDown = true;
+  waiting = null;
+}, true);
+window.addEventListener("mouseup", e => {
+  if (e.button !== 2 || !rightDown) return;
+  rightDown = false;
+  const menu = waiting;
+  waiting = null;
+  // After the "contextmenu" event that follows the release.
+  if (menu) setTimeout(() => showEditMenu(menu), 30);
+}, true);
+window.addEventListener("blur", () => { rightDown = false; waiting = null; });
+backend.onPopup(menu => {
+  if (rightDown) waiting = menu; else showEditMenu(menu);
+});
 const menuBar = createMenuBar($("menubar"), () => [
   { text: t("menuFile"), mnemonic: t("menuFileKey"), items: [
     { text: t("newFile"), hint: ":enew", run: call(backend.newFile) },

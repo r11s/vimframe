@@ -95,11 +95,23 @@ sets `mouse=a` (`vimSetup`) and, unless Settings > Mouse as in Neovim is off,
 `mousemodel=popup_setpos` (`mouseSetup`), before the vimrc, so the vimrc can
 change both. The switch is `neovimMouse` in the view choice (on unless false);
 `s:Mouse` in `vimframe.vim` applies a change at once and goes back to the
-`mousemodel` the vimrc left (or Vim's default) and removes the menu.
-`vim/vimframe.vim` builds a small PopUp menu in `s:PopupMenu` (Cut, Copy, Paste, Delete, Select All; German or English from
-`$VIMFRAME_LANG`, system clipboard `"+` if Vim has it, else `""`). Vim shows the
-menu itself inside the terminal. The `contextmenu` event of the web view is
-always stopped, so it opens no menu of its own.
+`mousemodel` the vimrc left (or Vim's default) and switches the menu off.
+The menu of the right button is drawn by the window, not by Vim. Vim defines no
+menu `PopUp`: with `popup_setpos` and no such menu it only moves the cursor to the
+click (inside a selection it keeps the selection, outside it ends it). A mapping
+of `<RightMouse>` in Normal, Visual, Select and Insert mode (`s:MapRightClick`)
+then sends the message `popup` with `selecting` (a bool: Vim is in Visual or
+Select mode); `vimlink.go` passes it on as `Popup`, `main.go` sends the event
+`vim:popup`, and `app.js` shows the menu with `showPopup` at the place of the
+mouse down (it notes it in the capture phase) once the button is released: on
+Windows the web view sends `contextmenu` then, and `popup.js` closes a menu on
+that event. The entries are those of the menu
+Edit and call `editEntry`, so `VimframeEdit` does the work (system clipboard `"+`
+if Vim has it, else `""`); cut, copy and delete are grey without a selection. A
+menu `PopUp` from the vimrc, or a mapping of `<RightMouse>` there, is left alone,
+and then Vim shows its menu. Neovim keeps its own menu (`s:Mouse` does nothing
+there). The `contextmenu` event of the web view is always stopped, so it opens
+no menu of its own.
 The menu Edit (undo, redo, cut, copy, paste, delete, select all) in the window
 calls `FileService.Edit`, which calls `VimframeEdit` in `vimframe.vim`. That
 function uses the same helpers as the PopUp menu, for the mode Vim is in. On

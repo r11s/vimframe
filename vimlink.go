@@ -51,6 +51,12 @@ type Buffer struct {
 	Binary   bool   `json:"binary"`   // not text, shown as hex from the file
 }
 
+// Popup is the message "popup": the right mouse button wants a menu (the
+// window shows it). Vim has already moved the cursor to the click.
+type Popup struct {
+	Selecting bool `json:"selecting"` // Vim has a selection
+}
+
 // Buffers are all open files, the tabs are made from them.
 type Buffers struct {
 	List    []Buffer `json:"list"`
@@ -128,6 +134,7 @@ type vimHandlers struct {
 	colors  func(Colors)      // color schemes and the choice from the menu
 	reading func(Reading)     // text for the reading view
 	busy    func(Busy)        // a command that may ask starts or has ended
+	popup   func(Popup)       // the right mouse button wants a menu
 	folder  func(path string) // another folder, all files are closed
 	// Vim is quitting and reports what is open.
 	session func(openFiles)
@@ -297,6 +304,10 @@ func (l *vimLink) serve(conn net.Conn) {
 			l.on.busy(Busy{Busy: true})
 		case "idle":
 			l.on.busy(Busy{Failed: ev.Failed})
+		case "popup":
+			if l.on.popup != nil {
+				l.on.popup(Popup{Selecting: ev.Selecting})
+			}
 		case "folder":
 			l.on.folder(ev.Name)
 		case "runtime":
@@ -344,12 +355,13 @@ type vimEvent struct {
 	List    []Buffer `json:"list"`
 	Current int      `json:"current"`
 	// with "session"
-	Files   []SessionFile `json:"files"`
-	Active  string        `json:"active"`
-	Failed  bool          `json:"failed"` // with "idle"
-	Status                // with "status"
-	Colors                // with "colors"
-	Reading               // with "reading"
+	Files     []SessionFile `json:"files"`
+	Active    string        `json:"active"`
+	Failed    bool          `json:"failed"`    // with "idle"
+	Selecting bool          `json:"selecting"` // with "popup"
+	Status                  // with "status"
+	Colors                  // with "colors"
+	Reading                 // with "reading"
 }
 
 // readEvent reads a message of the form [number, {...}]. This is how Vim sends

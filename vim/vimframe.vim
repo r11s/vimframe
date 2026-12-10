@@ -700,19 +700,19 @@ endfunction
 " --- Menu of the right mouse button ---
 "
 " The mouse as in Neovim: 'mousemodel' is "popup_setpos" (set at the start by
-" mouseSetup in terminal.go, before the vimrc): the right button
-" first moves the cursor to the click and then opens the menu "PopUp". Vim in a
-" terminal has no such menu until menu.vim is loaded, and that one is big. This is
-" the small menu of Neovim: cut, copy, paste, delete, select all. Cut and copy
-" work on a Visual selection, so they are grey otherwise. A menu from the vimrc
-" is left alone. The words follow the language of VimFrame at the start.
+" mouseSetup in terminal.go, before the vimrc): the right button first moves the
+" cursor to the click (a click in a selection keeps it, one outside ends it) and
+" then opens the menu "PopUp". VimFrame does not make that menu in Vim, the window
+" shows its own (app.js): cut, copy, paste, delete, select all, the entries of the
+" menu Edit. Without a menu "PopUp" Vim does its part and shows nothing, and the
+" mapping of <RightMouse> below (s:MapRightClick) tells VimFrame that a menu is
+" wanted. A menu "PopUp" from the vimrc is left alone: then Vim shows that one.
 "
 " Insert and Command-line mode need a detour: there Vim does not use the text
-" made for that mode. It types the text of Normal mode ahead, so an entry made
-" only for Insert mode does nothing, and one made for Normal mode ends up as
-" typed text (it was "+gP in the text). So "Paste" and "Select All" are one
-" entry for all modes. It uses <Cmd>, which changes no mode, and looks at the
-" mode itself. The keys that Insert mode must get are typed ahead (feedkeys).
+" made for that mode. It types the text of Normal mode ahead, so keys made only
+" for Insert mode do nothing, and ones made for Normal mode end up as typed text
+" (it was "+gP in the text). So "Paste" and "Select All" look at the mode
+" themselves, and the keys that Insert mode must get are typed ahead (feedkeys).
 function! s:PopupPaste() abort
   " The system clipboard if Vim has access to it, else the unnamed register.
   let reg = has('clipboard') ? '+' : '"'
@@ -723,6 +723,7 @@ function! s:PopupPaste() abort
     call feedkeys("\<C-R>" . reg, 'n')
   else
     silent! execute 'normal! "' . reg . 'gP'
+    call s:Redraw(v:false)
   endif
 endfunction
 
@@ -730,7 +731,10 @@ function! s:PopupAll() abort
   if mode() =~# '^[iR]'
     call feedkeys("\<C-Home>\<C-O>VG", 'n')
   else
-    call feedkeys('ggVG', 'n')
+    " Now, not typed ahead: Vim on Windows works on typed-ahead keys only at the
+    " next key when VimFrame has called in from outside (see s:PopupSelection).
+    normal! ggVG
+    call s:Redraw(v:false)
   endif
 endfunction
 
@@ -743,28 +747,37 @@ function! s:PopupSelection(what) abort
   let reg = has('clipboard') ? '"+' : '""'
   let keys = {'cut': reg . 'x', 'copy': reg . 'y', 'paste': reg . 'P',
         \ 'delete': '"_x', 'all': 'gg0oG$'}[a:what]
-  call feedkeys((mode() =~# "^[sS\<C-S>]" ? "\<C-G>" : '') . keys, 'n')
+  " The keys are carried out now, with :normal. Typed ahead with feedkeys() they
+  " were worked on only at the next key in Vim on Windows when VimFrame calls in
+  " from outside (the window menu): the text showed up after pressing Esc.
+  execute 'normal! ' . (mode() =~# "^[sS\<C-S>]" ? "\<C-G>" : '') . keys
+  call s:Redraw(v:false)
 endfunction
 
-function! s:PopupMenu() abort
-  if !has('menu') || !exists('*menu_info') || !empty(menu_info('PopUp'))
+" Does VimFrame show the menu of the right button? Not if the vimrc has a menu
+" "PopUp" of its own, and not with "Mouse as in Neovim" off (s:Mouse sets this).
+let s:gui_menu = 0
+
+" The right button was pressed and Vim has done its part. VimFrame is told
+" whether there is a selection, so that cut, copy and delete can be grey.
+function! s:RightClick() abort
+  " Waiting for an answer or in a terminal window: as in VimframeEdit.
+  if !s:gui_menu || mode() =~# '^[rt!]'
     return
   endif
-  let names = s:german
-        \ ? ['Ausschneiden', 'Kopieren', 'Einfügen', 'Löschen', 'Alles markieren']
-        \ : ['Cut', 'Copy', 'Paste', 'Delete', 'Select All']
-  " Spaces and dots in a menu name need a backslash.
-  let [cut, copy, paste, delete, all] = map(names, {_, n -> escape(n, ' .\\')})
-  execute 'vnoremenu PopUp.' . cut . ' <Cmd>call <SID>PopupSelection("cut")<CR>'
-  execute 'vnoremenu PopUp.' . copy . ' <Cmd>call <SID>PopupSelection("copy")<CR>'
-  " One entry for all modes first, then Visual and Select mode alone: there the
-  " selection is replaced.
-  execute 'anoremenu PopUp.' . paste . ' <Cmd>call <SID>PopupPaste()<CR>'
-  execute 'vnoremenu PopUp.' . paste . ' <Cmd>call <SID>PopupSelection("paste")<CR>'
-  execute 'vnoremenu PopUp.' . delete . ' <Cmd>call <SID>PopupSelection("delete")<CR>'
-  anoremenu PopUp.-1- <Nop>
-  execute 'anoremenu PopUp.' . all . ' <Cmd>call <SID>PopupAll()<CR>'
-  execute 'vnoremenu PopUp.' . all . ' <Cmd>call <SID>PopupSelection("all")<CR>'
+  " v:true and v:false: a number would not fit the Go field (a bool).
+  let selecting = mode() =~# "^[vVsS\<C-V>\<C-S>]" ? v:true : v:false
+  call s:Send({'event': 'popup', 'selecting': selecting})
+endfunction
+
+" <RightMouse> does what it does, then <Cmd> tells VimFrame (which changes no
+" mode, so the selection stays). A mapping from the vimrc is left alone.
+function! s:MapRightClick() abort
+  for [map, mode] in [['nnoremap', 'n'], ['xnoremap', 'x'], ['snoremap', 's'], ['inoremap', 'i']]
+    if empty(maparg('<RightMouse>', mode))
+      execute map '<silent> <RightMouse> <RightMouse><Cmd>call <SID>RightClick()<CR>'
+    endif
+  endfor
 endfunction
 
 " Pastes in Insert and Replace mode without typing keys ahead (as the Edit menu
@@ -795,7 +808,7 @@ function! s:InsertPaste() abort
   call setline(lnum, new[0])
   call append(lnum, new[1:])
   call cursor(at[0], at[1])
-  redraw
+  call s:Redraw(v:false)
 endfunction
 
 " The menu Edit, in the window and in the menu bar of macOS. what is one of
@@ -818,8 +831,11 @@ function! VimframeEdit(what) abort
       " One command from Insert mode: the mode stays.
       call feedkeys("\<C-O>" . key, 'n')
     else
-      " Out of Visual mode first, there "u" would make lower case.
-      call feedkeys("\<C-\>\<C-N>" . key, 'n')
+      " Out of Visual mode first, there "u" would make lower case. Not typed
+      " ahead: that would show only with the next key (see s:InsertPaste).
+      " Redraw by a timer, as s:Redraw says.
+      execute 'normal! ' . (selecting ? "\<Esc>" : '') . key
+      call s:Redraw(v:false)
     endif
   elseif a:what ==# 'paste'
     if selecting
@@ -849,11 +865,11 @@ let s:mouse_neovim = v:true
 
 " The mouse as in Neovim, on or off (s:view.neovimMouse, on unless false).
 " At the start VimFrame has set 'mousemodel' already when it is on, so only the
-" menu is built; later the choice from the menu switches 'mousemodel' too.
+" menu is switched on; later the choice from the menu switches 'mousemodel' too.
 function! s:Mouse(start) abort
   " Neovim has this mouse and its menu "PopUp" itself and keeps the menu up to
-  " date (its autocommand MenuPopup changes the entries); taking the menu away
-  " makes that autocommand fail. So the setting is for Vim only.
+  " date (its autocommand MenuPopup changes the entries), and that menu stays
+  " Neovim's own. So the setting is for Vim only.
   if s:nvim
     return
   endif
@@ -870,10 +886,9 @@ function! s:Mouse(start) abort
     execute 'silent! set mousemodel=' . s:mousemodel_own
   endif
   let s:mouse_neovim = on
-  if on
-    call s:PopupMenu()
-  elseif has('menu')
-    silent! aunmenu PopUp
+  let s:gui_menu = on && (!has('menu') || !exists('*menu_info') || empty(menu_info('PopUp')))
+  if s:gui_menu
+    call s:MapRightClick()
   endif
 endfunction
 

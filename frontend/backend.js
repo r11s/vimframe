@@ -142,6 +142,8 @@ export const onReading = fn => Events.On("vim:reading", event => fn(event.data))
 export const goToLine = (nr, line) => Call.ByName(files + "GoToLine", nr, line);
 // A command that may ask a question starts or has ended: { busy, failed }
 export const onBusy = fn => Events.On("vim:busy", event => fn(event.data));
+// The right mouse button wants a menu: { selecting }, Vim has a selection.
+export const onPopup = fn => Events.On("vim:popup", event => fn(event.data));
 
 // --- Color schemes (colors.go) ---
 //

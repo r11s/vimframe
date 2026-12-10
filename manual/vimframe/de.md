@@ -99,14 +99,17 @@ markiert vom Cursor bis zur Klickstelle (Vims Weg, eine Auswahl zu erweitern; es
 braucht das unten beschriebene Mausmodell, das von Anfang an gilt).
 
 Die Maus verhält sich wie in Neovim (Einstellung **Maus wie in Neovim**, von Anfang an eingeschaltet). VimFrame setzt dazu `mousemodel=popup_setpos`:
-Ein Rechtsklick öffnet in Vim an der Klickstelle ein kleines Menü mit
-Ausschneiden, Kopieren, Einfügen, Löschen und Alles markieren. Die mittlere
-Taste fügt ein. Kopieren und Einfügen nutzen die Zwischenablage des Systems,
-wenn Vim sie erreicht, sonst das eigene Register von Vim. Das Menü hat die
-Sprache von VimFrame; Vim liest sie beim Start. Die vimrc hat auch hier das
-letzte Wort, zum Beispiel `set mousemodel=extend`, wenn die rechte Taste die
-Auswahl erweitern soll. Das Menü des Webviews öffnet sich nie über dem
-Terminal. Auf einem Tab schliesst die mittlere Taste die Datei weiterhin.
+Ein Rechtsklick setzt den Cursor an die Klickstelle und öffnet dort ein kleines
+Menü des Fensters mit Ausschneiden, Kopieren, Einfügen, Löschen und Alles
+markieren. Die Einträge sind die des Menüs **Bearbeiten**. Ausschneiden,
+Kopieren und Löschen sind grau, solange nichts markiert ist; ein Klick in eine
+Markierung erhält sie, ein Klick daneben beendet sie. Die mittlere Taste fügt
+ein. Kopieren und Einfügen nutzen die Zwischenablage des Systems, wenn Vim sie
+erreicht, sonst das eigene Register von Vim. Das Menü hat die Sprache von
+VimFrame. Die vimrc hat auch hier das letzte Wort, zum Beispiel
+`set mousemodel=extend`, wenn die rechte Taste die Auswahl erweitern soll, oder
+ein eigenes Menü `PopUp`, das Vim dann selbst zeigt. In Neovim bleibt das Menü
+das von Neovim. Auf einem Tab schliesst die mittlere Taste die Datei weiterhin.
 
 Ist **Maus wie in Neovim** ausgeschaltet, gilt das eigene Mausmodell von Vim
 (`popup` unter Windows, sonst `extend`), und die rechte Taste hat kein Menü.

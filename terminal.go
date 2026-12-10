@@ -40,8 +40,9 @@ const vimSetup = "silent! set mouse=a | silent! set termguicolors"
 // mouseSetup is added to vimSetup unless the menu View says "Mouse as in Neovim"
 // is off. The right button opens a menu and first moves the cursor to the click
 // ("popup_setpos", as in Neovim), the same on every system (Vim's own default is
-// "popup" on Windows and "extend" elsewhere). The menu itself is in
-// vim/vimframe.vim, which also switches this while Vim runs.
+// "popup" on Windows and "extend" elsewhere). Vim has no menu then; it tells the
+// window to show its own (vim/vimframe.vim, app.js). vimframe.vim also switches
+// this while Vim runs.
 const mouseSetup = " | silent! set mousemodel=popup_setpos"
 
 // setup returns the commands for --cmd with the choice from the menu.
@@ -87,6 +88,7 @@ type TerminalService struct {
 	onColors  func(Colors)      // color schemes or the choice have changed
 	onReading func(Reading)     // text for the reading view
 	onBusy    func(Busy)        // a command that may ask starts or ends
+	onPopup   func(Popup)       // the right mouse button wants a menu
 	onFolder  func(path string) // Vim is in the new folder
 	onSession func(openFiles)   // Vim is quitting: what is open
 	onRuntime func(RuntimeInfo) // where Vim's help files are
@@ -166,6 +168,7 @@ func (s *TerminalService) start(cols, rows int) (string, error) {
 		colors:  s.onColors,
 		reading: s.onReading,
 		busy:    s.onBusy,
+		popup:   s.onPopup,
 		folder:  s.onFolder,
 		session: s.onSession,
 		runtime: s.onRuntime,

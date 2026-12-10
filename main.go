@@ -190,6 +190,7 @@ func main() {
 	}
 	term.onReading = func(text Reading) { app.Event.Emit("vim:reading", text) }
 	term.onBusy = func(state Busy) { app.Event.Emit("vim:busy", state) }
+	term.onPopup = func(menu Popup) { app.Event.Emit("vim:popup", menu) }
 	// New language: change the title and tell the user interface.
 	term.onLanguage = func(lang string) {
 		title.refresh()

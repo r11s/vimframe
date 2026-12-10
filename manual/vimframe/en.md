@@ -98,13 +98,16 @@ a selection; it needs the mouse model described below, which is the case from
 the start).
 
 The mouse works as in Neovim (setting **Mouse as in Neovim**, on from the start). VimFrame also sets `mousemodel=popup_setpos`: a
-right click opens a small menu in Vim at the click, with Cut, Copy, Paste,
-Delete and Select All. The middle button pastes. Copy and Paste use the system
-clipboard if your Vim can reach it, otherwise Vim's own register. The menu has
-the language of VimFrame; Vim reads it at start. Your vimrc has the last word,
+right click moves the cursor to the click and opens a small menu of the window
+there, with Cut, Copy, Paste, Delete and Select All. The entries are those of the
+menu **Edit**. Cut, Copy and Delete are grey without a selection; a click inside
+a selection keeps it, a click outside ends it. The middle button pastes. Copy and
+Paste use the system clipboard if your Vim can reach it, otherwise Vim's own
+register. The menu has the language of VimFrame. Your vimrc has the last word,
 for example `set mousemodel=extend` if the right button should extend the
-selection. The menu of the web view never opens over the terminal. On a tab the
-middle button still closes the file.
+selection, or a menu `PopUp` of your own, which Vim then shows itself. In
+Neovim the menu stays the one of Neovim. On a tab the middle button still
+closes the file.
 
 With **Mouse as in Neovim** off, Vim uses its own mouse model (`popup` on
 Windows, `extend` elsewhere) and has no menu for the right button.
