@@ -251,6 +251,7 @@ vimrc; the choices are kept in `settings.json`.
 | Attributes as in gvim | Bold, italic and underline of the scheme, on by default; Vim only, Neovim shows them by itself |
 | Cursor, Blink, Cursor Color | Shape, blinking and color of the cursor |
 | Mouse as in Neovim | On by default: a right click opens a menu. Vim only, Neovim behaves this way anyway |
+| Ctrl+Click Jumps to Tags | On by default. Off: Ctrl+click on a word does not jump to its tag (without a tags file that only gives the error E433). `Ctrl+]` stays |
 | Menu of the Right Mouse Button | By default the menu of the window; **The one of Neovim** keeps Neovim's own menu, drawn in the terminal. Neovim only, Vim has no menu of its own there. Applies after a restart |
 | Block Middle and Right Mouse Button | Off by default: if on, these buttons do not go to Vim (see [Mouse](#mouse)) |
 | Scroll Bar in the Explorer | On by default: if off, the file list has no vertical bar and still scrolls with the wheel |

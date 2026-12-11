@@ -164,6 +164,7 @@ function! s:Connect(addr, token) abort
     autocmd VimEnter * call s:StartView()
     autocmd VimEnter * call s:GuiAttrs()
     autocmd VimEnter * call s:Mouse(v:true)
+    autocmd VimEnter * call s:TagClick()
     autocmd VimEnter * call s:AdjustCursorLine()
     " The packages are in 'runtimepath' only now.
     autocmd VimEnter * call VimframeHelpInfo()
@@ -899,6 +900,39 @@ function! s:Mouse(start) abort
   endif
 endfunction
 
+" --- Jump to a tag with the mouse ---
+"
+" Ctrl+click on a word, or g and click, makes Vim jump to the tag of the word, as
+" CTRL-] does. Ctrl+right click, or g and right click, jumps back. Without a tags
+" file (most files) that only gives an error (E433), so the menu can switch it off
+" (s:view.tagClick, on unless false). Then these four are mapped to nothing, in
+" Normal, Visual, Select and Insert mode. The keys CTRL-] and CTRL-T stay. A
+" mapping of the vimrc is left alone, and only what is mapped here is unmapped
+" when the choice is on again.
+let s:tag_keys = ['<C-LeftMouse>', 'g<LeftMouse>', '<C-RightMouse>', 'g<RightMouse>']
+let s:tag_mapped = []
+
+function! s:TagClick() abort
+  if get(s:view, 'tagClick', v:true)
+    for [mode, key] in s:tag_mapped
+      " Still ours? The vimrc may have mapped it later.
+      if get(maparg(key, mode, 0, 1), 'rhs', '') ==? '<Nop>'
+        execute mode . 'unmap ' . key
+      endif
+    endfor
+    let s:tag_mapped = []
+    return
+  endif
+  for mode in ['n', 'x', 's', 'i']
+    for key in s:tag_keys
+      if empty(maparg(key, mode))
+        execute mode . 'noremap <silent> ' . key . ' <Nop>'
+        call add(s:tag_mapped, [mode, key])
+      endif
+    endfor
+  endfor
+endfunction
+
 " --- Attributes as in gvim ---
 "
 " With 'termguicolors' Vim in a terminal takes the colors from "guifg" and
@@ -1382,6 +1416,7 @@ function! VimframeView(view) abort
   call s:ApplyView()
   call s:GuiAttrs()
   call s:Mouse(v:false)
+  call s:TagClick()
   call s:AdjustCursorLine()
   call s:Redraw(v:false)
   if mode(1)[0] !=# 'r'

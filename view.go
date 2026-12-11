@@ -15,7 +15,7 @@ import "encoding/json"
 
 // ViewChoice is the user's own choice from the menu. A field that is not set
 // means: as in the vimrc. Contrast, GuiAttrs and NeovimMouse are on unless set
-// to false, so is ExplorerScrollbar. The middle and the right mouse button go to Vim unless BlockButtons
+// to false, so are ExplorerScrollbar and TagClick. The middle and the right mouse button go to Vim unless BlockButtons
 // is set.
 type ViewChoice struct {
 	Number         *bool `json:"number,omitempty"`
@@ -49,6 +49,9 @@ type ViewChoice struct {
 	// Vim has no menu of its own in the terminal, so for Vim it makes no
 	// difference. Applies at the next start.
 	RightMenu string `json:"rightMenu,omitempty"`
+	// TagClick lets Ctrl+click (and g and click) on a word jump to its tag, as in
+	// Vim. Not set: on. Off: these mouse keys do nothing; CTRL-] stays.
+	TagClick *bool `json:"tagClick,omitempty"`
 	// ExplorerScrollbar shows the vertical scroll bar of the file tree. Not set:
 	// on. Off: no bar, the tree still scrolls with the wheel. Only the user
 	// interface (app.js) uses it, Vim ignores it.

@@ -613,6 +613,7 @@ The settings of VimFrame:
 | Blink | the cursor blinks (with an own shape) |
 | Cursor Color | red, orange, yellow, green, blue or violet |
 | Mouse as in Neovim | right click opens a menu, on from the start; Vim only, Neovim behaves this way anyway |
+| Ctrl+Click Jumps to Tags | on from the start; off: Ctrl+click and `g` and click on a word do not jump to its tag (without a tags file that only gives the error E433); `Ctrl+]` stays; a mapping in the vimrc has priority |
 | Menu of the Right Mouse Button | **The one of VimFrame** (from the start) or **The one of Neovim**, which Neovim draws in the terminal; Neovim only, Vim has no menu of its own in the terminal; applies after a restart |
 | Block Middle and Right Mouse Button | off from the start: these buttons go to Vim |
 | Scroll Bar in the Explorer | on from the start; off: no vertical bar in the file list, the wheel still scrolls |

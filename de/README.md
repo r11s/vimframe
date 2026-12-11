@@ -261,6 +261,7 @@ Wahl wird in `settings.json` gehalten.
 | Attribute wie in gvim | Fett, kursiv und unterstrichen des Schemas, von Anfang an eingeschaltet; nur für Vim, Neovim zeigt sie von selbst |
 | Cursor, Blinken, Cursorfarbe | Form, Blinken und Farbe des Cursors |
 | Maus wie in Neovim | Von Anfang an eingeschaltet: Ein Rechtsklick öffnet ein Menü. Nur für Vim, Neovim verhält sich ohnehin so |
+| Strg+Klick springt zu Tags | Von Anfang an eingeschaltet. Aus: Strg+Klick auf ein Wort springt nicht zu dessen Tag (ohne Tag-Datei gibt das nur den Fehler E433). `Strg+]` bleibt |
 | Menü der rechten Maustaste | Von Anfang an das Menü des Fensters; **Das von Neovim** behält das eigene Menü von Neovim, im Terminal gezeichnet. Nur für Neovim, Vim hat dort kein eigenes Menü. Gilt nach einem Neustart |
 | Mittlere und rechte Maustaste sperren | Von Anfang an ausgeschaltet: Wenn eingeschaltet, gehen diese Tasten nicht an Vim (siehe [Maus](#maus)) |
 | Scrollbalken im Explorer | Von Anfang an eingeschaltet: Wenn ausgeschaltet, hat die Dateiliste keinen senkrechten Balken und scrollt weiter mit dem Mausrad |

@@ -141,6 +141,7 @@ export function createSettings({ panel, state, choose, setColors, setLanguage, o
       changed: () => !!view().cursorColor,
       reset: () => choose(without(view(), "cursorColor")) },
     onFlag("neovimMouse", "neovimMouse"),
+    onFlag("tagClick", "tagClick"),
     // Neovim only (the script takes the menu away once, at the start).
     restartChoice({ id: "rightMenu", kind: "choice",
       options: () => [{ value: "", label: t("rightMenuWindow") }, { value: "editor", label: t("rightMenuEditor") }],

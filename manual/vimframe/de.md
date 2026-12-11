@@ -637,6 +637,7 @@ Die Einstellungen von VimFrame:
 | Blinken | der Cursor blinkt (bei einer eigenen Form) |
 | Cursorfarbe | rot, orange, gelb, grün, blau oder violett |
 | Maus wie in Neovim | Rechtsklick öffnet ein Menü, von Anfang an eingeschaltet; nur für Vim, Neovim verhält sich ohnehin so |
+| Strg+Klick springt zu Tags | von Anfang an eingeschaltet; ausgeschaltet: Strg+Klick und `g` und Klick auf ein Wort springen nicht zu dessen Tag (ohne Tag-Datei gibt das nur den Fehler E433); `Strg+]` bleibt; eine Belegung in der vimrc hat Vorrang |
 | Menü der rechten Maustaste | **Das von VimFrame** (von Anfang an) oder **Das von Neovim**, das Neovim im Terminal zeichnet; nur für Neovim, Vim hat im Terminal kein eigenes Menü; gilt nach einem Neustart |
 | Mittlere und rechte Maustaste sperren | von Anfang an ausgeschaltet: diese Tasten gehen an Vim |
 | Scrollbalken im Explorer | von Anfang an eingeschaltet; ausgeschaltet: kein senkrechter Balken in der Dateiliste, das Mausrad scrollt weiter |

@@ -81,6 +81,23 @@ func TestViewChoiceRightMenu(t *testing.T) {
 	}
 }
 
+// Jumping to a tag with the mouse is on unless the choice says false.
+func TestViewChoiceTagClick(t *testing.T) {
+	if data, err := json.Marshal(ViewChoice{}); err != nil || strings.Contains(string(data), "tagClick") {
+		t.Fatalf("default: %s, %v", data, err)
+	}
+	off := false
+	choice := ViewChoice{TagClick: &off}
+	if env := choice.env(); !strings.Contains(env, `"tagClick":false`) {
+		t.Fatalf("env: %s", env)
+	}
+	data, _ := json.Marshal(choice)
+	var back ViewChoice
+	if err := json.Unmarshal(data, &back); err != nil || back.TagClick == nil || *back.TagClick {
+		t.Fatalf("round trip: %+v, %v", back, err)
+	}
+}
+
 // The options of Vim in the menu Settings are saved and passed on to Vim.
 func TestViewChoiceVimOptions(t *testing.T) {
 	on, off := true, false
