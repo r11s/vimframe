@@ -135,7 +135,13 @@ that away and sorts the left button with Shift by what follows: a press is held
 back until the pointer moves to another character (a drag: Vim gets the press
 and all later events without Shift, so it is the same as dragging without Shift)
 or the button is released (a click: Vim gets press and release with Shift,
-which extends the selection with the mouse model `popup_setpos`). It changes
+which extends the selection with the mouse model `popup_setpos`). That is how
+it works on Windows. Vim on Linux and macOS turns a click with Shift into
+`<S-ScrollWheelDown>` (it scrolls a page), so there the click goes to Vim as
+Ctrl+Alt+click (`<M-C-LeftMouse>`) and `s:ShiftClick` in `vim/vimframe.vim` maps
+that key: it does a real click, then goes back to the anchor with Visual mode
+(the click position is not available in a mapping). Neovim understands the click
+with Shift itself, but gets the same key. It changes
 two internal parts of xterm.js, `_selectionService.shouldForceSelection` and
 `coreMouseService.triggerMouseEvent`, and does nothing if they are missing, so
 the version in `frontend/vendor/` must be checked again when it is updated.

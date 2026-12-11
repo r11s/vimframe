@@ -96,7 +96,9 @@ vimrc.
 Auch `Umschalt` mit der linken Taste gehört Vim und nicht dem Fenster: Ziehen
 mit `Umschalt` markiert genau wie Ziehen ohne, und ein Klick mit `Umschalt`
 markiert vom Cursor bis zur Klickstelle (Vims Weg, eine Auswahl zu erweitern; es
-braucht das unten beschriebene Mausmodell, das von Anfang an gilt).
+braucht das unten beschriebene Mausmodell, das von Anfang an gilt). Es
+funktioniert auf Windows, macOS und Linux gleich. Ein weiterer Klick mit
+`Umschalt` verschiebt das Ende der Auswahl.
 
 Die Maus verhält sich wie in Neovim (Einstellung **Maus wie in Neovim**, von Anfang an eingeschaltet). VimFrame setzt dazu `mousemodel=popup_setpos`:
 Ein Rechtsklick setzt den Cursor an die Klickstelle und öffnet dort ein kleines

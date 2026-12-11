@@ -95,7 +95,8 @@ your vimrc.
 window: dragging with `Shift` selects just like dragging without it, and a click
 with `Shift` selects from the cursor to the place you click (Vim's way to extend
 a selection; it needs the mouse model described below, which is the case from
-the start).
+the start). It works the same on Windows, macOS and Linux. Click again with
+`Shift` to move the end of the selection.
 
 The mouse works as in Neovim (setting **Mouse as in Neovim**, on from the start). VimFrame also sets `mousemodel=popup_setpos`: a
 right click moves the cursor to the click and opens a small menu of the window

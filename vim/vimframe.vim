@@ -165,6 +165,7 @@ function! s:Connect(addr, token) abort
     autocmd VimEnter * call s:GuiAttrs()
     autocmd VimEnter * call s:Mouse(v:true)
     autocmd VimEnter * call s:TagClick()
+    autocmd VimEnter * call s:ShiftClick()
     autocmd VimEnter * call s:AdjustCursorLine()
     " The packages are in 'runtimepath' only now.
     autocmd VimEnter * call VimframeHelpInfo()
@@ -931,6 +932,53 @@ function! s:TagClick() abort
       endif
     endfor
   endfor
+endfunction
+
+" --- Shift and click extends the selection ---
+"
+" A click with Shift extends the selection from the cursor (or from the start of
+" the selection) to the place of the click. Vim on Windows does that itself. Vim
+" on Linux and macOS cannot: for it a click with Shift is a turn of the mouse
+" wheel (<S-ScrollWheelDown>), it scrolls a page. So mouse.js sends the click as
+" Ctrl+Alt+click there (<M-C-LeftMouse>), and this does what Windows does: Visual
+" mode from the anchor to the click. Neovim gets the same key on those systems.
+" A mapping of the vimrc is left alone. Not in Insert mode.
+"
+" The place of the click is not known in a mapping (v:mouse_lnum is only set by
+" getchar()), so the key does a real click (<LeftMouse>) and then goes back to the
+" anchor with Visual mode. s:shift_from is [window, anchor, kind of Visual mode].
+let s:shift_from = []
+
+function! s:ShiftClick() abort
+  for [mode, visual] in [['n', 0], ['x', 1]]
+    if empty(maparg('<M-C-LeftMouse>', mode))
+      execute mode . 'noremap <silent> <expr> <M-C-LeftMouse> <SID>ShiftStart(' . visual . ')'
+            \ . ' . "\<LeftMouse>:\<C-U>call <SID>ShiftEnd()\<CR>"'
+    endif
+  endfor
+endfunction
+
+" Called while the key is read, still in the old mode: where the selection starts.
+function! s:ShiftStart(visual) abort
+  if a:visual
+    let s:shift_from = [win_getid(), [0, line('v'), col('v'), 0], mode()]
+  else
+    let s:shift_from = [win_getid(), getpos('.'), 'v']
+  endif
+  return ''
+endfunction
+
+" After the click: Visual mode from the anchor to the place of the click. A click
+" into another window only goes there.
+function! s:ShiftEnd() abort
+  if empty(s:shift_from) || s:shift_from[0] != win_getid()
+    return
+  endif
+  let [id, anchor, kind] = s:shift_from
+  let click = getpos('.')
+  call setpos('.', anchor)
+  execute 'normal! ' . kind
+  call setpos('.', click)
 endfunction
 
 " --- Attributes as in gvim ---

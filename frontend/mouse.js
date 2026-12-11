@@ -5,9 +5,11 @@
 // So Shift is taken away from xterm.js and handled here:
 //
 //   - Shift+drag is a drag like any other: Vim selects as it does without Shift.
-//   - Shift+click goes to Vim as a click with Shift. With the mouse model of
-//     VimFrame (popup_setpos, also Vim's own on Windows) that extends the
-//     selection from the cursor to the place of the click.
+//   - Shift+click extends the selection from the cursor to the place of the
+//     click. On Windows it goes to Vim as a click with Shift, and Vim does that
+//     itself. On Linux and macOS Vim cannot tell such a click from a turn of
+//     the mouse wheel (it would scroll a page), so it goes as a click with
+//     Ctrl and Alt, and vimframe.vim does the extending (ShiftClick there).
 //
 // A press with Shift is held back until the next event tells which of the two it
 // is: the mouse moves to another character (drag) or the button is released
@@ -24,6 +26,9 @@ const LEFT = 0;
 const UP = 0;
 const DOWN = 1;
 const MOVE = 32;
+
+// Windows: Vim understands a click with Shift. Anywhere else Ctrl+Alt stands in.
+const shiftAsCtrlAlt = !/Windows/i.test(navigator.userAgent);
 
 export function shiftMouse(term) {
   const core = term._core;
@@ -74,6 +79,10 @@ export function shiftMouse(term) {
         const press = held;
         held = null;
         state = null;
+        if (shiftAsCtrlAlt) {
+          send({ ...press, shift: false, ctrl: true, alt: true });
+          return send({ ...event, shift: false });
+        }
         send(press);
         return send(event);
       }
