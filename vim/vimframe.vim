@@ -944,16 +944,19 @@ endfunction
 " mode from the anchor to the click. Neovim gets the same key on those systems.
 " A mapping of the vimrc is left alone. Not in Insert mode.
 "
-" The place of the click is not known in a mapping (v:mouse_lnum is only set by
-" getchar()), so the key does a real click (<LeftMouse>) and then goes back to the
-" anchor with Visual mode. s:shift_from is [window, anchor, kind of Visual mode].
+" The key has to do nothing with its click itself: a real click with Ctrl would
+" jump to a tag (error E433 without a tags file). The place of the click comes
+" from getmousepos(). Where that does not exist (Vim before 8.2.4) the key does
+" a click without modifiers (<LeftMouse>) and goes back to the anchor afterwards.
+" s:shift_from is [window, anchor, kind of Visual mode].
 let s:shift_from = []
 
 function! s:ShiftClick() abort
+  let click = exists('*getmousepos') ? '' : '\<LeftMouse>'
   for [mode, visual] in [['n', 0], ['x', 1]]
     if empty(maparg('<M-C-LeftMouse>', mode))
       execute mode . 'noremap <silent> <expr> <M-C-LeftMouse> <SID>ShiftStart(' . visual . ')'
-            \ . ' . "\<LeftMouse>:\<C-U>call <SID>ShiftEnd()\<CR>"'
+            \ . ' . "' . click . ':\<C-U>call <SID>ShiftEnd()\<CR>"'
     endif
   endfor
 endfunction
@@ -971,11 +974,29 @@ endfunction
 " After the click: Visual mode from the anchor to the place of the click. A click
 " into another window only goes there.
 function! s:ShiftEnd() abort
-  if empty(s:shift_from) || s:shift_from[0] != win_getid()
+  if empty(s:shift_from)
     return
   endif
   let [id, anchor, kind] = s:shift_from
-  let click = getpos('.')
+  let s:shift_from = []
+  if exists('*getmousepos')
+    let pos = getmousepos()
+    if pos.winid != id
+      if pos.winid > 0
+        call win_gotoid(pos.winid)
+      endif
+      return
+    endif
+    if pos.line < 1
+      return
+    endif
+    let click = [0, pos.line, pos.column, 0]
+  else
+    if id != win_getid()
+      return
+    endif
+    let click = getpos('.')
+  endif
   call setpos('.', anchor)
   execute 'normal! ' . kind
   call setpos('.', click)

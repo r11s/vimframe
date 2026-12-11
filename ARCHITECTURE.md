@@ -139,8 +139,10 @@ which extends the selection with the mouse model `popup_setpos`). That is how
 it works on Windows. Vim on Linux and macOS turns a click with Shift into
 `<S-ScrollWheelDown>` (it scrolls a page), so there the click goes to Vim as
 Ctrl+Alt+click (`<M-C-LeftMouse>`) and `s:ShiftClick` in `vim/vimframe.vim` maps
-that key: it does a real click, then goes back to the anchor with Visual mode
-(the click position is not available in a mapping). Neovim understands the click
+that key: it takes the place of the click from `getmousepos()` and selects from
+the anchor to there with Visual mode. It does not do a real click, because a
+click with Ctrl would jump to a tag (E433). Vim before 8.2.4 has no
+`getmousepos()`; there the key does a click without modifiers instead. Neovim understands the click
 with Shift itself, but gets the same key. It changes
 two internal parts of xterm.js, `_selectionService.shouldForceSelection` and
 `coreMouseService.triggerMouseEvent`, and does nothing if they are missing, so
