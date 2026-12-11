@@ -218,7 +218,7 @@ language of the window.
 
 **Help → About VimFrame** shows the version number and which build it is: the
 date and time of the build and the commit it was built from, for example
-`0.4.0 · 2026-12-06 14:32 · b5c8e91+`. A `+` after the commit means that files
+`0.5.0 · 2026-12-06 14:32 · b5c8e91+`. A `+` after the commit means that files
 were changed since that commit. The build scripts add this (`build-windows.sh`,
 `build-windows.ps1`, `build-linux.sh`, `build-macos.sh`). A plain `go build` shows only the version
 number.

@@ -229,7 +229,7 @@ Sprache des Fensters.
 
 **Hilfe → Über VimFrame** zeigt die Versionsnummer und, welcher Bau es ist:
 Datum und Uhrzeit des Baus und den Commit, aus dem gebaut wurde, zum Beispiel
-`0.4.0 · 2026-12-06 14:32 · b5c8e91+`. Ein `+` hinter dem Commit heisst: Dateien
+`0.5.0 · 2026-12-06 14:32 · b5c8e91+`. Ein `+` hinter dem Commit heisst: Dateien
 wurden seit diesem Commit geändert. Das fügen die Bau-Skripte an
 (`build-windows.sh`, `build-windows.ps1`, `build-linux.sh`, `build-macos.sh`). Ein einfaches
 `go build` zeigt nur die Versionsnummer.

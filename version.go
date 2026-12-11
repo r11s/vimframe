@@ -5,7 +5,7 @@ package main
 import "strings"
 
 // version is the version number of VimFrame, it is only here.
-const version = "0.4.0"
+const version = "0.5.0"
 
 // built is the date and time of the build and commit the commit it was built
 // from, with a "+" if files were changed since then. The build scripts set both
@@ -14,7 +14,7 @@ const version = "0.4.0"
 var built, commit string
 
 // describe puts the version number, the time of the build and the commit
-// together: "0.4.0 · 2026-12-06 14:32 · b5c8e91+". Parts that are not known
+// together: "0.5.0 · 2026-12-06 14:32 · b5c8e91+". Parts that are not known
 // are left out.
 func describe(version, built, commit string) string {
 	parts := []string{version}

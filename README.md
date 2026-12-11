@@ -215,7 +215,7 @@ manual that comes with the program in your browser, in the language of the windo
 **VimFrame Website** (opens this website in your browser, in the same language) and
 **About VimFrame**,
 which also shows the version number and which build it is, for example
-`0.4.0 · 2026-12-06 14:32 · b5c8e91+` (time of the build and commit; a `+` means
+`0.5.0 · 2026-12-06 14:32 · b5c8e91+` (time of the build and commit; a `+` means
 files were changed since that commit). The build scripts add this; a plain
 `go build` shows only the number.
 
